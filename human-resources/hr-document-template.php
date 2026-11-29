@@ -3,6 +3,7 @@ $pageTitle = 'HR Document Templates & Agreements | Aurelia Luxury Hotel & Restau
 $basePath = '../';
 $activeNav = 'hr-doc-templates';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -849,260 +850,260 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+<!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
 
-        <!-- Left: Date Range Calendar ("From" this "To" this) -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Calendar Range Capsule -->
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+  <!-- Left: Date Range Calendar ("From" this "To" this) -->
+  <div class="flex flex-wrap items-center gap-2.5">
+    <!-- Calendar Range Capsule -->
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+
+  <!-- ============================================================= -->
+  <!-- 8. HR DOCUMENT TEMPLATES SECTION (STANDALONE PAGE)            -->
+  <!-- ============================================================= -->
+  <section id="section-hr-documents" class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">HR Document Templates & Contracts</h2>
+        <p class="text-xs text-slate-400">Standardized official hotel agreements, employment contracts, code of conduct & policies</p>
+      </div>
+      <div class="flex items-center space-x-2.5">
+        <button type="button" id="btn-create-custom-template" class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5 shadow-sm">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Upload Template</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Upload / Add Document Template Form (Aurelia Cream-White Slate Grey Card) -->
+    <div id="card-add-hr-doc-form" class="p-6 relative overflow-hidden rounded-2xl shadow-xl transition-all"
+      style="background: linear-gradient(135deg, rgba(255, 253, 248, 0.45) 0%, rgba(255, 255, 255, 0.28) 25%, #8B92A6 60%, #767D92 100%) !important; border: 1px solid rgba(255, 255, 255, 0.5) !important; box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 12px 30px -6px rgba(20, 25, 40, 0.2) !important;">
+
+      <!-- Foreground Content Layer -->
+      <div class="relative z-10">
+        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-300/60 dark:border-white/20">
+          <div class="flex items-start space-x-2.5 min-w-0 flex-1">
+            <div class="w-8 h-8 min-w-[32px] min-h-[32px] max-w-[32px] max-h-[32px] rounded-full bg-[#494D5F] text-[#FCA311] flex items-center justify-center font-bold text-xs shadow-xs flex-shrink-0 aspect-square mt-0.5">
+              <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
               </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select date">
             </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">Upload Document Template</h3>
+              <p class="text-[11px] sm:text-xs text-slate-700 font-medium mt-0.5 leading-snug">Add contract agreements, policies &amp; official hotel notice templates</p>
             </div>
           </div>
+
+          <!-- Top Right Pill Badge (Hidden on mobile so text stretches cleanly, visible on sm+) -->
+          <span class="hidden sm:inline-flex px-4 py-1.5 rounded-full text-xs font-bold tracking-widest text-white border border-white/40 items-center space-x-2 shadow-sm transition-all flex-shrink-0"
+            style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, #686E82 40%, #565C70 100%); box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.7), 0 3px 8px -2px rgba(60, 65, 80, 0.3);">
+            <span class="w-2 h-2 rounded-full bg-[#FCA311] shadow-xs"></span>
+            <span>AURELIA HR</span>
+          </span>
         </div>
 
-      </div>
-
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-
-        <!-- ============================================================= -->
-        <!-- 8. HR DOCUMENT TEMPLATES SECTION (STANDALONE PAGE)            -->
-        <!-- ============================================================= -->
-        <section id="section-hr-documents" class="space-y-6">
-          <!-- Page Header -->
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">HR Document Templates & Contracts</h2>
-              <p class="text-xs text-slate-400">Standardized official hotel agreements, employment contracts, code of conduct & policies</p>
-            </div>
-            <div class="flex items-center space-x-2.5">
-              <button type="button" id="btn-create-custom-template" class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5 shadow-sm">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <span>Upload Template</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Upload / Add Document Template Form (Aurelia Cream-White Slate Grey Card) -->
-          <div id="card-add-hr-doc-form" class="p-6 relative overflow-hidden rounded-2xl shadow-xl transition-all"
-            style="background: linear-gradient(135deg, rgba(255, 253, 248, 0.45) 0%, rgba(255, 255, 255, 0.28) 25%, #8B92A6 60%, #767D92 100%) !important; border: 1px solid rgba(255, 255, 255, 0.5) !important; box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 12px 30px -6px rgba(20, 25, 40, 0.2) !important;">
-
-            <!-- Foreground Content Layer -->
-            <div class="relative z-10">
-              <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-300/60 dark:border-white/20">
-                <div class="flex items-start space-x-2.5 min-w-0 flex-1">
-                  <div class="w-8 h-8 min-w-[32px] min-h-[32px] max-w-[32px] max-h-[32px] rounded-full bg-[#494D5F] text-[#FCA311] flex items-center justify-center font-bold text-xs shadow-xs flex-shrink-0 aspect-square mt-0.5">
-                    <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+        <form id="form-upload-hr-doc" class="space-y-4">
+          <!-- Grid Row 1: Employee Name & Department -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="hr-doc-input-title" class="block text-xs font-bold text-slate-900">
+                Employee Name <span class="text-[#FCA311]">*</span>
+              </label>
+              <!-- Integrated input bar with little + sign at the front (matching reference) -->
+              <div class="relative flex items-center w-full rounded-xl bg-white border border-white/60 shadow-sm focus-within:ring-2 focus-within:ring-[#FCA311] focus-within:border-transparent transition-all">
+                <!-- Little + sign at the front for adding image -->
+                <label for="hr-doc-input-avatar" title="Add Profile Picture / Logo"
+                  class="pl-3.5 pr-1.5 py-2.5 flex items-center justify-center cursor-pointer text-slate-400 hover:text-[#FCA311] transition-colors flex-shrink-0 group">
+                  <input type="file" id="hr-doc-input-avatar" accept="image/*" class="hidden">
+                  <div id="hr-avatar-preview-box" class="flex items-center justify-center w-5 h-5">
+                    <svg class="w-4 h-4 stroke-current stroke-[2.2] transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight">Upload Document Template</h3>
-                    <p class="text-[11px] sm:text-xs text-slate-700 font-medium mt-0.5 leading-snug">Add contract agreements, policies &amp; official hotel notice templates</p>
-                  </div>
-                </div>
+                </label>
 
-                <!-- Top Right Pill Badge (Hidden on mobile so text stretches cleanly, visible on sm+) -->
-                <span class="hidden sm:inline-flex px-4 py-1.5 rounded-full text-xs font-bold tracking-widest text-white border border-white/40 items-center space-x-2 shadow-sm transition-all flex-shrink-0"
-                  style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, #686E82 40%, #565C70 100%); box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.7), 0 3px 8px -2px rgba(60, 65, 80, 0.3);">
-                  <span class="w-2 h-2 rounded-full bg-[#FCA311] shadow-xs"></span>
-                  <span>AURELIA HR</span>
-                </span>
+                <!-- Name Input Field -->
+                <input type="text" id="hr-doc-input-title" required
+                  class="w-full text-xs py-2.5 pr-3.5 pl-1.5 font-medium bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none border-0"
+                  placeholder="e.g. Piyush Barua">
               </div>
-
-              <form id="form-upload-hr-doc" class="space-y-4">
-                <!-- Grid Row 1: Employee Name & Department -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div class="space-y-1.5">
-                    <label for="hr-doc-input-title" class="block text-xs font-bold text-slate-900">
-                      Employee Name <span class="text-[#FCA311]">*</span>
-                    </label>
-                    <!-- Integrated input bar with little + sign at the front (matching reference) -->
-                    <div class="relative flex items-center w-full rounded-xl bg-white border border-white/60 shadow-sm focus-within:ring-2 focus-within:ring-[#FCA311] focus-within:border-transparent transition-all">
-                      <!-- Little + sign at the front for adding image -->
-                      <label for="hr-doc-input-avatar" title="Add Profile Picture / Logo"
-                        class="pl-3.5 pr-1.5 py-2.5 flex items-center justify-center cursor-pointer text-slate-400 hover:text-[#FCA311] transition-colors flex-shrink-0 group">
-                        <input type="file" id="hr-doc-input-avatar" accept="image/*" class="hidden">
-                        <div id="hr-avatar-preview-box" class="flex items-center justify-center w-5 h-5">
-                          <svg class="w-4 h-4 stroke-current stroke-[2.2] transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                          </svg>
-                        </div>
-                      </label>
-
-                      <!-- Name Input Field -->
-                      <input type="text" id="hr-doc-input-title" required
-                        class="w-full text-xs py-2.5 pr-3.5 pl-1.5 font-medium bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none border-0"
-                        placeholder="e.g. Piyush Barua">
-                    </div>
-                  </div>
-
-                  <div class="space-y-1.5">
-                    <label for="hr-doc-input-dept" class="block text-xs font-bold text-slate-900">
-                      Department <span class="text-[#FCA311]">*</span>
-                    </label>
-                    <div class="relative">
-                      <select id="hr-doc-input-dept" required
-                        style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-                        class="w-full text-xs py-2.5 pl-3.5 pr-10 font-semibold rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] cursor-pointer">
-                        <option value="" disabled selected>Select Department</option>
-                        <option value="Front Desk" data-code="FD">Front Desk (FD)</option>
-                        <option value="Housekeeping" data-code="HK">Housekeeping (HK)</option>
-                        <option value="Food & Beverage" data-code="FB">Food & Beverage (FB)</option>
-                        <option value="Human Resources" data-code="HR">Human Resources (HR)</option>
-                        <option value="Accounts & Finance" data-code="AC">Accounts & Finance (AC)</option>
-                        <option value="Management" data-code="MG">Management (MG)</option>
-                      </select>
-                      <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-600">
-                        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Grid Row 2: File & Verification Status -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div class="space-y-1.5">
-                    <label for="hr-doc-input-file" class="block text-xs font-bold text-slate-900">
-                      Upload Document File (PDF, DOCX, CSV) <span class="text-[#FCA311]">*</span>
-                    </label>
-                    <input type="file" id="hr-doc-input-file" required accept=".pdf,.docx,.doc,.csv,.xlsx,.jpg,.jpeg,.png"
-                      class="w-full text-xs py-2 px-3 rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] file:mr-3 file:py-1 file:px-3.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-[#14213D] file:text-[#FCA311] file:cursor-pointer cursor-pointer">
-                  </div>
-
-                  <div class="space-y-1.5">
-                    <label for="hr-doc-input-verify" class="block text-xs font-bold text-slate-900">
-                      Verification Status <span class="text-[#FCA311]">*</span>
-                    </label>
-                    <div class="relative">
-                      <select id="hr-doc-input-verify" required
-                        style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-                        class="w-full text-xs py-2.5 pl-3.5 pr-10 font-semibold rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] cursor-pointer">
-                        <option value="Verified" selected>Verified</option>
-                        <option value="Pending">Pending Verification</option>
-                        <option value="Rejected">Rejected</option>
-                      </select>
-                      <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-600">
-                        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Submit Button -->
-                <div class="pt-2 flex justify-center">
-                  <button type="submit" id="btn-submit-hr-doc"
-                    class="btn-Aurelia-primary text-xs py-2.5 px-10 font-bold flex items-center justify-center space-x-2 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">
-                    <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                    <span>Submit</span>
-                  </button>
-                </div>
-              </form>
             </div>
-          </div>
 
-          <!-- Filter Dropdown (Search Bar Removed as requested) -->
-          <div class="flex items-center justify-between gap-3">
-            <!-- Department Filter Dropdown -->
-            <div class="relative w-full sm:w-64">
-              <select id="select-hr-doc-category"
-                style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-                class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-                <option value="all">All Departments</option>
-                <option value="Front Desk">Front Desk</option>
-                <option value="Housekeeping">Housekeeping</option>
-                <option value="Food & Beverage">Food & Beverage</option>
-                <option value="Human Resources">Human Resources</option>
-                <option value="Accounts & Finance">Accounts & Finance</option>
-                <option value="Management">Management</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                </svg>
+            <div class="space-y-1.5">
+              <label for="hr-doc-input-dept" class="block text-xs font-bold text-slate-900">
+                Department <span class="text-[#FCA311]">*</span>
+              </label>
+              <div class="relative">
+                <select id="hr-doc-input-dept" required
+                  style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+                  class="w-full text-xs py-2.5 pl-3.5 pr-10 font-semibold rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] cursor-pointer">
+                  <option value="" disabled selected>Select Department</option>
+                  <option value="Front Desk" data-code="FD">Front Desk (FD)</option>
+                  <option value="Housekeeping" data-code="HK">Housekeeping (HK)</option>
+                  <option value="Food & Beverage" data-code="FB">Food & Beverage (FB)</option>
+                  <option value="Human Resources" data-code="HR">Human Resources (HR)</option>
+                  <option value="Accounts & Finance" data-code="AC">Accounts & Finance (AC)</option>
+                  <option value="Management" data-code="MG">Management (MG)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-600">
+                  <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Document Templates Table Card -->
-          <div class="Aurelia-card p-0 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-center">
-                <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
-                  <tr>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR ID</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Employee Name</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Department</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Format</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Verification</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="hr-templates-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Rendered row-wise by main.js (Top 4 rows) -->
-                </tbody>
-              </table>
+          <!-- Grid Row 2: File & Verification Status -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="hr-doc-input-file" class="block text-xs font-bold text-slate-900">
+                Upload Document File (PDF, DOCX, CSV) <span class="text-[#FCA311]">*</span>
+              </label>
+              <input type="file" id="hr-doc-input-file" required accept=".pdf,.docx,.doc,.csv,.xlsx,.jpg,.jpeg,.png"
+                class="w-full text-xs py-2 px-3 rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] file:mr-3 file:py-1 file:px-3.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-[#14213D] file:text-[#FCA311] file:cursor-pointer cursor-pointer">
             </div>
 
-            <!-- See More Option at the bottom of the 4 rows (Redirects to HR employee list page) -->
-            <div id="hr-templates-see-more-wrap" class="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-center">
-              <a href="hr-employee-list.php" id="btn-see-more-hr-docs"
-                class="btn-Aurelia-primary inline-flex items-center space-x-2 py-2 px-6 text-xs font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">
-                <span>See More</span>
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </a>
-            </div>
-
-            <div id="hr-templates-empty" class="p-10 text-center text-xs text-slate-400 hidden">
-              No document templates found matching your search.
-            </div>
-
-            <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-              <span id="hr-templates-count-label" class="whitespace-nowrap flex-shrink-0">Showing top 4 of 12 templates</span>
+            <div class="space-y-1.5">
+              <label for="hr-doc-input-verify" class="block text-xs font-bold text-slate-900">
+                Verification Status <span class="text-[#FCA311]">*</span>
+              </label>
+              <div class="relative">
+                <select id="hr-doc-input-verify" required
+                  style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+                  class="w-full text-xs py-2.5 pl-3.5 pr-10 font-semibold rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] cursor-pointer">
+                  <option value="Verified" selected>Verified</option>
+                  <option value="Pending">Pending Verification</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-600">
+                  <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
 
+          <!-- Submit Button -->
+          <div class="pt-2 flex justify-center">
+            <button type="submit" id="btn-submit-hr-doc"
+              class="btn-Aurelia-primary text-xs py-2.5 px-10 font-bold flex items-center justify-center space-x-2 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">
+              <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Submit</span>
+            </button>
+          </div>
+        </form>
       </div>
-      
+    </div>
+
+    <!-- Filter Dropdown (Search Bar Removed as requested) -->
+    <div class="flex items-center justify-between gap-3">
+      <!-- Department Filter Dropdown -->
+      <div class="relative w-full sm:w-64">
+        <select id="select-hr-doc-category"
+          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+          <option value="all">All Departments</option>
+          <option value="Front Desk">Front Desk</option>
+          <option value="Housekeeping">Housekeeping</option>
+          <option value="Food & Beverage">Food & Beverage</option>
+          <option value="Human Resources">Human Resources</option>
+          <option value="Accounts & Finance">Accounts & Finance</option>
+          <option value="Management">Management</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Document Templates Table Card -->
+    <div class="Aurelia-card p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-center">
+          <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
+            <tr>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR ID</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Employee Name</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Department</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Format</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Verification</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="hr-templates-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Rendered row-wise by main.js (Top 4 rows) -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- See More Option at the bottom of the 4 rows (Redirects to HR employee list page) -->
+      <div id="hr-templates-see-more-wrap" class="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-center">
+        <a href="hr-employee-list.php" id="btn-see-more-hr-docs"
+          class="btn-Aurelia-primary inline-flex items-center space-x-2 py-2 px-6 text-xs font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">
+          <span>See More</span>
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+      </div>
+
+      <div id="hr-templates-empty" class="p-10 text-center text-xs text-slate-400 hidden">
+        No document templates found matching your search.
+      </div>
+
+      <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
+        <span id="hr-templates-count-label" class="whitespace-nowrap flex-shrink-0">Showing top 4 of 12 templates</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
