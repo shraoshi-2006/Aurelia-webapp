@@ -189,6 +189,7 @@
   </div>
 </div>
 
+
 <!-- MODAL: VIEW ORDER DETAILS -->
 <div id="modal-view-order"
   class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
