@@ -1,17 +1,17 @@
 /**
- * Aurelia Hotel & Restaurant Management - Authentication Controller
+ * Aurelia Hotel & Restaurant Management - Authentication Controller (jQuery Edition)
  * Handles user authentication, session persistence, inline form validation,
  * view transitions, route guarding, and UI state synchronization.
- * Includes offline/local fallback support so login works reliably in all environments.
+ * Includes offline/local fallback support so login works reliably on InfinityFree & local hosts.
  */
 
-(function () {
+(function ($) {
   'use strict';
 
   // API Base URL configuration:
   // - If running directly on backend server (port 3000): use window.location.origin
   // - If running via Live Server (port 5500, etc.), Vite, or file:// protocol: route to http://localhost:3000
-  // - If deployed on production domain: use window.location.origin
+  // - If deployed on InfinityFree / static hosting: return null for localStorage auth mode
   function getApiBaseUrl() {
     try {
       const loc = window.location;
@@ -56,6 +56,41 @@
   const STORAGE_KEY_TOKEN = 'aurelia_auth_token';
   const STORAGE_KEY_USER = 'aurelia_auth_user';
   const STORAGE_KEY_LOCAL_USERS = 'aurelia_local_users';
+
+  /**
+   * Perform JSON AJAX requests via jQuery while preserving HTTP status inspection.
+   */
+  function apiRequest(method, url, payload, extraHeaders = {}, withCredentials = true) {
+    return new Promise((resolve, reject) => {
+      $.ajax({
+        url,
+        method,
+        contentType: 'application/json',
+        dataType: 'json',
+        data: payload != null ? JSON.stringify(payload) : undefined,
+        headers: extraHeaders,
+        xhrFields: { withCredentials: Boolean(withCredentials) }
+      })
+        .done((data, _statusText, jqXHR) => {
+          resolve({ ok: true, status: jqXHR.status || 200, data: data || {} });
+        })
+        .fail((jqXHR, textStatus, errorThrown) => {
+          if (!jqXHR || jqXHR.status === 0) {
+            reject(new Error(errorThrown || textStatus || 'Network error'));
+            return;
+          }
+          let parsed = {};
+          if (jqXHR.responseJSON) {
+            parsed = jqXHR.responseJSON;
+          } else if (jqXHR.responseText) {
+            try {
+              parsed = JSON.parse(jqXHR.responseText);
+            } catch (e) { }
+          }
+          resolve({ ok: false, status: jqXHR.status, data: parsed });
+        });
+    });
+  }
 
   // Application Auth State
   const AuthState = {
@@ -140,7 +175,7 @@
       }
     } catch (e) { }
 
-    const merged = {
+    return {
       id: user.id || cachedMatch.id || localMatch.id || ('usr-' + Date.now()),
       name: (user.name || cachedMatch.name || localMatch.name || 'Aurelia Staff').trim(),
       username: (user.username || cachedMatch.username || localMatch.username || '').trim().replace(/^@+/, ''),
@@ -151,7 +186,6 @@
       empId: user.empId || cachedMatch.empId || localMatch.empId || 'EMP-2026-01',
       avatar: user.avatar !== undefined ? user.avatar : (cachedMatch.avatar !== undefined ? cachedMatch.avatar : (localMatch.avatar || null))
     };
-    return merged;
   }
 
   /**
@@ -163,134 +197,124 @@
       const localUsers = getLocalUsers();
       for (const u of localUsers) {
         if (!u.email || !u.password || u.email.toLowerCase() === 'adalinea@gmail.com') continue;
-        await fetch(`${API_BASE}/api/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: u.name,
-            username: u.username || '',
-            email: u.email,
-            password: u.password,
-            role: u.role || 'Front Desk Supervisor'
-          })
-        }).catch(() => { });
+        await apiRequest('POST', `${API_BASE}/api/auth/register`, {
+          name: u.name,
+          username: u.username || '',
+          email: u.email,
+          password: u.password,
+          role: u.role || 'Front Desk Supervisor'
+        }, {}, false).catch(() => { });
       }
     } catch (e) { }
   }
 
-  // DOM Elements Cache
+  // Cached jQuery DOM Elements
   const DOM = {
-    sessionLoader: null,
-    authContainer: null,
-    dashboardWrapper: null,
-    mobileHeader: null,
-    loginCard: null,
-    registerCard: null,
-    forgotCard: null,
-    logoutModal: null,
-    loginForm: null,
-    registerForm: null,
-    forgotForm: null,
-    userProfileCapsule: null,
-    userAvatarBadge: null,
-    userNameBadge: null,
-    userRoleBadge: null,
-    userEmailBadge: null
+    $sessionLoader: null,
+    $authContainer: null,
+    $dashboardWrapper: null,
+    $mobileHeader: null,
+    $loginCard: null,
+    $registerCard: null,
+    $forgotCard: null,
+    $logoutModal: null,
+    $loginForm: null,
+    $registerForm: null,
+    $forgotForm: null,
+    $userProfileCapsule: null,
+    $userAvatarBadge: null,
+    $userNameBadge: null,
+    $userRoleBadge: null,
+    $userEmailBadge: null
   };
 
-  function $(id) {
-    return document.getElementById(id);
-  }
-
   /**
-   * Initialize DOM references
+   * Initialize jQuery DOM references
    */
   function initDOM() {
-    DOM.sessionLoader = $('app-session-loader');
-    DOM.authContainer = $('auth-container');
-    DOM.dashboardWrapper = $('app-dashboard-wrapper');
-    DOM.mobileHeader = $('app-mobile-header');
-    DOM.loginCard = $('auth-card-login');
-    DOM.registerCard = $('auth-card-register');
-    DOM.forgotCard = $('auth-card-forgot');
-    DOM.logoutModal = $('modal-logout-confirm');
+    DOM.$sessionLoader = $('#app-session-loader');
+    DOM.$authContainer = $('#auth-container');
+    DOM.$dashboardWrapper = $('#app-dashboard-wrapper');
+    DOM.$mobileHeader = $('#app-mobile-header');
+    DOM.$loginCard = $('#auth-card-login');
+    DOM.$registerCard = $('#auth-card-register');
+    DOM.$forgotCard = $('#auth-card-forgot');
+    DOM.$logoutModal = $('#modal-logout-confirm');
 
-    DOM.loginForm = $('form-login');
-    DOM.registerForm = $('form-register');
-    DOM.forgotForm = $('form-forgot');
+    DOM.$loginForm = $('#form-login');
+    DOM.$registerForm = $('#form-register');
+    DOM.$forgotForm = $('#form-forgot');
 
-    DOM.userProfileCapsule = $('user-profile-capsule');
-    DOM.userNameBadge = $('topbar-user-name');
-    DOM.userRoleBadge = $('topbar-user-role');
-    DOM.userEmailBadge = $('topbar-user-email');
-    DOM.userAvatarBadge = $('topbar-user-avatar');
+    DOM.$userProfileCapsule = $('#user-profile-capsule');
+    DOM.$userNameBadge = $('#topbar-user-name');
+    DOM.$userRoleBadge = $('#topbar-user-role');
+    DOM.$userEmailBadge = $('#topbar-user-email');
+    DOM.$userAvatarBadge = $('#topbar-user-avatar');
+  }
+
+  function escapeHtml(text) {
+    return $('<div>').text(text == null ? '' : String(text)).html();
   }
 
   /**
    * Display or hide error alert in a given form card
    */
   function showAlert(containerId, message, type = 'error') {
-    const alertBox = $(containerId);
-    if (!alertBox) return;
+    const $alertBox = $('#' + containerId);
+    if (!$alertBox.length) return;
 
     if (!message) {
-      alertBox.classList.add('hidden');
-      alertBox.style.display = 'none';
-      alertBox.textContent = '';
+      $alertBox.addClass('hidden').css('display', 'none').text('');
       return;
     }
 
-    alertBox.style.display = 'flex';
-    alertBox.className = 'p-3.5 mb-5 rounded-lg text-xs leading-relaxed flex items-start gap-2.5 transition-all';
+    const baseCls = 'p-3.5 mb-5 rounded-lg text-xs leading-relaxed flex items-start gap-2.5 transition-all';
     if (type === 'error') {
-      alertBox.className += ' bg-rose-50 border border-rose-200 text-rose-800';
-      alertBox.innerHTML = `
-        <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span>${escapeHtml(message)}</span>
-      `;
+      $alertBox
+        .attr('class', baseCls + ' bg-rose-50 border border-rose-200 text-rose-800')
+        .html(`
+          <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>${escapeHtml(message)}</span>
+        `);
     } else if (type === 'success') {
-      alertBox.className += ' bg-emerald-50 border border-emerald-200 text-emerald-800';
-      alertBox.innerHTML = `
-        <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>${escapeHtml(message)}</span>
-      `;
+      $alertBox
+        .attr('class', baseCls + ' bg-emerald-50 border border-emerald-200 text-emerald-800')
+        .html(`
+          <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>${escapeHtml(message)}</span>
+        `);
     } else {
-      alertBox.className += ' bg-blue-50 border border-blue-200 text-blue-800';
-      alertBox.innerHTML = `
-        <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>${escapeHtml(message)}</span>
-      `;
+      $alertBox
+        .attr('class', baseCls + ' bg-blue-50 border border-blue-200 text-blue-800')
+        .html(`
+          <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>${escapeHtml(message)}</span>
+        `);
     }
-    alertBox.classList.remove('hidden');
-  }
-
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    $alertBox.removeClass('hidden').css('display', 'flex');
   }
 
   /**
    * Set button loading state
    */
   function setButtonLoading(btnId, isLoading, defaultText = 'Sign In to Aurelia') {
-    const btn = $(btnId);
-    if (!btn) return;
+    const $btn = $('#' + btnId);
+    if (!$btn.length) return;
     if (isLoading) {
-      btn.disabled = true;
-      if (!btn.dataset.originalHtml) {
-        btn.dataset.originalHtml = btn.innerHTML;
+      $btn.prop('disabled', true);
+      if (!$btn.attr('data-original-html')) {
+        $btn.attr('data-original-html', $btn.html());
       }
       const loadingLabel = btnId === 'btn-register-submit'
         ? 'Creating Account...'
         : (btnId === 'btn-forgot-submit' ? 'Sending...' : 'Signing In...');
-      btn.innerHTML = `
+      $btn.html(`
         <span class="inline-flex items-center justify-center gap-2">
           <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -298,45 +322,44 @@
           </svg>
           <span>${loadingLabel}</span>
         </span>
-      `;
-      btn.classList.add('opacity-75', 'cursor-not-allowed');
+      `).addClass('opacity-75 cursor-not-allowed');
     } else {
-      btn.disabled = false;
-      btn.innerHTML = btn.dataset.originalHtml || defaultText;
-      btn.classList.remove('opacity-75', 'cursor-not-allowed');
+      $btn
+        .prop('disabled', false)
+        .html($btn.attr('data-original-html') || defaultText)
+        .removeClass('opacity-75 cursor-not-allowed');
     }
   }
+
+  let updateCharacterSpeechForView = null;
 
   /**
    * View switcher between login, register, and forgot cards
    */
   function showView(view) {
     initDOM();
-    if (DOM.authContainer) {
-      DOM.authContainer.classList.remove('hidden');
-      DOM.authContainer.style.display = 'flex';
+    if (DOM.$authContainer.length) {
+      DOM.$authContainer.removeClass('hidden').css('display', 'flex');
     }
 
     if (typeof window.syncAuthBrandingUI === 'function') {
       window.syncAuthBrandingUI();
     }
 
-    if (DOM.dashboardWrapper) {
-      DOM.dashboardWrapper.classList.add('hidden');
-      DOM.dashboardWrapper.style.display = 'none';
+    if (DOM.$dashboardWrapper.length) {
+      DOM.$dashboardWrapper.addClass('hidden').css('display', 'none');
     }
 
-    // Manage view classes on auth-card-frame for reel-inspired curved sliding transitions
-    const cardFrame = $('auth-card-frame');
-    if (cardFrame) {
-      cardFrame.classList.remove('view-login', 'view-register', 'view-forgot');
-      cardFrame.classList.add('view-' + view);
+    const $cardFrame = $('#auth-card-frame');
+    if ($cardFrame.length) {
+      $cardFrame
+        .removeClass('view-login view-register view-forgot')
+        .addClass('view-' + view);
     }
 
-    // Keep cards in DOM without display:none so CSS sliding animations play seamlessly
-    if (DOM.loginCard) DOM.loginCard.classList.remove('hidden');
-    if (DOM.registerCard) DOM.registerCard.classList.remove('hidden');
-    if (DOM.forgotCard) DOM.forgotCard.classList.remove('hidden');
+    DOM.$loginCard.removeClass('hidden');
+    DOM.$registerCard.removeClass('hidden');
+    DOM.$forgotCard.removeClass('hidden');
 
     if (typeof updateCharacterSpeechForView === 'function') {
       updateCharacterSpeechForView(view);
@@ -359,35 +382,30 @@
     const userEmail = (user.email || '').trim();
     const userUsername = (user.username || '').trim().replace(/^@+/, '');
 
-    if (DOM.userNameBadge) {
-      DOM.userNameBadge.textContent = displayName;
-    }
-
-    if (DOM.userRoleBadge) {
-      DOM.userRoleBadge.textContent = userRole;
-    }
-
-    if (DOM.userEmailBadge) {
-      DOM.userEmailBadge.textContent = userUsername && userEmail
+    DOM.$userNameBadge.text(displayName);
+    DOM.$userRoleBadge.text(userRole);
+    DOM.$userEmailBadge.text(
+      userUsername && userEmail
         ? `@${userUsername} · ${userEmail}`
-        : (userUsername ? `@${userUsername}` : (userEmail || 'Signed in'));
-    }
+        : (userUsername ? `@${userUsername}` : (userEmail || 'Signed in'))
+    );
 
-    if (DOM.userProfileCapsule) {
+    if (DOM.$userProfileCapsule.length) {
       const summary = [displayName, userRole, userUsername ? '@' + userUsername : '', userEmail].filter(Boolean).join(' • ');
-      DOM.userProfileCapsule.setAttribute('data-instant-tooltip', `${summary} (Click for Profile)`);
-      DOM.userProfileCapsule.removeAttribute('title');
+      DOM.$userProfileCapsule
+        .attr('data-instant-tooltip', `${summary} (Click for Profile)`)
+        .removeAttr('title');
     }
 
-    const topGreeting = $('topbar-welcome-title');
-    if (topGreeting) {
+    const $topGreeting = $('#topbar-welcome-title');
+    if ($topGreeting.length) {
       const firstName = displayName.split(' ')[0] || 'Guest';
-      topGreeting.textContent = `Welcome back, ${firstName}!`;
+      $topGreeting.text(`Welcome back, ${firstName}!`);
     }
 
-    const avatarBtn = $('topbar-user-avatar');
-    const avatarText = $('topbar-user-avatar-text');
-    const avatarImg = $('topbar-user-avatar-img');
+    const $avatarBtn = $('#topbar-user-avatar');
+    const $avatarText = $('#topbar-user-avatar-text');
+    const $avatarImg = $('#topbar-user-avatar-img');
     const initials = displayName
       .split(' ')
       .filter(Boolean)
@@ -396,20 +414,15 @@
       .join('')
       .toUpperCase() || 'AU';
 
-    if (user.avatar && avatarImg) {
-      avatarImg.src = user.avatar;
-      avatarImg.classList.remove('hidden');
-      if (avatarText) avatarText.classList.add('hidden');
+    if (user.avatar && $avatarImg.length) {
+      $avatarImg.attr('src', user.avatar).removeClass('hidden');
+      $avatarText.addClass('hidden');
     } else {
-      if (avatarImg) {
-        avatarImg.src = '';
-        avatarImg.classList.add('hidden');
-      }
-      if (avatarText) {
-        avatarText.textContent = initials;
-        avatarText.classList.remove('hidden');
-      } else if (avatarBtn) {
-        avatarBtn.textContent = initials;
+      $avatarImg.attr('src', '').addClass('hidden');
+      if ($avatarText.length) {
+        $avatarText.text(initials).removeClass('hidden');
+      } else {
+        $avatarBtn.text(initials);
       }
     }
   }
@@ -419,25 +432,15 @@
    */
   function resetUserProfileUI() {
     initDOM();
-    if (DOM.userNameBadge) DOM.userNameBadge.textContent = 'Aurelia Staff';
-    if (DOM.userRoleBadge) DOM.userRoleBadge.textContent = 'Staff';
-    if (DOM.userEmailBadge) DOM.userEmailBadge.textContent = 'staff@aureliahotel.com';
-    const topGreeting = $('topbar-welcome-title');
-    if (topGreeting) topGreeting.textContent = 'Welcome back!';
-    if (DOM.userProfileCapsule) {
-      DOM.userProfileCapsule.setAttribute('data-instant-tooltip', 'My Profile');
-      DOM.userProfileCapsule.removeAttribute('title');
-    }
-    const avatarText = $('topbar-user-avatar-text');
-    const avatarImg = $('topbar-user-avatar-img');
-    if (avatarImg) {
-      avatarImg.src = '';
-      avatarImg.classList.add('hidden');
-    }
-    if (avatarText) {
-      avatarText.textContent = 'AU';
-      avatarText.classList.remove('hidden');
-    }
+    DOM.$userNameBadge.text('Aurelia Staff');
+    DOM.$userRoleBadge.text('Staff');
+    DOM.$userEmailBadge.text('staff@aureliahotel.com');
+    $('#topbar-welcome-title').text('Welcome back!');
+    DOM.$userProfileCapsule
+      .attr('data-instant-tooltip', 'My Profile')
+      .removeAttr('title');
+    $('#topbar-user-avatar-img').attr('src', '').addClass('hidden');
+    $('#topbar-user-avatar-text').text('AU').removeClass('hidden');
   }
 
   /**
@@ -448,7 +451,6 @@
     AuthState.isAuthenticated = true;
     AuthState.currentUser = enrichedUser;
 
-    // Keep cached session in sync with enriched fields
     try {
       if (localStorage.getItem(STORAGE_KEY_USER) || !sessionStorage.getItem(STORAGE_KEY_USER)) {
         localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(enrichedUser));
@@ -460,36 +462,16 @@
 
     initDOM();
 
-    // 1. Hide Loader
-    if (DOM.sessionLoader) {
-      DOM.sessionLoader.classList.add('hidden');
-      DOM.sessionLoader.style.display = 'none';
-    }
+    DOM.$sessionLoader.addClass('hidden').css('display', 'none');
+    DOM.$authContainer.addClass('hidden').css('display', 'none');
+    DOM.$dashboardWrapper.removeClass('hidden').css('display', 'flex');
+    DOM.$mobileHeader.removeClass('hidden');
 
-    // 2. Hide Auth Container
-    if (DOM.authContainer) {
-      DOM.authContainer.classList.add('hidden');
-      DOM.authContainer.style.display = 'none';
-    }
-
-    // 3. Reveal Dashboard Wrapper
-    if (DOM.dashboardWrapper) {
-      DOM.dashboardWrapper.classList.remove('hidden');
-      DOM.dashboardWrapper.style.display = 'flex';
-    }
-
-    // 4. Reveal Mobile Header if viewport is small
-    if (DOM.mobileHeader) {
-      DOM.mobileHeader.classList.remove('hidden');
-    }
-
-    // 5. Sync profile details
     syncUserProfile(enrichedUser);
     if (typeof window.updateTopbarAvatarUI === 'function') {
       window.updateTopbarAvatarUI(enrichedUser);
     }
 
-    // 6. Determine target section based on page path and hash
     const currentPath = (window.location.pathname || '').toLowerCase();
     let pageDefaultSec = null;
     if (currentPath.includes('hr-employee-list')) pageDefaultSec = 'hr-documents';
@@ -508,28 +490,25 @@
     else if (currentPath.includes('pay-slip')) pageDefaultSec = 'pay-slip';
     else if (currentPath.includes('add-bill')) pageDefaultSec = 'add-bill';
     else if (currentPath.includes('billing-details')) pageDefaultSec = 'billing-details';
-    else if (currentPath.includes('billing.html') || currentPath.endsWith('billing')) pageDefaultSec = 'billing';
-    else if (currentPath.includes('order.html') || currentPath.endsWith('order')) pageDefaultSec = 'orders';
-    else if (currentPath.includes('menu.html') || currentPath.endsWith('menu')) pageDefaultSec = 'menu';
-    else if (currentPath.includes('customer.html') || currentPath.endsWith('customer')) pageDefaultSec = 'customers';
-    else if (currentPath.includes('analytics.html') || currentPath.endsWith('analytics')) pageDefaultSec = 'analytics';
+    else if (currentPath.includes('billing.php') || currentPath.includes('billing.html') || currentPath.endsWith('billing')) pageDefaultSec = 'billing';
+    else if (currentPath.includes('order.php') || currentPath.includes('order.html') || currentPath.endsWith('order')) pageDefaultSec = 'orders';
+    else if (currentPath.includes('menu.php') || currentPath.includes('menu.html') || currentPath.endsWith('menu')) pageDefaultSec = 'menu';
+    else if (currentPath.includes('customer.php') || currentPath.includes('customer.html') || currentPath.endsWith('customer')) pageDefaultSec = 'customers';
+    else if (currentPath.includes('analytics.php') || currentPath.includes('analytics.html') || currentPath.endsWith('analytics')) pageDefaultSec = 'analytics';
     else if (currentPath.includes('notification')) pageDefaultSec = 'notifications';
     else if (currentPath.includes('all_department')) pageDefaultSec = 'all-departments';
     else if (currentPath.includes('add_department')) pageDefaultSec = 'add-department';
 
     if (pageDefaultSec) {
-      // On standalone HR pages: maintain page's own section, never bounce back to dashboard
       if (!window.location.hash || ['#login', '#register', '#forgot', '#dashboard'].includes(window.location.hash)) {
         window.location.hash = '#' + pageDefaultSec;
       }
     } else {
-      // On index.html: default to #dashboard
       if (!window.location.hash || ['#login', '#register', '#forgot'].includes(window.location.hash)) {
         window.location.hash = '#dashboard';
       }
     }
 
-    // 7. Explicitly switch section to target
     const targetSection = pageDefaultSec ||
       ((window.location.hash && !['#login', '#register', '#forgot'].includes(window.location.hash))
         ? window.location.hash.replace('#', '')
@@ -540,8 +519,7 @@
     } else if (typeof window.syncSectionWithHash === 'function') {
       window.syncSectionWithHash();
     } else {
-      const dashSec = $('section-dashboard');
-      if (dashSec) dashSec.classList.remove('hidden');
+      $('#section-dashboard').removeClass('hidden');
     }
 
     if (typeof window.renderSidebarBadges === 'function') {
@@ -552,14 +530,12 @@
       window.renderDashboard();
     }
 
-    // Re-sync after section switcher in case any DOM title changed
     syncUserProfile(enrichedUser);
     if (typeof window.updateTopbarAvatarUI === 'function') {
       window.updateTopbarAvatarUI(enrichedUser);
     }
 
-    // Clean any query string from URL if form submission polluted it (preserve ?highlight= deep links)
-    if (window.location.search && !window.location.search.includes('highlight=')) {
+    if (window.location.search && !window.location.search.includes('highlight=') && !window.location.search.includes('bill=')) {
       const cleanUrl = window.location.pathname + (window.location.hash || (pageDefaultSec ? '#' + pageDefaultSec : '#dashboard'));
       window.history.replaceState({}, document.title, cleanUrl);
     }
@@ -575,23 +551,12 @@
     initDOM();
     resetUserProfileUI();
 
-    if (DOM.sessionLoader) {
-      DOM.sessionLoader.classList.add('hidden');
-      DOM.sessionLoader.style.display = 'none';
-    }
-
-    if (DOM.dashboardWrapper) {
-      DOM.dashboardWrapper.classList.add('hidden');
-      DOM.dashboardWrapper.style.display = 'none';
-    }
-
-    if (DOM.mobileHeader) {
-      DOM.mobileHeader.classList.add('hidden');
-    }
+    DOM.$sessionLoader.addClass('hidden').css('display', 'none');
+    DOM.$dashboardWrapper.addClass('hidden').css('display', 'none');
+    DOM.$mobileHeader.addClass('hidden');
 
     showView(targetView);
 
-    // Keep URL hash in sync with unauthenticated view (#login, #register, #forgot) instead of lingering #dashboard
     if (!['#login', '#register', '#forgot'].includes(window.location.hash)) {
       try {
         window.history.replaceState(null, document.title, window.location.pathname + '#' + targetView);
@@ -610,12 +575,8 @@
    */
   async function checkSession() {
     initDOM();
-    if (DOM.sessionLoader) {
-      DOM.sessionLoader.classList.remove('hidden');
-      DOM.sessionLoader.style.display = 'flex';
-    }
+    DOM.$sessionLoader.removeClass('hidden').css('display', 'flex');
 
-    // If user explicitly requests #login, show login page
     if (window.location.hash === '#login') {
       renderUnauthenticatedState('login');
       return;
@@ -624,37 +585,27 @@
     const token = AuthState.token;
     const cachedUserStr = localStorage.getItem(STORAGE_KEY_USER) || sessionStorage.getItem(STORAGE_KEY_USER);
 
-    // 1. Try backend API if API_BASE is configured (using Bearer token header AND HttpOnly cookie)
     if (API_BASE) {
       try {
-        const headers = { 'Content-Type': 'application/json' };
+        const headers = {};
         if (token) {
-          headers['Authorization'] = `Bearer ${token}`;
+          headers.Authorization = `Bearer ${token}`;
         }
 
-        const response = await fetch(`${API_BASE}/api/auth/me`, {
-          method: 'GET',
-          headers,
-          credentials: 'include'
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.authenticated && data.user) {
-            if (data.token) {
-              AuthState.token = data.token;
-              try { localStorage.setItem(STORAGE_KEY_TOKEN, data.token); } catch (e) { }
-            }
-            renderAuthenticatedState(data.user);
-            return;
+        const response = await apiRequest('GET', `${API_BASE}/api/auth/me`, null, headers, true);
+        if (response.ok && response.data && response.data.authenticated && response.data.user) {
+          if (response.data.token) {
+            AuthState.token = response.data.token;
+            try { localStorage.setItem(STORAGE_KEY_TOKEN, response.data.token); } catch (e) { }
           }
+          renderAuthenticatedState(response.data.user);
+          return;
         }
       } catch (err) {
         // Server offline or connection error - continue to cached validation
       }
     }
 
-    // 2. Validate using cached session from localStorage / sessionStorage
     if (cachedUserStr) {
       try {
         const cachedUser = JSON.parse(cachedUserStr);
@@ -663,7 +614,6 @@
       } catch (e) { }
     }
 
-    // Default to unauthenticated login view
     renderUnauthenticatedState('login');
   }
 
@@ -678,36 +628,35 @@
     initDOM();
     showAlert('alert-login', '');
 
-    const emailInput = $('login-email');
-    const passwordInput = $('login-password');
-    const rememberMeInput = $('login-remember');
+    const $emailInput = $('#login-email');
+    const $passwordInput = $('#login-password');
+    const $rememberMeInput = $('#login-remember');
 
-    const email = (emailInput?.value || '').trim();
-    const password = (passwordInput?.value || '').trim();
-    const rememberMe = Boolean(rememberMeInput?.checked);
+    const email = $.trim($emailInput.val() || '');
+    const password = $.trim($passwordInput.val() || '');
+    const rememberMe = Boolean($rememberMeInput.prop('checked'));
 
     if (!email) {
       showAlert('alert-login', 'Please enter your registered email address.');
-      emailInput?.focus();
+      $emailInput.trigger('focus');
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       showAlert('alert-login', 'Please enter a valid email address.');
-      emailInput?.focus();
+      $emailInput.trigger('focus');
       return false;
     }
 
     if (!password) {
       showAlert('alert-login', 'Please enter your account password.');
-      passwordInput?.focus();
+      $passwordInput.trigger('focus');
       return false;
     }
 
     setButtonLoading('btn-login-submit', true);
 
-    // Local / Offline authentication helper
     function loginLocally() {
       const localUsers = getLocalUsers();
       const matchedUser = localUsers.find(u =>
@@ -757,17 +706,11 @@
       return loginLocally();
     }
 
-    // 1. Try Live Server API
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, rememberMe }),
-        credentials: 'include'
-      });
+      const res = await apiRequest('POST', `${API_BASE}/api/auth/login`, { email, password, rememberMe }, {}, true);
 
       if (res.ok) {
-        const data = await res.json();
+        const data = res.data;
         const token = data.token;
         const user = enrichUserProfile(data.user);
         AuthState.token = token;
@@ -794,8 +737,7 @@
         console.warn(`[Auth API] Server returned ${res.status}. Falling back to local offline credentials.`);
         return loginLocally();
       } else {
-        const data = await res.json().catch(() => ({}));
-        // If 401 or backend check failed, verify if valid in local user registry before failing
+        const data = res.data || {};
         const localUsers = getLocalUsers();
         const matched = localUsers.find(u =>
           u.email && u.email.toLowerCase() === email.toLowerCase() &&
@@ -810,9 +752,7 @@
         setButtonLoading('btn-login-submit', false);
         return false;
       }
-
     } catch (netErr) {
-      // 2. Offline / Local Fallback Mode
       console.warn('Authentication API unreachable. Using local user registry:', netErr);
       return loginLocally();
     }
@@ -829,46 +769,46 @@
     initDOM();
     showAlert('alert-register', '');
 
-    const nameInput = $('reg-name');
-    const usernameInput = $('reg-username');
-    const emailInput = $('reg-email');
-    const passwordInput = $('reg-password');
-    const confirmInput = $('reg-confirm-password');
-    const termsInput = $('reg-terms');
-    const regAdminBtn = $('tab-reg-admin');
+    const $nameInput = $('#reg-name');
+    const $usernameInput = $('#reg-username');
+    const $emailInput = $('#reg-email');
+    const $passwordInput = $('#reg-password');
+    const $confirmInput = $('#reg-confirm-password');
+    const $termsInput = $('#reg-terms');
+    const $regAdminBtn = $('#tab-reg-admin');
 
-    const name = (nameInput?.value || '').trim();
-    const username = (usernameInput?.value || '').trim().replace(/^@+/, '');
-    const email = (emailInput?.value || '').trim();
-    const password = (passwordInput?.value || '').trim();
-    const confirmPassword = (confirmInput?.value || '').trim();
-    const termsAccepted = Boolean(termsInput?.checked);
-    const selectedRole = (regAdminBtn && regAdminBtn.classList.contains('bg-[#14213d]'))
+    const name = $.trim($nameInput.val() || '');
+    const username = $.trim($usernameInput.val() || '').replace(/^@+/, '');
+    const email = $.trim($emailInput.val() || '');
+    const password = $.trim($passwordInput.val() || '');
+    const confirmPassword = $.trim($confirmInput.val() || '');
+    const termsAccepted = Boolean($termsInput.prop('checked'));
+    const selectedRole = $regAdminBtn.hasClass('bg-[#14213d]')
       ? 'General Manager'
       : 'Front Desk Supervisor';
 
     if (!name) {
       showAlert('alert-register', 'Full Name is required.');
-      nameInput?.focus();
+      $nameInput.trigger('focus');
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
       showAlert('alert-register', 'Please enter a valid work email address.');
-      emailInput?.focus();
+      $emailInput.trigger('focus');
       return false;
     }
 
     if (!password || password.length < 6) {
       showAlert('alert-register', 'Password must be at least 6 characters long.');
-      passwordInput?.focus();
+      $passwordInput.trigger('focus');
       return false;
     }
 
     if (password !== confirmPassword) {
       showAlert('alert-register', 'Passwords do not match. Please verify your entries.');
-      confirmInput?.focus();
+      $confirmInput.trigger('focus');
       return false;
     }
 
@@ -888,19 +828,15 @@
       role: selectedRole
     };
 
-    // 1. Try Backend API (persists into SQLite auth.db)
     let savedToDatabase = false;
 
     if (API_BASE) {
       try {
-        const res = await fetch(`${API_BASE}/api/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, username, email, password, role: newUser.role })
-        });
+        const res = await apiRequest('POST', `${API_BASE}/api/auth/register`, {
+          name, username, email, password, role: newUser.role
+        }, {}, false);
 
-        const data = await res.json().catch(() => ({}));
-
+        const data = res.data || {};
         if (res.ok) {
           savedToDatabase = true;
           if (data.user && data.user.id) {
@@ -918,10 +854,8 @@
       }
     }
 
-    // 2. Cache in local user registry for offline & cross-page enrichment
     saveLocalUser(newUser);
 
-    // 3. Auto-Sign-In newly registered account so header reflects their details immediately
     let sessionToken = 'local-token-' + Date.now();
     let authenticatedUser = {
       id: newUser.id,
@@ -936,20 +870,16 @@
 
     if (savedToDatabase && API_BASE) {
       try {
-        const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password, rememberMe: true }),
-          credentials: 'include'
-        });
-        if (loginRes.ok) {
-          const loginData = await loginRes.json();
-          if (loginData.token) sessionToken = loginData.token;
-          if (loginData.user) {
+        const loginRes = await apiRequest('POST', `${API_BASE}/api/auth/login`, {
+          email, password, rememberMe: true
+        }, {}, true);
+        if (loginRes.ok && loginRes.data) {
+          if (loginRes.data.token) sessionToken = loginRes.data.token;
+          if (loginRes.data.user) {
             authenticatedUser = {
               ...authenticatedUser,
-              ...loginData.user,
-              username: loginData.user.username || newUser.username
+              ...loginRes.data.user,
+              username: loginRes.data.user.username || newUser.username
             };
           }
         }
@@ -958,7 +888,6 @@
       }
     }
 
-    // Persist department/empId cleanly in local registry for this new user too
     saveLocalUser({ ...newUser, ...authenticatedUser, password });
 
     AuthState.token = sessionToken;
@@ -970,9 +899,8 @@
     } catch (storageErr) { }
 
     setButtonLoading('btn-register-submit', false, 'Create Account');
-    DOM.registerForm?.reset();
+    if (DOM.$registerForm.length && DOM.$registerForm[0]) DOM.$registerForm[0].reset();
 
-    // Immediately show dashboard & display new user's name and details on header
     try {
       const evtPayload = {
         title: 'New User Account Created',
@@ -981,7 +909,7 @@
         module: 'Authentication & Accounts',
         recordId: authenticatedUser.empId || authenticatedUser.id,
         actionLabel: 'View Settings',
-        actionUrl: 'index.html#settings',
+        actionUrl: 'index.php#settings',
         important: true,
         dedupeKey: `auth-register-${authenticatedUser.email}`
       };
@@ -1015,13 +943,13 @@
     initDOM();
     showAlert('alert-forgot', '');
 
-    const emailInput = $('forgot-email');
-    const email = (emailInput?.value || '').trim();
+    const $emailInput = $('#forgot-email');
+    const email = $.trim($emailInput.val() || '');
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
       showAlert('alert-forgot', 'Please enter a valid email address.');
-      emailInput?.focus();
+      $emailInput.trigger('focus');
       return false;
     }
 
@@ -1029,13 +957,8 @@
 
     if (API_BASE) {
       try {
-        await fetch(`${API_BASE}/api/auth/forgot-password`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
-          credentials: 'include'
-        });
-      } catch (e) { }
+        await apiRequest('POST', `${API_BASE}/api/auth/forgot-password`, { email }, {}, true);
+      } catch (err) { }
     }
 
     setButtonLoading('btn-forgot-submit', false, 'Send Reset Instructions');
@@ -1048,7 +971,7 @@
           module: 'Authentication & Security',
           recordId: email,
           actionLabel: 'Review Settings',
-          actionUrl: 'index.html#settings',
+          actionUrl: 'index.php#settings',
           important: true,
           critical: true,
           dedupeKey: `auth-forgot-${email}`
@@ -1056,7 +979,7 @@
       }
     } catch (notifErr) { }
     showAlert('alert-forgot', 'If an account exists, recovery instructions have been sent.', 'success');
-    if (emailInput) emailInput.value = '';
+    $emailInput.val('');
     return false;
   }
 
@@ -1065,13 +988,10 @@
    */
   function showLogoutConfirmation() {
     initDOM();
-    if (DOM.logoutModal) {
-      DOM.logoutModal.classList.remove('hidden');
-      DOM.logoutModal.style.display = 'flex';
-    } else {
-      if (confirm('Are you sure you want to log out of the Aurelia POS System?')) {
-        handleLogout();
-      }
+    if (DOM.$logoutModal.length) {
+      DOM.$logoutModal.removeClass('hidden').css('display', 'flex');
+    } else if (confirm('Are you sure you want to log out of the Aurelia POS System?')) {
+      handleLogout();
     }
   }
 
@@ -1080,10 +1000,7 @@
    */
   function hideLogoutConfirmation() {
     initDOM();
-    if (DOM.logoutModal) {
-      DOM.logoutModal.classList.add('hidden');
-      DOM.logoutModal.style.display = 'none';
-    }
+    DOM.$logoutModal.addClass('hidden').css('display', 'none');
   }
 
   /**
@@ -1095,14 +1012,9 @@
     const token = AuthState.token;
     if (API_BASE && token && !token.startsWith('local-token-')) {
       try {
-        await fetch(`${API_BASE}/api/auth/logout`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          credentials: 'include'
-        });
+        await apiRequest('POST', `${API_BASE}/api/auth/logout`, null, {
+          Authorization: `Bearer ${token}`
+        }, true);
       } catch (e) { }
     }
 
@@ -1118,29 +1030,24 @@
       window.location.hash = '#login';
     }
 
-    DOM.loginForm?.reset();
+    if (DOM.$loginForm.length && DOM.$loginForm[0]) DOM.$loginForm[0].reset();
     renderUnauthenticatedState('login');
     showAlert('alert-login', 'You have been securely logged out.', 'info');
   }
 
-  let updateCharacterSpeechForView = null;
-
   /**
-   * 3D Concierge Character Animation & Interactive Speech Engine (Instagram Reel Inspired)
-   * Provides dynamic 3D parallax tracking following mouse cursor position,
-   * animated speech bubble responses when focusing fields or clicking character,
-   * playful bounces, and smooth perspective tilting.
+   * 3D Concierge Character Animation & Interactive Speech Engine
    */
   function initCharacterInteraction() {
-    const authContainer = $('auth-container');
-    const charStage = $('auth-3d-character-stage');
-    const charFigure = $('character-figure-container');
-    const charSprite = $('character-sprite-wrapper');
-    const bubble = $('character-speech-bubble');
-    const bubbleText = $('speech-bubble-text');
-    const cardFrame = $('auth-card-frame');
+    const $authContainer = $('#auth-container');
+    const $charStage = $('#auth-3d-character-stage');
+    const $charFigure = $('#character-figure-container');
+    const $charSprite = $('#character-sprite-wrapper');
+    const $bubble = $('#character-speech-bubble');
+    const $bubbleText = $('#speech-bubble-text');
+    const $cardFrame = $('#auth-card-frame');
 
-    if (!authContainer || !charStage || !bubble || !bubbleText) return;
+    if (!$authContainer.length || !$charStage.length || !$bubble.length || !$bubbleText.length) return;
 
     let revertTimer = null;
     let defaultSpeech = 'Here is your form! ✨';
@@ -1150,132 +1057,81 @@
         clearTimeout(revertTimer);
         revertTimer = null;
       }
-      bubbleText.textContent = text;
-      // Re-trigger bubble spring pop animation
-      bubble.classList.remove('speech-bubble-pop-anim');
-      void bubble.offsetWidth;
-      bubble.classList.add('speech-bubble-pop-anim');
+      $bubbleText.text(text);
+      $bubble.removeClass('speech-bubble-pop-anim');
+      if ($bubble[0]) void $bubble[0].offsetWidth;
+      $bubble.addClass('speech-bubble-pop-anim');
 
       if (isTemporary) {
         revertTimer = setTimeout(() => {
-          bubbleText.textContent = defaultSpeech;
-          bubble.classList.remove('speech-bubble-pop-anim');
-          void bubble.offsetWidth;
-          bubble.classList.add('speech-bubble-pop-anim');
+          $bubbleText.text(defaultSpeech);
+          $bubble.removeClass('speech-bubble-pop-anim');
+          if ($bubble[0]) void $bubble[0].offsetWidth;
+          $bubble.addClass('speech-bubble-pop-anim');
         }, durationMs);
       }
     }
 
     updateCharacterSpeechForView = function (view) {
-      if (view === 'login') {
-        defaultSpeech = 'Here is your form! ✨';
-      } else if (view === 'register') {
-        defaultSpeech = 'Create a new account! 🌟';
-      } else if (view === 'forgot') {
-        defaultSpeech = "Let's recover your password! 🔑";
-      }
+      if (view === 'login') defaultSpeech = 'Here is your form! ✨';
+      else if (view === 'register') defaultSpeech = 'Create a new account! 🌟';
+      else if (view === 'forgot') defaultSpeech = "Let's recover your password! 🔑";
       setSpeech(defaultSpeech);
     };
 
-    // 1. Interactive Form Focus & Click Reactions
-    const emailInput = $('login-email');
-    const passInput = $('login-password');
-    const regNameInput = $('reg-name');
-    const regUsernameInput = $('reg-username');
-    const regEmailInput = $('reg-email');
-    const staffTab = $('tab-login-staff');
-    const adminTab = $('tab-login-admin');
-    const regStaffTab = $('tab-reg-staff');
-    const regAdminTab = $('tab-reg-admin');
-    const quickDemoBtn = $('btn-quick-demo');
+    $('#login-email')
+      .on('focus', () => setSpeech('Enter your work email ✉️'))
+      .on('blur', () => setSpeech(defaultSpeech));
 
-    emailInput?.addEventListener('focus', () => {
-      setSpeech('Enter your work email ✉️');
-    });
-    emailInput?.addEventListener('blur', () => {
-      setSpeech(defaultSpeech);
-    });
+    $('#login-password')
+      .on('focus', () => setSpeech('Shh... keep it secure! 🔒'))
+      .on('blur', () => setSpeech(defaultSpeech));
 
-    passInput?.addEventListener('focus', () => {
-      setSpeech('Shh... keep it secure! 🔒');
-    });
-    passInput?.addEventListener('blur', () => {
-      setSpeech(defaultSpeech);
-    });
+    $('#reg-name')
+      .on('focus', () => setSpeech('Tell us your full name! 📝'))
+      .on('blur', () => setSpeech(defaultSpeech));
 
-    regNameInput?.addEventListener('focus', () => {
-      setSpeech('Tell us your full name! 📝');
-    });
-    regNameInput?.addEventListener('blur', () => {
-      setSpeech(defaultSpeech);
-    });
+    $('#reg-username')
+      .on('focus', () => setSpeech('Pick a cool username! ✨'))
+      .on('blur', () => setSpeech(defaultSpeech));
 
-    regUsernameInput?.addEventListener('focus', () => {
-      setSpeech('Pick a cool username! ✨');
-    });
-    regUsernameInput?.addEventListener('blur', () => {
-      setSpeech(defaultSpeech);
-    });
+    $('#reg-email')
+      .on('focus', () => setSpeech('Enter your account email ✉️'))
+      .on('blur', () => setSpeech(defaultSpeech));
 
-    regEmailInput?.addEventListener('focus', () => {
-      setSpeech('Enter your account email ✉️');
-    });
-    regEmailInput?.addEventListener('blur', () => {
-      setSpeech(defaultSpeech);
-    });
+    $('#tab-login-staff').on('click', () => setSpeech('Front Desk Staff ready! 🛎️', true, 2600));
+    $('#tab-login-admin').on('click', () => setSpeech('Welcome Hotel Manager! 👔', true, 2600));
+    $('#tab-reg-staff').on('click', () => setSpeech('Staff profile selected! 🛎️', true, 2600));
+    $('#tab-reg-admin').on('click', () => setSpeech('Manager profile selected! 👔', true, 2600));
+    $('#btn-quick-demo').on('click', () => setSpeech('Demo credentials loaded! ⚡', true, 2600));
 
-    staffTab?.addEventListener('click', () => {
-      setSpeech('Front Desk Staff ready! 🛎️', true, 2600);
-    });
-
-    adminTab?.addEventListener('click', () => {
-      setSpeech('Welcome Hotel Manager! 👔', true, 2600);
-    });
-
-    regStaffTab?.addEventListener('click', () => {
-      setSpeech('Staff profile selected! 🛎️', true, 2600);
-    });
-
-    regAdminTab?.addEventListener('click', () => {
-      setSpeech('Manager profile selected! 👔', true, 2600);
-    });
-
-    quickDemoBtn?.addEventListener('click', () => {
-      setSpeech('Demo credentials loaded! ⚡', true, 2600);
-    });
-
-    // 2. Playful Click on Character
     const characterGreetings = [
       'At your service! Ready to sign in? 😊',
       'Here to help you manage Aurelia! 🛎️',
-      'Ready for today\'s hotel shift! ✨',
+      "Ready for today's hotel shift! ✨",
       'Have a great, productive day! 🌟'
     ];
     let greetingIndex = 0;
 
-    const charBreathe = $('character-breathe-container');
+    const $charBreathe = $('#character-breathe-container');
 
     function triggerCharacterGreeting() {
       const greeting = characterGreetings[greetingIndex % characterGreetings.length];
       greetingIndex++;
       setSpeech(greeting, true, 3500);
 
-      const bounceTarget = charBreathe || charSprite;
-      if (bounceTarget) {
-        bounceTarget.classList.remove('character-idle-anim');
-        bounceTarget.classList.add('character-clicked-bounce');
+      const $bounceTarget = $charBreathe.length ? $charBreathe : $charSprite;
+      if ($bounceTarget.length) {
+        $bounceTarget.removeClass('character-idle-anim').addClass('character-clicked-bounce');
         setTimeout(() => {
-          bounceTarget.classList.remove('character-clicked-bounce');
-          bounceTarget.classList.add('character-idle-anim');
+          $bounceTarget.removeClass('character-clicked-bounce').addClass('character-idle-anim');
         }, 650);
       }
     }
 
-    charFigure?.addEventListener('click', triggerCharacterGreeting);
-    bubble?.addEventListener('click', triggerCharacterGreeting);
+    $charFigure.on('click', triggerCharacterGreeting);
+    $bubble.on('click', triggerCharacterGreeting);
 
-    // 3. REAL-TIME 3D EYESIGHT & GAZE TRACKING ENGINE
-    // As cursor moves across the screen, the 3D boy's head, face and eyesight pivot dynamically to follow it.
     let targetHeadRotY = 0, targetHeadRotX = 0;
     let currentHeadRotY = 0, currentHeadRotX = 0;
     let targetHeadX = 0, targetHeadY = 0;
@@ -1288,7 +1144,6 @@
     let rafId = null;
 
     function updateEyesight() {
-      // Smooth lerp (0.14 for natural neck & eyesight response)
       currentHeadRotY += (targetHeadRotY - currentHeadRotY) * 0.14;
       currentHeadRotX += (targetHeadRotX - currentHeadRotX) * 0.14;
       currentHeadX += (targetHeadX - currentHeadX) * 0.14;
@@ -1299,14 +1154,12 @@
       currentCardX += (targetCardX - currentCardX) * 0.1;
       currentCardY += (targetCardY - currentCardY) * 0.1;
 
-      // Rotate 3D boy's head, face & eyesight to point directly towards cursor
-      if (charSprite) {
-        charSprite.style.transform = `perspective(850px) rotateY(${currentHeadRotY.toFixed(2)}deg) rotateX(${currentHeadRotX.toFixed(2)}deg) translate3d(${currentHeadX.toFixed(2)}px, ${currentHeadY.toFixed(2)}px, 0)`;
+      if ($charSprite.length) {
+        $charSprite.css('transform', `perspective(850px) rotateY(${currentHeadRotY.toFixed(2)}deg) rotateX(${currentHeadRotX.toFixed(2)}deg) translate3d(${currentHeadX.toFixed(2)}px, ${currentHeadY.toFixed(2)}px, 0)`);
       }
 
-      // Subtle complementary card frame depth response
-      if (cardFrame) {
-        cardFrame.style.transform = `perspective(1000px) rotateX(${currentCardRotX.toFixed(2)}deg) rotateY(${currentCardRotY.toFixed(2)}deg) translate3d(${currentCardX.toFixed(2)}px, ${currentCardY.toFixed(2)}px, 0)`;
+      if ($cardFrame.length) {
+        $cardFrame.css('transform', `perspective(1000px) rotateX(${currentCardRotX.toFixed(2)}deg) rotateY(${currentCardRotY.toFixed(2)}deg) translate3d(${currentCardX.toFixed(2)}px, ${currentCardY.toFixed(2)}px, 0)`);
       }
 
       const isStillMoving = Math.abs(targetHeadRotY - currentHeadRotY) > 0.05 ||
@@ -1318,8 +1171,8 @@
       } else {
         rafId = null;
         if (!isTrackingMouse) {
-          if (charSprite) charSprite.style.transform = '';
-          if (cardFrame) cardFrame.style.transform = '';
+          $charSprite.css('transform', '');
+          $cardFrame.css('transform', '');
         }
       }
     }
@@ -1330,33 +1183,28 @@
       }
     }
 
-    // Global window tracking: Eyesight & head follow cursor across the whole screen, card & inputs
-    window.addEventListener('mousemove', (e) => {
+    $(window).on('mousemove', (e) => {
       isTrackingMouse = true;
-      if (!charSprite) return;
+      if (!$charSprite.length || !$charSprite[0]) return;
 
-      const figRect = charSprite.getBoundingClientRect();
-      // Center of boy's eyes in viewport (roughly 48% X, 21% Y of character)
+      const figRect = $charSprite[0].getBoundingClientRect();
       const eyeCenterX = figRect.left + figRect.width * 0.48;
       const eyeCenterY = figRect.top + figRect.height * 0.21;
 
       const deltaX = e.clientX - eyeCenterX;
       const deltaY = e.clientY - eyeCenterY;
 
-      // Normalization relative to half-screen dimensions
-      const halfW = Math.max(300, window.innerWidth * 0.5);
-      const halfH = Math.max(300, window.innerHeight * 0.5);
+      const halfW = Math.max(300, $(window).width() * 0.5);
+      const halfH = Math.max(300, $(window).height() * 0.5);
 
       const normX = Math.max(-1.15, Math.min(1.15, deltaX / halfW));
       const normY = Math.max(-1.15, Math.min(1.15, deltaY / halfH));
 
-      // Head and eyesight rotate directly towards cursor
-      targetHeadRotY = normX * 24; // Up to 27.6 deg rotation towards cursor
-      targetHeadRotX = -normY * 16; // Up to 18.4 deg pitch towards cursor
+      targetHeadRotY = normX * 24;
+      targetHeadRotX = -normY * 16;
       targetHeadX = normX * 8;
       targetHeadY = normY * 5;
 
-      // Complementary subtle 3D card tilt
       targetCardX = -normX * 5;
       targetCardY = -normY * 4;
       targetCardRotY = normX * 3;
@@ -1365,7 +1213,7 @@
       ensureEyesightLoop();
     });
 
-    document.addEventListener('mouseleave', () => {
+    $(document).on('mouseleave', () => {
       isTrackingMouse = false;
       targetHeadRotY = 0;
       targetHeadRotX = 0;
@@ -1383,23 +1231,22 @@
    * Password Show/Hide Toggle
    */
   function setupPasswordToggles() {
-    document.querySelectorAll('[data-toggle-password]').forEach(button => {
-      button.addEventListener('click', (e) => {
-        e.preventDefault();
-        const targetId = button.getAttribute('data-toggle-password');
-        const targetInput = $(targetId);
-        if (!targetInput) return;
+    $('[data-toggle-password]').on('click', function (e) {
+      e.preventDefault();
+      const $btn = $(this);
+      const targetId = $btn.attr('data-toggle-password');
+      const $targetInput = $('#' + targetId);
+      if (!$targetInput.length) return;
 
-        const isPassword = targetInput.type === 'password';
-        targetInput.type = isPassword ? 'text' : 'password';
+      const isPassword = $targetInput.attr('type') === 'password';
+      $targetInput.attr('type', isPassword ? 'text' : 'password');
 
-        const eyeOpen = button.querySelector('.eye-open');
-        const eyeClosed = button.querySelector('.eye-closed');
-        if (eyeOpen && eyeClosed) {
-          eyeOpen.classList.toggle('hidden', isPassword);
-          eyeClosed.classList.toggle('hidden', !isPassword);
-        }
-      });
+      const $eyeOpen = $btn.find('.eye-open');
+      const $eyeClosed = $btn.find('.eye-closed');
+      if ($eyeOpen.length && $eyeClosed.length) {
+        $eyeOpen.toggleClass('hidden', isPassword);
+        $eyeClosed.toggleClass('hidden', !isPassword);
+      }
     });
   }
 
@@ -1407,51 +1254,48 @@
    * Interactive Moveable Orb Animation
    */
   function initMovableOrb() {
-    const visualPanel = $('auth-visual-panel');
-    const orbWrapper = $('movable-orb-wrapper');
-    if (!visualPanel || !orbWrapper) return;
+    const $visualPanel = $('#auth-visual-panel');
+    const $orbWrapper = $('#movable-orb-wrapper');
+    if (!$visualPanel.length || !$orbWrapper.length) return;
 
     let isDragging = false;
     let startX = 0, startY = 0;
     let currentX = 0, currentY = 0;
 
-    visualPanel.addEventListener('mousemove', (e) => {
-      if (isDragging) return;
-      const rect = visualPanel.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      const targetX = x * 0.12;
-      const targetY = y * 0.12;
-      orbWrapper.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
-    });
+    $visualPanel
+      .on('mousemove', (e) => {
+        if (isDragging) return;
+        const rect = $visualPanel[0].getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        $orbWrapper.css('transform', `translate3d(${(x * 0.12).toFixed(1)}px, ${(y * 0.12).toFixed(1)}px, 0)`);
+      })
+      .on('mouseleave', () => {
+        if (isDragging) return;
+        $orbWrapper.css('transform', 'translate3d(0, 0, 0)');
+      });
 
-    visualPanel.addEventListener('mouseleave', () => {
-      if (isDragging) return;
-      orbWrapper.style.transform = 'translate3d(0, 0, 0)';
-    });
-
-    orbWrapper.addEventListener('mousedown', (e) => {
+    $orbWrapper.on('mousedown', (e) => {
       isDragging = true;
       startX = e.clientX - currentX;
       startY = e.clientY - currentY;
-      orbWrapper.style.transition = 'none';
+      $orbWrapper.css('transition', 'none');
     });
 
-    window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      currentX = e.clientX - startX;
-      currentY = e.clientY - startY;
-      orbWrapper.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      orbWrapper.style.transition = 'transform 0.5s ease-out';
-      orbWrapper.style.transform = 'translate3d(0, 0, 0)';
-      currentX = 0;
-      currentY = 0;
-    });
+    $(window)
+      .on('mousemove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+        $orbWrapper.css('transform', `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`);
+      })
+      .on('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        $orbWrapper.css({ transition: 'transform 0.5s ease-out', transform: 'translate3d(0, 0, 0)' });
+        currentX = 0;
+        currentY = 0;
+      });
   }
 
   /* ==========================================================================
@@ -1471,12 +1315,15 @@
           callback: async (tokenResponse) => {
             if (tokenResponse && tokenResponse.access_token) {
               try {
-                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-                });
+                const res = await apiRequest(
+                  'GET',
+                  'https://www.googleapis.com/oauth2/v3/userinfo',
+                  null,
+                  { Authorization: `Bearer ${tokenResponse.access_token}` },
+                  false
+                );
                 if (!res.ok) throw new Error('UserInfo response not ok');
-                const profile = await res.json();
-                handleGoogleLoginSuccess(profile, tokenResponse.access_token);
+                handleGoogleLoginSuccess(res.data, tokenResponse.access_token);
               } catch (err) {
                 console.error('[Google OAuth] Error fetching user profile:', err);
                 showAlert('alert-login', 'Failed to retrieve Google profile. Please try again.');
@@ -1502,17 +1349,13 @@
     const cleanName = (profile.name || cleanEmail.split('@')[0] || 'Google User').trim();
     const avatar = profile.picture || null;
 
-    // Check active login tab for role (Front Desk Staff vs Hotel Manager)
-    const adminRoleBtn = $('tab-login-admin');
-    const isAdminActive = adminRoleBtn && (
-      adminRoleBtn.classList.contains('bg-[#14213d]') ||
-      adminRoleBtn.classList.contains('active')
-    );
+    const $adminRoleBtn = $('#tab-login-admin');
+    const isAdminActive = $adminRoleBtn.hasClass('bg-[#14213d]') || $adminRoleBtn.hasClass('active');
     const assignedRole = isAdminActive ? 'General Manager' : 'Front Desk Supervisor';
     const assignedDept = isAdminActive ? 'Hotel Administration' : 'Front Office';
 
     const localUsers = getLocalUsers();
-    let existing = localUsers.find(u => u.email && u.email.toLowerCase() === cleanEmail);
+    const existing = localUsers.find(u => u.email && u.email.toLowerCase() === cleanEmail);
 
     let userObj;
     if (existing) {
@@ -1568,120 +1411,88 @@
   }
 
   /**
-   * Bind event listeners
+   * Bind event listeners using jQuery
    */
   function bindEvents() {
     initDOM();
 
-    // Initialize interactive panels (3D Character or Moveable Orb)
     initCharacterInteraction();
     initMovableOrb();
 
-    // Form submissions
-    DOM.loginForm?.addEventListener('submit', handleLogin);
-    DOM.registerForm?.addEventListener('submit', handleRegister);
-    DOM.forgotForm?.addEventListener('submit', handleForgotPassword);
+    DOM.$loginForm.on('submit', handleLogin);
+    DOM.$registerForm.on('submit', handleRegister);
+    DOM.$forgotForm.on('submit', handleForgotPassword);
 
-    // Direct button click binds
-    $('btn-login-submit')?.addEventListener('click', (e) => {
+    $('#btn-login-submit').on('click', (e) => {
       e.preventDefault();
       handleLogin(e);
     });
-    $('btn-register-submit')?.addEventListener('click', (e) => {
+    $('#btn-register-submit').on('click', (e) => {
       e.preventDefault();
       handleRegister(e);
     });
-    $('btn-forgot-submit')?.addEventListener('click', (e) => {
+    $('#btn-forgot-submit').on('click', (e) => {
       e.preventDefault();
       handleForgotPassword(e);
     });
 
-    // Role switcher tab listeners
-    const staffRoleBtn = $('tab-login-staff');
-    const adminRoleBtn = $('tab-login-admin');
-    const emailField = $('login-email');
-    const passField = $('login-password');
+    const $staffRoleBtn = $('#tab-login-staff');
+    const $adminRoleBtn = $('#tab-login-admin');
+    const $emailField = $('#login-email');
+    const $passField = $('#login-password');
 
-    function setActiveRoleTab(activeBtn, inactiveBtn) {
-      if (!activeBtn || !inactiveBtn) return;
-      activeBtn.className = 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-sm shadow-[#14213d]/30';
-      inactiveBtn.className = 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900';
+    function setActiveRoleTab($activeBtn, $inactiveBtn) {
+      if (!$activeBtn.length || !$inactiveBtn.length) return;
+      $activeBtn.attr('class', 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-sm shadow-[#14213d]/30');
+      $inactiveBtn.attr('class', 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900');
     }
 
-    staffRoleBtn?.addEventListener('click', () => {
-      setActiveRoleTab(staffRoleBtn, adminRoleBtn);
-      if (emailField) emailField.value = 'adalinea@gmail.com';
-      if (passField) passField.value = 'password123';
+    $staffRoleBtn.on('click', () => {
+      setActiveRoleTab($staffRoleBtn, $adminRoleBtn);
+      $emailField.val('adalinea@gmail.com');
+      $passField.val('password123');
     });
 
-    adminRoleBtn?.addEventListener('click', () => {
-      setActiveRoleTab(adminRoleBtn, staffRoleBtn);
-      if (emailField) emailField.value = 'admin@aureliahotel.com';
-      if (passField) passField.value = 'admin123';
+    $adminRoleBtn.on('click', () => {
+      setActiveRoleTab($adminRoleBtn, $staffRoleBtn);
+      $emailField.val('admin@aureliahotel.com');
+      $passField.val('admin123');
     });
 
-    // Register Role Tabs
-    const regStaffBtn = $('tab-reg-staff');
-    const regAdminBtn = $('tab-reg-admin');
-    regStaffBtn?.addEventListener('click', () => {
-      setActiveRoleTab(regStaffBtn, regAdminBtn);
-    });
-    regAdminBtn?.addEventListener('click', () => {
-      setActiveRoleTab(regAdminBtn, regStaffBtn);
-    });
+    const $regStaffBtn = $('#tab-reg-staff');
+    const $regAdminBtn = $('#tab-reg-admin');
+    $regStaffBtn.on('click', () => setActiveRoleTab($regStaffBtn, $regAdminBtn));
+    $regAdminBtn.on('click', () => setActiveRoleTab($regAdminBtn, $regStaffBtn));
 
-    // Quick demo 1-click button
-    $('btn-quick-demo')?.addEventListener('click', (e) => {
+    $('#btn-quick-demo').on('click', (e) => {
       e.preventDefault();
-      if (emailField) emailField.value = 'adalinea@gmail.com';
-      if (passField) passField.value = 'password123';
+      $emailField.val('adalinea@gmail.com');
+      $passField.val('password123');
       handleLogin(e);
     });
 
-    // Google sign-in buttons (Login and Register)
-    $('btn-social-google')?.addEventListener('click', (e) => {
+    $('#btn-social-google, #btn-reg-social-google').on('click', (e) => {
       e.preventDefault();
       triggerGoogleLogin();
     });
 
-    $('btn-reg-social-google')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      triggerGoogleLogin();
-    });
-
-    // View toggle links and side welcome buttons (Instagram Reel sliding toggle)
-    $('btn-goto-register')?.addEventListener('click', (e) => {
+    $('#btn-goto-register, #btn-side-register').on('click', (e) => {
       e.preventDefault();
       showView('register');
     });
-    $('btn-side-register')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      showView('register');
-    });
-    $('btn-goto-login')?.addEventListener('click', (e) => {
+    $('#btn-goto-login, #btn-side-login, #btn-forgot-back-login').on('click', (e) => {
       e.preventDefault();
       showView('login');
     });
-    $('btn-side-login')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      showView('login');
-    });
-    $('btn-goto-forgot')?.addEventListener('click', (e) => {
+    $('#btn-goto-forgot').on('click', (e) => {
       e.preventDefault();
       showView('forgot');
     });
-    $('btn-forgot-back-login')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      showView('login');
-    });
 
-    // Logout confirmation buttons
-    $('btn-confirm-logout')?.addEventListener('click', handleLogout);
-    $('btn-cancel-logout')?.addEventListener('click', hideLogoutConfirmation);
-    $('modal-logout-backdrop')?.addEventListener('click', hideLogoutConfirmation);
+    $('#btn-confirm-logout').on('click', handleLogout);
+    $('#btn-cancel-logout, #modal-logout-backdrop').on('click', hideLogoutConfirmation);
 
-    // Profile capsule click: let main.js open the User Profile Modal (fallback to logout dialog)
-    DOM.userProfileCapsule?.addEventListener('click', (e) => {
+    DOM.$userProfileCapsule.on('click', (e) => {
       if (typeof window.openUserProfileModal === 'function') {
         return;
       }
@@ -1689,24 +1500,16 @@
       showLogoutConfirmation();
     });
 
-    // Sidebar bottom logout button
-    $('btn-sidebar-logout')?.addEventListener('click', (e) => {
+    $('#btn-sidebar-logout, #btn-mobile-logout').on('click', (e) => {
       e.preventDefault();
       showLogoutConfirmation();
     });
 
-    $('btn-mobile-logout')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      showLogoutConfirmation();
-    });
-
-    // Listen for hash changes & route guarding
-    window.addEventListener('hashchange', () => {
+    $(window).on('hashchange', () => {
       if (!AuthState.isAuthenticated) {
         if (['#login', '#register', '#forgot'].includes(window.location.hash)) {
           showView(window.location.hash.replace('#', ''));
         } else {
-          // If trying to access #dashboard or other protected routes while logged out:
           try {
             window.history.replaceState(null, document.title, window.location.pathname + '#login');
           } catch (e) {
@@ -1737,30 +1540,19 @@
     isAuthenticated: () => AuthState.isAuthenticated
   };
 
-  // Seed default account & sync any local user accounts into auth.db
   getLocalUsers();
   syncLocalUsersToDatabase();
 
-  // Run initialization when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      initDOM();
-      bindEvents();
-      checkSession();
-      syncLocalUsersToDatabase();
-      initGoogleOAuth();
-    });
-  } else {
+  $(function () {
     initDOM();
     bindEvents();
     checkSession();
     syncLocalUsersToDatabase();
     initGoogleOAuth();
-  }
+  });
 
-  // Also hook into window load so GIS script is ready
-  window.addEventListener('load', () => {
+  $(window).on('load', () => {
     initGoogleOAuth();
   });
 
-})();
+})(jQuery);

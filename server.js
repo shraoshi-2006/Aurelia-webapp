@@ -26,6 +26,7 @@ const NO_CACHE_HEADERS = {
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=UTF-8',
+  '.php': 'text/html; charset=UTF-8',
   '.js': 'application/javascript; charset=UTF-8',
   '.css': 'text/css; charset=UTF-8',
   '.json': 'application/json; charset=UTF-8',
@@ -423,19 +424,30 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Static Asset & Clean-URL HTML Serving
+  // Static Asset & Clean-URL Page Serving
   const safePath = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
-  const requestedRel = (safePath === '/' || safePath === '\\') ? 'index.html' : safePath.replace(/^[/\\]+/, '');
+  const requestedRel = (safePath === '/' || safePath === '\\')
+    ? (fs.existsSync(path.join(__dirname, 'index.php')) ? 'index.php' : 'index.html')
+    : safePath.replace(/^[/\\]+/, '');
   let filePath = path.resolve(__dirname, requestedRel);
 
-  // Resolve extensionless routes (e.g., /notification -> notification.html or human-resources/*.html)
+  // Resolve extensionless routes (e.g., /notification -> notification.php or subdirectory .php/.html)
   if (!path.extname(filePath)) {
-    if (fs.existsSync(filePath + '.html')) {
-      filePath += '.html';
-    } else {
-      const hrCandidateHtml = path.join(__dirname, 'human-resources', path.basename(filePath) + '.html');
-      if (fs.existsSync(hrCandidateHtml)) {
-        filePath = hrCandidateHtml;
+    const cleanName = path.basename(filePath);
+    const cleanCandidates = [
+      filePath + '.php',
+      filePath + '.html',
+      path.join(__dirname, 'human-resources', cleanName + '.php'),
+      path.join(__dirname, 'human-resources', cleanName + '.html'),
+      path.join(__dirname, 'billing-management', cleanName + '.php'),
+      path.join(__dirname, 'billing-management', cleanName + '.html'),
+      path.join(__dirname, 'department', cleanName + '.php'),
+      path.join(__dirname, 'department', cleanName + '.html')
+    ];
+    for (const candidate of cleanCandidates) {
+      if (fs.existsSync(candidate)) {
+        filePath = candidate;
+        break;
       }
     }
   }
@@ -453,7 +465,10 @@ const server = http.createServer((req, res) => {
       if (fs.existsSync(hrCandidate) && fs.statSync(hrCandidate).isFile()) {
         return sendFileResponse(res, hrCandidate, MIME_TYPES['.html']);
       }
-      return sendFileResponse(res, path.join(__dirname, 'index.html'), MIME_TYPES['.html'], 404);
+      const fallbackIndex = fs.existsSync(path.join(__dirname, 'index.php'))
+        ? path.join(__dirname, 'index.php')
+        : path.join(__dirname, 'index.html');
+      return sendFileResponse(res, fallbackIndex, MIME_TYPES['.html'], 404);
     }
 
     const ext = path.extname(filePath).toLowerCase();

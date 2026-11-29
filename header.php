@@ -1,7 +1,110 @@
-<!DOCTYPE html>
+<?php
+/**
+ * Aurelia Hotel & Restaurant Management - Shared Header & Document Shell
+ */
+$basePath = isset($basePath) ? (string)$basePath : '';
+$pageTitle = isset($pageTitle) && $pageTitle !== '' ? (string)$pageTitle : 'Aurelia | Hotel & Restaurant Financial Management';
+$headerSubtitle = isset($headerSubtitle) && $headerSubtitle !== '' ? (string)$headerSubtitle : 'It is the best time to manage your finances';
+$headerClass = isset($headerClass) && $headerClass !== '' ? (string)$headerClass : 'px-6 sm:px-8 pt-6 pb-4 sm:pt-7 sm:pb-5';
+$activeNav = isset($activeNav) ? (string)$activeNav : 'dashboard';
+$extraHeadScripts = isset($extraHeadScripts) ? (string)$extraHeadScripts : '';
+$extraHeadCss = isset($extraHeadCss) ? (string)$extraHeadCss : '';
+
+if (!function_exists('aurelia_render_top_header')) {
+  function aurelia_render_top_header() {
+    global $headerClass, $headerSubtitle, $activeNav;
+    ?>
+    <!-- =================================================================== -->
+    <!-- MAIN CONTENT CONTAINER -->
+    <!-- =================================================================== -->
+    <main id="main-app-content" class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- TOP HEADER (Welcome back, Shraoshi / Adaline Lively, Search, Bell, Profile) -->
+      <header id="top-desktop-header"
+        class="app-sticky-header <?php echo htmlspecialchars($headerClass, ENT_QUOTES, 'UTF-8'); ?> flex flex-row items-start justify-between gap-3 sm:gap-4 md:items-center sticky top-0 z-50 border-b border-transparent transition-all duration-200">
+        <div class="min-w-0 pr-2">
+          <h1 class="text-xl sm:text-3xl font-extrabold text-[#14213D] tracking-tight" id="topbar-welcome-title">
+            Welcome back!
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+            <?php echo htmlspecialchars($headerSubtitle, ENT_QUOTES, 'UTF-8'); ?>
+          </p>
+        </div>
+
+        <!-- Top Right Controls (Notifications, Profile Capsule) -->
+        <div class="flex items-center gap-2 sm:gap-3.5 flex-shrink-0 self-start md:self-auto pt-1 sm:pt-0">
+
+          <!-- Device ID Capsule Pill (Matches FinSet DEV08 Badge) -->
+          <div id="topbar-device-id-badge"
+            class="flex items-center space-x-1 py-1 px-2.5 sm:py-1.5 sm:px-3.5 rounded-full bg-[#EBF1FD] dark:bg-blue-950/60 border border-[#D7E3FC] dark:border-blue-900/60 text-[#1D4ED8] dark:text-blue-300 font-extrabold text-[11px] sm:text-sm tracking-wide shadow-2xs hover:bg-[#DFEAFA] dark:hover:bg-blue-900/80 transition-all cursor-pointer select-none flex-shrink-0"
+            title="Terminal Device ID: DEV08 (Click to copy)">
+            <!-- Multi-device / screen icon -->
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-current fill-none flex-shrink-0" viewBox="0 0 24 24"
+              stroke-width="2">
+              <!-- Back tablet / monitor -->
+              <rect x="2.5" y="4.5" width="13" height="11" rx="2" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Front mobile device overlapping on bottom-right -->
+              <rect x="10.5" y="8" width="9" height="12.5" rx="2" stroke-linecap="round" stroke-linejoin="round"
+                class="fill-[#EBF1FD] dark:fill-slate-900" />
+            </svg>
+            <span id="topbar-device-id-text" class="font-['Inter'] font-extrabold">DEV08</span>
+          </div>
+
+          <!-- Desktop-only Top Controls (Hidden on Mobile because they are in the 3-lines menu drawer) -->
+          <div class="hidden lg:flex items-center gap-2.5 sm:gap-3.5">
+            <!-- Notification Bell Button (Circle with 🔔 and badge "1") -->
+            <div class="relative">
+              <button type="button" id="btn-top-notifications"
+                class="w-10 h-10 rounded-full <?php echo ($activeNav === 'notifications') ? 'border-2 border-[#FCA311] bg-[#FFF8EB]' : 'border border-[#E5E5E5] bg-white hover:border-[#FCA311]'; ?> flex items-center justify-center text-[#14213D] shadow-xs transition-all cursor-pointer relative"
+                aria-label="Notifications">
+                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                </svg>
+                <!-- Dynamic Unread Badge -->
+                <span id="topbar-notification-badge"
+                  class="hidden absolute top-1 right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
+                  0
+                </span>
+              </button>
+            </div>
+
+            <!-- Settings Button (Gear Icon between Notification and Avatar) -->
+            <button type="button" id="btn-top-settings" data-target="settings"
+              class="nav-link w-10 h-10 flex items-center justify-center text-[#5C677D] hover:text-[#FCA311] transition-all cursor-pointer relative"
+              title="Settings" aria-label="Settings">
+              <svg class="w-7 h-7 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+
+            <!-- User Profile Avatar Button (Click to open User Profile Modal) -->
+            <button type="button" id="user-profile-capsule"
+              class="w-10 h-10 p-0.5 rounded-full flex items-center justify-center cursor-pointer group flex-shrink-0"
+              title="My Profile" aria-label="Open User Profile">
+              <div id="topbar-user-avatar"
+                class="w-full h-full rounded-full bg-[#14213D] text-[#FCA311] font-bold text-xs flex items-center justify-center shadow-xs group-hover:ring-2 group-hover:ring-[#FCA311] transition-all overflow-hidden relative flex-shrink-0">
+                <span id="topbar-user-avatar-text">AU</span>
+                <img id="topbar-user-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+              </div>
+            </button>
+          </div>
+
+        </div>
+      </header>
+    <?php
+  }
+}
+?><!DOCTYPE html>
 <html lang="en" class="scroll-smooth light">
 
 <head>
+<?php if ($extraHeadScripts !== ''): ?>
+  <?php echo $extraHeadScripts . "\n"; ?>
+<?php endif; ?>
+
   <script>
     (function () {
       try {
@@ -78,10 +181,10 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Revenue & Sales Analytics | Aurelia Hotel</title>
-  <link rel="icon" type="image/svg+xml" href="assets/aurelia-mark.svg">
-  <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="apple-touch-icon" href="assets/aurelia-mark.svg">
+  <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
+  <link rel="icon" type="image/svg+xml" href="<?php echo $basePath; ?>assets/aurelia-mark.svg">
+  <link rel="icon" type="image/png" href="<?php echo $basePath; ?>assets/logo.png">
+  <link rel="apple-touch-icon" href="<?php echo $basePath; ?>assets/aurelia-mark.svg">
   <meta name="description"
     content="Aurelia Hotel Financial & Billing System - Modern SaaS Dashboard for Front Desk POS and Revenue Operations">
 
@@ -104,6 +207,9 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontSize: {
+            'md': '1rem',
+          },
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
@@ -217,10 +323,15 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <!-- html2canvas for Pine Labs high fidelity receipt rendering -->
-  <script src="assets/html2canvas.min.js"></script>
+  <script src="<?php echo $basePath; ?>assets/html2canvas.min.js"></script>
+  <script>
+    if (typeof html2canvas === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>');
+    }
+  </script>
 
   <!-- SweetAlert2 Modal Engine -->
-  <script src="assets/sweetalert2.all.min.js"></script>
+  <script src="<?php echo $basePath; ?>assets/sweetalert2.all.min.js"></script>
   <script>
     if (typeof Swal === 'undefined') {
       document.write('<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"><\/script>');
@@ -418,6 +529,30 @@
     /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
+    #mobile-drawer-backdrop {
+      z-index: 90 !important;
+    }
+
+    @media (max-width: 1023px) {
+
+      body.sidebar-open #topbar-device-id-badge,
+      body.sidebar-open [id*="device-id-badge"] {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    }
+
+    #mobile-user-menu-backdrop {
+      z-index: 9998 !important;
+    }
+
+    #mobile-user-menu-drawer {
+      z-index: 9999 !important;
+      background: var(--aurelia-sidebar-bg, #494D5F) !important;
+    }
+
     /* Mobile-only responsive containment and single-line table protection (Active ONLY on <= 767px) */
     @media (max-width: 767px) {
 
@@ -630,15 +765,6 @@
         opacity: 1 !important;
       }
 
-    }
-
-    #mobile-user-menu-backdrop {
-      z-index: 9998 !important;
-    }
-
-    #mobile-user-menu-drawer {
-      z-index: 9999 !important;
-      background: #494D5F !important;
     }
 
     #app-sidebar {
@@ -1711,6 +1837,62 @@
       z-index: 70 !important;
     }
 
+    #card-device-activity {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      overflow: hidden !important;
+    }
+
+    #device-activity-scroll-wrap {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.65) transparent;
+    }
+
+    #device-activity-scroll-wrap::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    #device-activity-scroll-wrap::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.12);
+      border-radius: 9999px;
+    }
+
+    #device-activity-scroll-wrap::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.65);
+      border-radius: 9999px;
+    }
+
+    #device-activity-scroll-wrap::-webkit-scrollbar-thumb:hover {
+      background: #FCA311;
+    }
+
+    #device-activity-scroll-wrap thead tr {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+    }
+
+    #device-activity-scroll-wrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(242, 246, 252, 0.97) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .dark #device-activity-scroll-wrap thead th {
+      background: rgba(30, 41, 59, 0.97) !important;
+      color: #CBD5E1 !important;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.85);
+    }
+
     /* Subtle custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -2662,7 +2844,53 @@
     .dark table tbody tr.is-row-selected {
       background-color: rgba(252, 163, 17, 0.15) !important;
     }
+  
+    #mobile-user-menu-drawer {
+      z-index: 9999 !important;
+      background: #494D5F !important;
+    }
+
+    .num-scroller-col {
+      display: inline-block;
+      position: relative;
+      height: 1.18em;
+      line-height: 1.18em;
+      overflow: hidden;
+      vertical-align: baseline;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-scroller-digit {
+      height: 1.18em;
+      line-height: 1.18em;
+      display: block;
+      text-align: center;
+    }
+
+    .num-scroller-static {
+      display: inline-block;
+      line-height: 1.18em;
+      vertical-align: baseline;
+      white-space: pre;
+    }
+
+    .auth-bg-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: url('<?php echo $basePath; ?>assets/auth-bg-pattern.jpg');
+      background-repeat: repeat;
+      background-position: center;
+      background-size: 500px 500px;
+      opacity: 0.5;
+    }
+
   </style>
+<?php if ($extraHeadCss !== ''): ?>
+  <style>
+<?php echo $extraHeadCss . "\n"; ?>
+  </style>
+<?php endif; ?>
 </head>
 
 <body
@@ -2692,7 +2920,7 @@
         <div class="flex items-center space-x-2.5">
           <div
             class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-xs flex items-center justify-center p-1.5">
-            <img src="assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
+            <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
           </div>
           <div>
             <span class="text-sm sm:text-base font-bold text-[#14213D] tracking-[0.2em] uppercase leading-none block"
@@ -3168,8 +3396,8 @@
   <header id="app-mobile-header"
     class="lg:hidden bg-[#494D5F] border-b border-white/10 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-sm hidden">
     <!-- Brand Mark (Left) -->
-    <div class="flex items-center space-x-2.5 cursor-pointer" onclick="window.location.hash='dashboard'">
-      <img src="assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-8 h-8 rounded-full shadow-xs object-contain">
+    <div class="flex items-center space-x-2.5 cursor-pointer" onclick="window.location.href='<?php echo $basePath; ?>index.php#dashboard'">
+      <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-8 h-8 rounded-full shadow-xs object-contain">
       <div class="flex flex-col">
         <span class="text-sm font-bold text-white tracking-[0.2em] uppercase leading-none"
           style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
@@ -3197,13 +3425,13 @@
 
   <!-- Mobile User Menu Drawer (Pure Path / Aurelia Style) -->
   <aside id="mobile-user-menu-drawer"
-    class="fixed inset-y-0 left-0 w-80 max-w-[85vw] text-white transform -translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col border-r border-white/10 lg:hidden"
-    style="z-index: 9999 !important; background-color: #494D5F !important;" aria-label="User Mobile Menu">
+    class="fixed inset-y-0 right-0 w-80 max-w-[85vw] text-white transform translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col border-l border-white/10 lg:hidden"
+    style="z-index: 9999 !important;" aria-label="User Mobile Menu">
 
     <!-- Top Header (Logo + [X] Close Button) -->
     <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <img src="assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-9 h-9 rounded-full shadow-xs object-contain">
+        <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-9 h-9 rounded-full shadow-xs object-contain">
         <div class="flex flex-col">
           <span class="text-base font-bold text-white tracking-[0.2em] uppercase leading-none"
             style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
@@ -3307,2089 +3535,9 @@
     class="fixed inset-0 bg-[#14213D]/40 backdrop-blur-sm z-40 hidden transition-opacity duration-300"></div>
 
   <!-- App Wrapper (Sidebar + Main) -->
-  <div id="app-dashboard-wrapper" class="flex flex-1 min-h-screen bg-[#F4F5F7] relative z-10 hidden">
+  <div id="app-dashboard-wrapper" class="flex flex-1 min-h-screen bg-[#F4F5F7] relative hidden">
 
     <!-- =================================================================== -->
     <!-- SIDEBAR NAVIGATION (Matches Aurelia layout) -->
     <!-- =================================================================== -->
-    <aside id="app-sidebar"
-      class="fixed lg:sticky top-0 inset-y-0 left-0 z-50 w-64 lg:w-68 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-all duration-300 ease-in-out h-screen overflow-visible">
-
-      <button id="btn-sidebar-collapse" type="button"
-        class="text-white flex items-center justify-center cursor-pointer flex-shrink-0" aria-label="Toggle sidebar"
-        title="Toggle sidebar">
-        <svg class="w-3.5 h-3.5 stroke-current transition-transform duration-300" fill="none" stroke="currentColor"
-          viewBox="0 0 24 24" stroke-width="2.5">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-        </svg>
-      </button>
-
-      <!-- Top Brand Section (Fixed at top) -->
-      <div class="p-6 pb-2 sidebar-pad flex-shrink-0">
-        <div id="sidebar-brand-wrapper" class="flex items-center space-x-3 mb-6 relative">
-          <div class="flex items-center space-x-3 cursor-pointer group" onclick="window.location.hash='dashboard'"
-            title="Aurelia Hotel &amp; Restaurant">
-            <!-- Aurelia Gold Medallion Mark -->
-            <div id="sidebar-logo-container"
-              class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-md">
-              <img id="sidebar-logo-mark" src="assets/aurelia-mark.svg" alt="Aurelia Emblem"
-                class="w-11 h-11 rounded-full object-contain">
-            </div>
-            <div id="sidebar-brand-title" class="flex flex-col min-w-0">
-              <h2 class="text-xl font-bold text-[#14213D] tracking-[0.22em] leading-none uppercase"
-                style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</h2>
-              <div class="w-8 h-[1.5px] bg-[#FCA311] my-1 shadow-xs"></div>
-              <span
-                class="text-[9px] font-semibold text-[#5C677D] tracking-[0.22em] uppercase leading-tight truncate">Hotel
-                &amp; Restaurant</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 1. Dashboard (Active Pill - Fixed at top) -->
-        <nav class="space-y-1.5 mb-1" aria-label="Main navigation">
-          <a href="#dashboard" data-target="dashboard" class="nav-link Aurelia-nav-item" title="Dashboard">
-            <div class="flex items-center space-x-3.5">
-              <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-              </svg>
-              <span class="sidebar-label">Dashboard</span>
-            </div>
-          </a>
-          <a href="billing-management/add-bill.html"
-            class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-4 rounded-lg text-[13px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-            data-action="add-bill" id="btn-dashboard-add-bill" title="Add Bill">
-            <span class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-            <span class="sidebar-label">Add Bill</span>
-          </a>
-        </nav>
-
-        <!-- Section Label & Underline: Quick Links (Clean Header) -->
-        <div class="sidebar-section-header pt-2 pb-0 px-1">
-          <div class="sidebar-section-divider w-full h-[1px] bg-white/15 mb-2.5"></div>
-          <div class="flex items-center space-x-2">
-            <span class="sidebar-label text-[10px] font-bold tracking-[0.2em] uppercase text-[#FCA311]">Quick
-              Links</span>
-          </div>
-          <div class="sidebar-label w-7 h-[1.5px] bg-[#FCA311] mt-1 rounded-full shadow-xs"></div>
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- QUICK LINKS SECTION: DEDICATED SCROLLABLE CONTAINER                 -->
-      <!-- =================================================================== -->
-      <div id="sidebar-quicklinks-scroll"
-        class="flex-1 min-h-0 overflow-y-auto px-6 py-1 sidebar-pad custom-sidebar-scroll space-y-1.5"
-        style="scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent;">
-
-        <nav class="space-y-1.5 pb-2 pt-1" aria-label="Quick Links navigation">
-
-          <!-- 2. Billing Management Dropdown Group -->
-          <div class="sidebar-dropdown-group">
-            <button type="button" id="btn-nav-billing"
-              class="w-full Aurelia-nav-item flex items-center justify-between text-left group cursor-pointer transition-all"
-              title="Billing Management">
-              <div class="flex items-center space-x-3.5">
-                <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-                </svg>
-                <span class="sidebar-label">Billing</span>
-              </div>
-              <svg id="chevron-nav-billing"
-                class="sidebar-label w-4 h-4 stroke-current text-white/60 group-hover:text-[#FCA311] transition-transform duration-200"
-                fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </button>
-
-            <!-- Billing Submenu (Collapsible) -->
-            <div id="submenu-billing"
-              class="sidebar-submenu hidden pl-5 pr-2 py-2 space-y-1 text-[13px] font-medium border-l border-white/15 ml-5 mt-1 transition-all">
-
-              <!-- 1. Add Bill -->
-              <a href="billing-management/add-bill.html"
-                class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="add-bill" id="btn-add-bill">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Add Bill</span>
-              </a>
-
-              <!-- 2. Billing Details -->
-              <a href="billing-management/billing-details.html"
-                class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="billing-details" id="btn-billing-details">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Billing Details</span>
-              </a>
-
-            </div>
-          </div>
-
-          <!-- 3. Wallet (Orders / POS Cash Register) -->
-          <a href="#orders" data-target="orders" class="nav-link Aurelia-nav-item" title="Order Management">
-            <div class="flex items-center space-x-3.5">
-              <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
-              </svg>
-              <span class="sidebar-label">Order</span>
-            </div>
-            <span id="badge-pending-orders"
-              class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">2</span>
-          </a>
-
-          <!-- 4. Goals (Menu Items & Targets) -->
-          <a href="#menu" data-target="menu" class="nav-link Aurelia-nav-item" title="Menu Management">
-            <div class="flex items-center space-x-3.5">
-              <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="5" />
-                <circle cx="12" cy="12" r="2" />
-              </svg>
-              <span class="sidebar-label">Menu</span>
-            </div>
-            <span id="badge-menu-count"
-              class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">28</span>
-          </a>
-
-          <!-- 5. Budget (Customers & Budgets) -->
-          <a href="#customers" data-target="customers" class="nav-link Aurelia-nav-item" title="Customer Management">
-            <div class="flex items-center space-x-3.5">
-              <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
-              </svg>
-              <span class="sidebar-label">Customer</span>
-            </div>
-            <span id="badge-customers-count"
-              class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">6</span>
-          </a>
-
-          <!-- 6. Human Resource Dropdown Group -->
-          <div class="sidebar-dropdown-group">
-            <button type="button" id="btn-nav-hr"
-              class="w-full Aurelia-nav-item flex items-center justify-between text-left group cursor-pointer transition-all"
-              title="Human Resource">
-              <div class="flex items-center space-x-3.5">
-                <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.999-3.199a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
-                </svg>
-                <span class="sidebar-label">Human Resource</span>
-              </div>
-              <svg id="chevron-nav-hr"
-                class="sidebar-label w-4 h-4 stroke-current text-white/60 group-hover:text-[#FCA311] transition-transform duration-200"
-                fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </button>
-
-            <!-- Human Resource Submenu (Collapsible) -->
-            <div id="submenu-human-resource"
-              class="sidebar-submenu hidden pl-5 pr-2 py-2 space-y-1 text-[13px] font-medium border-l border-white/15 ml-5 mt-1 transition-all">
-
-              <!-- 1. HR Document Templates -->
-              <a href="human-resources/hr-document-template.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="hr-doc-templates">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>HR Document Templates</span>
-              </a>
-
-              <!-- 2. HR Employee Lists -->
-              <a href="human-resources/hr-employee-list.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="hr-employee-list">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>HR List</span>
-              </a>
-
-              <!-- 3. Add Employee -->
-              <a href="human-resources/add-employee.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="add-employee">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Add Employee</span>
-              </a>
-
-              <!-- 4. Employee List -->
-              <a href="human-resources/employee-list.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="employee-list">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Employee List</span>
-              </a>
-
-              <!-- 4. Holiday List -->
-              <a href="human-resources/holiday-list.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="holiday-list">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Holiday List</span>
-              </a>
-
-              <!-- 5. Leave Management (Nested Dropdown) -->
-              <div class="nested-dropdown-group">
-                <button type="button" id="btn-sub-leave-mgmt"
-                  class="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer text-left">
-                  <div class="flex items-center space-x-2.5">
-                    <span
-                      class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Leave Management</span>
-                  </div>
-                  <svg id="chevron-sub-leave"
-                    class="w-3.5 h-3.5 stroke-current text-white/50 group-hover:text-[#FCA311] transition-transform duration-200"
-                    fill="none" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                  </svg>
-                </button>
-                <!-- Leave Management Sub-items -->
-                <div id="nested-leave-mgmt-menu"
-                  class="pl-4 pr-1 py-1 space-y-1 text-xs border-l border-white/10 ml-4 mt-0.5">
-                  <a href="human-resources/leave-category.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="leave-category">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Leave Category</span>
-                  </a>
-                  <a href="human-resources/leave-assign.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="leave-assign">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Leave Assign</span>
-                  </a>
-                  <a href="human-resources/leave-request.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="leave-request">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Leave Request</span>
-                  </a>
-                </div>
-              </div>
-
-              <!-- 6. Attendance List -->
-              <a href="human-resources/attendance-list.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="attendance-list">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Attendance List</span>
-              </a>
-
-              <!-- 7. Attendance Report -->
-              <a href="human-resources/attendance-report.html"
-                class="hr-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="attendance-report">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Attendance Report</span>
-              </a>
-
-              <!-- 8. Payroll (Nested Dropdown) -->
-              <div class="nested-dropdown-group">
-                <button type="button" id="btn-sub-payroll"
-                  class="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer text-left">
-                  <div class="flex items-center space-x-2.5">
-                    <span
-                      class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Payroll</span>
-                  </div>
-                  <svg id="chevron-sub-payroll"
-                    class="w-3.5 h-3.5 stroke-current text-white/50 group-hover:text-[#FCA311] transition-transform duration-200"
-                    fill="none" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                  </svg>
-                </button>
-                <!-- Payroll Sub-items -->
-                <div id="nested-payroll-menu"
-                  class="hidden pl-4 pr-1 py-1 space-y-1 text-xs border-l border-white/10 ml-4 mt-0.5">
-                  <a href="human-resources/salary-grade.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="salary-grade">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Salary Grade</span>
-                  </a>
-                  <a href="human-resources/manage-salary.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="manage-salary">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Manage Salary</span>
-                  </a>
-                  <a href="human-resources/disburse-salary-update.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="disburse-salary-update">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Disburse Salary Update</span>
-                  </a>
-                  <a href="human-resources/pay-slip.html"
-                    class="hr-sub-item flex items-center space-x-2 py-1 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                    data-action="pay-slip">
-                    <span
-                      class="w-1 h-1 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                    <span>Pay Slip</span>
-                  </a>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- 6b. Department Dropdown Group -->
-          <div class="sidebar-dropdown-group">
-            <button type="button" id="btn-nav-dept"
-              class="w-full Aurelia-nav-item flex items-center justify-between text-left group cursor-pointer transition-all"
-              title="Department">
-              <div class="flex items-center space-x-3.5">
-                <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                </svg>
-                <span class="sidebar-label">Department</span>
-              </div>
-              <svg id="chevron-nav-dept"
-                class="sidebar-label w-4 h-4 stroke-current text-white/60 group-hover:text-[#FCA311] transition-transform duration-200"
-                fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </button>
-
-            <!-- Department Submenu (Collapsible) -->
-            <div id="submenu-department"
-              class="sidebar-submenu hidden pl-5 pr-2 py-2 space-y-1 text-[13px] font-medium border-l border-white/15 ml-5 mt-1 transition-all">
-
-              <!-- 1. All Department -->
-              <a href="department/all_department.html"
-                class="dept-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="all-department" id="btn-all-department">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>All Department</span>
-              </a>
-
-              <!-- 2. Add Department -->
-              <a href="department/add_department.html"
-                class="dept-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="add-department" id="btn-add-department">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Add Department</span>
-              </a>
-
-            </div>
-          </div>
-
-          <!-- 6. Analytics (Revenue Analytics) -->
-          <a href="#analytics" data-target="analytics" class="nav-link Aurelia-nav-item" title="Analytics">
-            <div class="flex items-center space-x-3.5">
-              <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-              </svg>
-              <span class="sidebar-label">Analytics</span>
-            </div>
-          </a>
-        </nav>
-      </div>
-
-      <!-- Bottom Sidebar Controls (Help, Log out - Fixed at bottom) -->
-      <div class="p-6 pt-3 pb-5 sidebar-pad flex-shrink-0 border-t border-white/10" id="sidebar-bottom-controls">
-        <div class="flex items-center space-x-2.5 w-full" id="sidebar-bottom-row">
-
-          <!-- Log out Action: Red background icon at Left Bottom -->
-          <button type="button" id="btn-sidebar-logout"
-            class="flex items-center justify-center w-[42px] h-[42px] rounded-2xl bg-rose-500/20 border border-rose-500/30 text-[#FFA39E] hover:bg-rose-500/35 hover:text-white transition-all cursor-pointer flex-shrink-0"
-            title="Log out" aria-label="Log out">
-            <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-            </svg>
-          </button>
-
-          <!-- Support Action: Beside the Logout Icon -->
-          <button type="button" id="btn-sidebar-help"
-            class="flex-1 flex items-center space-x-2.5 px-3.5 h-[42px] rounded-2xl text-slate-300 hover:text-white hover:bg-white/10 text-sm font-semibold transition-all text-left"
-            title="Support">
-            <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M12 18h.008v.008H12V18z" />
-              <circle cx="12" cy="12" r="9" />
-            </svg>
-            <span class="sidebar-label">Support</span>
-          </button>
-
-        </div>
-      </div>
-
-    </aside>
-
-    <!-- =================================================================== -->
-    <!-- MAIN CONTENT CONTAINER -->
-    <!-- =================================================================== -->
-    <main id="main-app-content" class="flex-1 min-w-0 flex flex-col min-h-screen">
-
-      <!-- TOP HEADER (Welcome back, Shraoshi / Adaline Lively, Search, Bell, Profile) -->
-      <header id="top-desktop-header"
-        class="app-sticky-header px-6 sm:px-8 pt-6 pb-4 sm:pt-7 sm:pb-5 flex flex-row items-start justify-between gap-3 sm:gap-4 md:items-center sticky top-0 z-50 border-b border-transparent transition-all duration-200">
-        <div class="min-w-0 pr-2">
-          <h1 class="text-xl sm:text-3xl font-extrabold text-[#14213D] tracking-tight" id="topbar-welcome-title">
-            Welcome back!
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-            It is the best time to manage your finances
-          </p>
-        </div>
-
-        <!-- Top Right Controls (Notifications, Profile Capsule) -->
-        <div class="flex items-center gap-2 sm:gap-3.5 flex-shrink-0 self-start md:self-auto pt-1 sm:pt-0">
-
-          <!-- Device ID Capsule Pill (Matches FinSet DEV08 Badge) -->
-          <div id="topbar-device-id-badge"
-            class="flex items-center space-x-1 py-1 px-2.5 sm:py-1.5 sm:px-3.5 rounded-full bg-[#EBF1FD] dark:bg-blue-950/60 border border-[#D7E3FC] dark:border-blue-900/60 text-[#1D4ED8] dark:text-blue-300 font-extrabold text-[11px] sm:text-sm tracking-wide shadow-2xs hover:bg-[#DFEAFA] dark:hover:bg-blue-900/80 transition-all cursor-pointer select-none flex-shrink-0"
-            title="Terminal Device ID: DEV08 (Click to copy)">
-            <!-- Multi-device / screen icon -->
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-current fill-none flex-shrink-0" viewBox="0 0 24 24"
-              stroke-width="2">
-              <!-- Back tablet / monitor -->
-              <rect x="2.5" y="4.5" width="13" height="11" rx="2" stroke-linecap="round" stroke-linejoin="round" />
-              <!-- Front mobile device overlapping on bottom-right -->
-              <rect x="10.5" y="8" width="9" height="12.5" rx="2" stroke-linecap="round" stroke-linejoin="round"
-                class="fill-[#EBF1FD] dark:fill-slate-900" />
-            </svg>
-            <span id="topbar-device-id-text" class="font-['Inter'] font-extrabold">DEV08</span>
-          </div>
-
-          <!-- Desktop-only Top Controls (Hidden on Mobile because they are in the 3-lines menu drawer) -->
-          <div class="hidden lg:flex items-center gap-2.5 sm:gap-3.5">
-            <!-- Notification Bell Button (Circle with 🔔 and badge "1") -->
-            <div class="relative">
-              <button type="button" id="btn-top-notifications"
-                class="w-10 h-10 rounded-full border border-[#E5E5E5] bg-white flex items-center justify-center text-[#14213D] hover:border-[#FCA311] shadow-xs transition-all cursor-pointer relative"
-                aria-label="Notifications">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                </svg>
-                <!-- Dynamic Unread Badge -->
-                <span id="topbar-notification-badge"
-                  class="hidden absolute top-1 right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
-                  0
-                </span>
-              </button>
-            </div>
-
-            <!-- Settings Button (Gear Icon between Notification and Avatar) -->
-            <button type="button" id="btn-top-settings" data-target="settings"
-              class="nav-link w-10 h-10 flex items-center justify-center text-[#5C677D] hover:text-[#FCA311] transition-all cursor-pointer relative"
-              title="Settings" aria-label="Settings">
-              <svg class="w-7 h-7 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-            </button>
-
-            <!-- User Profile Avatar Button (Click to open User Profile Modal) -->
-            <button type="button" id="user-profile-capsule"
-              class="w-10 h-10 p-0.5 rounded-full flex items-center justify-center cursor-pointer group flex-shrink-0"
-              title="My Profile" aria-label="Open User Profile">
-              <div id="topbar-user-avatar"
-                class="w-full h-full rounded-full bg-[#14213D] text-[#FCA311] font-bold text-xs flex items-center justify-center shadow-xs group-hover:ring-2 group-hover:ring-[#FCA311] transition-all overflow-hidden relative flex-shrink-0">
-                <span id="topbar-user-avatar-text">AU</span>
-                <img id="topbar-user-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
-              </div>
-            </button>
-          </div>
-
-        </div>
-      </header>
-
-      <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
-
-        <!-- Left: Date Range Calendar ("From" this "To" this) -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Calendar Range Capsule -->
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select date">
-            </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-
-        <!-- ============================================================= -->
-        <!-- 6. ANALYTICS & REPORTS SECTION -->
-        <!-- ============================================================= -->
-        <section id="section-analytics" class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Revenue & Sales Analytics</h2>
-              <p class="text-xs text-slate-400">Deep financial summaries, tax breakdown, and top dishes</p>
-            </div>
-            <!-- Calendar Date Range ("From" this "To" this) with Quick Range Presets -->
-            <div class="flex flex-wrap items-center gap-2">
-              <div
-                class="calendar-range-capsule flex items-center bg-white dark:bg-slate-800 rounded-full px-3 py-1.5 border border-[#E5E5E5] dark:border-slate-700 shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-
-                <!-- Quick Presets -->
-                <div
-                  class="inline-flex rounded-full border border-slate-200 dark:border-slate-700 p-0.5 text-xs font-semibold bg-white dark:bg-slate-800">
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="today">Today</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="week">7 Days</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full active bg-[#14213D] text-white"
-                    data-preset="month">This Month</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="year">This Year</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="all">All Time</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4 Report KPI Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Total Tax (GST 5%)</span>
-              <div id="report-tax-collected" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">CGST 2.5% + SGST 2.5%</span>
-            </div>
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Total Discounts Given</span>
-              <div id="report-discounts-given" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">Promotional reductions</span>
-            </div>
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Average Bill Value</span>
-              <div id="report-avg-bill" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">Per completed transaction</span>
-            </div>
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Net Period Revenue</span>
-              <div id="report-net-revenue" class="text-xl font-bold text-[#14213D] mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">Excluding statutory taxes</span>
-            </div>
-          </div>
-
-          <!-- Top 5 Selling Items Table -->
-          <div class="Aurelia-card p-6">
-            <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-4">Top 5 Popular
-              Menu Items</h4>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs">
-                <thead>
-                  <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-                    <th class="py-2.5 px-4 w-12 text-center">#</th>
-                    <th class="py-2.5 px-4 text-left">Item Name</th>
-                    <th class="py-2.5 px-4 text-left">Category</th>
-                    <th class="py-2.5 px-4 text-center">Units Sold</th>
-                    <th class="py-2.5 px-4 text-right">Total Revenue</th>
-                  </tr>
-                </thead>
-                <tbody id="top-selling-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Dynamically populated -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-      </div>
-      <!-- PAGE FOOTER -->
-      <footer id="app-page-footer"
-        class="app-page-footer mt-auto px-6 sm:px-8 pt-2 pb-5 flex items-center justify-center lg:justify-end print:hidden">
-        <p
-          class="text-[11px] sm:text-xs font-medium text-[#5C677D] dark:text-slate-400 text-center lg:text-right tracking-wide select-none">
-          &copy; 2026 AURELIA. All rights reserved by Shraoshi Basak &amp; Piyush Barua.
-        </p>
-      </footer>
-    </main>
-  </div>
-
-  <!-- MODALS & POPUPS (Aurelia Clean Modern Styling) -->
-  <!-- =================================================================== -->
-
-  <!-- MODAL: ADD / EDIT MENU ITEM -->
-  <div id="modal-menu-item"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <h3 id="modal-menu-title" class="text-base font-bold text-slate-900 dark:text-white">Add Menu Item</h3>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-      <form id="form-menu-item" class="space-y-3.5" novalidate>
-        <input type="hidden" id="menu-item-edit-id" value="">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Item Name *</label>
-          <input type="text" id="menu-input-name" class="Aurelia-input w-full text-xs"
-            placeholder="e.g. Paneer Butter Masala">
-          <p id="err-menu-name" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Item name is required</p>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category *</label>
-            <select id="menu-select-category" class="Aurelia-input w-full text-xs font-medium"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Price (₹) *</label>
-            <input type="text" id="menu-input-price" class="Aurelia-input w-full text-xs font-bold"
-              placeholder="e.g. 1250.50" inputmode="decimal" data-numeric-only="amount">
-            <p id="err-menu-price" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Valid price required</p>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description
-            (Optional)</label>
-          <input type="text" id="menu-input-desc" class="Aurelia-input w-full text-xs"
-            placeholder="Fresh ingredients...">
-        </div>
-        <div class="flex items-center space-x-2 pt-1">
-          <input type="checkbox" id="menu-check-available" class="rounded accent-[#FCA311]" checked>
-          <label for="menu-check-available"
-            class="text-xs text-slate-700 dark:text-slate-300 cursor-pointer font-semibold">Available for
-            Ordering</label>
-        </div>
-        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-2">
-          <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-          <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-4">Save Item</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: MANAGE CATEGORIES -->
-  <div id="modal-category"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-sm w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Menu Categories</h3>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-      <form id="form-add-category" class="space-y-3" novalidate>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">New Category</label>
-          <div class="flex space-x-2">
-            <input type="text" id="input-new-category" class="Aurelia-input flex-1 text-xs"
-              placeholder="e.g. Soups & Salads">
-            <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-3">Add</button>
-          </div>
-          <p id="err-category-name" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Please enter category name
-          </p>
-        </div>
-      </form>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Current Active</label>
-        <div id="categories-list-tags" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-1"></div>
-      </div>
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-right">
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: NEW ORDER -->
-  <div id="modal-order"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Create Table / Room Order</h3>
-          <p class="text-xs text-slate-400">Kitchen ticket order queue</p>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-      <form id="form-new-order" class="space-y-3.5" novalidate>
-        <div class="grid grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Guest Name *</label>
-            <input type="text" id="order-input-customer" class="Aurelia-input w-full text-xs"
-              placeholder="e.g. Vikram Reddy">
-            <p id="err-order-customer" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Customer name required
-            </p>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Room Number *</label>
-            <input type="text" id="order-input-location" class="Aurelia-input w-full text-xs"
-              placeholder="e.g. 304" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-numeric-only="digits" data-max-digits="3">
-            <p id="err-order-location" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Enter valid Room Number (max 3 digits)</p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number
-            (Optional)</label>
-          <input type="tel" id="order-input-phone" class="Aurelia-input w-full text-xs" placeholder="e.g. 9845012345" inputmode="numeric" pattern="[0-9]*" maxlength="10" data-numeric-only="digits" data-max-digits="10">
-        </div>
-
-        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl space-y-3">
-          <label class="block text-xs font-bold text-slate-800 dark:text-slate-200">Order Items</label>
-          <div class="grid grid-cols-12 gap-2.5 items-center">
-            <div class="col-span-8">
-              <select id="order-select-item" class="Aurelia-input w-full text-xs font-medium">
-                <option value="">-- Choose item --</option>
-              </select>
-            </div>
-            <div class="col-span-2">
-              <input type="number" id="order-item-qty" min="1" max="99" value="1"
-                class="Aurelia-input w-full text-xs text-center font-bold" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits">
-            </div>
-            <div class="col-span-2">
-              <button type="button" id="btn-add-order-item-row"
-                class="btn-Aurelia-primary w-full px-2 py-2 text-xs">Add</button>
-            </div>
-          </div>
-          <p id="err-order-items" class="text-[11px] text-rose-600 hidden font-medium">Please add at least one item.</p>
-
-          <div class="overflow-x-auto mt-2">
-            <table class="w-full text-xs text-center">
-              <thead>
-                <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-                  <th class="py-1.5 px-3">Item</th>
-                  <th class="py-1.5 px-2 text-center w-14">Qty</th>
-                  <th class="py-1.5 px-3 text-center">Price</th>
-                  <th class="py-1.5 px-3 text-center">Subtotal</th>
-                  <th class="py-1.5 px-2 text-center w-8"></th>
-                </tr>
-              </thead>
-              <tbody id="order-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-            </table>
-          </div>
-          <div class="flex justify-between items-center text-xs font-semibold text-slate-800 dark:text-slate-200 pt-1">
-            <span>Estimated Total:</span>
-            <span id="order-est-total-text" class="text-sm font-bold text-[#14213D]">₹0.00</span>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kitchen Note
-            (Optional)</label>
-          <input type="text" id="order-input-notes" class="Aurelia-input w-full text-xs"
-            placeholder="e.g. Mild spice, extra napkins">
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-2">
-          <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-          <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-4">Place Order</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: VIEW ORDER DETAILS -->
-  <div id="modal-view-order"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 id="view-order-title" class="text-base font-bold text-slate-900 dark:text-white">Order Details</h3>
-          <p id="view-order-subtitle" class="text-xs text-slate-400 font-mono">ORD-0001</p>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <div class="space-y-3.5 text-xs">
-        <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
-          <div>
-            <span class="text-slate-400 block font-medium">Customer</span>
-            <strong id="view-order-cust" class="text-slate-900 dark:text-white font-bold">-</strong>
-            <span id="view-order-phone" class="text-slate-400 block font-mono">-</span>
-          </div>
-          <div>
-            <span class="text-slate-400 block font-medium">Table / Room</span>
-            <strong id="view-order-loc" class="text-slate-900 dark:text-white font-bold">-</strong>
-            <span id="view-order-time" class="text-slate-400 block">-</span>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <span class="text-slate-500 font-semibold">Status:</span>
-            <span id="view-order-status-badge"
-              class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF5E6] text-[#B26A00] border border-[#FCA311]/30">Pending</span>
-          </div>
-          <div id="view-order-linked-bill-wrap" class="hidden text-xs">
-            <span class="text-slate-400">Billed: </span>
-            <strong id="view-order-linked-bill-link"
-              class="text-[#14213D] font-mono font-bold hover:underline cursor-pointer">INV-2026-0000</strong>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-center">
-            <thead>
-              <tr class="Aurelia-table-header text-slate-500 font-semibold text-[11px]">
-                <th class="py-2 px-3">Item</th>
-                <th class="py-2 px-2 text-center">Qty</th>
-                <th class="py-2 px-3 text-center">Price</th>
-                <th class="py-2 px-3 text-center">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody id="view-order-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-
-        <div class="flex justify-between items-center text-xs font-semibold pt-1">
-          <span>Estimated Total:</span>
-          <span id="view-order-est-total" class="text-base text-[#14213D] font-bold">₹0.00</span>
-        </div>
-
-        <div id="view-order-notes-wrap"
-          class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-slate-600 dark:text-slate-300">
-          <strong class="text-slate-800 dark:text-white block mb-0.5">Kitchen Note:</strong>
-          <span id="view-order-notes-text">-</span>
-        </div>
-      </div>
-
-      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
-        <button type="button" id="btn-order-generate-bill" class="btn-Aurelia-primary text-xs py-2 px-4">
-          Generate Bill
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: ADD / EDIT CUSTOMER -->
-  <div id="modal-customer"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <h3 id="modal-customer-title" class="text-base font-bold text-slate-900 dark:text-white">Add Customer</h3>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-      <form id="form-customer" class="space-y-3" novalidate>
-        <input type="hidden" id="customer-edit-id" value="">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
-          <input type="text" id="cust-input-name" class="Aurelia-input w-full text-xs"
-            placeholder="e.g. Sunita Kulkarni">
-          <p id="err-cust-name" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Name required</p>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Mobile Phone *</label>
-          <input type="tel" id="cust-input-phone" class="Aurelia-input w-full text-xs" placeholder="e.g. 9845012345" inputmode="numeric" pattern="[0-9]*" maxlength="10" data-numeric-only="digits" data-max-digits="10">
-          <p id="err-cust-phone" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Enter 10-digit phone</p>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
-          <input type="email" id="cust-input-email" class="Aurelia-input w-full text-xs transition-all"
-            placeholder="e.g. sunita@gmail.com" maxlength="80" autocomplete="email" spellcheck="false">
-          <p id="err-cust-email" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Valid email address is required (e.g. guest@domain.com)</p>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Address / City</label>
-          <input type="text" id="cust-input-address" class="Aurelia-input w-full text-xs" placeholder="e.g. Bengaluru">
-        </div>
-        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-2">
-          <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-          <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-4">Save Customer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: VIEW CUSTOMER PROFILE -->
-  <div id="modal-view-customer"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 id="view-cust-name" class="text-base font-bold text-slate-900 dark:text-white">Customer Profile</h3>
-          <p id="view-cust-phone" class="text-xs text-slate-400 font-mono">+91 00000 00000</p>
-        </div>
-        <div class="flex items-center space-x-2">
-          <button type="button" id="btn-edit-from-profile" class="btn-Aurelia-secondary text-xs py-1.5 px-3">Edit
-            Details</button>
-          <button type="button"
-            class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-            title="Close">✕</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
-        <div>
-          <span class="text-slate-400 block font-medium">Total Spend</span>
-          <strong id="view-cust-total-spend" class="text-slate-900 dark:text-white text-sm font-bold">$0.00</strong>
-        </div>
-        <div>
-          <span class="text-slate-400 block font-medium">Visits Recorded</span>
-          <strong id="view-cust-visits" class="text-slate-900 dark:text-white text-sm font-bold">0</strong>
-        </div>
-        <div>
-          <span class="text-slate-400 block font-medium">Average Spend</span>
-          <strong id="view-cust-avg-spend" class="text-slate-900 dark:text-white text-sm font-bold">$0.00</strong>
-        </div>
-      </div>
-
-      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
-        <p><strong class="text-slate-800 dark:text-white">Email:</strong> <span id="view-cust-email">-</span></p>
-        <p><strong class="text-slate-800 dark:text-white">Address:</strong> <span id="view-cust-address">-</span></p>
-      </div>
-
-      <div>
-        <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Past Invoices
-        </h4>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-center">
-            <thead>
-              <tr class="Aurelia-table-header text-slate-500 font-semibold text-[11px]">
-                <th class="py-2 px-3">Bill No</th>
-                <th class="py-2 px-3">Date</th>
-                <th class="py-2 px-3">Payment</th>
-                <th class="py-2 px-3 text-center">Amount</th>
-                <th class="py-2 px-3 text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody id="view-cust-bills-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-right">
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: VIEW INVOICE RECEIPT PREVIEW -->
-  <div id="modal-view-bill"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Tax Invoice Receipt</h3>
-          <p id="modal-bill-num-sub" class="text-xs text-[#14213D] font-mono font-bold">INV-2026-0001</p>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <div id="modal-invoice-content" class="text-xs space-y-4">
-        <!-- Rendered by main.js -->
-      </div>
-      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
-        <div class="flex items-center space-x-2">
-          <button type="button" id="btn-modal-email-bill"
-            class="btn-Aurelia-secondary text-xs py-2 px-3 flex items-center space-x-1.5"
-            title="Send or resend invoice email">
-            <svg class="w-4 h-4 stroke-current text-amber-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-            </svg>
-            <span>Email</span>
-          </button>
-          <button type="button" id="btn-modal-print-bill"
-            class="btn-Aurelia-secondary text-xs py-2 px-3 flex items-center space-x-1.5">
-            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M6.72 13.829c-.24-1.282.684-2.329 1.98-2.329h6.6c1.296 0 2.22 1.047 1.98 2.329L16.5 19.5H7.5l-.78-5.671zM4.5 9h15v4.5H4.5V9zM6 9V4.5h12V9" />
-            </svg>
-            <span>Print</span>
-          </button>
-          <button type="button" id="btn-modal-pdf-bill"
-            class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5">
-            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span>Download PDF</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- REUSABLE CONFIRM DELETE MODAL -->
-  <div id="modal-confirm-delete"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-sm w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
-        <button type="button"
-          class="btn-close-modal w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-xs font-semibold"
-          title="Close">✕</button>
-      </div>
-      <p id="confirm-delete-message" class="text-xs text-slate-500">Are you sure you want to remove this record?</p>
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-2">
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-        <button type="button" id="btn-confirm-delete-action"
-          class="btn-Aurelia-danger text-xs py-2 px-4">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: FOOD SALES PERFORMANCE & BUDGET BREAKDOWN -->
-  <div id="modal-food-sales-budget"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-4xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] flex flex-col">
-      <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Food Sales Performance & Budget</h3>
-            <p class="text-xs text-slate-400">Live sales calculation across 4 selling volume sections</p>
-          </div>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <!-- 4 Section Metric Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 flex-shrink-0">
-        <!-- Best Selling Card -->
-        <div
-          class="p-4 rounded-2xl bg-[#14213D] text-white shadow-sm border border-[#14213D] flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-300 mb-2">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#FCA311]"></span>
-              <span class="text-white font-bold">Best Selling</span>
-            </span>
-            <span
-              class="bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full text-[10px] font-bold"
-              id="modal-metric-best-pct">54%</span>
-          </div>
-          <div class="text-2xl font-black tracking-tight text-white mb-2" id="modal-metric-best-budget">₹3,225.00</div>
-          <div class="text-[11px] text-slate-300 flex justify-between font-medium">
-            <span id="modal-metric-best-items">3 foods</span>
-            <span id="modal-metric-best-qty" class="text-slate-400">10 units sold</span>
-          </div>
-        </div>
-
-        <!-- Moderate Selling Card -->
-        <div
-          class="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-slate-800 dark:text-amber-100 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-300 mb-2">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#FCA311]"></span>
-              <span class="font-bold">Moderate Selling</span>
-            </span>
-            <span
-              class="bg-amber-200/80 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/60 px-2 py-0.5 rounded-full text-[10px] font-bold"
-              id="modal-metric-mod-pct">29%</span>
-          </div>
-          <div class="text-2xl font-black tracking-tight text-amber-950 dark:text-amber-300 mb-2"
-            id="modal-metric-mod-budget">₹1,709.00</div>
-          <div class="text-[11px] text-amber-800/80 dark:text-amber-300/80 flex justify-between font-medium">
-            <span id="modal-metric-mod-items">4 foods</span>
-            <span id="modal-metric-mod-qty" class="text-amber-700/70">5 units sold</span>
-          </div>
-        </div>
-
-        <!-- Less Selling Card -->
-        <div
-          class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#5C677D]"></span>
-              <span class="font-bold">Less Selling</span>
-            </span>
-            <span
-              class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300/60 px-2 py-0.5 rounded-full text-[10px] font-bold"
-              id="modal-metric-less-pct">17%</span>
-          </div>
-          <div class="text-2xl font-black tracking-tight text-slate-900 dark:text-white mb-2"
-            id="modal-metric-less-budget">₹1,016.00</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between font-medium">
-            <span id="modal-metric-less-items">4 foods</span>
-            <span id="modal-metric-less-qty">4 units sold</span>
-          </div>
-        </div>
-
-        <!-- Not Selling Card -->
-        <div
-          class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 text-slate-800 dark:text-rose-100 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-semibold text-rose-800 dark:text-rose-300 mb-2">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-              <span class="font-bold">Not Selling</span>
-            </span>
-            <span
-              class="bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 px-2 py-0.5 rounded-full text-[10px] font-bold">0%</span>
-          </div>
-          <div class="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-200 mb-2"
-            id="modal-metric-not-budget">₹0.00</div>
-          <div class="text-[11px] text-rose-700/80 dark:text-rose-400/80 flex justify-between font-medium">
-            <span id="modal-metric-not-items">17 foods</span>
-            <span class="text-rose-600 font-semibold">Needs Promo</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Controls: Filter Tabs + Search -->
-      <div class="flex flex-col gap-3 flex-shrink-0">
-        <div
-          class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-semibold overflow-x-auto"
-          id="food-budget-modal-tabs">
-          <button type="button"
-            class="food-modal-tab-btn active px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition-all font-bold"
-            data-tab="all">
-            All Foods (<span id="modal-tab-count-all">28</span>)
-          </button>
-          <button type="button"
-            class="food-modal-tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-all font-medium"
-            data-tab="best">
-            🔥 Best (<span id="modal-tab-count-best">3</span>)
-          </button>
-          <button type="button"
-            class="food-modal-tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-all font-medium"
-            data-tab="moderate">
-            ⚡ Moderate (<span id="modal-tab-count-mod">4</span>)
-          </button>
-          <button type="button"
-            class="food-modal-tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-all font-medium"
-            data-tab="less">
-            ⚠️ Less (<span id="modal-tab-count-less">4</span>)
-          </button>
-          <button type="button"
-            class="food-modal-tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-all font-medium"
-            data-tab="not">
-            Not Selling (<span id="modal-tab-count-not">17</span>)
-          </button>
-        </div>
-
-        <div class="relative w-full">
-          <input type="text" id="food-budget-search-input" placeholder="Search food item..."
-            class="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FCA311] focus:border-transparent transition-all">
-          <svg style="display:none !important;"
-            class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Food Items Table (Scrollable) -->
-      <div
-        class="overflow-y-auto flex-1 border border-slate-200 dark:border-slate-800 rounded-2xl min-h-[220px] bg-white dark:bg-slate-900">
-        <table class="w-full text-center text-xs">
-          <thead
-            class="sticky top-0 bg-slate-50 dark:bg-slate-800/95 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 z-10 backdrop-blur-xs">
-            <tr>
-              <th class="py-3 px-4">Food Item</th>
-              <th class="py-3 px-3">Category</th>
-              <th class="py-3 px-3 text-center">Price</th>
-              <th class="py-3 px-3 text-center">Units Sold</th>
-              <th class="py-3 px-3 text-center">Revenue Generated</th>
-              <th class="py-3 px-3 text-center">Performance Section</th>
-            </tr>
-          </thead>
-          <tbody id="food-budget-modal-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Modal Footer -->
-      <div
-        class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs flex-shrink-0">
-        <div class="text-slate-600 dark:text-slate-400 flex items-center space-x-2">
-          <span>Monthly Food Budget Target:</span>
-          <span class="font-bold text-base text-slate-900 dark:text-white"
-            id="modal-footer-total-budget">₹5,950.00</span>
-        </div>
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-6">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 1: TOTAL BILLINGS & INVOICES POPUP                                  -->
-  <!-- ========================================================================= -->
-  <div id="modal-total-billings"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
-    <div
-      class="Aurelia-card max-w-5xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
-
-      <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Total Billings & Invoices</h3>
-              <span id="modal-billings-count-badge"
-                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311]">0 Invoices</span>
-            </div>
-            <p class="text-xs text-slate-400">Complete transaction ledger, guest checkout receipts, and tax records</p>
-          </div>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <!-- Quick Metrics Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
-        <!-- Card 1: Total Billed (Luxury Navy & Gold) -->
-        <div
-          class="p-4 rounded-2xl bg-[#14213D] text-white shadow-sm border border-[#14213D] flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-200 mb-1.5">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#FCA311]"></span>
-              <span class="font-bold">Total Billed</span>
-            </span>
-            <span
-              class="bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full text-[10px] font-bold">
-              ● 100% Settled
-            </span>
-          </div>
-          <div id="modal-billings-stat-total" class="text-xl sm:text-2xl font-black tracking-tight text-white mb-1.5">
-            ₹0.00</div>
-          <div class="text-[11px] text-slate-300 flex justify-between font-medium">
-            <span>Gross Revenue</span>
-            <span class="text-[#FCA311] font-semibold">Verified Ledger</span>
-          </div>
-        </div>
-
-        <!-- Card 2: Total Receipts (Warm Amber Theme) -->
-        <div
-          class="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-slate-800 dark:text-amber-100 shadow-sm flex flex-col justify-between">
-          <div
-            class="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1.5">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#FCA311]"></span>
-              <span class="font-bold">Total Receipts</span>
-            </span>
-            <span
-              class="bg-amber-200/80 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/60 px-2 py-0.5 rounded-full text-[10px] font-bold">
-              Invoices
-            </span>
-          </div>
-          <div id="modal-billings-stat-count"
-            class="text-xl sm:text-2xl font-black tracking-tight text-amber-950 dark:text-amber-300 mb-1.5">0</div>
-          <div class="text-[11px] text-amber-800/80 dark:text-amber-300/80 flex justify-between font-medium">
-            <span>Recorded Checks</span>
-            <span class="text-amber-700/80 font-semibold">Paid Receipts</span>
-          </div>
-        </div>
-
-        <!-- Card 3: Avg Bill Value (Refined Slate Theme) -->
-        <div
-          class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm flex flex-col justify-between">
-          <div
-            class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#5C677D]"></span>
-              <span class="font-bold">Avg Bill Value</span>
-            </span>
-            <span
-              class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300/60 px-2 py-0.5 rounded-full text-[10px] font-bold">
-              Per Check
-            </span>
-          </div>
-          <div id="modal-billings-stat-avg"
-            class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mb-1.5">₹0.00</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between font-medium">
-            <span>Per Guest Check</span>
-            <span class="text-slate-600 dark:text-slate-300 font-semibold">Average</span>
-          </div>
-        </div>
-
-        <!-- Card 4: GST (5%) Collected (Aurelia Purple Theme) -->
-        <div
-          class="p-4 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/40 text-slate-800 dark:text-purple-100 shadow-sm flex flex-col justify-between">
-          <div
-            class="flex items-center justify-between text-xs font-semibold text-purple-900 dark:text-purple-300 mb-1.5">
-            <span class="flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-purple-600"></span>
-              <span class="font-bold">GST (5%)</span>
-            </span>
-            <span
-              class="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
-              CGST + SGST
-            </span>
-          </div>
-          <div id="modal-billings-stat-tax"
-            class="text-xl sm:text-2xl font-black tracking-tight text-purple-950 dark:text-purple-300 mb-1.5">₹0.00
-          </div>
-          <div class="text-[11px] text-purple-800/80 dark:text-purple-300/80 flex justify-between font-medium">
-            <span>Tax Collected</span>
-            <span class="text-purple-600 dark:text-purple-400 font-semibold">100% Taxable</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Filter & Search Bar -->
-      <div class="flex flex-col gap-2.5 flex-shrink-0 pt-1">
-        <div class="flex items-center space-x-2">
-          <select id="modal-billings-filter-payment" class="Aurelia-input text-xs py-1.5 px-3 font-semibold">
-            <option value="all">All Payment Methods</option>
-            <option value="UPI">📱 UPI (GooglePay / PhonePe / Paytm)</option>
-            <option value="Card">💳 Credit / Debit Card</option>
-            <option value="Cash">💵 Cash Counter</option>
-          </select>
-          <select id="modal-billings-sort" class="Aurelia-input text-xs py-1.5 px-3 font-semibold">
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="amount-high">Amount (High to Low)</option>
-            <option value="amount-low">Amount (Low to High)</option>
-          </select>
-        </div>
-        <div class="relative w-full">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg style="display:none !important;" class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24"
-              stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
-          </div>
-          <input type="text" id="modal-billings-search" class="Aurelia-input w-full text-xs pl-9 font-medium"
-            placeholder="Search invoice #, guest name, table/room...">
-        </div>
-      </div>
-
-      <!-- Table Container (Scrollable) -->
-      <div class="overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[220px]">
-        <table class="w-full text-xs text-center">
-          <thead
-            class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
-            <tr>
-              <th class="py-2.5 px-3">Invoice #</th>
-              <th class="py-2.5 px-3">Date & Time</th>
-              <th class="py-2.5 px-3">Guest / Customer</th>
-              <th class="py-2.5 px-3">Table/Room</th>
-              <th class="py-2.5 px-3 text-center">Payment</th>
-              <th class="py-2.5 px-3">Items Summary</th>
-              <th class="py-2.5 px-3 text-center">Grand Total</th>
-              <th class="py-2.5 px-3 text-center w-24">Action</th>
-            </tr>
-          </thead>
-          <tbody id="modal-billings-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-            <!-- Populated by main.js -->
-          </tbody>
-        </table>
-        <div id="modal-billings-empty" class="p-8 text-center text-xs text-slate-400 hidden">
-          No bills match your search criteria.
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-        <span id="modal-billings-footer-count" class="text-xs text-slate-400 font-medium">Showing 0 of 0 bills</span>
-        <div class="flex items-center space-x-2">
-          <button type="button" id="btn-modal-billings-export"
-            class="btn-Aurelia-secondary text-xs py-2 px-3 flex items-center space-x-1.5"
-            title="Export filtered billing ledger to CSV">
-            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span>Export CSV</span>
-          </button>
-          <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
-          <button type="button" id="btn-modal-billings-create"
-            class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5">
-            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            <span>Create New Bill</span>
-          </button>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL 2: TOTAL STAFF DIRECTORY (ON DUTY & ON LEAVE)                       -->
-  <!-- ========================================================================= -->
-  <div id="modal-total-staff"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
-    <div
-      class="Aurelia-card max-w-5xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
-
-      <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Staff & Employee Directory</h3>
-              <span id="modal-staff-count-badge"
-                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311]">48 Total
-                Staff</span>
-            </div>
-            <p class="text-xs text-slate-400">Live hotel staff roster, assigned shift stations, and real-time attendance
-            </p>
-          </div>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <!-- Staff Status Metrics Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total
-            Headcount</span>
-          <div id="modal-staff-stat-total" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">48
-            Staff</div>
-          <span class="text-[10px] text-slate-500 font-medium">6 Departments</span>
-        </div>
-        <div
-          class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/40">
-          <span
-            class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">Active
-            On Duty</span>
-          <div id="modal-staff-stat-onduty"
-            class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">42 Staff</div>
-          <span class="text-[10px] text-emerald-600 font-semibold">● 87.5% Present</span>
-        </div>
-        <div
-          class="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-800/40">
-          <span
-            class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block mb-0.5">On
-            Leave Today</span>
-          <div id="modal-staff-stat-leave" class="text-lg sm:text-xl font-extrabold text-amber-700 dark:text-amber-400">
-            6
-            Staff</div>
-          <span class="text-[10px] text-amber-600 font-semibold">● 12.5% On Leave</span>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Active Shifts</span>
-          <div class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">3 Rotations</div>
-          <span class="text-[10px] text-slate-400 font-medium">Morning • Day • Evening</span>
-        </div>
-      </div>
-
-      <!-- Filter & Search Controls -->
-      <div class="flex flex-col gap-2.5 flex-shrink-0 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Status Tabs: All, On Duty, On Leave -->
-          <div
-            class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">
-            <button type="button"
-              class="tab-staff-status px-3 py-1 rounded-lg bg-[#14213D] text-white transition-all cursor-pointer"
-              data-status="all">
-              All (<span id="modal-staff-badge-all">48</span>)
-            </button>
-            <button type="button"
-              class="tab-staff-status px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all cursor-pointer"
-              data-status="onduty">
-              ● On Duty (<span id="modal-staff-badge-onduty">42</span>)
-            </button>
-            <button type="button"
-              class="tab-staff-status px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all cursor-pointer"
-              data-status="leave">
-              ● On Leave (<span id="modal-staff-badge-leave">6</span>)
-            </button>
-          </div>
-
-          <!-- Department Filter -->
-          <select id="modal-staff-filter-dept" class="Aurelia-input text-xs py-1.5 px-3 font-semibold">
-            <option value="all">All Departments (6)</option>
-            <option value="Front Office">Front Office (8)</option>
-            <option value="Culinary & Kitchen">Culinary & Kitchen (12)</option>
-            <option value="Food & Beverage">Food & Beverage (12)</option>
-            <option value="Housekeeping">Housekeeping (10)</option>
-            <option value="Engineering & Maintenance">Engineering & Maintenance (4)</option>
-            <option value="Security & Operations">Security & Operations (2)</option>
-          </select>
-        </div>
-        <!-- Search Input -->
-        <div class="relative w-full">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg style="display:none !important;" class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24"
-              stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
-          </div>
-          <input type="text" id="modal-staff-search" class="Aurelia-input w-full text-xs pl-9 font-medium"
-            placeholder="Search staff by name, role, department, EMP-ID...">
-        </div>
-      </div>
-
-      <!-- Table Container (Scrollable) -->
-      <div class="overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[220px]">
-        <table class="w-full text-xs text-center">
-          <thead
-            class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
-            <tr>
-              <th class="py-2.5 px-3">Employee</th>
-              <th class="py-2.5 px-3">Role & Department</th>
-              <th class="py-2.5 px-3">Assigned Station</th>
-              <th class="py-2.5 px-3">Shift Timing</th>
-              <th class="py-2.5 px-3 text-center">Status</th>
-              <th class="py-2.5 px-3">Contact</th>
-            </tr>
-          </thead>
-          <tbody id="modal-staff-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-            <!-- Populated by main.js -->
-          </tbody>
-        </table>
-        <div id="modal-staff-empty" class="p-8 text-center text-xs text-slate-400 hidden">
-          No staff members found matching your search.
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-        <span id="modal-staff-footer-count" class="text-xs text-slate-400 font-medium">Showing 48 of 48 staff
-          members</span>
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-5">Close</button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: ALL DEPARTMENTS DIRECTORY                                          -->
-  <!-- ========================================================================= -->
-  <div id="modal-all-departments"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
-    <div
-      class="Aurelia-card max-w-5xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
-
-      <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Hotel Departments</h3>
-              <span id="modal-dept-count-badge"
-                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311]">6
-                Departments</span>
-            </div>
-            <p class="text-xs text-slate-400">Operational wings, departmental hierarchy, staff allocations & shift
-              management</p>
-          </div>
-        </div>
-        <div class="flex items-center space-x-2">
-          <button type="button" id="btn-open-add-dept-from-list"
-            class="btn-Aurelia-primary text-xs py-1.5 px-3 flex items-center space-x-1.5 shadow-sm">
-            <span>+</span>
-            <span>Add Department</span>
-          </button>
-          <button type="button"
-            class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-            title="Close">✕</button>
-        </div>
-      </div>
-
-      <!-- Department Metrics Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total
-            Departments</span>
-          <div id="stat-dept-count" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">6 Wings
-          </div>
-          <span class="text-[10px] text-emerald-600 font-semibold">● 100% Active</span>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total Assigned
-            Staff</span>
-          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">48 Staff
-          </div>
-          <span class="text-[10px] text-slate-400 font-medium">8.0 avg / dept</span>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">24/7 Coverage</span>
-          <div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">3 Units</div>
-          <span class="text-[10px] text-amber-600 font-medium">Front Desk • Security • Maint</span>
-        </div>
-        <div
-          class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/40">
-          <span
-            class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">Service
-            Status</span>
-          <div class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">All Normal</div>
-          <span class="text-[10px] text-emerald-600 font-semibold">● Zero service bottlenecks</span>
-        </div>
-      </div>
-
-      <!-- Search & Filters -->
-      <div class="flex items-center justify-between gap-3 flex-shrink-0">
-        <div class="relative flex-1">
-          <input type="text" id="modal-dept-search" class="Aurelia-input w-full text-xs pl-9 font-medium"
-            placeholder="Search department by title, code, head of department or floor...">
-          <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5"
-            fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Department Grid (Scrollable) -->
-      <div class="overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[260px] p-2">
-        <div id="modal-dept-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <!-- Populated by main.js -->
-        </div>
-        <div id="modal-dept-empty" class="p-8 text-center text-xs text-slate-400 hidden">
-          No departments found matching your search.
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-        <span id="modal-dept-footer-count" class="text-xs text-slate-400 font-medium">Showing 6 of 6 departments</span>
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-5">Close</button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: ADD NEW DEPARTMENT                                                 -->
-  <!-- ========================================================================= -->
-  <div id="modal-add-department"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
-    <div
-      class="Aurelia-card max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
-
-      <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Create New Department</h3>
-            <p class="text-xs text-slate-400">Configure a hotel division, operational station and leadership</p>
-          </div>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <!-- Form Body -->
-      <form id="form-add-department" class="space-y-3.5 overflow-y-auto flex-1 pr-1">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Department Name <span class="text-rose-500">*</span>
-          </label>
-          <input type="text" id="input-dept-name" required class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
-            placeholder="e.g. Spa & Wellness Center">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Department Code <span class="text-rose-500">*</span>
-            </label>
-            <input type="text" id="input-dept-code" required
-              class="Aurelia-input w-full text-xs font-semibold py-2 px-3 uppercase" placeholder="e.g. DEPT-SPA">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Floor / Station Location
-            </label>
-            <input type="text" id="input-dept-location" class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
-              placeholder="e.g. 4th Floor Wing B">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Head of Department
-            </label>
-            <input type="text" id="input-dept-head" class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
-              placeholder="e.g. Ananya Sen">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Staff Quota
-            </label>
-            <input type="number" id="input-dept-quota" min="1" max="100" value="6"
-              class="Aurelia-input w-full text-xs font-semibold py-2 px-3" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Shift Schedule
-          </label>
-          <select id="select-dept-shift" class="Aurelia-input w-full text-xs font-semibold py-2 px-3">
-            <option value="24/7 Continuous (3 Shifts)">24/7 Continuous (3 Shifts)</option>
-            <option value="Morning & Evening (2 Shifts)" selected>Morning & Evening (2 Shifts)</option>
-            <option value="General Daytime (9:00 AM - 6:00 PM)">General Daytime (9:00 AM - 6:00 PM)</option>
-            <option value="Night Shift (10:00 PM - 6:00 AM)">Night Shift (10:00 PM - 6:00 AM)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Department Scope / Description
-          </label>
-          <textarea id="input-dept-desc" rows="2" class="Aurelia-input w-full text-xs font-medium py-2 px-3 resize-none"
-            placeholder="Operational scope, service responsibilities, and hotel workflow integration..."></textarea>
-        </div>
-
-        <!-- Form Actions -->
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-2.5">
-          <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-          <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-5 font-bold shadow-md">
-            Save Department
-          </button>
-        </div>
-      </form>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: USER PROFILE & PHOTO MANAGEMENT                                    -->
-  <!-- ========================================================================= -->
-  <div id="modal-user-profile"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
-    <div
-      class="Aurelia-card max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
-
-      <!-- Modal Header -->
-      <div
-        class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">User Profile & Account</h3>
-
-            </div>
-            <p class="text-xs text-slate-400">View and update your personal credentials, contact info, and profile photo
-            </p>
-          </div>
-        </div>
-        <button type="button"
-          class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
-          title="Close">✕</button>
-      </div>
-
-      <!-- Avatar Photo Section -->
-      <div
-        class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/60 flex flex-col sm:flex-row items-center gap-4 flex-shrink-0">
-        <!-- Circular Avatar Container with Hover Glow -->
-        <div class="relative group flex-shrink-0">
-          <div id="modal-profile-avatar-preview"
-            class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#14213D] text-[#FCA311] font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-[#FCA311]/25 overflow-hidden relative">
-            <span id="modal-profile-avatar-text">AL</span>
-            <img id="modal-profile-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
-          </div>
-          <!-- Upload Floating Camera Button -->
-          <button type="button" id="btn-trigger-avatar-file"
-            class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FCA311] text-[#14213D] flex items-center justify-center shadow-md hover:scale-110 transition-transform cursor-pointer"
-            title="Upload photo">
-            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="flex-1 text-center sm:text-left space-y-1.5 min-w-0">
-          <div>
-            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100">Profile Photo</h4>
-            <p class="text-[11px] text-slate-400">Upload your staff photo for receipts, kitchen orders, and staff
-              directory</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
-            <input type="file" id="input-profile-avatar-file" accept="image/png, image/jpeg, image/jpg, image/webp"
-              class="hidden">
-            <button type="button" id="btn-upload-photo"
-              class="px-3 py-1.5 rounded-xl bg-[#14213D] hover:bg-[#1f325d] text-[#FCA311] text-[11px] font-bold flex items-center space-x-1.5 transition-all shadow-xs cursor-pointer">
-              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-              </svg>
-              <span>Upload Photo</span>
-            </button>
-            <button type="button" id="btn-remove-photo"
-              class="px-3 py-1.5 rounded-xl bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 text-[11px] font-semibold flex items-center space-x-1.5 transition-all cursor-pointer">
-              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-              </svg>
-              <span>Remove Photo</span>
-            </button>
-          </div>
-          <p class="text-[10px] text-slate-400">Supported: JPG, PNG, WEBP (Max 4MB)</p>
-        </div>
-      </div>
-
-      <!-- User Information Form Fields -->
-      <form id="form-user-profile" class="space-y-3.5 overflow-y-auto flex-1 pr-1">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- Full Name -->
-          <div>
-            <label
-              class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Full
-              Name *</label>
-            <input type="text" id="input-profile-name" required
-              class="Aurelia-input w-full text-xs font-semibold py-2 px-3" placeholder="e.g. Adaline Lively">
-          </div>
-
-          <!-- Email Address -->
-          <div>
-            <label
-              class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Email
-              Address *</label>
-            <input type="email" id="input-profile-email" required class="Aurelia-input w-full text-xs py-2 px-3"
-              placeholder="e.g. adalinea@gmail.com">
-          </div>
-
-          <!-- Phone Number -->
-          <div>
-            <label
-              class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Phone
-              Number</label>
-            <input type="tel" id="input-profile-phone" class="Aurelia-input w-full text-xs py-2 px-3"
-              placeholder="e.g. 9845011201" inputmode="numeric" pattern="[0-9]*" maxlength="10" data-numeric-only="digits" data-max-digits="10">
-          </div>
-
-          <!-- Employee ID -->
-          <div>
-            <label
-              class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Employee
-              ID</label>
-            <input type="text" id="input-profile-empid"
-              class="Aurelia-input w-full text-xs py-2 px-3 bg-slate-100/70 dark:bg-slate-800/60 text-slate-500 cursor-not-allowed font-mono"
-              value="EMP-2026-01" readonly title="Employee ID is managed by hotel HR administration">
-          </div>
-
-          <!-- Role / Designation -->
-          <div>
-            <label
-              class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Role
-              /
-              Designation</label>
-            <select id="select-profile-role" class="Aurelia-input w-full text-xs font-medium py-2 px-3">
-              <option value="Front Desk Supervisor">Front Desk Supervisor</option>
-              <option value="Hotel Operations Manager">Hotel Operations Manager</option>
-              <option value="Executive Chef / F&B Manager">Executive Chef / F&B Manager</option>
-              <option value="Night Auditor & Cashier">Night Auditor & Cashier</option>
-              <option value="General Manager">General Manager</option>
-              <option value="Guest Relations Executive">Guest Relations Executive</option>
-            </select>
-          </div>
-
-          <!-- Department -->
-          <div>
-            <label
-              class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Department</label>
-            <select id="select-profile-dept" class="Aurelia-input w-full text-xs font-medium py-2 px-3">
-              <option value="Front Office">Front Office</option>
-              <option value="Food & Beverage">Food & Beverage</option>
-              <option value="Accounts & Billing">Accounts & Billing</option>
-              <option value="Housekeeping & Operations">Housekeeping & Operations</option>
-              <option value="Executive Administration">Executive Administration</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Shift & Station Info Strip -->
-        <div
-          class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between text-xs">
-          <div class="flex items-center space-x-2">
-            <span class="font-bold text-slate-800 dark:text-slate-200 text-[11px]">Shift: Morning (07:00 - 15:30)</span>
-          </div>
-          <span class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">Station: Main Reception Desk
-            01</span>
-        </div>
-
-        <!-- Modal Actions Footer -->
-        <div
-          class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-          <button type="button" id="btn-profile-signout"
-            class="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-semibold flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer">
-            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-            </svg>
-            <span>Sign Out</span>
-          </button>
-
-          <div class="flex items-center space-x-2">
-            <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-            <button type="submit" id="btn-save-profile"
-              class="btn-Aurelia-primary text-xs py-2 px-5 flex items-center space-x-1.5 shadow-md">
-              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-              </svg>
-              <span>Save Changes</span>
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- REUSABLE RESET DATA MODAL -->
-  <div id="modal-reset-data"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="Aurelia-card max-w-sm w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset Sample Data</h3>
-        <button type="button"
-          class="btn-close-modal w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-xs font-semibold"
-          title="Close">✕</button>
-      </div>
-      <p class="text-xs text-slate-500">This will clear localStorage and repopulate the standard hotel menu, sample
-        bills, active orders, and customer records for October 2026. Continue?</p>
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-2">
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Cancel</button>
-        <button type="button" id="btn-confirm-reset-action" class="btn-Aurelia-primary text-xs py-2 px-4">Yes, Reset
-          Data</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- REUSABLE LOGOUT CONFIRMATION MODAL -->
-  <div id="modal-logout-confirm"
-    class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div id="modal-logout-backdrop" class="fixed inset-0"></div>
-    <div class="relative bg-white rounded-2xl border border-[#E2E8F0] max-w-sm w-full p-6 space-y-4 shadow-xl z-10">
-      <div class="flex items-center space-x-3">
-        <div
-          class="w-10 h-10 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 flex-shrink-0">
-          <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Sign Out of Aurelia</h3>
-          <p class="text-xs text-slate-500">End active POS session</p>
-        </div>
-      </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Are you sure you want to log out? Any unsaved edits will be saved locally, and you will need to sign in again to
-        access the dashboard.
-      </p>
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2.5">
-        <button type="button" id="btn-cancel-logout"
-          class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
-          Cancel
-        </button>
-        <button type="button" id="btn-confirm-logout"
-          class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-sm">
-          Yes, Sign Out
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST NOTIFICATIONS -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
-
-  <!-- PRINT INVOICE AREA -->
-  <div id="print-invoice-area" class="hidden"></div>
-
-  <!-- Authentication Controller -->
-  <script src="auth.js?v=20261128_10"></script>
-  <!-- Main JavaScript Logic -->
-  <script src="main.js?v=20261128_27"></script>
-</body>
-
-</html>
+    

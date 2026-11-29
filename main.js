@@ -24,12 +24,11 @@
       const btnText = isLight ? '#000000' : '#FFFFFF';
       const btnBorder = isLight ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.25)';
 
-      let style = document.getElementById('aurelia-dynamic-theme-override');
-      if (!style) {
-        style = document.createElement('style');
-        style.id = 'aurelia-dynamic-theme-override';
-        document.head.appendChild(style);
+      let $style = $('#aurelia-dynamic-theme-override');
+      if (!$style.length) {
+        $style = $('<style>', { id: 'aurelia-dynamic-theme-override' }).appendTo('head');
       }
+      const style = $style[0];
       style.textContent = `
         :root {
           --aurelia-sidebar-bg: ${sidebarBg} !important;
@@ -189,7 +188,7 @@
       module: 'Order Queue',
       recordId: 'ORD-0089',
       actionLabel: 'View Order',
-      actionUrl: 'order.html',
+      actionUrl: 'order.php',
       timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
       read: false,
       important: true,
@@ -203,7 +202,7 @@
       module: 'Billing & POS',
       recordId: 'INV-2026-0141',
       actionLabel: 'View Bill',
-      actionUrl: 'billing-management/billing-details.html?bill=INV-2026-0141',
+      actionUrl: 'billing-management/billing-details.php?bill=INV-2026-0141',
       timestamp: new Date(Date.now() - 48 * 60 * 1000).toISOString(),
       read: false,
       important: false,
@@ -217,7 +216,7 @@
       module: 'Leave Management',
       recordId: 'EMP-2026-01',
       actionLabel: 'Review Request',
-      actionUrl: 'human-resources/leave-request.html',
+      actionUrl: 'human-resources/leave-request.php',
       timestamp: new Date(Date.now() - 26 * 3600 * 1000).toISOString(),
       read: false,
       important: true,
@@ -231,7 +230,7 @@
       module: 'Customer Registry',
       recordId: 'CUST-002',
       actionLabel: 'View Profile',
-      actionUrl: 'customer.html',
+      actionUrl: 'customer.php',
       timestamp: new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString(),
       read: true,
       important: false,
@@ -245,7 +244,7 @@
       module: 'Menu Catalog',
       recordId: 'ITEM-25',
       actionLabel: 'Manage Menu',
-      actionUrl: 'menu.html',
+      actionUrl: 'menu.php',
       timestamp: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
       read: true,
       important: false,
@@ -259,7 +258,7 @@
       module: 'Human Resources',
       recordId: 'PAY-2026-10',
       actionLabel: 'View Payslips',
-      actionUrl: 'human-resources/pay-slip.html',
+      actionUrl: 'human-resources/pay-slip.php',
       timestamp: new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString(),
       read: true,
       important: false,
@@ -376,47 +375,46 @@
   }
 
   function syncBadges() {
+    const $ = global.jQuery;
+    if (!$) return;
     const unread = getUnreadCount();
     const label = unread > 99 ? '99+' : String(unread);
-    const desktopBtn = global.document && global.document.getElementById('btn-top-notifications');
-    if (desktopBtn) {
-      let badge = desktopBtn.querySelector('.bg-rose-500, #topbar-notification-badge');
-      if (badge) {
-        badge.id = 'topbar-notification-badge';
-        badge.textContent = label;
-        badge.classList.toggle('hidden', unread === 0);
-        badge.style.display = unread === 0 ? 'none' : 'flex';
+    const $desktopBtn = $('#btn-top-notifications');
+    if ($desktopBtn.length) {
+      const $badge = $desktopBtn.find('.bg-rose-500, #topbar-notification-badge').first();
+      if ($badge.length) {
+        $badge.attr('id', 'topbar-notification-badge')
+          .text(label)
+          .toggleClass('hidden', unread === 0)
+          .css('display', unread === 0 ? 'none' : 'flex');
       }
       const p = (global.location && global.location.pathname) ? global.location.pathname.toLowerCase() : '';
       if (p.includes('notification')) {
-        desktopBtn.classList.add('ring-2', 'ring-[#FCA311]');
+        $desktopBtn.addClass('ring-2 ring-[#FCA311]');
       }
     }
-    const mobileBtn = global.document && global.document.getElementById('menu-item-notifications');
-    if (mobileBtn) {
-      let mBadge = mobileBtn.querySelector('#mobile-notification-badge, .bg-rose-500');
-      if (mBadge) {
-        mBadge.id = 'mobile-notification-badge';
-        mBadge.textContent = label;
-        mBadge.classList.toggle('hidden', unread === 0);
-        mBadge.style.display = unread === 0 ? 'none' : 'flex';
+    const $mobileBtn = $('#menu-item-notifications');
+    if ($mobileBtn.length) {
+      const $mBadge = $mobileBtn.find('#mobile-notification-badge, .bg-rose-500').first();
+      if ($mBadge.length) {
+        $mBadge.attr('id', 'mobile-notification-badge')
+          .text(label)
+          .toggleClass('hidden', unread === 0)
+          .css('display', unread === 0 ? 'none' : 'flex');
       }
-      const mSub = mobileBtn.querySelector('#mobile-notification-subtitle');
-      if (mSub) {
-        mSub.textContent = unread === 0 ? 'No unread alerts' : `${unread} unread alert${unread === 1 ? '' : 's'}`;
-      }
-      const mPill = mobileBtn.querySelector('#mobile-notification-pill');
-      if (mPill) {
-        mPill.textContent = `${label} New`;
-        mPill.classList.toggle('hidden', unread === 0);
-        mPill.style.display = unread === 0 ? 'none' : 'inline-flex';
-      }
+      $mobileBtn.find('#mobile-notification-subtitle')
+        .text(unread === 0 ? 'No unread alerts' : `${unread} unread alert${unread === 1 ? '' : 's'}`);
+      $mobileBtn.find('#mobile-notification-pill')
+        .text(`${label} New`)
+        .toggleClass('hidden', unread === 0)
+        .css('display', unread === 0 ? 'none' : 'inline-flex');
     }
-    const dropdownPill = global.document && global.document.getElementById('dropdown-notif-badge-pill');
-    if (dropdownPill) {
-      dropdownPill.textContent = `${label} New`;
-      dropdownPill.classList.toggle('hidden', unread === 0);
-      dropdownPill.style.display = unread === 0 ? 'none' : 'inline-flex';
+    const $dropdownPill = $('#dropdown-notif-badge-pill');
+    if ($dropdownPill.length) {
+      $dropdownPill
+        .text(`${label} New`)
+        .toggleClass('hidden', unread === 0)
+        .css('display', unread === 0 ? 'none' : 'inline-flex');
     }
   }
 
@@ -443,7 +441,7 @@
       module: String(payload.module || category).trim(),
       recordId,
       actionLabel: String(payload.actionLabel || 'View Details').trim(),
-      actionUrl: String(payload.actionUrl || 'index.html#dashboard').replace(/^\.\.\//, ''),
+      actionUrl: String(payload.actionUrl || 'index.php#dashboard').replace(/^\.\.\//, ''),
       timestamp: new Date(now).toISOString(),
       read: false,
       important: Boolean(payload.important),
@@ -498,10 +496,9 @@
   // YOUTUBE-STYLE TOPBAR FLOATING DROPDOWN FLYOUT CONTROLLER
   // =========================================================================
   function ensureDropdownStyles() {
-    if (document.getElementById('aurelia-notif-flyout-styles')) return;
-    const style = document.createElement('style');
-    style.id = 'aurelia-notif-flyout-styles';
-    style.textContent = `
+    const $ = global.jQuery;
+    if (!$ || $('#aurelia-notif-flyout-styles').length) return;
+    $('<style>', { id: 'aurelia-notif-flyout-styles' }).text(`
       #topbar-notifications-dropdown {
         z-index: 99999 !important;
         box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
@@ -554,65 +551,71 @@
       .dark .dropdown-notif-item:hover {
         background-color: rgba(39, 43, 54, 0.8);
       }
-    `;
-    document.head.appendChild(style);
+    `).appendTo('head');
   }
 
   function ensureMobileBackdrop() {
-    let backdrop = document.getElementById('topbar-notifications-backdrop');
-    if (!backdrop) {
-      backdrop = document.createElement('div');
-      backdrop.id = 'topbar-notifications-backdrop';
-      backdrop.className = 'hidden fixed inset-0 bg-[#14213D]/60 dark:bg-black/70 backdrop-blur-xs transition-opacity';
-      backdrop.style.zIndex = '99998';
-      document.body.appendChild(backdrop);
-      backdrop.addEventListener('click', function () {
+    const $ = global.jQuery;
+    if (!$) return null;
+    let $backdrop = $('#topbar-notifications-backdrop');
+    if (!$backdrop.length) {
+      $backdrop = $('<div>', {
+        id: 'topbar-notifications-backdrop',
+        'class': 'hidden fixed inset-0 bg-[#14213D]/60 dark:bg-black/70 backdrop-blur-xs transition-opacity'
+      }).css('zIndex', '99998').appendTo('body').on('click', function () {
         closeDropdown();
       });
     }
-    return backdrop;
+    return $backdrop[0];
   }
 
   function updateDropdownPosition() {
-    const dropdown = document.getElementById('topbar-notifications-dropdown');
-    if (!dropdown || dropdown.classList.contains('hidden')) return;
+    const $ = global.jQuery;
+    if (!$) return;
+    const $dropdown = $('#topbar-notifications-dropdown');
+    if (!$dropdown.length || $dropdown.hasClass('hidden')) return;
 
     const isMobile = window.innerWidth < 1024;
-    const btn = document.getElementById('btn-top-notifications');
-    const isDesktopBtnVisible = btn && btn.offsetParent !== null && !isMobile;
+    const $btn = $('#btn-top-notifications');
+    const isDesktopBtnVisible = $btn.length > 0 && $btn[0].offsetParent !== null && !isMobile;
 
     if (isDesktopBtnVisible) {
-      const rect = btn.getBoundingClientRect();
-      dropdown.style.position = 'fixed';
-      dropdown.style.top = `${Math.round(rect.bottom + 8)}px`;
-      dropdown.style.right = `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`;
-      dropdown.style.left = 'auto';
-      dropdown.style.margin = '0';
-      dropdown.style.width = '420px';
-      dropdown.style.maxWidth = 'calc(100vw - 24px)';
-      dropdown.style.maxHeight = `calc(100vh - ${Math.round(rect.bottom + 24)}px)`;
+      const rect = $btn[0].getBoundingClientRect();
+      $dropdown.css({
+        position: 'fixed',
+        top: `${Math.round(rect.bottom + 8)}px`,
+        right: `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`,
+        left: 'auto',
+        margin: '0',
+        width: '420px',
+        maxWidth: 'calc(100vw - 24px)',
+        maxHeight: `calc(100vh - ${Math.round(rect.bottom + 24)}px)`
+      });
     } else {
-      dropdown.style.position = 'fixed';
-      dropdown.style.top = '68px';
-      dropdown.style.left = '12px';
-      dropdown.style.right = '12px';
-      dropdown.style.margin = '0 auto';
-      dropdown.style.width = 'auto';
-      dropdown.style.maxWidth = '420px';
-      dropdown.style.maxHeight = 'calc(100vh - 84px)';
+      $dropdown.css({
+        position: 'fixed',
+        top: '68px',
+        left: '12px',
+        right: '12px',
+        margin: '0 auto',
+        width: 'auto',
+        maxWidth: '420px',
+        maxHeight: 'calc(100vh - 84px)'
+      });
     }
   }
 
   function ensureNotificationDropdown() {
     ensureDropdownStyles();
-    let dropdown = document.getElementById('topbar-notifications-dropdown');
-    if (dropdown) return dropdown;
+    const $ = global.jQuery;
+    if (!$) return null;
+    let $dropdown = $('#topbar-notifications-dropdown');
+    if ($dropdown.length) return $dropdown[0];
 
-    const wrapper = document.createElement('div');
-    wrapper.id = 'topbar-notifications-dropdown';
-    wrapper.className = 'hidden fixed bg-white dark:bg-[#1a1c23] border border-slate-200/90 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden select-none text-left';
-    wrapper.style.zIndex = '99999';
-    wrapper.innerHTML = `
+    const $wrapper = $('<div>', {
+      id: 'topbar-notifications-dropdown',
+      'class': 'hidden fixed bg-white dark:bg-[#1a1c23] border border-slate-200/90 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden select-none text-left'
+    }).css('zIndex', '99999').html(`
       <!-- Header with Time Filter Dropdown & Close Button -->
       <div class="px-4 py-3 border-b border-slate-100 dark:border-zinc-800/80 flex items-center justify-between bg-slate-50/70 dark:bg-zinc-800/40">
         <div class="flex items-center gap-2">
@@ -652,11 +655,10 @@
           Clear all
         </button>
       </div>
-    `;
+    `).appendTo('body');
 
-    document.body.appendChild(wrapper);
     ensureMobileBackdrop();
-    return wrapper;
+    return $wrapper[0];
   }
 
   function renderDropdownItem(n) {
@@ -742,19 +744,21 @@
 
   function renderDropdownList() {
     ensureNotificationDropdown();
-    const scrollArea = document.getElementById('dropdown-notif-scroll-area');
-    if (!scrollArea) return;
+    const $ = global.jQuery;
+    if (!$) return;
+    const $scrollArea = $('#dropdown-notif-scroll-area');
+    if (!$scrollArea.length) return;
 
-    const filterSelect = document.getElementById('dropdown-notif-time-filter');
-    if (filterSelect && filterSelect.value) {
-      currentDropdownFilter = filterSelect.value;
+    const $filterSelect = $('#dropdown-notif-time-filter');
+    if ($filterSelect.length && $filterSelect.val()) {
+      currentDropdownFilter = $filterSelect.val();
     }
 
     const { items } = readStore();
     syncBadges();
 
     if (!items.length) {
-      scrollArea.innerHTML = `
+      $scrollArea.html(`
         <div class="py-12 px-6 text-center text-slate-400 dark:text-zinc-500">
           <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center mb-3 text-slate-400 dark:text-zinc-400">
             <svg class="w-6 h-6 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
@@ -764,7 +768,7 @@
           <p class="font-bold text-sm text-slate-700 dark:text-zinc-200">No notifications right now</p>
           <p class="text-xs text-slate-400 dark:text-zinc-400 mt-1">You're all caught up with hotel activities!</p>
         </div>
-      `;
+      `);
       return;
     }
 
@@ -791,7 +795,7 @@
         month: 'This Month'
       };
       const label = labelMap[currentDropdownFilter] || 'selected period';
-      scrollArea.innerHTML = `
+      $scrollArea.html(`
         <div class="py-12 px-6 text-center text-slate-400 dark:text-zinc-500">
           <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center mb-2.5 text-slate-400 dark:text-zinc-400">
             <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
@@ -801,8 +805,8 @@
           <p class="font-bold text-sm text-slate-700 dark:text-zinc-200">No notifications for ${label}</p>
           <p class="text-xs text-slate-400 dark:text-zinc-400 mt-1">Switch filter to "All" to view all notifications.</p>
         </div>
-      `;
-      if (filterSelect) filterSelect.value = currentDropdownFilter;
+      `);
+      if ($filterSelect.length) $filterSelect.val(currentDropdownFilter);
       return;
     }
 
@@ -833,54 +837,68 @@
       }
     });
 
-    scrollArea.innerHTML = html;
-    if (filterSelect) filterSelect.value = currentDropdownFilter;
+    $scrollArea.html(html);
+    if ($filterSelect.length) $filterSelect.val(currentDropdownFilter);
   }
 
   function openDropdown() {
+    const $ = global.jQuery;
+    if (!$) return;
     const dropdown = ensureNotificationDropdown();
     if (!dropdown) return;
     renderDropdownList();
-    dropdown.classList.remove('hidden');
+    $(dropdown).removeClass('hidden');
     updateDropdownPosition();
 
     if (window.innerWidth < 1024) {
       const backdrop = ensureMobileBackdrop();
-      if (backdrop) backdrop.classList.remove('hidden');
+      if (backdrop) $(backdrop).removeClass('hidden');
     }
 
-    const btn = document.getElementById('btn-top-notifications');
-    if (btn) {
-      btn.classList.add('ring-2', 'ring-[#FCA311]', 'border-[#FCA311]');
-    }
+    $('#btn-top-notifications').addClass('ring-2 ring-[#FCA311] border-[#FCA311]');
   }
 
   function closeDropdown() {
-    const dropdown = document.getElementById('topbar-notifications-dropdown');
-    if (dropdown) {
-      dropdown.classList.add('hidden');
-      const openKebab = dropdown.querySelectorAll('.dropdown-kebab-menu');
-      openKebab.forEach(m => m.classList.add('hidden'));
+    const $ = global.jQuery;
+    if (!$) return;
+    const $dropdown = $('#topbar-notifications-dropdown');
+    if ($dropdown.length) {
+      $dropdown.addClass('hidden');
+      $dropdown.find('.dropdown-kebab-menu').addClass('hidden');
     }
-    const backdrop = document.getElementById('topbar-notifications-backdrop');
-    if (backdrop) {
-      backdrop.classList.add('hidden');
-    }
-    const btn = document.getElementById('btn-top-notifications');
-    if (btn) {
+    $('#topbar-notifications-backdrop').addClass('hidden');
+    const $btn = $('#btn-top-notifications');
+    if ($btn.length) {
       const p = (global.location && global.location.pathname) ? global.location.pathname.toLowerCase() : '';
       if (!p.includes('notification')) {
-        btn.classList.remove('ring-2', 'ring-[#FCA311]', 'border-[#FCA311]');
+        $btn.removeClass('ring-2 ring-[#FCA311] border-[#FCA311]');
       }
     }
   }
 
-  window.addEventListener('resize', updateDropdownPosition);
-  window.addEventListener('scroll', updateDropdownPosition, true);
+  if (global.jQuery) {
+    const $ = global.jQuery;
+    $(global).on('resize scroll', updateDropdownPosition);
+    $(function () {
+      $('#main-app-content, .overflow-y-auto').on('scroll', updateDropdownPosition);
+      syncBadges();
+    });
+    $(global).on('storage', function (e) {
+      const ev = e.originalEvent || e;
+      if (ev.key === NOTIF_STORAGE_KEY) {
+        syncBadges();
+        try {
+          global.dispatchEvent(new CustomEvent('aurelia:notifications-updated'));
+        } catch (err) { }
+      }
+    });
+  }
 
   function toggleDropdown() {
-    const dropdown = document.getElementById('topbar-notifications-dropdown');
-    if (dropdown && !dropdown.classList.contains('hidden')) {
+    const $ = global.jQuery;
+    if (!$) return;
+    const $dropdown = $('#topbar-notifications-dropdown');
+    if ($dropdown.length && !$dropdown.hasClass('hidden')) {
       closeDropdown();
     } else {
       openDropdown();
@@ -910,22 +928,6 @@
     closeDropdown,
     toggleDropdown
   };
-
-  if (global.document) {
-    if (global.document.readyState === 'loading') {
-      global.document.addEventListener('DOMContentLoaded', syncBadges);
-    } else {
-      syncBadges();
-    }
-  }
-  global.addEventListener('storage', function (e) {
-    if (e.key === NOTIF_STORAGE_KEY) {
-      syncBadges();
-      try {
-        global.dispatchEvent(new CustomEvent('aurelia:notifications-updated'));
-      } catch (err) { }
-    }
-  });
 })(window);
 
 /**
@@ -2199,22 +2201,25 @@ $(document).ready(function () {
 
         html += `</span>`;
 
-        el.innerHTML = html;
+        $(el).html(html);
         el._currentCountVal = target;
 
         // Animate digit strips from top to target index in next frame
-        const cols = el.querySelectorAll('.num-scroller-col');
+        const $cols = $(el).find('.num-scroller-col');
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            cols.forEach((col, idx) => {
-              const digit = parseInt(col.getAttribute('data-digit'), 10) || 0;
-              const strip = col.querySelector('.num-scroller-strip');
-              if (strip) {
+            $cols.each((idx, col) => {
+              const $col = $(col);
+              const digit = parseInt($col.attr('data-digit'), 10) || 0;
+              const $strip = $col.find('.num-scroller-strip');
+              if ($strip.length) {
                 // Second cycle target index is 10 + digit (each digit is 5% of 20-digit strip)
                 const targetPct = (10 + digit) * 5;
                 const colDelay = idx * stagger;
-                strip.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.8, 0.2, 1) ${colDelay}ms`;
-                strip.style.transform = `translateY(-${targetPct}%)`;
+                $strip.css({
+                  transition: `transform ${duration}ms cubic-bezier(0.12, 0.8, 0.2, 1) ${colDelay}ms`,
+                  transform: `translateY(-${targetPct}%)`
+                });
               }
             });
           });
@@ -2495,7 +2500,7 @@ $(document).ready(function () {
       $activeItem.find('span.rounded-full').addClass('border-[#FCA311] bg-[#FCA311]').removeClass('border-slate-400');
     }
 
-    // If target section is not present in the current DOM (e.g. cross-navigating between index.html and standalone HR pages)
+    // If target section is not present in the current DOM (e.g. cross-navigating between index.php and standalone HR pages)
     let $targetSec = $('#section-' + target);
     if ($targetSec.length === 0 && (target === 'add-bill' || target === 'billing-details' || target === 'billing') && $('#section-billing').length) {
       $targetSec = $('#section-billing');
@@ -2504,36 +2509,36 @@ $(document).ready(function () {
       /** Resolve any root-relative target path cleanly regardless of current folder depth. */
       const mapPage = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl : (p) => p;
       const pageFileMap = {
-        'billing': mapPage('billing-management/add-bill.html'),
-        'add-bill': mapPage('billing-management/add-bill.html'),
-        'billing-details': mapPage('billing-management/billing-details.html'),
-        'orders': mapPage('order.html'),
-        'menu': mapPage('menu.html'),
-        'customers': mapPage('customer.html'),
-        'analytics': mapPage('analytics.html'),
-        'notifications': mapPage('notification.html'),
-        'hr-documents': mapPage('human-resources/hr-document-template.html'),
-        'hr-employee-list': mapPage('human-resources/hr-employee-list.html'),
-        'add-employee': mapPage('human-resources/add-employee.html'),
-        'employees': mapPage('human-resources/employee-list.html'),
-        'holidays': mapPage('human-resources/holiday-list.html'),
-        'leave-category': mapPage('human-resources/leave-category.html'),
-        'leave-assign': mapPage('human-resources/leave-assign.html'),
-        'leave-request': mapPage('human-resources/leave-request.html'),
-        'attendance-list': mapPage('human-resources/attendance-list.html'),
-        'attendance-report': mapPage('human-resources/attendance-report.html'),
-        'salary-grade': mapPage('human-resources/salary-grade.html'),
-        'manage-salary': mapPage('human-resources/manage-salary.html'),
-        'disburse-salary-update': mapPage('human-resources/disburse-salary-update.html'),
-        'pay-slip': mapPage('human-resources/pay-slip.html'),
-        'all-departments': mapPage('department/all_department.html'),
-        'all-department': mapPage('department/all_department.html'),
-        'add-department': mapPage('department/add_department.html')
+        'billing': mapPage('billing-management/add-bill.php'),
+        'add-bill': mapPage('billing-management/add-bill.php'),
+        'billing-details': mapPage('billing-management/billing-details.php'),
+        'orders': mapPage('order.php'),
+        'menu': mapPage('menu.php'),
+        'customers': mapPage('customer.php'),
+        'analytics': mapPage('analytics.php'),
+        'notifications': mapPage('notification.php'),
+        'hr-documents': mapPage('human-resources/hr-document-template.php'),
+        'hr-employee-list': mapPage('human-resources/hr-employee-list.php'),
+        'add-employee': mapPage('human-resources/add-employee.php'),
+        'employees': mapPage('human-resources/employee-list.php'),
+        'holidays': mapPage('human-resources/holiday-list.php'),
+        'leave-category': mapPage('human-resources/leave-category.php'),
+        'leave-assign': mapPage('human-resources/leave-assign.php'),
+        'leave-request': mapPage('human-resources/leave-request.php'),
+        'attendance-list': mapPage('human-resources/attendance-list.php'),
+        'attendance-report': mapPage('human-resources/attendance-report.php'),
+        'salary-grade': mapPage('human-resources/salary-grade.php'),
+        'manage-salary': mapPage('human-resources/manage-salary.php'),
+        'disburse-salary-update': mapPage('human-resources/disburse-salary-update.php'),
+        'pay-slip': mapPage('human-resources/pay-slip.php'),
+        'all-departments': mapPage('department/all_department.php'),
+        'all-department': mapPage('department/all_department.php'),
+        'add-department': mapPage('department/add_department.php')
       };
       if (pageFileMap[target]) {
         window.location.href = pageFileMap[target];
       } else {
-        window.location.href = mapPage('index.html#' + target);
+        window.location.href = mapPage('index.php#' + target);
       }
       return;
     }
@@ -2654,11 +2659,11 @@ $(document).ready(function () {
     } catch (e) { }
   });
 
-  window.addEventListener('beforeunload', function () {
-    const $sc = document.getElementById('sidebar-quicklinks-scroll');
-    if ($sc) {
+  $(window).on('beforeunload', function () {
+    const $sc = $('#sidebar-quicklinks-scroll');
+    if ($sc.length) {
       try {
-        sessionStorage.setItem('aurelia_sidebar_scroll', $sc.scrollTop);
+        sessionStorage.setItem('aurelia_sidebar_scroll', $sc[0].scrollTop);
       } catch (e) { }
     }
   });
@@ -2758,8 +2763,8 @@ $(document).ready(function () {
 
     if (isRealLink) {
       // Allow browser native navigation for clean, reliable routing
-      const targetFile = href.split('/').pop().replace('.html', '').split('#')[0];
-      const currentFile = window.location.pathname.split('/').pop().replace('.html', '');
+      const targetFile = href.split('/').pop().replace(/\.(html|php)$/i, '').split('#')[0];
+      const currentFile = window.location.pathname.split('/').pop().replace(/\.(html|php)$/i, '');
       if (targetFile && currentFile && targetFile === currentFile) {
         e.preventDefault();
         return;
@@ -2771,26 +2776,26 @@ $(document).ready(function () {
     const resolveUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl : (p) => p;
 
     const hrPageMap = {
-      'hr-doc-templates': resolveUrl('human-resources/hr-document-template.html'),
-      'hr-employee-list': resolveUrl('human-resources/hr-employee-list.html'),
-      'add-employee': resolveUrl('human-resources/add-employee.html'),
-      'employee-list': resolveUrl('human-resources/employee-list.html'),
-      'holiday-list': resolveUrl('human-resources/holiday-list.html'),
-      'leave-category': resolveUrl('human-resources/leave-category.html'),
-      'leave-assign': resolveUrl('human-resources/leave-assign.html'),
-      'leave-request': resolveUrl('human-resources/leave-request.html'),
-      'attendance-list': resolveUrl('human-resources/attendance-list.html'),
-      'attendance-report': resolveUrl('human-resources/attendance-report.html'),
-      'salary-grade': resolveUrl('human-resources/salary-grade.html'),
-      'manage-salary': resolveUrl('human-resources/manage-salary.html'),
-      'disburse-salary-update': resolveUrl('human-resources/disburse-salary-update.html'),
-      'pay-slip': resolveUrl('human-resources/pay-slip.html')
+      'hr-doc-templates': resolveUrl('human-resources/hr-document-template.php'),
+      'hr-employee-list': resolveUrl('human-resources/hr-employee-list.php'),
+      'add-employee': resolveUrl('human-resources/add-employee.php'),
+      'employee-list': resolveUrl('human-resources/employee-list.php'),
+      'holiday-list': resolveUrl('human-resources/holiday-list.php'),
+      'leave-category': resolveUrl('human-resources/leave-category.php'),
+      'leave-assign': resolveUrl('human-resources/leave-assign.php'),
+      'leave-request': resolveUrl('human-resources/leave-request.php'),
+      'attendance-list': resolveUrl('human-resources/attendance-list.php'),
+      'attendance-report': resolveUrl('human-resources/attendance-report.php'),
+      'salary-grade': resolveUrl('human-resources/salary-grade.php'),
+      'manage-salary': resolveUrl('human-resources/manage-salary.php'),
+      'disburse-salary-update': resolveUrl('human-resources/disburse-salary-update.php'),
+      'pay-slip': resolveUrl('human-resources/pay-slip.php')
     };
 
     if (hrPageMap[action]) {
       e.preventDefault();
-      const targetFile = hrPageMap[action].split('/').pop().replace('.html', '');
-      const currentFile = window.location.pathname.split('/').pop().replace('.html', '');
+      const targetFile = hrPageMap[action].split('/').pop().replace(/\.(html|php)$/i, '');
+      const currentFile = window.location.pathname.split('/').pop().replace(/\.(html|php)$/i, '');
 
       if (currentFile === targetFile) {
         return; // Already on this page
@@ -2938,7 +2943,7 @@ $(document).ready(function () {
     let html = '';
 
     const isTable = $grid.is('tbody') || $grid.closest('table').length > 0;
-    const staffListUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('human-resources/employee-list.html') : 'human-resources/employee-list.html';
+    const staffListUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('human-resources/employee-list.php') : 'human-resources/employee-list.php';
 
     filtered.forEach(dept => {
       if (isTable) {
@@ -3078,7 +3083,7 @@ $(document).ready(function () {
           module: 'Departments',
           recordId: code,
           actionLabel: 'View Departments',
-          actionUrl: 'department/all_department.html',
+          actionUrl: 'department/all_department.php',
           important: true,
           dedupeKey: `dept-del-${code}`
         });
@@ -3122,14 +3127,14 @@ $(document).ready(function () {
         e.preventDefault();
         renderDepartmentsGrid();
       } else {
-        window.location.href = resolveUrl('department/all_department.html');
+        window.location.href = resolveUrl('department/all_department.php');
       }
     } else if (action === 'add-department') {
       if (window.location.pathname.includes('add_department')) {
         e.preventDefault();
         $('#input-dept-name').focus();
       } else {
-        window.location.href = resolveUrl('department/add_department.html');
+        window.location.href = resolveUrl('department/add_department.php');
       }
     }
   });
@@ -3137,7 +3142,7 @@ $(document).ready(function () {
   // Open Add Department from inside All Department
   $('#btn-open-add-dept-from-list').on('click', function () {
     const resolveUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl : (p) => p;
-    window.location.href = resolveUrl('department/add_department.html');
+    window.location.href = resolveUrl('department/add_department.php');
   });
 
   // Toggle Billing Dropdown in Sidebar
@@ -3172,14 +3177,14 @@ $(document).ready(function () {
     if (action === 'add-bill') {
       e.preventDefault();
       if (!window.location.pathname.includes('add-bill')) {
-        window.location.href = resolveUrl('billing-management/add-bill.html');
+        window.location.href = resolveUrl('billing-management/add-bill.php');
       }
     } else if (action === 'billing-details') {
       e.preventDefault();
       if (window.location.pathname.includes('billing-details')) {
         renderBillingHistory();
       } else {
-        window.location.href = resolveUrl('billing-management/billing-details.html');
+        window.location.href = resolveUrl('billing-management/billing-details.php');
       }
     }
   });
@@ -3228,7 +3233,7 @@ $(document).ready(function () {
         module: 'Departments',
         recordId: code,
         actionLabel: 'View Departments',
-        actionUrl: 'department/all_department.html',
+        actionUrl: 'department/all_department.php',
         important: false,
         dedupeKey: `dept-add-${code}`
       });
@@ -3238,7 +3243,7 @@ $(document).ready(function () {
     this.reset();
     showToast(`Department "${name}" successfully created!`, 'success');
 
-    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('department/all_department.html') : 'department/all_department.html';
+    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('department/all_department.php') : 'department/all_department.php';
     setTimeout(() => {
       window.location.href = targetUrl;
     }, 500);
@@ -3547,7 +3552,7 @@ $(document).ready(function () {
         module: 'Data Management',
         recordId: 'SYS-RESET',
         actionLabel: 'View Dashboard',
-        actionUrl: 'index.html#dashboard',
+        actionUrl: 'index.php#dashboard',
         important: true,
         critical: true
       });
@@ -3884,15 +3889,16 @@ $(document).ready(function () {
 
   // Glassmorphic Area Graph for Money Flow (Jan - Jul smooth splines with translucent fills)
   function renderMoneyFlowChart() {
-    const canvas = document.getElementById('chart-money-flow');
-    if (!canvas) return;
+    const $canvas = $('#chart-money-flow');
+    if (!$canvas.length) return;
+    const canvas = $canvas[0];
 
     if (moneyFlowChart) {
       moneyFlowChart.destroy();
     }
 
     const ctx = canvas.getContext('2d');
-    const chartHeight = canvas.parentElement ? canvas.parentElement.clientHeight : 256;
+    const chartHeight = $canvas.parent().length ? $canvas.parent()[0].clientHeight : 256;
 
     // Glassmorphic translucent gradients
     const incomeGradient = ctx.createLinearGradient(0, 0, 0, chartHeight);
@@ -4182,8 +4188,9 @@ $(document).ready(function () {
 
   // Budget Doughnut Chart with center text and live 4-tier food sales performance
   function renderBudgetDoughnutChart() {
-    const ctx = document.getElementById('chart-budget-doughnut');
-    if (!ctx) return;
+    const $ctx = $('#chart-budget-doughnut');
+    if (!$ctx.length) return;
+    const ctx = $ctx[0];
 
     if (budgetDoughnutChart) {
       budgetDoughnutChart.destroy();
@@ -4433,12 +4440,12 @@ $(document).ready(function () {
     ]);
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Aurelia_Hotel_Billings_Ledger_${new Date().toISOString().substring(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const $link = $('<a>', {
+      href: encodedUri,
+      download: `Aurelia_Hotel_Billings_Ledger_${new Date().toISOString().substring(0, 10)}.csv`
+    }).appendTo('body');
+    $link[0].click();
+    $link.remove();
     showToast(`Exported ${bills.length} invoices to CSV.`, 'success');
   }
 
@@ -4779,7 +4786,7 @@ $(document).ready(function () {
   $('#btn-dashboard-total-staff').on('click', function (e) {
     e.preventDefault();
     $('#modal-total-staff').addClass('hidden').hide();
-    window.location.href = 'human-resources/employee-list.html';
+    window.location.href = 'human-resources/employee-list.php';
   });
 
   $(document).on('click', '.tab-staff-status', function () {
@@ -4862,33 +4869,37 @@ $(document).ready(function () {
 
   // Sync "User Login & Device Activity" card height cleanly to match "Unpaid Salaries"
   function syncDeviceActivityCardHeight() {
-    const deviceCard = document.getElementById('card-device-activity');
-    const unpaidCard = document.getElementById('card-unpaid-salaries');
-    if (!deviceCard || !unpaidCard) return;
+    const $deviceCard = $('#card-device-activity');
+    const $unpaidCard = $('#card-unpaid-salaries');
+    if (!$deviceCard.length || !$unpaidCard.length) return;
 
-    const targetHeight = Math.round(unpaidCard.getBoundingClientRect().height);
+    const targetHeight = Math.round($unpaidCard[0].getBoundingClientRect().height);
     if (window.innerWidth >= 1024) {
       if (targetHeight > 200) {
-        deviceCard.style.height = targetHeight + 'px';
-        deviceCard.style.minHeight = targetHeight + 'px';
-        deviceCard.style.maxHeight = targetHeight + 'px';
+        $deviceCard.css({
+          height: targetHeight + 'px',
+          minHeight: targetHeight + 'px',
+          maxHeight: targetHeight + 'px'
+        });
       }
     } else {
       const mobileFixed = targetHeight > 200 ? targetHeight : 480;
-      deviceCard.style.height = mobileFixed + 'px';
-      deviceCard.style.minHeight = mobileFixed + 'px';
-      deviceCard.style.maxHeight = mobileFixed + 'px';
+      $deviceCard.css({
+        height: mobileFixed + 'px',
+        minHeight: mobileFixed + 'px',
+        maxHeight: mobileFixed + 'px'
+      });
     }
   }
 
   // Observe size changes on Unpaid Salaries & window resize so cards always stay aligned
   (function initDeviceActivityHeightSync() {
-    const unpaidCard = document.getElementById('card-unpaid-salaries');
-    if (unpaidCard && typeof ResizeObserver !== 'undefined') {
+    const $unpaidCard = $('#card-unpaid-salaries');
+    if ($unpaidCard.length && typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => syncDeviceActivityCardHeight());
-      ro.observe(unpaidCard);
+      ro.observe($unpaidCard[0]);
     }
-    window.addEventListener('resize', syncDeviceActivityCardHeight);
+    $(window).on('resize', syncDeviceActivityCardHeight);
   })();
 
   // User Login Sessions & Device Activity in Dashboard (Filtered by Device Type; internal scroll handles overflow)
@@ -5189,7 +5200,7 @@ $(document).ready(function () {
       try {
         localStorage.setItem(STORAGE_KEYS.PENDING_ORDER_BILL, ord.id);
       } catch (e) { /* ignore */ }
-      const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('billing-management/add-bill.html') : 'billing-management/add-bill.html';
+      const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('billing-management/add-bill.php') : 'billing-management/add-bill.php';
       window.location.href = targetUrl;
       return;
     }
@@ -5745,7 +5756,7 @@ $(document).ready(function () {
         module: 'Billing & Payments',
         recordId: billNumber,
         actionLabel: 'View Bill',
-        actionUrl: `billing-management/billing-details.html?bill=${encodeURIComponent(draftBill.id)}`,
+        actionUrl: `billing-management/billing-details.php?bill=${encodeURIComponent(draftBill.id)}`,
         important: true,
         dedupeKey: `bill-draft-${draftBill.id}`
       });
@@ -5860,7 +5871,7 @@ $(document).ready(function () {
             module: 'Customer Management',
             recordId: newCust.customerId,
             actionLabel: 'View Customer',
-            actionUrl: 'customer.html',
+            actionUrl: 'customer.php',
             important: false,
             dedupeKey: `cust-add-${newCust.id}`
           });
@@ -5933,7 +5944,7 @@ $(document).ready(function () {
             module: 'Order Management',
             recordId: ord.orderNumber || ord.id,
             actionLabel: 'View Order',
-            actionUrl: 'order.html',
+            actionUrl: 'order.php',
             important: false,
             dedupeKey: `ord-complete-${ord.id}-${billNumber}`
           });
@@ -5949,7 +5960,7 @@ $(document).ready(function () {
         module: 'Billing & Payments',
         recordId: billNumber,
         actionLabel: 'View Bill',
-        actionUrl: `billing-management/billing-details.html?bill=${encodeURIComponent(newBill.id)}`,
+        actionUrl: `billing-management/billing-details.php?bill=${encodeURIComponent(newBill.id)}`,
         important: false,
         dedupeKey: `bill-paid-${newBill.id}`
       });
@@ -6187,7 +6198,7 @@ $(document).ready(function () {
             module: 'Billing & Payments',
             recordId: bill.billNumber || bill.id,
             actionLabel: 'View Bill',
-            actionUrl: 'billing-management/billing-details.html',
+            actionUrl: 'billing-management/billing-details.php',
             important: false,
             dedupeKey: `bill-email-${bill.billNumber || bill.id}`
           });
@@ -6202,7 +6213,7 @@ $(document).ready(function () {
             module: 'Billing & Payments',
             recordId: bill.billNumber || bill.id,
             actionLabel: 'View Bill',
-            actionUrl: 'billing-management/billing-details.html',
+            actionUrl: 'billing-management/billing-details.php',
             important: true,
             critical: true,
             dedupeKey: `bill-email-fail-${bill.billNumber || bill.id}`
@@ -6225,7 +6236,7 @@ $(document).ready(function () {
       sessionStorage.setItem('aurelia_bill_resume_draft', JSON.stringify(bill));
     } catch (e) { }
 
-    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('billing-management/add-bill.html') : 'billing-management/add-bill.html';
+    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('billing-management/add-bill.php') : 'billing-management/add-bill.php';
     window.location.href = targetUrl;
   });
 
@@ -6260,7 +6271,7 @@ $(document).ready(function () {
           module: 'Billing & Payments',
           recordId: bill.billNumber,
           actionLabel: 'View Billing',
-          actionUrl: 'billing-management/billing-details.html',
+          actionUrl: 'billing-management/billing-details.php',
           important: true,
           critical: true,
           dedupeKey: `bill-del-${bill.id}`
@@ -6553,14 +6564,13 @@ $(document).ready(function () {
       `;
 
       // Mount temporary offscreen container
-      const mount = document.createElement('div');
-      mount.id = 'pine-labs-print-mount';
-      mount.style.position = 'fixed';
-      mount.style.left = '-9999px';
-      mount.style.top = '0';
-      mount.style.zIndex = '-9999';
-      mount.innerHTML = receiptHtml;
-      document.body.appendChild(mount);
+      const $mount = $('<div>', { id: 'pine-labs-print-mount' }).css({
+        position: 'fixed',
+        left: '-9999px',
+        top: '0',
+        zIndex: '-9999'
+      }).html(receiptHtml).appendTo('body');
+      const mount = $mount[0];
 
       if (window.html2canvas) {
         window.html2canvas(mount.firstElementChild, {
@@ -7018,7 +7028,7 @@ $(document).ready(function () {
             module: 'Menu Management',
             recordId: item.id,
             actionLabel: 'View Menu',
-            actionUrl: 'menu.html',
+            actionUrl: 'menu.php',
             important: availChanged && !isAvail,
             dedupeKey: `menu-edit-${item.id}-${isAvail}-${price}`
           });
@@ -7043,7 +7053,7 @@ $(document).ready(function () {
           module: 'Menu Management',
           recordId: newMenuItem.id,
           actionLabel: 'View Menu',
-          actionUrl: 'menu.html',
+          actionUrl: 'menu.php',
           important: false,
           dedupeKey: `menu-add-${newMenuItem.id}`
         });
@@ -7075,7 +7085,7 @@ $(document).ready(function () {
           module: 'Menu Management',
           recordId: item.id,
           actionLabel: 'View Menu',
-          actionUrl: 'menu.html',
+          actionUrl: 'menu.php',
           important: false,
           dedupeKey: `menu-del-${item.id}`
         });
@@ -7129,7 +7139,7 @@ $(document).ready(function () {
         module: 'Menu Management',
         recordId: newCat,
         actionLabel: 'View Menu',
-        actionUrl: 'menu.html',
+        actionUrl: 'menu.php',
         important: false,
         dedupeKey: `menu-cat-${newCat.toLowerCase()}`
       });
@@ -7246,7 +7256,7 @@ $(document).ready(function () {
           module: 'Order Management',
           recordId: ord.orderNumber || ord.id,
           actionLabel: 'View Order',
-          actionUrl: 'order.html',
+          actionUrl: 'order.php',
           important: stLower === 'cancelled',
           critical: stLower === 'cancelled',
           dedupeKey: `ord-status-${ord.id}-${newStatus}`
@@ -7398,7 +7408,7 @@ $(document).ready(function () {
         module: 'Order Management',
         recordId: newOrder.orderNumber,
         actionLabel: 'View Order',
-        actionUrl: 'order.html',
+        actionUrl: 'order.php',
         important: false,
         dedupeKey: `ord-new-${newOrder.id}`
       });
@@ -7699,7 +7709,7 @@ $(document).ready(function () {
             module: 'Customer Management',
             recordId: customers[idx].customerId || editId,
             actionLabel: 'View Customer',
-            actionUrl: 'customer.html',
+            actionUrl: 'customer.php',
             important: false,
             dedupeKey: `cust-edit-${editId}-${phone}-${email}`
           });
@@ -7727,7 +7737,7 @@ $(document).ready(function () {
           module: 'Customer Management',
           recordId: newCust.customerId,
           actionLabel: 'View Customer',
-          actionUrl: 'customer.html',
+          actionUrl: 'customer.php',
           important: false,
           dedupeKey: `cust-add-${newCust.id}`
         });
@@ -7758,7 +7768,7 @@ $(document).ready(function () {
           module: 'Customer Management',
           recordId: c.customerId || c.id,
           actionLabel: 'View Customers',
-          actionUrl: 'customer.html',
+          actionUrl: 'customer.php',
           important: true,
           dedupeKey: `cust-del-${c.id}`
         });
@@ -8062,11 +8072,11 @@ $(document).ready(function () {
   });
 
   // Live Auto-Refresh Dropdown when background events push notifications
-  window.addEventListener('aurelia:notifications-updated', function () {
+  $(window).on('aurelia:notifications-updated', function () {
     if (window.AureliaNotifications) {
       window.AureliaNotifications.syncBadges();
-      const dd = document.getElementById('topbar-notifications-dropdown');
-      if (dd && !dd.classList.contains('hidden') && typeof window.AureliaNotifications.renderDropdownList === 'function') {
+      const $dd = $('#topbar-notifications-dropdown');
+      if ($dd.length && !$dd.hasClass('hidden') && typeof window.AureliaNotifications.renderDropdownList === 'function') {
         window.AureliaNotifications.renderDropdownList();
       }
     }
@@ -8504,7 +8514,7 @@ $(document).ready(function () {
           module: 'User Profile',
           recordId: updatedUser.empId || updatedUser.id || 'PROFILE',
           actionLabel: 'View Dashboard',
-          actionUrl: 'index.html#dashboard',
+          actionUrl: 'index.php#dashboard',
           important: false,
           dedupeKey: `profile-save-${updatedUser.name}-${updatedUser.email}`
         });
@@ -8791,7 +8801,7 @@ $(document).ready(function () {
   // Redirect to HR Employee Lists page when clicking 'See More'
   $(document).on('click', '#btn-see-more-hr-docs', function (e) {
     e.preventDefault();
-    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('human-resources/hr-employee-list.html') : 'human-resources/hr-employee-list.html';
+    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('human-resources/hr-employee-list.php') : 'human-resources/hr-employee-list.php';
     window.location.href = targetUrl;
   });
 
@@ -8826,7 +8836,7 @@ $(document).ready(function () {
     const deptCode = $('#hr-doc-input-dept option:selected').data('code') || (dept ? dept.substring(0, 2).toUpperCase() : 'FD');
     const isVerifiedVal = $('#hr-doc-input-verify').val() || 'Verified';
 
-    const fileInput = document.getElementById('hr-doc-input-file');
+    const fileInput = $('#hr-doc-input-file')[0];
     const fileName = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'document.pdf';
 
     let fileFormat = 'PDF';
@@ -9088,7 +9098,7 @@ $(document).ready(function () {
         module: 'Human Resources',
         recordId: id,
         actionLabel: 'View Staff',
-        actionUrl: 'human-resources/employee-list.html',
+        actionUrl: 'human-resources/employee-list.php',
         important: false,
         dedupeKey: `staff-add-${id}`
       });
@@ -9108,7 +9118,7 @@ $(document).ready(function () {
       switchSection('employees');
     } else {
       setTimeout(() => {
-        window.location.href = 'employee-list.html';
+        window.location.href = 'employee-list.php';
       }, 300);
     }
   }
@@ -9124,7 +9134,7 @@ $(document).ready(function () {
       window.location.hash = 'employees';
       switchSection('employees');
     } else {
-      window.location.href = 'employee-list.html';
+      window.location.href = 'employee-list.php';
     }
   });
 
@@ -9134,7 +9144,7 @@ $(document).ready(function () {
       window.location.hash = 'add-employee';
       switchSection('add-employee');
     } else {
-      window.location.href = 'add-employee.html';
+      window.location.href = 'add-employee.php';
     }
   });
 
@@ -9538,18 +9548,17 @@ $(document).ready(function () {
       }
 
       if (window.html2canvas) {
-        const mount = document.createElement('div');
-        mount.id = 'holiday-pdf-render-mount';
-        mount.style.position = 'fixed';
-        mount.style.left = '-9999px';
-        mount.style.top = '0';
-        mount.style.width = '794px';
-        mount.style.background = '#ffffff';
-        mount.style.color = '#0f172a';
-        mount.style.padding = '0';
-        mount.style.zIndex = '-9999';
-        mount.innerHTML = buildHolidaySchedulePrintHtml();
-        document.body.appendChild(mount);
+        const $mount = $('<div>', { id: 'holiday-pdf-render-mount' }).css({
+          position: 'fixed',
+          left: '-9999px',
+          top: '0',
+          width: '794px',
+          background: '#ffffff',
+          color: '#0f172a',
+          padding: '0',
+          zIndex: '-9999'
+        }).html(buildHolidaySchedulePrintHtml()).appendTo('body');
+        const mount = $mount[0];
 
         const targetEl = mount.firstElementChild || mount;
         window.html2canvas(targetEl, {
@@ -9581,7 +9590,7 @@ $(document).ready(function () {
               let pageIdx = 0;
               while (offsetPx < canvas.height) {
                 const sliceH = Math.min(pagePixelH, canvas.height - offsetPx);
-                const sliceCanvas = document.createElement('canvas');
+                const sliceCanvas = $('<canvas>')[0];
                 sliceCanvas.width = canvas.width;
                 sliceCanvas.height = sliceH;
                 const ctx = sliceCanvas.getContext('2d');
@@ -9624,16 +9633,16 @@ $(document).ready(function () {
   window.downloadHolidaySchedulePDF = downloadHolidaySchedulePDF;
 
   // Support Ctrl+P / native browser print directly on Holiday List page
-  window.addEventListener('beforeprint', function () {
-    const holidaySection = document.getElementById('section-holidays');
-    const area = document.getElementById('print-invoice-area');
-    if (holidaySection && !holidaySection.classList.contains('hidden') && area && (!area.innerHTML.trim() || area.querySelector('#holiday-print-sheet'))) {
+  $(window).on('beforeprint', function () {
+    const $holidaySection = $('#section-holidays');
+    const $area = $('#print-invoice-area');
+    if ($holidaySection.length && !$holidaySection.hasClass('hidden') && $area.length && (!$.trim($area.html()) || $area.find('#holiday-print-sheet').length)) {
       prepareHolidayPrintArea();
     }
   });
-  window.addEventListener('afterprint', function () {
-    const holidaySection = document.getElementById('section-holidays');
-    if (holidaySection && !holidaySection.classList.contains('hidden')) {
+  $(window).on('afterprint', function () {
+    const $holidaySection = $('#section-holidays');
+    if ($holidaySection.length && !$holidaySection.hasClass('hidden')) {
       $('#print-invoice-area').addClass('hidden').empty();
     }
   });
@@ -9666,12 +9675,12 @@ $(document).ready(function () {
     currentPath.includes('pay-slip');
   const isAddBillPage = currentPath.includes('add-bill');
   const isBillingDetailsPage = currentPath.includes('billing-details');
-  const isBillingPage = currentPath.includes('billing.html') || currentPath.endsWith('billing') || isAddBillPage || isBillingDetailsPage;
-  const isOrdersPage = currentPath.includes('order.html') || currentPath.endsWith('order');
-  const isMenuPage = currentPath.includes('menu.html') || currentPath.endsWith('menu');
-  const isCustomerPage = currentPath.includes('customer.html') || currentPath.endsWith('customer');
-  const isAnalyticsPage = currentPath.includes('analytics.html') || currentPath.endsWith('analytics');
-  const isNotificationPage = currentPath.includes('notification.html') || currentPath.endsWith('notification');
+  const isBillingPage = currentPath.includes('billing.php') || currentPath.includes('billing.html') || currentPath.endsWith('billing') || isAddBillPage || isBillingDetailsPage;
+  const isOrdersPage = currentPath.includes('order.php') || currentPath.includes('order.html') || currentPath.endsWith('order');
+  const isMenuPage = currentPath.includes('menu.php') || currentPath.includes('menu.html') || currentPath.endsWith('menu');
+  const isCustomerPage = currentPath.includes('customer.php') || currentPath.includes('customer.html') || currentPath.endsWith('customer');
+  const isAnalyticsPage = currentPath.includes('analytics.php') || currentPath.includes('analytics.html') || currentPath.endsWith('analytics');
+  const isNotificationPage = currentPath.includes('notification.php') || currentPath.includes('notification.html') || currentPath.endsWith('notification');
   const isAllDeptPage = currentPath.includes('all_department');
   const isAddDeptPage = currentPath.includes('add_department');
   const isDeptPage = isAllDeptPage || isAddDeptPage;
@@ -9798,12 +9807,11 @@ $(document).ready(function () {
     }
 
     // Dynamic style tag override to guarantee instant application across all elements
-    let dynamicStyle = document.getElementById('aurelia-dynamic-theme-override');
-    if (!dynamicStyle) {
-      dynamicStyle = document.createElement('style');
-      dynamicStyle.id = 'aurelia-dynamic-theme-override';
-      document.head.appendChild(dynamicStyle);
+    let $dynamicStyle = $('#aurelia-dynamic-theme-override');
+    if (!$dynamicStyle.length) {
+      $dynamicStyle = $('<style>', { id: 'aurelia-dynamic-theme-override' }).appendTo('head');
     }
+    const dynamicStyle = $dynamicStyle[0];
 
     dynamicStyle.textContent = `
       :root {
@@ -10074,7 +10082,7 @@ $(document).ready(function () {
           module: 'Appearance & Theme',
           recordId: 'THEME',
           actionLabel: 'View Settings',
-          actionUrl: 'index.html#settings',
+          actionUrl: 'index.php#settings',
           important: false,
           dedupeKey: `theme-save-${theme.sidebarBg}-${theme.cardBorder}`
         });
@@ -10100,7 +10108,7 @@ $(document).ready(function () {
           module: 'Appearance Settings',
           recordId: 'THEME-RESET',
           actionLabel: 'View Dashboard',
-          actionUrl: 'index.html#dashboard',
+          actionUrl: 'index.php#dashboard',
           important: false,
           dedupeKey: 'theme-reset'
         });
@@ -10165,7 +10173,7 @@ $(document).ready(function () {
     function getTableForToolbar($toolbar) {
       const tableId = $toolbar.attr('data-for-table');
       if (tableId) {
-        const $byId = $(document.getElementById(tableId));
+        const $byId = $(`#${tableId}`);
         if ($byId.length) return $byId;
       }
       return $toolbar.nextAll('.overflow-x-auto, #device-activity-scroll-wrap, table').first().find('table').addBack('table').first();
@@ -10347,7 +10355,7 @@ $(document).ready(function () {
             module: 'Menu Management',
             recordId: `${count} items`,
             actionLabel: 'View Menu',
-            actionUrl: 'menu.html',
+            actionUrl: 'menu.php',
             important: false
           });
         }
@@ -10371,7 +10379,7 @@ $(document).ready(function () {
             module: 'Order Management',
             recordId: `${count} orders`,
             actionLabel: 'View Orders',
-            actionUrl: 'order.html',
+            actionUrl: 'order.php',
             important: true,
             critical: true
           });
@@ -10395,7 +10403,7 @@ $(document).ready(function () {
             module: 'Customer Management',
             recordId: `${count} guests`,
             actionLabel: 'View Customers',
-            actionUrl: 'customer.html',
+            actionUrl: 'customer.php',
             important: true
           });
         }
@@ -10419,7 +10427,7 @@ $(document).ready(function () {
             module: 'Billing & Payments',
             recordId: `${count} bills`,
             actionLabel: 'View Billing',
-            actionUrl: 'billing-management/billing-details.html',
+            actionUrl: 'billing-management/billing-details.php',
             important: true,
             critical: true
           });
@@ -10640,12 +10648,11 @@ $(document).ready(function () {
 // =========================================================================
 (function initStickyHeader() {
   function applyHeaderStyles() {
-    let style = document.getElementById('app-sticky-header-styles');
-    if (!style) {
-      style = document.createElement('style');
-      style.id = 'app-sticky-header-styles';
-      document.head.appendChild(style);
+    let $style = $('#app-sticky-header-styles');
+    if (!$style.length) {
+      $style = $('<style>', { id: 'app-sticky-header-styles' }).appendTo('head');
     }
+    const style = $style[0];
     style.textContent = `
       html {
         scroll-behavior: smooth !important;
@@ -10692,6 +10699,37 @@ $(document).ready(function () {
         background: linear-gradient(135deg, rgba(20, 33, 61, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
         backdrop-filter: blur(12px) !important;
         -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
+      }
+      .dark #topbar-welcome-title {
+        color: #FFFFFF !important;
+      }
+      .dark #topbar-welcome-title + p {
+        color: #94A3B8 !important;
+      }
+      #user-profile-capsule {
+        position: relative !important;
+        z-index: 20 !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
+      }
+      #user-profile-capsule #topbar-user-avatar,
+      #user-profile-capsule #topbar-user-avatar * {
+        pointer-events: none !important;
+      }
+      #modal-user-profile {
+        z-index: 90 !important;
+      }
+      #modal-user-profile.hidden {
+        display: none !important;
+      }
+      #modal-user-profile:not(.hidden) {
+        display: flex !important;
+      }
+      .dark #user-profile-capsule,
+      .dark #btn-top-notifications {
+        background: rgba(30, 41, 59, 0.88) !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
         box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
       }
@@ -10825,51 +10863,41 @@ $(document).ready(function () {
       }
     `;
 
-    const hdr = document.getElementById('top-desktop-header') || document.querySelector('.app-sticky-header');
-    if (hdr) {
-      hdr.classList.add('app-sticky-header');
+    const $hdr = $('#top-desktop-header').length ? $('#top-desktop-header') : $('.app-sticky-header').first();
+    if ($hdr.length) {
+      $hdr.addClass('app-sticky-header');
     }
     updateHeaderScrollState();
   }
 
   function updateHeaderScrollState() {
-    const hdr = document.getElementById('top-desktop-header') || document.querySelector('.app-sticky-header');
-    if (!hdr) return;
-    const mainEl = document.getElementById('main-app-content');
+    const $hdr = $('#top-desktop-header').length ? $('#top-desktop-header') : $('.app-sticky-header').first();
+    if (!$hdr.length) return;
+    const $mainEl = $('#main-app-content');
     const scrollTop = Math.max(
-      window.scrollY || window.pageYOffset || 0,
+      $(window).scrollTop() || 0,
       document.documentElement ? document.documentElement.scrollTop : 0,
       document.body ? document.body.scrollTop : 0,
-      mainEl ? mainEl.scrollTop : 0
+      $mainEl.length ? $mainEl[0].scrollTop : 0
     );
-    hdr.classList.toggle('is-scrolled', scrollTop > 4);
+    $hdr.toggleClass('is-scrolled', scrollTop > 4);
   }
 
   if (!window.__aureliaStickyHeaderScrollBound) {
     window.__aureliaStickyHeaderScrollBound = true;
-    window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
-    window.addEventListener('resize', updateHeaderScrollState, { passive: true });
-    window.addEventListener('hashchange', () => setTimeout(updateHeaderScrollState, 30));
-    window.addEventListener('load', updateHeaderScrollState);
+    $(window)
+      .on('scroll resize', updateHeaderScrollState)
+      .on('hashchange', () => setTimeout(updateHeaderScrollState, 30))
+      .on('load', updateHeaderScrollState);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      applyHeaderStyles();
-      const mainEl = document.getElementById('main-app-content');
-      if (mainEl && !mainEl.__aureliaScrollBound) {
-        mainEl.__aureliaScrollBound = true;
-        mainEl.addEventListener('scroll', updateHeaderScrollState, { passive: true });
-      }
-    });
-  } else {
+  $(function () {
     applyHeaderStyles();
-    const mainEl = document.getElementById('main-app-content');
-    if (mainEl && !mainEl.__aureliaScrollBound) {
-      mainEl.__aureliaScrollBound = true;
-      mainEl.addEventListener('scroll', updateHeaderScrollState, { passive: true });
+    const $mainEl = $('#main-app-content');
+    if ($mainEl.length && !$mainEl.data('aureliaScrollBound')) {
+      $mainEl.data('aureliaScrollBound', true).on('scroll', updateHeaderScrollState);
     }
-  }
+  });
 })();
 
 // =========================================================================
@@ -10879,12 +10907,11 @@ $(document).ready(function () {
   function setup() {
     if (!document.body) return;
 
-    let style = document.getElementById('aurelia-instant-tooltip-styles');
-    if (!style) {
-      style = document.createElement('style');
-      style.id = 'aurelia-instant-tooltip-styles';
-      document.head.appendChild(style);
+    let $style = $('#aurelia-instant-tooltip-styles');
+    if (!$style.length) {
+      $style = $('<style>', { id: 'aurelia-instant-tooltip-styles' }).appendTo('head');
     }
+    const style = $style[0];
     style.textContent = `
       /* Instant 0ms hover response for sidebar navigation links */
       #app-sidebar .Aurelia-nav-item,
@@ -10930,43 +10957,41 @@ $(document).ready(function () {
       }
     `;
 
-    let tipEl = document.getElementById('aurelia-instant-tooltip');
-    if (!tipEl) {
-      tipEl = document.createElement('div');
-      tipEl.id = 'aurelia-instant-tooltip';
-      tipEl.setAttribute('role', 'tooltip');
-      document.body.appendChild(tipEl);
+    let $tipEl = $('#aurelia-instant-tooltip');
+    if (!$tipEl.length) {
+      $tipEl = $('<div>', { id: 'aurelia-instant-tooltip', role: 'tooltip' }).appendTo('body');
     }
+    const tipEl = $tipEl[0];
 
     let activeTrigger = null;
 
     function migrateTitleAttr(el) {
       if (!el || el.nodeType !== 1) return '';
+      const $el = $(el);
       const tag = (el.tagName || '').toUpperCase();
       if (tag === 'IFRAME' || tag === 'TITLE') return '';
-      if (el.hasAttribute('title')) {
-        const raw = el.getAttribute('title');
-        el.removeAttribute('title');
+      const raw = $el.attr('title');
+      if (raw !== undefined) {
+        $el.removeAttr('title');
         if (raw && raw.trim()) {
           const clean = raw.trim();
-          el.setAttribute('data-instant-tooltip', clean);
-          if (!el.getAttribute('aria-label') && !(el.textContent || '').trim()) {
-            el.setAttribute('aria-label', clean);
+          $el.attr('data-instant-tooltip', clean);
+          if (!$el.attr('aria-label') && !$.trim($el.text())) {
+            $el.attr('aria-label', clean);
           }
-          if (el === activeTrigger && tipEl.style.display === 'block') {
-            tipEl.textContent = clean;
+          if (el === activeTrigger && $tipEl.css('display') === 'block') {
+            $tipEl.text(clean);
           }
         }
       }
-      return el.getAttribute('data-instant-tooltip') || '';
+      return $el.attr('data-instant-tooltip') || '';
     }
 
     function migrateAllTitles(root) {
-      if (!root || !root.querySelectorAll) return;
-      const list = root.querySelectorAll('[title]:not(iframe)');
-      for (let i = 0; i < list.length; i++) {
-        migrateTitleAttr(list[i]);
-      }
+      const $root = root ? $(root) : $(document);
+      $root.find('[title]:not(iframe)').each(function () {
+        migrateTitleAttr(this);
+      });
     }
 
     migrateAllTitles(document);
@@ -11048,57 +11073,45 @@ $(document).ready(function () {
 
     function hideTooltip() {
       activeTrigger = null;
-      if (tipEl) {
-        tipEl.style.display = 'none';
+      if ($tipEl.length) {
+        $tipEl.css('display', 'none');
       }
     }
 
-    document.addEventListener('mouseover', function (e) {
-      const target = e.target && e.target.closest ? e.target.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
-      if (!target) {
-        if (activeTrigger) hideTooltip();
-        return;
-      }
-      showTooltip(target, e.clientX, e.clientY);
-    }, true);
-
-    document.addEventListener('mousemove', function (e) {
-      if (!activeTrigger) return;
-      positionTooltip(e.clientX, e.clientY, activeTrigger);
-    }, true);
-
-    document.addEventListener('mouseout', function (e) {
-      const nextTrigger = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
-      if (nextTrigger !== activeTrigger) {
-        if (nextTrigger) {
-          showTooltip(nextTrigger, e.clientX, e.clientY);
-        } else {
-          hideTooltip();
+    $(document)
+      .on('mouseover', '[data-instant-tooltip], [title]:not(iframe)', function (e) {
+        showTooltip(this, e.clientX, e.clientY);
+      })
+      .on('mousemove', function (e) {
+        if (!activeTrigger) return;
+        positionTooltip(e.clientX, e.clientY, activeTrigger);
+      })
+      .on('mouseout', '[data-instant-tooltip], [title]:not(iframe)', function (e) {
+        const $next = e.relatedTarget ? $(e.relatedTarget).closest('[data-instant-tooltip], [title]:not(iframe)') : $();
+        const nextTrigger = $next.length ? $next[0] : null;
+        if (nextTrigger !== activeTrigger) {
+          if (nextTrigger) {
+            showTooltip(nextTrigger, e.clientX, e.clientY);
+          } else {
+            hideTooltip();
+          }
         }
-      }
-    }, true);
+      })
+      .on('focusin', '[data-instant-tooltip], [title]:not(iframe)', function () {
+        if ($(this).is(':focus-visible')) {
+          showTooltip(this, 0, 0);
+        }
+      })
+      .on('focusout mousedown', hideTooltip)
+      .on('keydown', function (e) {
+        if (e.key === 'Escape') hideTooltip();
+      });
 
-    document.addEventListener('focusin', function (e) {
-      const target = e.target && e.target.closest ? e.target.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
-      if (target && target.matches && target.matches(':focus-visible')) {
-        showTooltip(target, 0, 0);
-      }
-    }, true);
-
-    document.addEventListener('focusout', hideTooltip, true);
-    document.addEventListener('mousedown', hideTooltip, true);
-    document.addEventListener('scroll', hideTooltip, true);
-    window.addEventListener('blur', hideTooltip);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') hideTooltip();
-    }, true);
+    $(window).on('blur scroll', hideTooltip);
+    $('#main-app-content, .overflow-y-auto').on('scroll', hideTooltip);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setup);
-  } else {
-    setup();
-  }
+  $(setup);
 })();
 
 // =========================================================================
@@ -11106,19 +11119,16 @@ $(document).ready(function () {
 // =========================================================================
 function applyUniversalSearchIcons() {
   try {
-    const searchInputs = document.querySelectorAll(
+    const $searchInputs = $(
       'input[id*="search" i], input[id*="Search"], input[placeholder*="search" i], input[placeholder*="Search"], input[type="search"]'
     );
-    searchInputs.forEach(function (inp) {
-      inp.classList.add('aurelia-search-input');
-      if (inp.parentElement) {
-        const svgs = inp.parentElement.querySelectorAll(':scope > svg, :scope > div > svg');
-        svgs.forEach(function (svg) {
-          svg.style.display = 'none';
-          svg.style.opacity = '0';
-          svg.style.visibility = 'hidden';
-          svg.setAttribute('aria-hidden', 'true');
-        });
+    $searchInputs.each(function () {
+      const $inp = $(this).addClass('aurelia-search-input');
+      const $parent = $inp.parent();
+      if ($parent.length) {
+        $parent.children('svg').add($parent.children('div').children('svg'))
+          .css({ display: 'none', opacity: '0', visibility: 'hidden' })
+          .attr('aria-hidden', 'true');
       }
     });
   } catch (e) {
@@ -11153,13 +11163,11 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       applyUniversalSearchIcons();
     }
   });
-  if (document.body) {
-    aureliaSearchObserver.observe(document.body, { childList: true, subtree: true });
-  } else {
-    document.addEventListener('DOMContentLoaded', function () {
+  $(function () {
+    if (document.body) {
       aureliaSearchObserver.observe(document.body, { childList: true, subtree: true });
-    });
-  }
+    }
+  });
 }
 
 // =========================================================================
@@ -11197,26 +11205,26 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
 
   function syncHotelInfoUI() {
     const info = getSavedHotelInfo();
-    document.querySelectorAll('#input-hotel-info-name').forEach(function (inp) {
-      if (document.activeElement !== inp) inp.value = info.hotelName || '';
+    $('#input-hotel-info-name').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.hotelName || '');
     });
-    document.querySelectorAll('#input-hotel-info-gstin').forEach(function (inp) {
-      if (document.activeElement !== inp) inp.value = info.gstin || '';
+    $('#input-hotel-info-gstin').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.gstin || '');
     });
-    document.querySelectorAll('#input-hotel-info-pos').forEach(function (inp) {
-      if (document.activeElement !== inp) inp.value = info.posCounter || '';
+    $('#input-hotel-info-pos').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.posCounter || '');
     });
   }
 
   function saveHotelInfoFromCard() {
-    const nameInput = document.getElementById('input-hotel-info-name');
-    const gstinInput = document.getElementById('input-hotel-info-gstin');
-    const posInput = document.getElementById('input-hotel-info-pos');
+    const $nameInput = $('#input-hotel-info-name');
+    const $gstinInput = $('#input-hotel-info-gstin');
+    const $posInput = $('#input-hotel-info-pos');
 
-    const rawName = nameInput ? nameInput.value : '';
-    const cleanHotelName = (rawName || '').trim();
-    const gstin = gstinInput ? gstinInput.value.trim() : '';
-    const pos = posInput ? posInput.value.trim() : '';
+    const rawName = $nameInput.length ? ($nameInput.val() || '') : '';
+    const cleanHotelName = rawName.trim();
+    const gstin = $gstinInput.length ? $.trim($gstinInput.val()) : '';
+    const pos = $posInput.length ? $.trim($posInput.val()) : '';
 
     const newInfo = {
       hotelName: cleanHotelName || DEFAULT_BRAND_NAME,
@@ -11245,7 +11253,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         module: 'Hotel Settings',
         recordId: newInfo.gstin,
         actionLabel: 'View Settings',
-        actionUrl: 'index.html#settings',
+        actionUrl: 'index.php#settings',
         important: true,
         dedupeKey: `hotel-info-${newInfo.hotelName}-${newInfo.gstin}-${newInfo.posCounter}`
       });
@@ -11349,21 +11357,13 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       }
 
       // Remove old icon elements to force instant browser tab repaint
-      const oldIcons = document.querySelectorAll("link[rel*='icon']");
-      oldIcons.forEach(function (el) {
-        if (el.parentNode) el.parentNode.removeChild(el);
-      });
+      $("link[rel*='icon']").remove();
 
-      const iconLink = document.createElement('link');
-      iconLink.rel = 'icon';
-      if (isSvg) iconLink.type = 'image/svg+xml';
-      iconLink.href = faviconUrl;
-      document.head.appendChild(iconLink);
+      const $iconLink = $('<link>', { rel: 'icon', href: faviconUrl });
+      if (isSvg) $iconLink.attr('type', 'image/svg+xml');
+      $iconLink.appendTo('head');
 
-      const appleLink = document.createElement('link');
-      appleLink.rel = 'apple-touch-icon';
-      appleLink.href = faviconUrl;
-      document.head.appendChild(appleLink);
+      $('<link>', { rel: 'apple-touch-icon', href: faviconUrl }).appendTo('head');
     } catch (err) {
       console.error('Favicon update error:', err);
     }
@@ -11400,68 +11400,62 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         `;
     }
 
-    document.querySelectorAll('#auth-container').forEach(function (authBox) {
+    $('#auth-container').each(function () {
+      const $authBox = $(this);
+
       // 1. Auth logo emblem or image
-      authBox.querySelectorAll('img, svg').forEach(function (el) {
-        if ((el.src && (el.src.includes('aurelia-mark') || el.src.startsWith('data:image'))) || el.id === 'auth-logo-mark' || (el.getAttribute('aria-label') && el.getAttribute('aria-label').includes('Emblem'))) {
+      $authBox.find('img, svg').each(function () {
+        const $el = $(this);
+        const src = $el.attr('src') || '';
+        const aria = $el.attr('aria-label') || '';
+        if ((src && (src.includes('aurelia-mark') || src.startsWith('data:image'))) || $el.attr('id') === 'auth-logo-mark' || aria.includes('Emblem')) {
           if (customImg) {
-            if (el.tagName && el.tagName.toLowerCase() === 'img') {
-              el.src = customImg;
-              el.alt = escapeAttr(cleanName) + ' Logo';
-              el.className = 'w-full h-full object-cover rounded-full';
+            if ($el.is('img')) {
+              $el.attr({ src: customImg, alt: escapeAttr(cleanName) + ' Logo', 'class': 'w-full h-full object-cover rounded-full' });
             } else {
-              const newImg = document.createElement('img');
-              newImg.id = 'auth-logo-mark';
-              newImg.src = customImg;
-              newImg.alt = escapeAttr(cleanName) + ' Logo';
-              newImg.className = 'w-full h-full object-cover rounded-full';
-              if (el.parentNode) el.parentNode.replaceChild(newImg, el);
+              $el.replaceWith($('<img>', {
+                id: 'auth-logo-mark',
+                src: customImg,
+                alt: escapeAttr(cleanName) + ' Logo',
+                'class': 'w-full h-full object-cover rounded-full'
+              }));
             }
           } else {
-            const wrap = document.createElement('div');
-            wrap.className = 'w-full h-full flex items-center justify-center';
-            wrap.innerHTML = svgHtml;
-            if (el.parentNode) el.parentNode.replaceChild(wrap, el);
+            $el.replaceWith($('<div>', { 'class': 'w-full h-full flex items-center justify-center' }).html(svgHtml));
           }
         }
       });
 
       // 2. Auth top-bar brand title (e.g. "SURELIA")
-      authBox.querySelectorAll('span').forEach(function (sp) {
-        const style = sp.getAttribute('style') || '';
-        const txt = sp.textContent.trim().toUpperCase();
-        if (style.includes('Cormorant Garamond') || sp.getAttribute('data-auth-brand-name') === 'true') {
-          sp.setAttribute('data-auth-brand-name', 'true');
-          sp.textContent = cleanName;
-        } else if (txt.includes('LUXURY POS') || sp.getAttribute('data-luxury-badge') === 'true') {
-          sp.setAttribute('data-luxury-badge', 'true');
-          sp.textContent = `${cleanName} Luxury POS`;
-        } else if (txt.includes('STAFF') && (txt.includes('JOIN') || sp.getAttribute('data-join-badge') === 'true')) {
-          sp.setAttribute('data-join-badge', 'true');
-          sp.textContent = `Join ${cleanName} Staff`;
+      $authBox.find('span').each(function () {
+        const $sp = $(this);
+        const style = $sp.attr('style') || '';
+        const txt = $.trim($sp.text()).toUpperCase();
+        if (style.includes('Cormorant Garamond') || $sp.attr('data-auth-brand-name') === 'true') {
+          $sp.attr('data-auth-brand-name', 'true').text(cleanName);
+        } else if (txt.includes('LUXURY POS') || $sp.attr('data-luxury-badge') === 'true') {
+          $sp.attr('data-luxury-badge', 'true').text(`${cleanName} Luxury POS`);
+        } else if (txt.includes('STAFF') && (txt.includes('JOIN') || $sp.attr('data-join-badge') === 'true')) {
+          $sp.attr('data-join-badge', 'true').text(`Join ${cleanName} Staff`);
         }
       });
 
       // 3. Login submit button: "Sign In to [cleanName]"
-      const loginBtnSpan = authBox.querySelector('#btn-login-submit > span');
-      if (loginBtnSpan) {
-        loginBtnSpan.textContent = `Sign In to ${cleanName}`;
-      }
+      $authBox.find('#btn-login-submit > span').text(`Sign In to ${cleanName}`);
 
       // 4. Register subtitle
-      const regSubtitle = authBox.querySelector('#auth-card-register p');
-      if (regSubtitle && regSubtitle.textContent.includes('operations')) {
-        regSubtitle.innerHTML = `Register a new profile for ${escapeAttr(cleanName)} Hotel &amp; Restaurant operations.`;
+      const $regSubtitle = $authBox.find('#auth-card-register p');
+      if ($regSubtitle.length && $regSubtitle.text().includes('operations')) {
+        $regSubtitle.html(`Register a new profile for ${escapeAttr(cleanName)} Hotel &amp; Restaurant operations.`);
       }
 
       // 5. Terms & Privacy disclaimers
-      authBox.querySelectorAll('p, span').forEach(function (el) {
-        if (el.textContent.includes('Hotel Management') || el.getAttribute('data-terms-disclaimer') === 'true') {
-          el.setAttribute('data-terms-disclaimer', 'true');
-          el.innerHTML = `By clicking Sign In or Google, you agree to ${escapeAttr(cleanName)} Hotel Management <span class="underline">Terms &amp; Conditions</span> and <span class="underline">Privacy Policy</span>.`;
-        } else if (el.textContent.includes('Terms of Service & privacy') || el.getAttribute('data-reg-terms') === 'true') {
-          el.setAttribute('data-reg-terms', 'true');
-          el.textContent = `I agree to the ${cleanName} Terms of Service & privacy confidentiality policy.`;
+      $authBox.find('p, span').each(function () {
+        const $el = $(this);
+        if ($el.text().includes('Hotel Management') || $el.attr('data-terms-disclaimer') === 'true') {
+          $el.attr('data-terms-disclaimer', 'true').html(`By clicking Sign In or Google, you agree to ${escapeAttr(cleanName)} Hotel Management <span class="underline">Terms &amp; Conditions</span> and <span class="underline">Privacy Policy</span>.`);
+        } else if ($el.text().includes('Terms of Service & privacy') || $el.attr('data-reg-terms') === 'true') {
+          $el.attr('data-reg-terms', 'true').text(`I agree to the ${cleanName} Terms of Service & privacy confidentiality policy.`);
         }
       });
     });
@@ -11482,43 +11476,36 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     const customImg = getCustomLogoImage();
 
     // Toggle remove button on the branding card
-    document.querySelectorAll('#btn-remove-brand-logo').forEach(function (btn) {
-      if (customImg) {
-        btn.classList.remove('hidden');
-      } else {
-        btn.classList.add('hidden');
-      }
-    });
+    $('#btn-remove-brand-logo').toggleClass('hidden', !customImg);
 
     if (customImg) {
       // Render custom uploaded image across Desktop Sidebar, Settings Card, Mobile Header and Mobile Drawer
       const sidebarHtml = `<img id="sidebar-logo-mark" src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-11 h-11 rounded-full object-cover shadow-sm">`;
-      document.querySelectorAll('#sidebar-logo-container').forEach(function (container) {
-        container.innerHTML = sidebarHtml;
-      });
+      $('#sidebar-logo-container').html(sidebarHtml);
 
       const cardHtml = `<img src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-14 h-14 rounded-full object-cover shadow-sm">`;
-      document.querySelectorAll('#branding-card-logo-container').forEach(function (container) {
-        container.innerHTML = cardHtml;
-      });
+      $('#branding-card-logo-container').html(cardHtml);
 
       // Mobile header and mobile drawer
-      document.querySelectorAll('#app-mobile-header img, #mobile-user-menu-drawer img').forEach(function (img) {
-        if ((img.src && (img.src.includes('aurelia-mark') || img.src.startsWith('data:image'))) || img.id === 'sidebar-logo-mark') {
-          img.src = customImg;
-          img.alt = escapeAttr(cleanName) + ' Logo';
-          img.classList.remove('object-contain');
-          img.classList.add('object-cover');
+      $('#app-mobile-header img, #mobile-user-menu-drawer img').each(function () {
+        const $img = $(this);
+        const src = $img.attr('src') || '';
+        if ((src && (src.includes('aurelia-mark') || src.startsWith('data:image'))) || $img.attr('id') === 'sidebar-logo-mark') {
+          $img.attr({ src: customImg, alt: escapeAttr(cleanName) + ' Logo' })
+            .removeClass('object-contain')
+            .addClass('object-cover');
         }
       });
-      document.querySelectorAll('#app-mobile-header svg, #mobile-user-menu-drawer svg').forEach(function (svg) {
-        if (svg.id === 'sidebar-logo-mark' || (svg.getAttribute('aria-label') && svg.getAttribute('aria-label').includes('Emblem'))) {
-          const newImg = document.createElement('img');
-          newImg.id = 'sidebar-logo-mark';
-          newImg.src = customImg;
-          newImg.alt = escapeAttr(cleanName) + ' Logo';
-          newImg.className = 'w-full h-full rounded-full object-cover shadow-xs';
-          if (svg.parentNode) svg.parentNode.replaceChild(newImg, svg);
+      $('#app-mobile-header svg, #mobile-user-menu-drawer svg').each(function () {
+        const $svg = $(this);
+        const aria = $svg.attr('aria-label') || '';
+        if ($svg.attr('id') === 'sidebar-logo-mark' || aria.includes('Emblem')) {
+          $svg.replaceWith($('<img>', {
+            id: 'sidebar-logo-mark',
+            src: customImg,
+            alt: escapeAttr(cleanName) + ' Logo',
+            'class': 'w-full h-full rounded-full object-cover shadow-xs'
+          }));
         }
       });
     } else {
@@ -11545,38 +11532,33 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
           `;
       }
 
-      const containers = document.querySelectorAll('#sidebar-logo-container');
-      containers.forEach(function (container) {
-        container.innerHTML = svgHtml;
-      });
-
-      const cardContainers = document.querySelectorAll('#branding-card-logo-container');
-      cardContainers.forEach(function (container) {
-        container.innerHTML = svgHtml.replace(/w-11 h-11/g, 'w-14 h-14');
-      });
+      $('#sidebar-logo-container').html(svgHtml);
+      $('#branding-card-logo-container').html(svgHtml.replace(/w-11 h-11/g, 'w-14 h-14'));
 
       // Also update mobile header and mobile drawer emblems (Responsive Mobile)
-      document.querySelectorAll('#app-mobile-header img, #mobile-user-menu-drawer img').forEach(function (img) {
-        if ((img.src && (img.src.includes('aurelia-mark') || img.src.startsWith('data:image'))) || img.id === 'sidebar-logo-mark') {
-          const wrap = document.createElement('div');
-          wrap.className = (img.className || '').replace(/object-cover|object-contain/g, '').trim() + ' flex items-center justify-center';
-          wrap.innerHTML = svgHtml.replace(/w-11 h-11/g, 'w-full h-full');
-          if (img.parentNode) img.parentNode.replaceChild(wrap, img);
+      $('#app-mobile-header img, #mobile-user-menu-drawer img').each(function () {
+        const $img = $(this);
+        const src = $img.attr('src') || '';
+        if ((src && (src.includes('aurelia-mark') || src.startsWith('data:image'))) || $img.attr('id') === 'sidebar-logo-mark') {
+          const cleanCls = ($img.attr('class') || '').replace(/object-cover|object-contain/g, '').trim() + ' flex items-center justify-center';
+          $img.replaceWith($('<div>', { 'class': cleanCls }).html(svgHtml.replace(/w-11 h-11/g, 'w-full h-full')));
         }
       });
-      document.querySelectorAll('#app-mobile-header svg, #mobile-user-menu-drawer svg').forEach(function (svg) {
-        if (svg.id === 'sidebar-logo-mark' || (svg.getAttribute('aria-label') && svg.getAttribute('aria-label').includes('Emblem'))) {
-          svg.outerHTML = svgHtml.replace(/w-11 h-11/g, 'w-full h-full');
+      $('#app-mobile-header svg, #mobile-user-menu-drawer svg').each(function () {
+        const $svg = $(this);
+        const aria = $svg.attr('aria-label') || '';
+        if ($svg.attr('id') === 'sidebar-logo-mark' || aria.includes('Emblem')) {
+          $svg.replaceWith(svgHtml.replace(/w-11 h-11/g, 'w-full h-full'));
         }
       });
     }
 
     // Update mobile header and drawer brand title texts
-    document.querySelectorAll('#app-mobile-header span, #mobile-user-menu-drawer span').forEach(function (sp) {
-      const txt = sp.textContent.trim().toUpperCase();
-      if (txt === 'AURELIA' || sp.getAttribute('data-brand-synced') === 'true') {
-        sp.setAttribute('data-brand-synced', 'true');
-        sp.textContent = cleanName;
+    $('#app-mobile-header span, #mobile-user-menu-drawer span').each(function () {
+      const $sp = $(this);
+      const txt = $.trim($sp.text()).toUpperCase();
+      if (txt === 'AURELIA' || $sp.attr('data-brand-synced') === 'true') {
+        $sp.attr('data-brand-synced', 'true').text(cleanName);
       }
     });
 
@@ -11607,9 +11589,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
   }
 
   function applyStyles() {
-    if (document.getElementById('aurelia-brand-customizer-styles')) return;
-    const style = document.createElement('style');
-    style.id = 'aurelia-brand-customizer-styles';
+    if ($('#aurelia-brand-customizer-styles').length) return;
+    const $style = $('<style>', { id: 'aurelia-brand-customizer-styles' }).appendTo('head');
+    const style = $style[0];
     style.textContent = `
         #btn-branding-card-edit {
           opacity: 0.7;
@@ -11644,23 +11626,19 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     updateDocumentTitle(currentName);
 
     // Sidebar: pure display, NO editing icons or form controls
-    const brandTitleElements = document.querySelectorAll('#sidebar-brand-title');
-    if (brandTitleElements && brandTitleElements.length) {
-      brandTitleElements.forEach(function (brandTitle) {
-        brandTitle.innerHTML = `
+    const $brandTitleElements = $('#sidebar-brand-title');
+    if ($brandTitleElements.length) {
+      $brandTitleElements.html(`
             <h2 id="sidebar-brand-name-text" class="text-xl font-bold tracking-[0.22em] leading-none uppercase truncate" style="font-family: 'Cormorant Garamond', Georgia, serif;">${escapeAttr(currentName)}</h2>
             <div class="w-8 h-[1.5px] bg-[#FCA311] my-1 shadow-xs"></div>
             <span class="text-[9px] font-semibold text-[#5C677D] tracking-[0.22em] uppercase leading-tight truncate">Hotel &amp; Restaurant</span>
-          `;
-      });
+          `);
     }
 
     // Card 1: Website Branding & Identity
-    document.querySelectorAll('#branding-card-name-text').forEach(function (el) {
-      el.textContent = currentName;
-    });
-    document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
-      if (document.activeElement !== inp) inp.value = currentName;
+    $('#branding-card-name-text').text(currentName);
+    $('#input-branding-card-name').each(function () {
+      if (!$(this).is(':focus')) $(this).val(currentName);
     });
 
     // Card 3: Hotel Information
@@ -11674,25 +11652,16 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     const cleanName = (name || DEFAULT_BRAND_NAME).trim();
     const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
 
-    // Update all sidebar brand text elements
-    document.querySelectorAll('#sidebar-brand-name-text').forEach(function (el) {
-      el.textContent = cleanName;
-    });
-
-    // Update card brand text elements
-    document.querySelectorAll('#branding-card-name-text').forEach(function (el) {
-      el.textContent = cleanName;
-    });
+    // Update all sidebar & card brand text elements
+    $('#sidebar-brand-name-text, #branding-card-name-text').text(cleanName);
 
     // Update all inputs
-    document.querySelectorAll('#input-branding-card-name, #input-brand-name').forEach(function (inp) {
-      inp.value = cleanName;
-    });
+    $('#input-branding-card-name, #input-brand-name').val(cleanName);
 
     // Update Hotel Information input as well
-    document.querySelectorAll('#input-hotel-info-name').forEach(function (inp) {
-      if (document.activeElement !== inp) {
-        inp.value = cleanName;
+    $('#input-hotel-info-name').each(function () {
+      if (!$(this).is(':focus')) {
+        $(this).val(cleanName);
       }
     });
     try {
@@ -11725,7 +11694,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         module: 'Website Branding',
         recordId: cleanName,
         actionLabel: 'View Settings',
-        actionUrl: 'index.html#settings',
+        actionUrl: 'index.php#settings',
         important: false,
         dedupeKey: `brand-name-${cleanName}`
       });
@@ -11733,9 +11702,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
   }
 
   function saveBrandNameFromCard() {
-    const input = document.getElementById('input-branding-card-name');
-    const rawVal = input ? input.value : '';
-    const trimmedVal = (rawVal || '').trim();
+    const $input = $('#input-branding-card-name');
+    const rawVal = $input.length ? ($input.val() || '') : '';
+    const trimmedVal = rawVal.trim();
 
     if (!trimmedVal) {
       // Validation: Do not allow empty names or names containing only spaces.
@@ -11753,49 +11722,30 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     }
 
     // Exit card edit mode
-    document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
-      em.classList.add('hidden');
-    });
-    document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
-      dm.classList.remove('hidden');
-    });
+    $('#branding-card-edit-mode').addClass('hidden');
+    $('#branding-card-display-mode').removeClass('hidden');
   }
 
   function cancelBrandNameCardEdit() {
     const current = getSavedBrandName();
-    document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
-      inp.value = current;
-    });
-    document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
-      em.classList.add('hidden');
-    });
-    document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
-      dm.classList.remove('hidden');
-    });
+    $('#input-branding-card-name').val(current);
+    $('#branding-card-edit-mode').addClass('hidden');
+    $('#branding-card-display-mode').removeClass('hidden');
   }
 
-  // Event delegation for branding controls
-  document.addEventListener('click', function (e) {
-    // 1. Upload logo button on card ([+] sign)
-    const uploadBtn = e.target.closest('#btn-upload-brand-logo');
-    if (uploadBtn) {
+  // Event delegation for branding controls via jQuery
+  $(document)
+    .on('click', '#btn-upload-brand-logo', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      const fileInput = document.getElementById('input-brand-logo-file');
-      if (fileInput) {
-        fileInput.click();
-      }
-      return;
-    }
-
-    // 2. Remove custom logo button on card (red [X] sign)
-    const removeBtn = e.target.closest('#btn-remove-brand-logo');
-    if (removeBtn) {
+      const $fileInput = $('#input-brand-logo-file');
+      if ($fileInput.length) $fileInput[0].click();
+    })
+    .on('click', '#btn-remove-brand-logo', function (e) {
       e.preventDefault();
       e.stopPropagation();
       saveCustomLogoImage(null);
-      const fileInput = document.getElementById('input-brand-logo-file');
-      if (fileInput) fileInput.value = '';
+      $('#input-brand-logo-file').val('');
       renderBrandLogo();
       if (typeof window.AureliaNotifications !== 'undefined') {
         window.AureliaNotifications.push({
@@ -11805,7 +11755,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
           module: 'System Branding',
           recordId: 'BRAND-LOGO-REMOVED',
           actionLabel: 'View Dashboard',
-          actionUrl: 'index.html#dashboard',
+          actionUrl: 'index.php#dashboard',
           important: false,
           dedupeKey: 'brand-logo-removed'
         });
@@ -11813,88 +11763,54 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       if (typeof window.showToast === 'function') {
         window.showToast('Custom logo image removed. Dynamic emblem restored.', 'info');
       }
-      return;
-    }
-
-    // 3. Edit button on card
-    const editBtn = e.target.closest('#btn-branding-card-edit');
-    if (editBtn) {
+    })
+    .on('click', '#btn-branding-card-edit', function (e) {
       e.preventDefault();
       e.stopPropagation();
       const current = getSavedBrandName();
-      document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
-        inp.value = current;
-      });
-      document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
-        dm.classList.add('hidden');
-      });
-      document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
-        em.classList.remove('hidden');
-      });
-      const activeInput = document.getElementById('input-branding-card-name');
-      if (activeInput) {
+      $('#input-branding-card-name').val(current);
+      $('#branding-card-display-mode').addClass('hidden');
+      $('#branding-card-edit-mode').removeClass('hidden');
+      const $activeInput = $('#input-branding-card-name').first();
+      if ($activeInput.length) {
         setTimeout(function () {
-          activeInput.focus();
-          activeInput.select();
+          $activeInput.trigger('focus');
+          $activeInput[0].select();
         }, 30);
       }
-      return;
-    }
-
-    // 4. Save button on card
-    const saveBtn = e.target.closest('#btn-branding-card-save');
-    if (saveBtn) {
+    })
+    .on('click', '#btn-branding-card-save', function (e) {
       e.preventDefault();
       e.stopPropagation();
       saveBrandNameFromCard();
-      return;
-    }
-
-    // 5. Cancel button on card
-    const cancelBtn = e.target.closest('#btn-branding-card-cancel');
-    if (cancelBtn) {
+    })
+    .on('click', '#btn-branding-card-cancel', function (e) {
       e.preventDefault();
       e.stopPropagation();
       cancelBrandNameCardEdit();
-      return;
-    }
-
-    // 6. Reset to default button on card
-    const resetBtn = e.target.closest('#btn-branding-card-reset');
-    if (resetBtn) {
+    })
+    .on('click', '#btn-branding-card-reset', function (e) {
       e.preventDefault();
       e.stopPropagation();
       try {
         localStorage.removeItem(BRAND_STORAGE_KEY);
       } catch (err) { }
       saveCustomLogoImage(null);
-      const fileInput = document.getElementById('input-brand-logo-file');
-      if (fileInput) fileInput.value = '';
+      $('#input-brand-logo-file').val('');
       applyBrandName(DEFAULT_BRAND_NAME, true);
       cancelBrandNameCardEdit();
-      return;
-    }
-
-    // 7. Save button on Hotel Information card
-    const saveHotelBtn = e.target.closest('#btn-save-hotel-info');
-    if (saveHotelBtn) {
+    })
+    .on('click', '#btn-save-hotel-info', function (e) {
       e.preventDefault();
       e.stopPropagation();
       saveHotelInfoFromCard();
-      return;
-    }
-
-    const brandInput = e.target.closest('#input-branding-card-name');
-    if (brandInput) {
+    })
+    .on('click', '#input-branding-card-name', function (e) {
       e.stopPropagation();
-    }
-  }, true);
-
-  // File upload change listener
-  document.addEventListener('change', function (e) {
-    const fileInput = e.target.closest ? e.target.closest('#input-brand-logo-file') : null;
-    if (fileInput && fileInput.files && fileInput.files[0]) {
-      const file = fileInput.files[0];
+    })
+    .on('change', '#input-brand-logo-file', function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
       if (!file.type.startsWith('image/')) {
         if (typeof window.showToast === 'function') {
           window.showToast('Please select a valid image file (PNG, JPG, SVG, WebP).', 'error');
@@ -11921,7 +11837,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
               module: 'System Branding',
               recordId: 'BRAND-LOGO-UPDATED',
               actionLabel: 'View Dashboard',
-              actionUrl: 'index.html#dashboard',
+              actionUrl: 'index.php#dashboard',
               important: false,
               dedupeKey: 'brand-logo-updated'
             });
@@ -11941,7 +11857,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         const img = new Image();
         img.onload = function () {
           try {
-            const canvas = document.createElement('canvas');
+            const canvas = $('<canvas>')[0];
             const maxDim = 300;
             let width = img.width;
             let height = img.height;
@@ -11986,12 +11902,10 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         img.src = rawDataUrl;
       };
       reader.readAsDataURL(file);
-    }
-  }, true);
+    });
 
-  document.addEventListener('keydown', function (e) {
-    const brandInput = e.target.closest ? e.target.closest('#input-branding-card-name') : null;
-    if (brandInput) {
+  $(document)
+    .on('keydown', '#input-branding-card-name', function (e) {
       e.stopPropagation();
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -12000,43 +11914,37 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         e.preventDefault();
         cancelBrandNameCardEdit();
       }
-      return;
-    }
-
-    const hotelInput = e.target.closest ? e.target.closest('#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-pos') : null;
-    if (hotelInput && e.key === 'Enter') {
-      e.preventDefault();
-      e.stopPropagation();
-      saveHotelInfoFromCard();
-      return;
-    }
-  }, true);
+    })
+    .on('keydown', '#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-pos', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        saveHotelInfoFromCard();
+      }
+    });
 
   // Cross-tab synchronization via storage event
-  window.addEventListener('storage', function (e) {
-    if (e.key === BRAND_STORAGE_KEY) {
+  $(window).on('storage', function (e) {
+    const ev = e.originalEvent || e;
+    if (ev.key === BRAND_STORAGE_KEY) {
       applyBrandName(getSavedBrandName(), false);
       syncHotelInfoUI();
-    } else if (e.key === HOTEL_INFO_STORAGE_KEY) {
+    } else if (ev.key === HOTEL_INFO_STORAGE_KEY) {
       syncHotelInfoUI();
-    } else if (e.key === LOGO_IMG_STORAGE_KEY) {
+    } else if (ev.key === LOGO_IMG_STORAGE_KEY) {
       renderBrandLogo(null);
-    } else if (e.key === 'aurelia_theme_settings') {
+    } else if (ev.key === 'aurelia_theme_settings') {
       renderBrandLogo(null);
     }
   });
 
   // Run setup immediately and on DOM events
   setupBrandingUI();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupBrandingUI);
-  } else {
-    setTimeout(setupBrandingUI, 50);
-  }
+  $(setupBrandingUI);
 })();
 
 // =========================================================================
-// NOTIFICATION CENTRE DASHBOARD CONTROLLER (notification.html)
+// NOTIFICATION CENTRE DASHBOARD CONTROLLER (notification.php)
 // =========================================================================
 (function () {
   const notifFilterState = {
@@ -12181,42 +12089,41 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
   }
 
   function renderNotificationCentre() {
-    const section = document.getElementById('section-notifications');
-    if (!section || !window.AureliaNotifications) return;
+    const $section = $('#section-notifications');
+    if (!$section.length || !window.AureliaNotifications) return;
 
-    const loadingEl = document.getElementById('notif-loading-state');
-    const errorEl = document.getElementById('notif-error-state');
-    const emptyEl = document.getElementById('notif-empty-state');
-    const searchEmptyEl = document.getElementById('notif-search-empty-state');
-    const impSection = document.getElementById('notif-important-section');
-    const impList = document.getElementById('notif-important-list');
-    const regSection = document.getElementById('notif-regular-section');
-    const regList = document.getElementById('notif-main-list');
+    const $loadingEl = $('#notif-loading-state');
+    const $errorEl = $('#notif-error-state');
+    const $emptyEl = $('#notif-empty-state');
+    const $searchEmptyEl = $('#notif-search-empty-state');
+    const $impSection = $('#notif-important-section');
+    const $impList = $('#notif-important-list');
+    const $regSection = $('#notif-regular-section');
+    const $regList = $('#notif-main-list');
 
-    if (isHydratingNotif && loadingEl) {
-      loadingEl.classList.remove('hidden');
+    if (isHydratingNotif && $loadingEl.length) {
+      $loadingEl.removeClass('hidden');
       setTimeout(function () {
         isHydratingNotif = false;
         renderNotificationCentre();
       }, 120);
       return;
     }
-    if (loadingEl) loadingEl.classList.add('hidden');
+    $loadingEl.addClass('hidden');
 
     const { items, error } = window.AureliaNotifications.getAll();
     if (error) {
-      if (errorEl) {
-        errorEl.classList.remove('hidden');
-        const msgEl = document.getElementById('notif-error-message');
-        if (msgEl) msgEl.textContent = error;
+      if ($errorEl.length) {
+        $errorEl.removeClass('hidden');
+        $('#notif-error-message').text(error);
       }
-      if (emptyEl) emptyEl.classList.add('hidden');
-      if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
-      if (impSection) impSection.classList.add('hidden');
-      if (regSection) regSection.classList.add('hidden');
+      $emptyEl.addClass('hidden');
+      $searchEmptyEl.addClass('hidden');
+      $impSection.addClass('hidden');
+      $regSection.addClass('hidden');
       return;
     }
-    if (errorEl) errorEl.classList.add('hidden');
+    $errorEl.addClass('hidden');
 
     // Summary stats across ALL stored notifications
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -12225,7 +12132,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     const impCount = items.filter(n => n.important).length;
     const todayCount = items.filter(n => (n.timestamp || '').slice(0, 10) === todayStr).length;
 
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+    const setText = (id, val) => { $('#' + id).text(String(val)); };
     setText('notif-header-total', totalCount);
     setText('notif-header-unread', unreadCount);
     setText('notif-header-important', impCount);
@@ -12235,19 +12142,19 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     setText('stat-notif-today', todayCount);
 
     // Update category pill counts
-    document.querySelectorAll('.notif-cat-btn').forEach(btn => {
-      const cat = btn.getAttribute('data-category');
+    $('.notif-cat-btn').each(function () {
+      const $btn = $(this);
+      const cat = $btn.attr('data-category');
       const count = cat === 'All' ? totalCount : items.filter(n => n.category === cat).length;
-      const badge = btn.querySelector('.notif-cat-count');
-      if (badge) badge.textContent = String(count);
+      $btn.find('.notif-cat-count').text(String(count));
       const isActive = cat === notifFilterState.category;
-      btn.classList.toggle('bg-[#14213D]', isActive);
-      btn.classList.toggle('text-white', isActive);
-      btn.classList.toggle('shadow-xs', isActive);
-      btn.classList.toggle('bg-white/70', !isActive);
-      btn.classList.toggle('text-slate-600', !isActive);
-      btn.classList.toggle('dark:bg-slate-800/70', !isActive);
-      btn.classList.toggle('dark:text-slate-300', !isActive);
+      $btn.toggleClass('bg-[#14213D]', isActive)
+        .toggleClass('text-white', isActive)
+        .toggleClass('shadow-xs', isActive)
+        .toggleClass('bg-white/70', !isActive)
+        .toggleClass('text-slate-600', !isActive)
+        .toggleClass('dark:bg-slate-800/70', !isActive)
+        .toggleClass('dark:text-slate-300', !isActive);
     });
 
     // Apply filters & sorting
@@ -12271,44 +12178,44 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     });
 
     if (totalCount === 0) {
-      if (emptyEl) emptyEl.classList.remove('hidden');
-      if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
-      if (impSection) impSection.classList.add('hidden');
-      if (regSection) regSection.classList.add('hidden');
+      $emptyEl.removeClass('hidden');
+      $searchEmptyEl.addClass('hidden');
+      $impSection.addClass('hidden');
+      $regSection.addClass('hidden');
       return;
     }
-    if (emptyEl) emptyEl.classList.add('hidden');
+    $emptyEl.addClass('hidden');
 
     if (filtered.length === 0) {
-      if (searchEmptyEl) searchEmptyEl.classList.remove('hidden');
-      if (impSection) impSection.classList.add('hidden');
-      if (regSection) regSection.classList.add('hidden');
+      $searchEmptyEl.removeClass('hidden');
+      $impSection.addClass('hidden');
+      $regSection.addClass('hidden');
       return;
     }
-    if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
+    $searchEmptyEl.addClass('hidden');
 
     const importantItems = filtered.filter(n => n.important);
     const regularItems = filtered.filter(n => !n.important);
 
-    if (impSection && impList) {
+    if ($impSection.length && $impList.length) {
       if (importantItems.length > 0) {
-        impSection.classList.remove('hidden');
+        $impSection.removeClass('hidden');
         setText('notif-important-section-count', importantItems.length);
-        impList.innerHTML = importantItems.map(buildNotifCardHtml).join('');
+        $impList.html(importantItems.map(buildNotifCardHtml).join(''));
       } else {
-        impSection.classList.add('hidden');
-        impList.innerHTML = '';
+        $impSection.addClass('hidden');
+        $impList.empty();
       }
     }
 
-    if (regSection && regList) {
+    if ($regSection.length && $regList.length) {
       if (regularItems.length > 0) {
-        regSection.classList.remove('hidden');
+        $regSection.removeClass('hidden');
         setText('notif-regular-section-count', regularItems.length);
-        regList.innerHTML = regularItems.map(buildNotifCardHtml).join('');
+        $regList.html(regularItems.map(buildNotifCardHtml).join(''));
       } else {
-        regSection.classList.add('hidden');
-        regList.innerHTML = '';
+        $regSection.addClass('hidden');
+        $regList.empty();
       }
     }
   }
@@ -12470,7 +12377,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       });
     }
 
-    window.addEventListener('aurelia:notifications-updated', function () {
+    $(window).on('aurelia:notifications-updated', function () {
       if (window.AureliaNotifications) window.AureliaNotifications.syncBadges();
       if ($('#section-notifications').length) renderNotificationCentre();
     });
@@ -12490,31 +12397,27 @@ function syncExpandChevrons() {
   ];
 
   chevronConfigs.forEach(function (cfg) {
-    const chevrons = document.querySelectorAll('#' + cfg.id);
-    const submenu = document.getElementById(cfg.submenuId);
-    const isExpanded = submenu && !submenu.classList.contains('hidden');
+    const $chevrons = $('#' + cfg.id);
+    const $submenu = $('#' + cfg.submenuId);
+    const isExpanded = $submenu.length > 0 && !$submenu.hasClass('hidden');
 
-    chevrons.forEach(function (svg) {
+    $chevrons.each(function () {
+      const $svg = $(this);
       // Enforce right-pointing arrow ">"
-      const path = svg.querySelector('path');
-      if (path && path.getAttribute('d') !== 'M8.25 4.5l7.5 7.5-7.5 7.5') {
-        path.setAttribute('d', 'M8.25 4.5l7.5 7.5-7.5 7.5');
+      const $path = $svg.find('path');
+      if ($path.length && $path.attr('d') !== 'M8.25 4.5l7.5 7.5-7.5 7.5') {
+        $path.attr('d', 'M8.25 4.5l7.5 7.5-7.5 7.5');
       }
-      svg.classList.remove('rotate-180');
-      if (isExpanded) {
-        svg.classList.add('rotate-90');
-      } else {
-        svg.classList.remove('rotate-90');
-      }
+      $svg.removeClass('rotate-180').toggleClass('rotate-90', isExpanded);
     });
   });
 }
 
 // Inject styles to guarantee rotate-90 always renders pointing DOWN "v"
 (function initChevronStyles() {
-  if (document.getElementById('aurelia-chevron-expand-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'aurelia-chevron-expand-styles';
+  if ($('#aurelia-chevron-expand-styles').length) return;
+  const $style = $('<style>', { id: 'aurelia-chevron-expand-styles' }).appendTo('head');
+  const style = $style[0];
   style.textContent = `
       #chevron-nav-billing,
       #chevron-nav-hr,
@@ -12609,21 +12512,21 @@ $(document).ready(function () {
    * Show temporary non-intrusive inline validation message beneath an input field.
    */
   function showNumericHint(el, msg) {
-    if (!el || !el.parentElement || typeof document === 'undefined' || !document.createElement) return;
-    const host = el.parentElement;
-    let hint = host.querySelector ? host.querySelector('.aurelia-numeric-hint') : null;
-    if (!hint) {
-      hint = document.createElement('p');
-      hint.className = 'aurelia-numeric-hint text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-1';
-      host.appendChild(hint);
+    if (!el || typeof $ === 'undefined') return;
+    const $host = $(el).parent();
+    if (!$host.length) return;
+    let $hint = $host.find('.aurelia-numeric-hint').first();
+    if (!$hint.length) {
+      $hint = $('<p>', {
+        'class': 'aurelia-numeric-hint text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-1'
+      }).appendTo($host);
     }
-    hint.textContent = msg;
-    hint.classList.remove('hidden');
+    $hint.text(msg).removeClass('hidden');
 
     const prevTimer = hintTimers.get(el);
     if (prevTimer) clearTimeout(prevTimer);
     hintTimers.set(el, setTimeout(() => {
-      hint.classList.add('hidden');
+      $hint.addClass('hidden');
     }, 2200));
   }
 
@@ -12631,9 +12534,8 @@ $(document).ready(function () {
    * Clear numeric hint immediately once valid input resumes.
    */
   function clearNumericHint(el) {
-    if (!el || !el.parentElement || !el.parentElement.querySelector) return;
-    const hint = el.parentElement.querySelector('.aurelia-numeric-hint');
-    if (hint) hint.classList.add('hidden');
+    if (!el) return;
+    $(el).parent().find('.aurelia-numeric-hint').addClass('hidden');
   }
 
   /**
@@ -12650,8 +12552,8 @@ $(document).ready(function () {
   }
 
   // 1. Block invalid keys, overflow digits, and >2 decimals at keydown
-  document.addEventListener('keydown', function (e) {
-    const el = e.target;
+  $(document).on('keydown', 'input', function (e) {
+    const el = this;
     const cfg = getNumericConfig(el);
     if (!cfg) return;
     if (e.ctrlKey || e.metaKey || e.altKey || CONTROL_KEYS.has(e.key)) return;
@@ -12690,22 +12592,25 @@ $(document).ready(function () {
       return;
     }
     clearNumericHint(el);
-  }, true);
+  });
 
   // 2. Catch mobile virtual keyboards / IME text insertion
-  document.addEventListener('beforeinput', function (e) {
-    const el = e.target;
+  $(document).on('beforeinput', 'input', function (e) {
+    const el = this;
     const cfg = getNumericConfig(el);
-    if (!cfg || !e.data) return;
-    if (e.inputType && e.inputType.startsWith('delete')) return;
+    const orig = e.originalEvent || e;
+    const data = e.data !== undefined ? e.data : (orig ? orig.data : '');
+    const inputType = e.inputType || (orig ? orig.inputType : '');
+    if (!cfg || !data) return;
+    if (inputType && String(inputType).startsWith('delete')) return;
 
     const validChunk = cfg.mode === 'amount' ? /^[0-9.]+$/ : /^[0-9]+$/;
-    if (!validChunk.test(e.data)) {
+    if (!validChunk.test(data)) {
       e.preventDefault();
       showNumericHint(el, cfg.mode === 'amount' ? 'Numbers and max 2 decimal places only.' : 'Only numeric digits (0-9) are allowed.');
       return;
     }
-    const next = getPredictedValue(el, e.data);
+    const next = getPredictedValue(el, data);
     if (cfg.mode === 'amount') {
       if (!/^\d*(\.\d{0,2})?$/.test(next)) {
         e.preventDefault();
@@ -12715,15 +12620,17 @@ $(document).ready(function () {
       e.preventDefault();
       showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
     }
-  }, true);
+  });
 
   // 3. Sanitize pasted text strictly per field rule (max digits / 2 decimals)
-  document.addEventListener('paste', function (e) {
-    const el = e.target;
+  $(document).on('paste', 'input', function (e) {
+    const el = this;
     const cfg = getNumericConfig(el);
-    if (!cfg || !e.clipboardData) return;
+    const orig = e.originalEvent || e;
+    const cb = e.clipboardData || (orig ? orig.clipboardData : null);
+    if (!cfg || !cb) return;
 
-    const rawText = e.clipboardData.getData('text') || '';
+    const rawText = cb.getData('text') || '';
     const cleaned = sanitizeNumericValue(rawText, cfg.mode, cfg.maxDigits);
     e.preventDefault();
     if (!cleaned) {
@@ -12742,12 +12649,12 @@ $(document).ready(function () {
       el.value = cleaned;
     }
     clearNumericHint(el);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  }, true);
+    $(el).trigger('input');
+  });
 
   // 4. Final input sanitization pass for autofill / dynamic edits
-  document.addEventListener('input', function (e) {
-    const el = e.target;
+  $(document).on('input', 'input', function () {
+    const el = this;
     const cfg = getNumericConfig(el);
     if (!cfg) return;
     let raw = String(el.value || '');
@@ -12756,5 +12663,5 @@ $(document).ready(function () {
     if (el.value !== nextVal) {
       el.value = nextVal;
     }
-  }, true);
+  });
 })();
