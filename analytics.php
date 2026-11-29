@@ -3,6 +3,7 @@ $pageTitle = 'Revenue & Sales Analytics | Aurelia Hotel';
 $basePath = '';
 $activeNav = 'analytics';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -225,136 +226,136 @@ require_once __DIR__ . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+<!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
 
-        <!-- Left: Date Range Calendar ("From" this "To" this) -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Calendar Range Capsule -->
+  <!-- Left: Date Range Calendar ("From" this "To" this) -->
+  <div class="flex flex-wrap items-center gap-2.5">
+    <!-- Calendar Range Capsule -->
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+
+  <!-- ============================================================= -->
+  <!-- 6. ANALYTICS & REPORTS SECTION -->
+  <!-- ============================================================= -->
+  <section id="section-analytics" class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Revenue & Sales Analytics</h2>
+        <p class="text-xs text-slate-400">Deep financial summaries, tax breakdown, and top dishes</p>
+      </div>
+      <!-- Calendar Date Range ("From" this "To" this) with Quick Range Presets -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div
+          class="calendar-range-capsule flex items-center bg-white dark:bg-slate-800 rounded-full px-3 py-1.5 border border-[#E5E5E5] dark:border-slate-700 shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+
+          <!-- Quick Presets -->
           <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select date">
-            </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
-            </div>
+            class="inline-flex rounded-full border border-slate-200 dark:border-slate-700 p-0.5 text-xs font-semibold bg-white dark:bg-slate-800">
+            <button type="button"
+              class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
+              data-preset="today">Today</button>
+            <button type="button"
+              class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
+              data-preset="week">7 Days</button>
+            <button type="button"
+              class="analytics-preset-btn px-2.5 py-1 rounded-full active bg-[#14213D] text-white"
+              data-preset="month">This Month</button>
+            <button type="button"
+              class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
+              data-preset="year">This Year</button>
+            <button type="button"
+              class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
+              data-preset="all">All Time</button>
           </div>
         </div>
-
       </div>
+    </div>
 
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-
-        <!-- ============================================================= -->
-        <!-- 6. ANALYTICS & REPORTS SECTION -->
-        <!-- ============================================================= -->
-        <section id="section-analytics" class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Revenue & Sales Analytics</h2>
-              <p class="text-xs text-slate-400">Deep financial summaries, tax breakdown, and top dishes</p>
-            </div>
-            <!-- Calendar Date Range ("From" this "To" this) with Quick Range Presets -->
-            <div class="flex flex-wrap items-center gap-2">
-              <div
-                class="calendar-range-capsule flex items-center bg-white dark:bg-slate-800 rounded-full px-3 py-1.5 border border-[#E5E5E5] dark:border-slate-700 shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-
-                <!-- Quick Presets -->
-                <div
-                  class="inline-flex rounded-full border border-slate-200 dark:border-slate-700 p-0.5 text-xs font-semibold bg-white dark:bg-slate-800">
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="today">Today</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="week">7 Days</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full active bg-[#14213D] text-white"
-                    data-preset="month">This Month</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="year">This Year</button>
-                  <button type="button"
-                    class="analytics-preset-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900"
-                    data-preset="all">All Time</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4 Report KPI Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Total Tax (GST 5%)</span>
-              <div id="report-tax-collected" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">CGST 2.5% + SGST 2.5%</span>
-            </div>
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Total Discounts Given</span>
-              <div id="report-discounts-given" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">Promotional reductions</span>
-            </div>
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Average Bill Value</span>
-              <div id="report-avg-bill" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">Per completed transaction</span>
-            </div>
-            <div class="Aurelia-card p-5">
-              <span class="text-xs text-slate-500 font-semibold">Net Period Revenue</span>
-              <div id="report-net-revenue" class="text-xl font-bold text-[#14213D] mt-1">₹0.00</div>
-              <span class="text-[10px] text-slate-400 mt-0.5 block">Excluding statutory taxes</span>
-            </div>
-          </div>
-
-          <!-- Top 5 Selling Items Table -->
-          <div class="Aurelia-card p-6">
-            <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-4">Top 5 Popular
-              Menu Items</h4>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs">
-                <thead>
-                  <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-                    <th class="py-2.5 px-4 w-12 text-center">#</th>
-                    <th class="py-2.5 px-4 text-left">Item Name</th>
-                    <th class="py-2.5 px-4 text-left">Category</th>
-                    <th class="py-2.5 px-4 text-center">Units Sold</th>
-                    <th class="py-2.5 px-4 text-right">Total Revenue</th>
-                  </tr>
-                </thead>
-                <tbody id="top-selling-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Dynamically populated -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
+    <!-- 4 Report KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="Aurelia-card p-5">
+        <span class="text-xs text-slate-500 font-semibold">Total Tax (GST 5%)</span>
+        <div id="report-tax-collected" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
+        <span class="text-[10px] text-slate-400 mt-0.5 block">CGST 2.5% + SGST 2.5%</span>
       </div>
-      
+      <div class="Aurelia-card p-5">
+        <span class="text-xs text-slate-500 font-semibold">Total Discounts Given</span>
+        <div id="report-discounts-given" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
+        <span class="text-[10px] text-slate-400 mt-0.5 block">Promotional reductions</span>
+      </div>
+      <div class="Aurelia-card p-5">
+        <span class="text-xs text-slate-500 font-semibold">Average Bill Value</span>
+        <div id="report-avg-bill" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
+        <span class="text-[10px] text-slate-400 mt-0.5 block">Per completed transaction</span>
+      </div>
+      <div class="Aurelia-card p-5">
+        <span class="text-xs text-slate-500 font-semibold">Net Period Revenue</span>
+        <div id="report-net-revenue" class="text-xl font-bold text-[#14213D] mt-1">₹0.00</div>
+        <span class="text-[10px] text-slate-400 mt-0.5 block">Excluding statutory taxes</span>
+      </div>
+    </div>
+
+    <!-- Top 5 Selling Items Table -->
+    <div class="Aurelia-card p-6">
+      <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-4">Top 5 Popular
+        Menu Items</h4>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+              <th class="py-2.5 px-4 w-12 text-center">#</th>
+              <th class="py-2.5 px-4 text-left">Item Name</th>
+              <th class="py-2.5 px-4 text-left">Category</th>
+              <th class="py-2.5 px-4 text-center">Units Sold</th>
+              <th class="py-2.5 px-4 text-right">Total Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="top-selling-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
 <?php require_once __DIR__ . '/footer.php'; ?>
