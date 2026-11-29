@@ -158,7 +158,7 @@ $extraHeadCss = <<<'CSS'
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
 
       #sidebar-quicklinks-scroll {

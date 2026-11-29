@@ -756,7 +756,7 @@ if (!function_exists('aurelia_render_top_header')) {
           display: flex !important;
           flex-direction: column !important;
           justify-content: space-between !important;
-          overflow: hidden !important;
+          overflow: visible !important;
         }
 
         #sidebar-quicklinks-scroll {
@@ -1252,6 +1252,25 @@ if (!function_exists('aurelia_render_top_header')) {
         -webkit-clip-path: path('M 0,0 C 0,10 6,17 14,20 C 18,22 20,28 20,36 C 20,44 18,50 14,52 C 6,55 0,62 0,72 Z') !important;
         color: #FFFFFF !important;
         cursor: pointer;
+      }
+
+      @media (max-width: 1023.98px) {
+        #app-sidebar {
+          overflow: visible !important;
+        }
+        #btn-sidebar-collapse {
+          display: flex !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          pointer-events: auto !important;
+          z-index: 105 !important;
+        }
+        #app-sidebar.-translate-x-full #btn-sidebar-collapse svg {
+          transform: rotate(180deg) !important;
+        }
+        #app-sidebar:not(.-translate-x-full) #btn-sidebar-collapse svg {
+          transform: rotate(0deg) !important;
+        }
       }
 
       #app-sidebar.is-collapsed #btn-sidebar-help,
