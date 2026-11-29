@@ -1,7 +1,18 @@
-# Prevent stale browser caching on InfinityFree Apache hosting
+# Aurelia Hotel & Restaurant - Apache Configuration for InfinityFree Hosting
+
+# 1. Seamlessly redirect legacy .html requests to modern .php templates
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Redirect any .html request to the corresponding .php file
+  RewriteRule ^(.*)\.html$ /$1.php [R=301,L,QSA]
+</IfModule>
+
+# 2. Prevent stale browser caching on InfinityFree Apache hosting
 <IfModule mod_headers.c>
-  # Always revalidate HTML pages so latest markup and script ?v= versions load immediately
-  <FilesMatch "\.(html|htm)$">
+  # Always revalidate dynamic PHP and HTML pages so latest markup and features load immediately
+  <FilesMatch "\.(html|htm|php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
@@ -16,5 +27,5 @@
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/x-httpd-php "access plus 0 seconds"
 </IfModule>
-

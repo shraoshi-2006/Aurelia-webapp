@@ -31,7 +31,7 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
 
       <!-- Top Brand Section (Fixed at top) -->
       <div class="p-6 pb-2 sidebar-pad flex-shrink-0">
-        <div id="sidebar-brand-wrapper" class="flex items-center space-x-3 mb-6 relative">
+        <div id="sidebar-brand-wrapper" class="flex items-center justify-between mb-6 relative">
           <div class="flex items-center space-x-3 cursor-pointer group" onclick="window.location.href='<?php echo $basePath; ?>index.php#dashboard'"
             title="Aurelia Hotel &amp; Restaurant">
             <!-- Aurelia Gold Medallion Mark -->
@@ -49,6 +49,14 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
                 &amp; Restaurant</span>
             </div>
           </div>
+          <!-- Mobile Close Sidebar Button (lg:hidden) -->
+          <button type="button" id="btn-sidebar-close-mobile"
+            class="lg:hidden ml-auto w-8 h-8 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all cursor-pointer shadow-xs"
+            aria-label="Close navigation sidebar" title="Close sidebar">
+            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         <!-- 1. Dashboard (Active Pill - Fixed at top) -->

@@ -2455,6 +2455,15 @@ if (!function_exists('aurelia_render_top_header')) {
         transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, backdrop-filter 0.2s ease !important;
       }
 
+      @media (max-width: 1023.98px) {
+        .app-sticky-header,
+        #top-desktop-header {
+          position: relative !important;
+          top: auto !important;
+          z-index: 10 !important;
+        }
+      }
+
       .app-sticky-header.is-scrolled,
       #top-desktop-header.is-scrolled {
         background: #DCE4ED !important;
@@ -3420,25 +3429,34 @@ if (!function_exists('aurelia_render_top_header')) {
 
     <!-- Mobile Top Bar (< lg) -->
     <header id="app-mobile-header"
-      class="lg:hidden bg-[#494D5F] border-b border-white/10 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-sm hidden">
-      <!-- Brand Mark (Left) -->
-      <div class="flex items-center space-x-2.5 cursor-pointer" onclick="window.location.href='<?php echo $basePath; ?>index.php#dashboard'">
-        <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-8 h-8 rounded-full shadow-xs object-contain">
-        <div class="flex flex-col">
-          <span class="text-sm font-bold text-white tracking-[0.2em] uppercase leading-none"
-            style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
-          <span class="text-[8px] font-semibold text-slate-300 tracking-[0.2em] uppercase leading-tight">Hotel &amp;
-            Restaurant</span>
+      class="lg:hidden bg-[#494D5F] border-b border-white/10 px-3 py-2.5 flex items-center justify-between sticky top-0 z-40 shadow-sm hidden">
+      <!-- Left: Navigation Sidebar Trigger (Hamburger) + Brand Mark -->
+      <div class="flex items-center space-x-2.5">
+        <button type="button" class="btn-sidebar-trigger w-9 h-9 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all cursor-pointer shadow-xs flex-shrink-0"
+          aria-label="Open navigation sidebar" title="Open navigation">
+          <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="window.location.href='<?php echo $basePath; ?>index.php#dashboard'">
+          <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-8 h-8 rounded-full shadow-xs object-contain">
+          <div class="flex flex-col">
+            <span class="text-sm font-bold text-white tracking-[0.2em] uppercase leading-none"
+              style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
+            <span class="text-[8px] font-semibold text-slate-300 tracking-[0.2em] uppercase leading-tight">Hotel &amp;
+              Restaurant</span>
+          </div>
         </div>
       </div>
 
-      <!-- Right Controls Mobile (3-Lines Menu) -->
+      <!-- Right Controls Mobile (User Menu Drawer: Profile, Settings, Notifications) -->
       <div class="flex items-center space-x-2 mr-1">
         <button id="btn-mobile-more" type="button"
-          class="w-9 h-9 flex items-center justify-center text-white hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-0 shadow-none"
-          aria-label="Open menu" title="Open menu">
+          class="w-9 h-9 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all cursor-pointer shadow-xs flex-shrink-0"
+          aria-label="Open user menu" title="Open user menu">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
           </svg>
         </button>
       </div>
