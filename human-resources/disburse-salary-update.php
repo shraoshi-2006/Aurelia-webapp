@@ -3,6 +3,7 @@ $pageTitle = 'Salary Disbursement & Payout Batches | Aurelia Luxury Hotel & Rest
 $basePath = '../';
 $activeNav = 'disburse-salary-update';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -938,182 +939,188 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-                <input type="date" id="input-global-date-from" value="2026-01-01"
-                  class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select start date">
-              </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-                <input type="date" id="input-global-date-to" value="2026-10-27"
-                  class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select end date">
-              </div>
-          </div>
+<!-- SUB-ACTION BAR -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select start date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+  <section id="section-disburse-salary-update" class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Salary Disbursement & Payout Batches</h2>
+        <p class="text-xs text-slate-400">Execute monthly salary payouts, track bank transfer batch statuses & authorization</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="btn-disburse-batch" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer whitespace-nowrap flex-shrink-0">
+          <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="whitespace-nowrap">Authorize Batch Payout</span>
+        </button>
+        <button type="button" id="btn-download-neft" class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer whitespace-nowrap flex-shrink-0" onclick="openNeftDownloadModal(event)">
+          <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span class="whitespace-nowrap">Download NEFT File</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Current Payout Cycle</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">October 2026</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Batch Ref #DISB-2610</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Total Net Disbursable</span>
+        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹21,87,328</div>
+        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">48 Total Staff</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Disbursed Successfully</span>
+        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹18,45,100</div>
+        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">39 Staff Processed</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Pending Authorization</span>
+        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">₹3,42,228</div>
+        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">9 Staff in Queue</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <!-- Payout Status Filter Dropdown -->
+      <div class="relative w-full sm:w-64">
+        <select id="select-ds-status"
+          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+          <option value="all" selected>All Records (48)</option>
+          <option value="disbursed">Disbursed (39)</option>
+          <option value="pending">Pending Queue (9)</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
         </div>
       </div>
-
-      <!-- MAIN VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-        <section id="section-disburse-salary-update" class="space-y-6">
-
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
-    <div>
-      <h2 class="text-lg font-bold text-slate-900">Salary Disbursement & Payout Batches</h2>
-      <p class="text-xs text-slate-400">Execute monthly salary payouts, track bank transfer batch statuses & authorization</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2.5">
-      <button type="button" id="btn-disburse-batch" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer whitespace-nowrap flex-shrink-0">
-        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-        <span class="whitespace-nowrap">Authorize Batch Payout</span>
-      </button>
-      <button type="button" id="btn-download-neft" class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer whitespace-nowrap flex-shrink-0" onclick="openNeftDownloadModal(event)">
-        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-        <span class="whitespace-nowrap">Download NEFT File</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Current Payout Cycle</span>
-      <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">October 2026</div>
-      <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Batch Ref #DISB-2610</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Total Net Disbursable</span>
-      <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹21,87,328</div>
-      <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">48 Total Staff</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Disbursed Successfully</span>
-      <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹18,45,100</div>
-      <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">39 Staff Processed</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Pending Authorization</span>
-      <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">₹3,42,228</div>
-      <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">9 Staff in Queue</span>
-    </div>
-  </div>
-
-  <div class="flex flex-col gap-3">
-    <!-- Payout Status Filter Dropdown -->
-    <div class="relative w-full sm:w-64">
-      <select id="select-ds-status"
-        style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-        class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-        <option value="all" selected>All Records (48)</option>
-        <option value="disbursed">Disbursed (39)</option>
-        <option value="pending">Pending Queue (9)</option>
-      </select>
-      <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+      <div class="relative w-full">
+        <input type="text" id="input-ds-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search batch item...">
+        <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
       </div>
     </div>
-    <div class="relative w-full">
-      <input type="text" id="input-ds-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search batch item...">
-      <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-    </div>
-  </div>
 
-  <div class="Aurelia-card p-0 overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-xs text-center">
-        <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
-          <tr>
-            <th class="py-3 px-4">Batch Ref</th>
-            <th class="py-3 px-4">Employee</th>
-            <th class="py-3 px-4">Bank & Account</th>
-            <th class="py-3 px-4 whitespace-nowrap text-center">IFSC Code</th>
-            <th class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap text-center">Gross (₹)</th>
-            <th class="py-3 px-4 font-bold text-emerald-600 whitespace-nowrap text-center">Net Disbursed (₹)</th>
-            <th class="py-3 px-4 whitespace-nowrap text-center">Transfer Date</th>
-            <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
-            <th class="py-3 px-4 text-center whitespace-nowrap">Receipt</th>
-          </tr>
-        </thead>
-        <tbody id="page-ds-tbody" class="divide-y divide-slate-100">
-          <tr class="hover:bg-slate-50" data-status="disbursed">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">PAY-2610-01</td>
-            <td class="py-3.5 px-4">
-              <div class="flex items-center space-x-3">
-                <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                <div>
-                  <div class="font-bold text-slate-900">Shraoshi Basak</div>
-                  <div class="text-[11px] text-slate-400 font-mono font-semibold">EMP-2026-01 (Front Office)</div>
+    <div class="Aurelia-card p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-center">
+          <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Batch Ref</th>
+              <th class="py-3 px-4">Employee</th>
+              <th class="py-3 px-4">Bank & Account</th>
+              <th class="py-3 px-4 whitespace-nowrap text-center">IFSC Code</th>
+              <th class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap text-center">Gross (₹)</th>
+              <th class="py-3 px-4 font-bold text-emerald-600 whitespace-nowrap text-center">Net Disbursed (₹)</th>
+              <th class="py-3 px-4 whitespace-nowrap text-center">Transfer Date</th>
+              <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
+              <th class="py-3 px-4 text-center whitespace-nowrap">Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="page-ds-tbody" class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50" data-status="disbursed">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">PAY-2610-01</td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center space-x-3">
+                  <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div>
+                    <div class="font-bold text-slate-900">Shraoshi Basak</div>
+                    <div class="text-[11px] text-slate-400 font-mono font-semibold">EMP-2026-01 (Front Office)</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 font-medium text-slate-900">HDFC Bank ••••8814</td>
-            <td class="py-3.5 px-4 font-mono text-slate-500">HDFC0000240</td>
-            <td class="py-3.5 px-4 font-mono whitespace-nowrap text-center">
-              <div class="font-bold text-slate-900 ds-gross-val">₹49,000</div>
-              <div class="text-[10.5px] text-rose-500 font-semibold mt-0.5 tracking-tight ds-deduct-val">-₹5,760</div>
-            </td>
-            <td class="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">₹43,240</td>
-            <td class="py-3.5 px-4 text-slate-600 font-mono">01 Nov 2026</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Disbursed</span></td>
-            <td class="py-3.5 px-4 text-center"><a href="pay-slip.php?emp=EMP-2026-01" class="text-[#FCA311] hover:underline font-bold text-[11px]">View Advice</a></td>
-          </tr>
-          <tr class="hover:bg-slate-50" data-status="pending">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">PAY-2610-02</td>
-            <td class="py-3.5 px-4">
-              <div class="flex items-center space-x-3">
-                <img src="../assets/images/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                <div>
-                  <div class="font-bold text-slate-900">Piyush Barua</div>
-                  <div class="text-[11px] text-slate-400 font-mono font-semibold">EMP-2026-02 (Front Office)</div>
+              </td>
+              <td class="py-3.5 px-4 font-medium text-slate-900">HDFC Bank ••••8814</td>
+              <td class="py-3.5 px-4 font-mono text-slate-500">HDFC0000240</td>
+              <td class="py-3.5 px-4 font-mono whitespace-nowrap text-center">
+                <div class="font-bold text-slate-900 ds-gross-val">₹49,000</div>
+                <div class="text-[10.5px] text-rose-500 font-semibold mt-0.5 tracking-tight ds-deduct-val">-₹5,760</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">₹43,240</td>
+              <td class="py-3.5 px-4 text-slate-600 font-mono">01 Nov 2026</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Disbursed</span></td>
+              <td class="py-3.5 px-4 text-center"><a href="pay-slip.php?emp=EMP-2026-01" class="text-[#FCA311] hover:underline font-bold text-[11px]">View Advice</a></td>
+            </tr>
+            <tr class="hover:bg-slate-50" data-status="pending">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">PAY-2610-02</td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center space-x-3">
+                  <img src="../assets/images/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div>
+                    <div class="font-bold text-slate-900">Piyush Barua</div>
+                    <div class="text-[11px] text-slate-400 font-mono font-semibold">EMP-2026-02 (Front Office)</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 font-medium text-slate-900">HDFC Bank ••••4812</td>
-            <td class="py-3.5 px-4 font-mono text-slate-500">HDFC0000240</td>
-            <td class="py-3.5 px-4 font-mono whitespace-nowrap text-center">
-              <div class="font-bold text-slate-900 ds-gross-val">₹39,500</div>
-              <div class="text-[10.5px] text-rose-500 font-semibold mt-0.5 tracking-tight ds-deduct-val">-₹4,560</div>
-            </td>
-            <td class="py-3.5 px-4 font-mono font-bold text-amber-600 text-sm">₹34,940</td>
-            <td class="py-3.5 px-4 text-slate-400 font-mono">Queued</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending Auth</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-primary text-[10px] py-1 px-2 btn-auth-single cursor-pointer">Authorize</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-      <span id="ds-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Disbursement Records</span>
-      <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
-    </div>
-  </div>
-
-        </section>
+              </td>
+              <td class="py-3.5 px-4 font-medium text-slate-900">HDFC Bank ••••4812</td>
+              <td class="py-3.5 px-4 font-mono text-slate-500">HDFC0000240</td>
+              <td class="py-3.5 px-4 font-mono whitespace-nowrap text-center">
+                <div class="font-bold text-slate-900 ds-gross-val">₹39,500</div>
+                <div class="text-[10.5px] text-rose-500 font-semibold mt-0.5 tracking-tight ds-deduct-val">-₹4,560</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-amber-600 text-sm">₹34,940</td>
+              <td class="py-3.5 px-4 text-slate-400 font-mono">Queued</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending Auth</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-primary text-[10px] py-1 px-2 btn-auth-single cursor-pointer">Authorize</button></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      
+      <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
+        <span id="ds-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Disbursement Records</span>
+        <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
+      </div>
+    </div>
+
+  </section>
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
