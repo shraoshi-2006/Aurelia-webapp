@@ -3,6 +3,7 @@ $pageTitle = 'Staff Leave Requests & Approvals | Aurelia Luxury Hotel & Restaura
 $basePath = '../';
 $activeNav = 'leave-request';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -1271,267 +1272,267 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR -->
+<!-- SUB-ACTION BAR -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select start date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+  <section id="section-leave-request" class="space-y-6">
+
+    <div
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Leave Requests & Approvals Queue</h2>
+        <p class="text-xs text-slate-400">Review time-off applications, evaluate duty coverage, and authorize
+          approvals</p>
+      </div>
+      <div class="flex items-center space-x-2.5">
+        <button type="button" id="btn-apply-behalf"
+          class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Apply On Behalf</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center space-x-3 w-full md:w-auto">
+        <select id="select-lr-status"
+          class="Aurelia-input text-xs md:text-sm py-2 pl-4 pr-10 font-semibold cursor-pointer">
+          <option value="all" selected>All Requests (2)</option>
+          <option value="pending">Pending Review (1)</option>
+          <option value="approved">Approved (1)</option>
+          <option value="rejected">Rejected (0)</option>
+        </select>
+      </div>
+
+      <div class="relative w-full">
+        <input type="text" id="input-lr-search"
+          class="Aurelia-input w-full text-xs md:text-sm pl-9 pr-4 font-medium"
+          placeholder="Search leave requests...">
+        <svg class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24"
+          stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="Aurelia-card p-0 overflow-hidden">
+      <!-- Leave Stream Table (Non-scrollable, table-fixed) -->
+      <div id="wrap-table-leave-requests" class="w-full overflow-hidden">
+        <table id="table-leave-requests" class="w-full table-fixed text-xs text-center">
+          <thead
+            class="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-md text-slate-400 font-semibold text-[11px] border-b border-slate-200/80 dark:border-slate-700/80">
+            <tr>
+              <th class="py-2.5 px-3 text-left w-32">Employee ID</th>
+              <th class="py-2.5 px-3 text-left w-40">Employee</th>
+              <th class="py-2.5 px-3 text-left">Leave Application & Reason Snippet</th>
+              <th class="py-2.5 px-2 text-center w-24">Status</th>
+              <th class="py-2.5 px-3 text-center w-56">Dates & Actions</th>
+            </tr>
+          </thead>
+          <tbody id="page-lr-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+
+            <!-- 1. Shraoshi Basak -->
+            <tr
+              class="hover:bg-amber-50/40 dark:hover:bg-slate-800/60 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
+              data-status="pending" id="row-LR-2026-089" data-id="LR-2026-089" data-emp="EMP-2026-01"
+              data-name="Shraoshi Basak" data-role="Front Desk Supervisor" data-email="shraoshibasak.9090@gmail.com"
+              data-type="Casual Leave (CL)" data-days="3" data-dates="08 Nov - 10 Nov 2026"
+              data-reason="Family function; handover to Piyush Barua.">
+              <td class="py-3 px-3 whitespace-nowrap text-left">
+                <div class="flex items-center space-x-2">
+                  <span class="text-[#FCA311] text-xs">★</span>
+                  <span
+                    class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
+                </div>
+              </td>
+              <td class="py-3 px-3 whitespace-nowrap text-left">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                  <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak"
+                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div class="font-bold text-slate-900 dark:text-white text-xs truncate">Shraoshi Basak</div>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-left">
+                <div class="flex items-center space-x-1.5 text-xs w-full min-w-0 overflow-hidden">
+                  <span class="font-bold text-slate-900 dark:text-white flex-shrink-0 whitespace-nowrap">Casual
+                    Leave (CL) &bull; 3 Days</span>
+                  <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">—</span>
+                  <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">Family function; handover to
+                    Piyush Barua &bull; Reception Desk 01</span>
+                </div>
+              </td>
+              <td class="py-3 px-2 text-center status-col whitespace-nowrap">
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>
+              </td>
+              <td class="py-3 px-3 text-center whitespace-nowrap action-col">
+                <div class="flex items-center justify-end space-x-1.5">
+                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap">08 Nov
+                    - 10 Nov</span>
+                  <button
+                    class="btn-Aurelia-primary text-[10px] py-1 px-2.5 font-bold btn-approve-lr cursor-pointer"
+                    data-target="LR-2026-089">Approve</button>
+                  <button
+                    class="btn-Aurelia-secondary text-[10px] py-1 px-2 text-rose-600 btn-reject-lr cursor-pointer"
+                    data-target="LR-2026-089">Reject</button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Inside Message Drawer for Shraoshi Basak (Opened via "See More" from popup) -->
+            <tr id="detail-LR-2026-089"
+              class="hidden bg-gradient-to-r from-amber-50/70 via-white/90 to-amber-50/50 dark:from-slate-800/80 dark:via-slate-900/90 dark:to-slate-800/80 border-b border-amber-200/70 dark:border-slate-700/80 transition-all">
+              <td colspan="6" class="py-3 px-4 sm:px-6">
+                <div
+                  class="inside-message-box rounded-2xl p-4 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all">
+                  <div
+                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
+                    <div class="flex items-center space-x-2.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs"></span>
+                      <span class="font-bold text-slate-900 dark:text-white text-xs tracking-wide">Inside Employee
+                        Message & Duty Handover</span>
+                      <span
+                        class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
+                    </div>
+                    <div class="flex items-center space-x-2 text-[11px] text-slate-400">
+                      <span>Applied: Today (07 Nov 2026)</span>
+                      <span>&bull;</span>
+                      <span class="font-mono text-slate-600 dark:text-slate-300">shraoshibasak.9090@gmail.com</span>
+                    </div>
+                  </div>
+
+                  <div
+                    class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic">
+                    <span class="font-semibold text-[#14213D] dark:text-[#FCA311] not-italic block mb-1">Employee
+                      Note:</span>
+                    "Family function; shift coverage handed over to Piyush Barua. Reception Desk 01 handover completed
+                    with front office supervisor. All pending guest registration cards and cash floating balance
+                    audited and signed over."
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1 gap-2 text-xs">
+                    <div class="flex items-center space-x-4 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div><span class="font-semibold text-slate-700 dark:text-slate-300">Leave Type:</span>
+                        Casual Leave (CL) &bull; 3 Days</div>
+                      <div><span class="font-semibold text-slate-700 dark:text-slate-300">Coverage:</span> Piyush
+                        Barua (Front Office)</div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <button
+                        class="btn-Aurelia-primary text-xs py-1.5 px-3.5 font-bold btn-approve-lr cursor-pointer flex items-center space-x-1"
+                        data-target="LR-2026-089">
+                        <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                        <span>Approve & Dispatch Email</span>
+                      </button>
+                      <button
+                        class="btn-Aurelia-secondary text-xs py-1.5 px-3 text-rose-600 btn-reject-lr cursor-pointer"
+                        data-target="LR-2026-089">Reject</button>
+                      <button type="button"
+                        class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer"
+                        data-target="detail-LR-2026-089">Close Message ▲</button>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 2. Piyush Barua -->
+            <tr id="row-LR-2026-088"
+              class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
+              data-status="approved" data-id="LR-2026-088" data-emp="EMP-2026-02"
+              data-name="Piyush Barua" data-role="Senior Concierge" data-email="piyushbarua9@gmail.com"
+              data-type="Earned Leave (EL)" data-days="5" data-dates="20 Nov - 24 Nov 2026"
+              data-reason="Planned family vacation; duty delegated to Shraoshi Basak">
+              <td class="py-3 px-3 whitespace-nowrap text-left">
+                <div class="flex items-center space-x-2">
+                  <span class="text-slate-300 text-xs">☆</span>
+                  <span
+                    class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <div class="flex items-center space-x-3">
+                  <img src="../assets/images/avatar-male.png" alt="Piyush Barua"
+                    class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div class="font-bold text-slate-900 dark:text-white text-xs">Piyush Barua</div>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-left">
+                <div class="flex items-center space-x-1.5 text-xs w-full min-w-0 overflow-hidden">
+                  <span class="font-bold text-slate-900 dark:text-white flex-shrink-0 whitespace-nowrap">Earned
+                    Leave (EL) &bull; 5 Days</span>
+                  <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">—</span>
+                  <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">Planned family vacation; duty
+                    delegated to Shraoshi Basak</span>
+                </div>
+              </td>
+              <td class="py-3 px-2 text-center status-col whitespace-nowrap">
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#15803d] text-white shadow-2xs">Approved</span>
+              </td>
+              <td class="py-3 px-3 text-center whitespace-nowrap text-slate-400 text-xs font-mono action-col">
+                <div class="flex items-center justify-end">
+                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">20 Nov - 24
+                    Nov</span>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
       <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select start date">
-            </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
-            </div>
-          </div>
-        </div>
+        class="px-3 sm:px-4 py-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
+        <span id="lr-table-summary" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Leave Requests</span>
+        <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
       </div>
+    </div>
 
-      <!-- MAIN VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-        <section id="section-leave-request" class="space-y-6">
+  </section>
+</div>
 
-          <div
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900">Leave Requests & Approvals Queue</h2>
-              <p class="text-xs text-slate-400">Review time-off applications, evaluate duty coverage, and authorize
-                approvals</p>
-            </div>
-            <div class="flex items-center space-x-2.5">
-              <button type="button" id="btn-apply-behalf"
-                class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <span>Apply On Behalf</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Filter Controls -->
-          <div class="flex flex-col gap-3">
-            <div class="flex items-center space-x-3 w-full md:w-auto">
-              <select id="select-lr-status"
-                class="Aurelia-input text-xs md:text-sm py-2 pl-4 pr-10 font-semibold cursor-pointer">
-                <option value="all" selected>All Requests (2)</option>
-                <option value="pending">Pending Review (1)</option>
-                <option value="approved">Approved (1)</option>
-                <option value="rejected">Rejected (0)</option>
-              </select>
-            </div>
-
-            <div class="relative w-full">
-              <input type="text" id="input-lr-search"
-                class="Aurelia-input w-full text-xs md:text-sm pl-9 pr-4 font-medium"
-                placeholder="Search leave requests...">
-              <svg class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24"
-                stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
-            </div>
-          </div>
-
-          <div class="Aurelia-card p-0 overflow-hidden">
-            <!-- Leave Stream Table (Non-scrollable, table-fixed) -->
-            <div id="wrap-table-leave-requests" class="w-full overflow-hidden">
-              <table id="table-leave-requests" class="w-full table-fixed text-xs text-center">
-                <thead
-                  class="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-md text-slate-400 font-semibold text-[11px] border-b border-slate-200/80 dark:border-slate-700/80">
-                  <tr>
-                    <th class="py-2.5 px-3 text-left w-32">Employee ID</th>
-                    <th class="py-2.5 px-3 text-left w-40">Employee</th>
-                    <th class="py-2.5 px-3 text-left">Leave Application & Reason Snippet</th>
-                    <th class="py-2.5 px-2 text-center w-24">Status</th>
-                    <th class="py-2.5 px-3 text-center w-56">Dates & Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="page-lr-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
-
-                  <!-- 1. Shraoshi Basak -->
-                  <tr
-                    class="hover:bg-amber-50/40 dark:hover:bg-slate-800/60 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
-                    data-status="pending" id="row-LR-2026-089" data-id="LR-2026-089" data-emp="EMP-2026-01"
-                    data-name="Shraoshi Basak" data-role="Front Desk Supervisor" data-email="shraoshibasak.9090@gmail.com"
-                    data-type="Casual Leave (CL)" data-days="3" data-dates="08 Nov - 10 Nov 2026"
-                    data-reason="Family function; handover to Piyush Barua.">
-                    <td class="py-3 px-3 whitespace-nowrap text-left">
-                      <div class="flex items-center space-x-2">
-                        <span class="text-[#FCA311] text-xs">★</span>
-                        <span
-                          class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 whitespace-nowrap text-left">
-                      <div class="flex items-center space-x-2.5 min-w-0">
-                        <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak"
-                          class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                        <div class="font-bold text-slate-900 dark:text-white text-xs truncate">Shraoshi Basak</div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 text-left">
-                      <div class="flex items-center space-x-1.5 text-xs w-full min-w-0 overflow-hidden">
-                        <span class="font-bold text-slate-900 dark:text-white flex-shrink-0 whitespace-nowrap">Casual
-                          Leave (CL) &bull; 3 Days</span>
-                        <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">—</span>
-                        <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">Family function; handover to
-                          Piyush Barua &bull; Reception Desk 01</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-2 text-center status-col whitespace-nowrap">
-                      <span
-                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>
-                    </td>
-                    <td class="py-3 px-3 text-center whitespace-nowrap action-col">
-                      <div class="flex items-center justify-end space-x-1.5">
-                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap">08 Nov
-                          - 10 Nov</span>
-                        <button
-                          class="btn-Aurelia-primary text-[10px] py-1 px-2.5 font-bold btn-approve-lr cursor-pointer"
-                          data-target="LR-2026-089">Approve</button>
-                        <button
-                          class="btn-Aurelia-secondary text-[10px] py-1 px-2 text-rose-600 btn-reject-lr cursor-pointer"
-                          data-target="LR-2026-089">Reject</button>
-                      </div>
-                    </td>
-                  </tr>
-
-                  <!-- Inside Message Drawer for Shraoshi Basak (Opened via "See More" from popup) -->
-                  <tr id="detail-LR-2026-089"
-                    class="hidden bg-gradient-to-r from-amber-50/70 via-white/90 to-amber-50/50 dark:from-slate-800/80 dark:via-slate-900/90 dark:to-slate-800/80 border-b border-amber-200/70 dark:border-slate-700/80 transition-all">
-                    <td colspan="6" class="py-3 px-4 sm:px-6">
-                      <div
-                        class="inside-message-box rounded-2xl p-4 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all">
-                        <div
-                          class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
-                          <div class="flex items-center space-x-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs"></span>
-                            <span class="font-bold text-slate-900 dark:text-white text-xs tracking-wide">Inside Employee
-                              Message & Duty Handover</span>
-                            <span
-                              class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
-                          </div>
-                          <div class="flex items-center space-x-2 text-[11px] text-slate-400">
-                            <span>Applied: Today (07 Nov 2026)</span>
-                            <span>&bull;</span>
-                            <span class="font-mono text-slate-600 dark:text-slate-300">shraoshibasak.9090@gmail.com</span>
-                          </div>
-                        </div>
-
-                        <div
-                          class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic">
-                          <span class="font-semibold text-[#14213D] dark:text-[#FCA311] not-italic block mb-1">Employee
-                            Note:</span>
-                          "Family function; shift coverage handed over to Piyush Barua. Reception Desk 01 handover completed
-                          with front office supervisor. All pending guest registration cards and cash floating balance
-                          audited and signed over."
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1 gap-2 text-xs">
-                          <div class="flex items-center space-x-4 text-[11px] text-slate-500 dark:text-slate-400">
-                            <div><span class="font-semibold text-slate-700 dark:text-slate-300">Leave Type:</span>
-                              Casual Leave (CL) &bull; 3 Days</div>
-                            <div><span class="font-semibold text-slate-700 dark:text-slate-300">Coverage:</span> Piyush
-                              Barua (Front Office)</div>
-                          </div>
-                          <div class="flex items-center space-x-2">
-                            <button
-                              class="btn-Aurelia-primary text-xs py-1.5 px-3.5 font-bold btn-approve-lr cursor-pointer flex items-center space-x-1"
-                              data-target="LR-2026-089">
-                              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                              </svg>
-                              <span>Approve & Dispatch Email</span>
-                            </button>
-                            <button
-                              class="btn-Aurelia-secondary text-xs py-1.5 px-3 text-rose-600 btn-reject-lr cursor-pointer"
-                              data-target="LR-2026-089">Reject</button>
-                            <button type="button"
-                              class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer"
-                              data-target="detail-LR-2026-089">Close Message ▲</button>
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-
-                  <!-- 2. Piyush Barua -->
-                  <tr id="row-LR-2026-088"
-                    class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
-                    data-status="approved" data-id="LR-2026-088" data-emp="EMP-2026-02"
-                    data-name="Piyush Barua" data-role="Senior Concierge" data-email="piyushbarua9@gmail.com"
-                    data-type="Earned Leave (EL)" data-days="5" data-dates="20 Nov - 24 Nov 2026"
-                    data-reason="Planned family vacation; duty delegated to Shraoshi Basak">
-                    <td class="py-3 px-3 whitespace-nowrap text-left">
-                      <div class="flex items-center space-x-2">
-                        <span class="text-slate-300 text-xs">☆</span>
-                        <span
-                          class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4 whitespace-nowrap">
-                      <div class="flex items-center space-x-3">
-                        <img src="../assets/images/avatar-male.png" alt="Piyush Barua"
-                          class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                        <div class="font-bold text-slate-900 dark:text-white text-xs">Piyush Barua</div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 text-left">
-                      <div class="flex items-center space-x-1.5 text-xs w-full min-w-0 overflow-hidden">
-                        <span class="font-bold text-slate-900 dark:text-white flex-shrink-0 whitespace-nowrap">Earned
-                          Leave (EL) &bull; 5 Days</span>
-                        <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">—</span>
-                        <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">Planned family vacation; duty
-                          delegated to Shraoshi Basak</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-2 text-center status-col whitespace-nowrap">
-                      <span
-                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#15803d] text-white shadow-2xs">Approved</span>
-                    </td>
-                    <td class="py-3 px-3 text-center whitespace-nowrap text-slate-400 text-xs font-mono action-col">
-                      <div class="flex items-center justify-end">
-                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">20 Nov - 24
-                          Nov</span>
-                      </div>
-                    </td>
-                  </tr>
-
-                </tbody>
-              </table>
-            </div>
-            <div
-              class="px-3 sm:px-4 py-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
-              <span id="lr-table-summary" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Leave Requests</span>
-              <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
-            </div>
-          </div>
-
-        </section>
-      </div>
-      
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
