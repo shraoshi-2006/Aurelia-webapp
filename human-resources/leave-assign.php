@@ -3,6 +3,7 @@ $pageTitle = 'Staff Leave Allocation Matrix | Aurelia Luxury Hotel & Restaurant'
 $basePath = '../';
 $activeNav = 'leave-assign';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -719,179 +720,185 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-                <input type="date" id="input-global-date-from" value="2026-01-01"
-                  class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select start date">
-              </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-                <input type="date" id="input-global-date-to" value="2026-10-27"
-                  class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select end date">
-              </div>
-          </div>
+<!-- SUB-ACTION BAR -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select start date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+  <section id="section-leave-assign" class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Staff Leave Quota Allocation Matrix</h2>
+        <p class="text-xs text-slate-400">Department-wise quota distribution and individual leave balance tracking</p>
+      </div>
+      <div class="flex items-center space-x-2.5">
+        <button type="button" id="btn-assign-quota" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Assign Quota</span>
+        </button>
+        <button type="button" id="btn-export-la-csv" onclick="exportLeaveAssignCSV(event)" class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Quota Allocated</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">1,344 Days</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Across 48 Hotel Staff</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Quota Utilized</span>
+        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">432 Days</div>
+        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">32.1% Utilization YTD</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Available Balance</span>
+        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">912 Days</div>
+        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Ready for Booking</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Staff On Leave</span>
+        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">4 Staff</div>
+        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">Today (Nov 06, 2026)</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <!-- Department Filter Dropdown -->
+      <div class="relative w-full sm:w-64">
+        <select id="select-la-dept"
+          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+          <option value="all" selected>All Staff (48)</option>
+          <option value="front">Front Office (12)</option>
+          <option value="culinary">Culinary (10)</option>
+          <option value="fnb">F&B Dining (14)</option>
+          <option value="hk">Housekeeping (8)</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
         </div>
       </div>
-
-      <!-- MAIN VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-        <section id="section-leave-assign" class="space-y-6">
-
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
-    <div>
-      <h2 class="text-lg font-bold text-slate-900">Staff Leave Quota Allocation Matrix</h2>
-      <p class="text-xs text-slate-400">Department-wise quota distribution and individual leave balance tracking</p>
-    </div>
-    <div class="flex items-center space-x-2.5">
-      <button type="button" id="btn-assign-quota" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-        <span>Assign Quota</span>
-      </button>
-      <button type="button" id="btn-export-la-csv" onclick="exportLeaveAssignCSV(event)" class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-        <span>Export CSV</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Quota Allocated</span>
-      <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">1,344 Days</div>
-      <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Across 48 Hotel Staff</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Quota Utilized</span>
-      <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">432 Days</div>
-      <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">32.1% Utilization YTD</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Available Balance</span>
-      <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">912 Days</div>
-      <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Ready for Booking</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Staff On Leave</span>
-      <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">4 Staff</div>
-      <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">Today (Nov 06, 2026)</span>
-    </div>
-  </div>
-
-  <div class="flex flex-col gap-3">
-    <!-- Department Filter Dropdown -->
-    <div class="relative w-full sm:w-64">
-      <select id="select-la-dept"
-        style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-        class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-        <option value="all" selected>All Staff (48)</option>
-        <option value="front">Front Office (12)</option>
-        <option value="culinary">Culinary (10)</option>
-        <option value="fnb">F&B Dining (14)</option>
-        <option value="hk">Housekeeping (8)</option>
-      </select>
-      <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+      <div class="relative w-full">
+        <input type="text" id="input-la-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search employee...">
+        <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
       </div>
     </div>
-    <div class="relative w-full">
-      <input type="text" id="input-la-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search employee...">
-      <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-    </div>
-  </div>
 
-  <div class="Aurelia-card p-0 overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-xs text-center">
-        <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
-          <tr>
-            <th class="py-3 px-4">Employee ID</th>
-            <th class="py-3 px-4">Employee & Role</th>
-            <th class="py-3 px-4">Department</th>
-            <th class="py-3 px-4">Casual Leave (CL)</th>
-            <th class="py-3 px-4">Sick Leave (SL)</th>
-            <th class="py-3 px-4">Earned Leave (EL)</th>
-            <th class="py-3 px-4">Comp Off (CO)</th>
-            <th class="py-3 px-4 font-bold text-slate-900">Total Balance</th>
-          </tr>
-        </thead>
-        <tbody id="page-la-tbody" class="divide-y divide-slate-100">
-          <tr class="hover:bg-slate-50 transition-colors" data-dept="front" id="row-emp-2026-01">
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
-            </td>
-            <td class="py-3.5 px-4" id="name-cell-emp-01">
-              <div class="flex items-center space-x-3">
-                <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                <div id="name-text-emp-01">
-                  <div class="font-bold text-slate-900">Shraoshi Basak</div>
-                  <div class="text-[11px] text-slate-400">Front Desk Supervisor</div>
+    <div class="Aurelia-card p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-center">
+          <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Employee ID</th>
+              <th class="py-3 px-4">Employee & Role</th>
+              <th class="py-3 px-4">Department</th>
+              <th class="py-3 px-4">Casual Leave (CL)</th>
+              <th class="py-3 px-4">Sick Leave (SL)</th>
+              <th class="py-3 px-4">Earned Leave (EL)</th>
+              <th class="py-3 px-4">Comp Off (CO)</th>
+              <th class="py-3 px-4 font-bold text-slate-900">Total Balance</th>
+            </tr>
+          </thead>
+          <tbody id="page-la-tbody" class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50 transition-colors" data-dept="front" id="row-emp-2026-01">
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
+              </td>
+              <td class="py-3.5 px-4" id="name-cell-emp-01">
+                <div class="flex items-center space-x-3">
+                  <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div id="name-text-emp-01">
+                    <div class="font-bold text-slate-900">Shraoshi Basak</div>
+                    <div class="text-[11px] text-slate-400">Front Desk Supervisor</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
-            <td class="py-3.5 px-4" id="cl-cell-emp-01"><span class="font-bold text-emerald-600">2</span> / 12 used</td>
-            <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">0</span> / 8 used</td>
-            <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">5</span> / 15 used</td>
-            <td class="py-3.5 px-4">2 Days</td>
-            <td class="py-3.5 px-4 font-bold text-sky-600 text-sm" id="bal-cell-emp-01">22 Days</td>
-          </tr>
-          <tr class="hover:bg-slate-50" data-dept="front" id="row-emp-2026-02">
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span>
-            </td>
-            <td class="py-3.5 px-4">
-              <div class="flex items-center space-x-3">
-                <img src="../assets/images/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                <div>
-                  <div class="font-bold text-slate-900">Piyush Barua</div>
-                  <div class="text-[11px] text-slate-400">Senior Concierge</div>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
+              <td class="py-3.5 px-4" id="cl-cell-emp-01"><span class="font-bold text-emerald-600">2</span> / 12 used</td>
+              <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">0</span> / 8 used</td>
+              <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">5</span> / 15 used</td>
+              <td class="py-3.5 px-4">2 Days</td>
+              <td class="py-3.5 px-4 font-bold text-sky-600 text-sm" id="bal-cell-emp-01">22 Days</td>
+            </tr>
+            <tr class="hover:bg-slate-50" data-dept="front" id="row-emp-2026-02">
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center space-x-3">
+                  <img src="../assets/images/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div>
+                    <div class="font-bold text-slate-900">Piyush Barua</div>
+                    <div class="text-[11px] text-slate-400">Senior Concierge</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
-            <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">3</span> / 12 used</td>
-            <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">1</span> / 8 used</td>
-            <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">4</span> / 15 used</td>
-            <td class="py-3.5 px-4">2 Days</td>
-            <td class="py-3.5 px-4 font-bold text-sky-600 text-sm">21 Days</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-      <span id="la-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Staff Records</span>
-      <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
-    </div>
-  </div>
-
-        </section>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
+              <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">3</span> / 12 used</td>
+              <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">1</span> / 8 used</td>
+              <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">4</span> / 15 used</td>
+              <td class="py-3.5 px-4">2 Days</td>
+              <td class="py-3.5 px-4 font-bold text-sky-600 text-sm">21 Days</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      
+      <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
+        <span id="la-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Staff Records</span>
+        <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
+      </div>
+    </div>
+
+  </section>
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
