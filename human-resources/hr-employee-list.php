@@ -366,18 +366,24 @@ $pageModals = <<<'HTML'
       <!-- Modal Header -->
       <div
         class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3 min-w-0 flex-1">
-          <div
-            class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md flex-shrink-0">
-            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-            </svg>
+        <div class="flex items-center justify-between sm:justify-start space-x-3 min-w-0 flex-1">
+          <div class="flex items-center space-x-3 min-w-0 flex-1">
+            <div
+              class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md flex-shrink-0">
+              <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 id="preview-doc-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">Document Title</h3>
+              <p id="preview-doc-meta" class="text-[11px] sm:text-xs text-slate-400 truncate">Formal Template • Aurelia Hospitality Systems</p>
+            </div>
           </div>
-          <div class="min-w-0 flex-1">
-            <h3 id="preview-doc-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">Document Title</h3>
-            <p id="preview-doc-meta" class="text-[11px] sm:text-xs text-slate-400 truncate">Formal Template • Aurelia Hospitality Systems</p>
-          </div>
+          <!-- Mobile Close Button (Top right on mobile, placed exactly at the cursor position) -->
+          <button type="button"
+            class="btn-close-modal sm:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold flex-shrink-0 cursor-pointer"
+            title="Close">✕</button>
         </div>
         <div class="flex items-center justify-end space-x-2 flex-shrink-0 self-end sm:self-auto">
           <button type="button" id="btn-print-hr-doc" onclick="printHrDocumentDirectly(event)"
@@ -396,8 +402,9 @@ $pageModals = <<<'HTML'
             </svg>
             <span>Download</span>
           </button>
+          <!-- Desktop Close Button (Visible on sm+) -->
           <button type="button"
-            class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
+            class="btn-close-modal hidden sm:flex w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white items-center justify-center transition-colors text-sm font-semibold flex-shrink-0 cursor-pointer"
             title="Close">✕</button>
         </div>
       </div>
