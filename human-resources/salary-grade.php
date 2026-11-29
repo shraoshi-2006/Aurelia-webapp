@@ -3,6 +3,7 @@ $pageTitle = 'Salary Grades & Pay Bands | Aurelia Luxury Hotel & Restaurant';
 $basePath = '../';
 $activeNav = 'salary-grade';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -425,171 +426,191 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-                <input type="date" id="input-global-date-from" value="2026-01-01"
-                  class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select start date">
-              </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-                <input type="date" id="input-global-date-to" value="2026-10-27"
-                  class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select end date">
-              </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MAIN VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-        <section id="section-salary-grade" class="space-y-6">
-
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
-    <div>
-      <h2 class="text-lg font-bold text-slate-900">Salary Grades & Compensation Bands</h2>
-      <p class="text-xs text-slate-400">Define salary structures, basic pay scales, HRA allowances, and compensation limits</p>
-    </div>
-    <div class="flex items-center space-x-2.5">
-      <button type="button" id="btn-add-grade" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-        <span>Add Salary Grade</span>
+<!-- SUB-ACTION BAR -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
       </button>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Salary Bands</span>
-      <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">6 Active Grades</div>
-      <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Executive to Support</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Highest Band (A)</span>
-      <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹1,40,000 / mo</div>
-      <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Executive Leadership</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Entry Band (F)</span>
-      <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹24,000 / mo</div>
-      <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Apprentice & Trainee</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-700 whitespace-nowrap truncate">Staff Assigned</span>
-      <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">48 / 48 (100%)</div>
-      <span class="text-[10px] sm:text-[11px] text-purple-600 font-semibold mt-1 whitespace-nowrap truncate">Fully Structured</span>
-    </div>
-  </div>
-
-  <div class="Aurelia-card p-0 overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-xs text-center">
-        <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
-          <tr>
-            <th class="py-3 px-4">Grade Code</th>
-            <th class="py-3 px-4">Band Title & Scope</th>
-            <th class="py-3 px-4">Basic Pay Scale</th>
-            <th class="py-3 px-4">HRA Allowance</th>
-            <th class="py-3 px-4">Special Allowance</th>
-            <th class="py-3 px-4">Gross Range (₹/mo)</th>
-            <th class="py-3 px-4 text-center">Headcount</th>
-            <th class="py-3 px-4 text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="page-sg-tbody" class="divide-y divide-slate-100">
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-EXEC-A</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">Grade A - Executive Leadership</div><div class="text-[11px] text-slate-400">General Manager, Operations Director</div></td>
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹95,000 - ₹1,40,000</td>
-            <td class="py-3.5 px-4 text-slate-600">40% (₹38,000)</td>
-            <td class="py-3.5 px-4 text-slate-600">₹25,000</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹1,58,000 - ₹2,03,000</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">2 Staff</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
-          </tr>
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-MGT-B</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">Grade B - Department Heads</div><div class="text-[11px] text-slate-400">Executive Chef, Front Desk Mgr, F&B Mgr</div></td>
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹65,000 - ₹85,000</td>
-            <td class="py-3.5 px-4 text-slate-600">40% (₹26,000)</td>
-            <td class="py-3.5 px-4 text-slate-600">₹18,000</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹1,09,000 - ₹1,29,000</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">5 Staff</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
-          </tr>
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-SUP-C</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">Grade C - Supervisors & Duty Managers</div><div class="text-[11px] text-slate-400">Sous Chefs, Floor Captains, Duty In-charge</div></td>
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹45,000 - ₹60,000</td>
-            <td class="py-3.5 px-4 text-slate-600">35% (₹15,750)</td>
-            <td class="py-3.5 px-4 text-slate-600">₹12,000</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹72,750 - ₹87,750</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">8 Staff</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
-          </tr>
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-OPS-D</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">Grade D - Senior Operations</div><div class="text-[11px] text-slate-400">Head Sommeliers, Line Chefs, Senior Reception</div></td>
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹32,000 - ₹42,000</td>
-            <td class="py-3.5 px-4 text-slate-600">35% (₹11,200)</td>
-            <td class="py-3.5 px-4 text-slate-600">₹9,500</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹52,700 - ₹62,700</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">14 Staff</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
-          </tr>
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-SVC-E</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">Grade E - Guest Service Associates</div><div class="text-[11px] text-slate-400">Front Desk Associates, Waiters & Stewards</div></td>
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹24,000 - ₹30,000</td>
-            <td class="py-3.5 px-4 text-slate-600">30% (₹7,200)</td>
-            <td class="py-3.5 px-4 text-slate-600">₹6,000</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹37,200 - ₹43,200</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">12 Staff</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
-          </tr>
-          <tr class="hover:bg-slate-50">
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-ENT-F</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">Grade F - Entry & Apprentices</div><div class="text-[11px] text-slate-400">Kitchen Helpers, Housekeeping Attendants</div></td>
-            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹18,000 - ₹22,000</td>
-            <td class="py-3.5 px-4 text-slate-600">30% (₹5,400)</td>
-            <td class="py-3.5 px-4 text-slate-600">₹4,500</td>
-            <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹27,900 - ₹31,900</td>
-            <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">7 Staff</span></td>
-            <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-      <span class="whitespace-nowrap flex-shrink-0">Showing 6 of 6 Compensation Bands</span>
-      <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
-    </div>
-  </div>
-
-        </section>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select start date">
       </div>
-      
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+  <section id="section-salary-grade" class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Salary Grades & Compensation Bands</h2>
+        <p class="text-xs text-slate-400">Define salary structures, basic pay scales, HRA allowances, and compensation limits</p>
+      </div>
+      <div class="flex items-center space-x-2.5">
+        <button type="button" id="btn-add-grade" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Add Salary Grade</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Salary Bands</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">6 Active Grades</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Executive to Support</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Highest Band (A)</span>
+        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹1,40,000 / mo</div>
+        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Executive Leadership</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Entry Band (F)</span>
+        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹24,000 / mo</div>
+        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Apprentice & Trainee</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-700 whitespace-nowrap truncate">Staff Assigned</span>
+        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">48 / 48 (100%)</div>
+        <span class="text-[10px] sm:text-[11px] text-purple-600 font-semibold mt-1 whitespace-nowrap truncate">Fully Structured</span>
+      </div>
+    </div>
+
+    <div class="Aurelia-card p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-center">
+          <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Grade Code</th>
+              <th class="py-3 px-4">Band Title & Scope</th>
+              <th class="py-3 px-4">Basic Pay Scale</th>
+              <th class="py-3 px-4">HRA Allowance</th>
+              <th class="py-3 px-4">Special Allowance</th>
+              <th class="py-3 px-4">Gross Range (₹/mo)</th>
+              <th class="py-3 px-4 text-center">Headcount</th>
+              <th class="py-3 px-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="page-sg-tbody" class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-EXEC-A</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900">Grade A - Executive Leadership</div>
+                <div class="text-[11px] text-slate-400">General Manager, Operations Director</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹95,000 - ₹1,40,000</td>
+              <td class="py-3.5 px-4 text-slate-600">40% (₹38,000)</td>
+              <td class="py-3.5 px-4 text-slate-600">₹25,000</td>
+              <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹1,58,000 - ₹2,03,000</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">2 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-MGT-B</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900">Grade B - Department Heads</div>
+                <div class="text-[11px] text-slate-400">Executive Chef, Front Desk Mgr, F&B Mgr</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹65,000 - ₹85,000</td>
+              <td class="py-3.5 px-4 text-slate-600">40% (₹26,000)</td>
+              <td class="py-3.5 px-4 text-slate-600">₹18,000</td>
+              <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹1,09,000 - ₹1,29,000</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">5 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-SUP-C</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900">Grade C - Supervisors & Duty Managers</div>
+                <div class="text-[11px] text-slate-400">Sous Chefs, Floor Captains, Duty In-charge</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹45,000 - ₹60,000</td>
+              <td class="py-3.5 px-4 text-slate-600">35% (₹15,750)</td>
+              <td class="py-3.5 px-4 text-slate-600">₹12,000</td>
+              <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹72,750 - ₹87,750</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">8 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-OPS-D</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900">Grade D - Senior Operations</div>
+                <div class="text-[11px] text-slate-400">Head Sommeliers, Line Chefs, Senior Reception</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹32,000 - ₹42,000</td>
+              <td class="py-3.5 px-4 text-slate-600">35% (₹11,200)</td>
+              <td class="py-3.5 px-4 text-slate-600">₹9,500</td>
+              <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹52,700 - ₹62,700</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">14 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-SVC-E</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900">Grade E - Guest Service Associates</div>
+                <div class="text-[11px] text-slate-400">Front Desk Associates, Waiters & Stewards</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹24,000 - ₹30,000</td>
+              <td class="py-3.5 px-4 text-slate-600">30% (₹7,200)</td>
+              <td class="py-3.5 px-4 text-slate-600">₹6,000</td>
+              <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹37,200 - ₹43,200</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">12 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">GRD-ENT-F</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900">Grade F - Entry & Apprentices</div>
+                <div class="text-[11px] text-slate-400">Kitchen Helpers, Housekeeping Attendants</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-900">₹18,000 - ₹22,000</td>
+              <td class="py-3.5 px-4 text-slate-600">30% (₹5,400)</td>
+              <td class="py-3.5 px-4 text-slate-600">₹4,500</td>
+              <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹27,900 - ₹31,900</td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">7 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
+        <span class="whitespace-nowrap flex-shrink-0">Showing 6 of 6 Compensation Bands</span>
+        <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
+      </div>
+    </div>
+
+  </section>
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
