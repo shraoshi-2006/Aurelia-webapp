@@ -3,6 +3,7 @@ $pageTitle = 'Product & Menu Catalog | Aurelia Hotel';
 $basePath = '';
 $activeNav = 'menu';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -225,112 +226,112 @@ require_once __DIR__ . '/sidebar.php';
 ?>
 
 
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pt-4 sm:pt-5 pb-5 flex-1">
+<!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pt-4 sm:pt-5 pb-5 flex-1">
 
-        <!-- ============================================================= -->
-        <!-- 4. GOALS / MENU ITEMS SECTION -->
-        <!-- ============================================================= -->
-        <section id="section-menu" class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Product & Menu Catalog</h2>
-              <p class="text-xs text-slate-400">Manage hotel dining catalog, availability, and pricing</p>
-            </div>
-            <div class="flex items-center space-x-2.5">
-              <button type="button" id="btn-open-category-modal" class="btn-Aurelia-secondary text-xs py-2 px-3">
-                + Add Categories
-              </button>
-              <button type="button" id="btn-open-menu-modal" class="btn-Aurelia-primary text-xs py-2 px-4">
-                + Add Item
-              </button>
-            </div>
-          </div>
-
-          <!-- Category & Dietary Filter Bar -->
-          <div id="menu-category-filter-pills"
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="relative w-full sm:w-64">
-              <select id="select-menu-category-filter" aria-label="Filter menu items by category"
-                style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-                class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-                <option value="all">All Items</option>
-              </select>
-              <div
-                class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                </svg>
-              </div>
-            </div>
-
-            <!-- Veg / Non-Veg Toggle Switches -->
-            <div
-              class="flex items-center gap-3 self-end sm:self-auto bg-white dark:bg-slate-800/90 px-3.5 py-1.5 rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs">
-              <button type="button" id="btn-filter-diet-veg" data-diet="veg" aria-pressed="false"
-                class="group inline-flex items-center gap-2.5 cursor-pointer focus:outline-none"
-                title="Toggle Veg items only">
-                <span
-                  class="relative inline-flex items-center w-11 h-5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-200"
-                  data-switch-track>
-                  <span
-                    class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fff5f5] dark:bg-slate-900 border border-emerald-500/30 shadow-sm transform translate-x-0 transition-transform duration-200"
-                    data-switch-knob>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
-                      <rect x="3" y="3" width="18" height="18" rx="4" stroke="#22a559" stroke-width="2.4" fill="none" />
-                      <circle cx="12" cy="12" r="4.5" fill="#22a559" />
-                    </svg>
-                  </span>
-                </span>
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 select-none"
-                  data-switch-label>Veg</span>
-              </button>
-
-              <span class="w-px h-4 bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
-
-              <button type="button" id="btn-filter-diet-nonveg" data-diet="nonveg" aria-pressed="false"
-                class="group inline-flex items-center gap-2.5 cursor-pointer focus:outline-none"
-                title="Toggle Non-Veg items only">
-                <span
-                  class="relative inline-flex items-center w-11 h-5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-200"
-                  data-switch-track>
-                  <span
-                    class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fff5f5] dark:bg-slate-900 border border-rose-500/30 shadow-sm transform translate-x-0 transition-transform duration-200"
-                    data-switch-knob>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
-                      <rect x="3" y="3" width="18" height="18" rx="4" stroke="#dc2626" stroke-width="2.4" fill="none" />
-                      <polygon points="12,7 17,16 7,16" fill="#dc2626" />
-                    </svg>
-                  </span>
-                </span>
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 select-none"
-                  data-switch-label>Non-Veg</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Menu Items Table Container -->
-          <div class="Aurelia-card overflow-hidden">
-            <div class="overflow-x-auto p-4">
-              <table class="w-full text-xs text-center">
-                <thead>
-                  <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-                    <th class="py-2.5 px-4">Dish / Item Name</th>
-                    <th class="py-2.5 px-4">Category</th>
-                    <th class="py-2.5 px-4">Description</th>
-                    <th class="py-2.5 px-4 text-center">Price</th>
-                    <th class="py-2.5 px-4 text-center">Status</th>
-                    <th class="py-2.5 px-4 text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="menu-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Dynamically populated table rows -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
+  <!-- ============================================================= -->
+  <!-- 4. GOALS / MENU ITEMS SECTION -->
+  <!-- ============================================================= -->
+  <section id="section-menu" class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Product & Menu Catalog</h2>
+        <p class="text-xs text-slate-400">Manage hotel dining catalog, availability, and pricing</p>
       </div>
-      
+      <div class="flex items-center space-x-2.5">
+        <button type="button" id="btn-open-category-modal" class="btn-Aurelia-secondary text-xs py-2 px-3">
+          + Add Categories
+        </button>
+        <button type="button" id="btn-open-menu-modal" class="btn-Aurelia-primary text-xs py-2 px-4">
+          + Add Item
+        </button>
+      </div>
+    </div>
+
+    <!-- Category & Dietary Filter Bar -->
+    <div id="menu-category-filter-pills"
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="relative w-full sm:w-64">
+        <select id="select-menu-category-filter" aria-label="Filter menu items by category"
+          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+          <option value="all">All Items</option>
+        </select>
+        <div
+          class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Veg / Non-Veg Toggle Switches -->
+      <div
+        class="flex items-center gap-3 self-end sm:self-auto bg-white dark:bg-slate-800/90 px-3.5 py-1.5 rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs">
+        <button type="button" id="btn-filter-diet-veg" data-diet="veg" aria-pressed="false"
+          class="group inline-flex items-center gap-2.5 cursor-pointer focus:outline-none"
+          title="Toggle Veg items only">
+          <span
+            class="relative inline-flex items-center w-11 h-5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-200"
+            data-switch-track>
+            <span
+              class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fff5f5] dark:bg-slate-900 border border-emerald-500/30 shadow-sm transform translate-x-0 transition-transform duration-200"
+              data-switch-knob>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="4" stroke="#22a559" stroke-width="2.4" fill="none" />
+                <circle cx="12" cy="12" r="4.5" fill="#22a559" />
+              </svg>
+            </span>
+          </span>
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-200 select-none"
+            data-switch-label>Veg</span>
+        </button>
+
+        <span class="w-px h-4 bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+        <button type="button" id="btn-filter-diet-nonveg" data-diet="nonveg" aria-pressed="false"
+          class="group inline-flex items-center gap-2.5 cursor-pointer focus:outline-none"
+          title="Toggle Non-Veg items only">
+          <span
+            class="relative inline-flex items-center w-11 h-5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-200"
+            data-switch-track>
+            <span
+              class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fff5f5] dark:bg-slate-900 border border-rose-500/30 shadow-sm transform translate-x-0 transition-transform duration-200"
+              data-switch-knob>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="4" stroke="#dc2626" stroke-width="2.4" fill="none" />
+                <polygon points="12,7 17,16 7,16" fill="#dc2626" />
+              </svg>
+            </span>
+          </span>
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-200 select-none"
+            data-switch-label>Non-Veg</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Items Table Container -->
+    <div class="Aurelia-card overflow-hidden">
+      <div class="overflow-x-auto p-4">
+        <table class="w-full text-xs text-center">
+          <thead>
+            <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+              <th class="py-2.5 px-4">Dish / Item Name</th>
+              <th class="py-2.5 px-4">Category</th>
+              <th class="py-2.5 px-4">Description</th>
+              <th class="py-2.5 px-4 text-center">Price</th>
+              <th class="py-2.5 px-4 text-center">Status</th>
+              <th class="py-2.5 px-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menu-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Dynamically populated table rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
 <?php require_once __DIR__ . '/footer.php'; ?>
