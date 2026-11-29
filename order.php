@@ -3,6 +3,7 @@ $pageTitle = 'Order Management & Kitchen POS | Aurelia Hotel';
 $basePath = '';
 $activeNav = 'orders';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -329,92 +330,92 @@ require_once __DIR__ . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+<!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
 
-        <!-- Left: Date Range Calendar ("From" this "To" this) -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Calendar Range Capsule -->
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select date">
-            </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
-            </div>
-          </div>
-        </div>
-
+  <!-- Left: Date Range Calendar ("From" this "To" this) -->
+  <div class="flex flex-wrap items-center gap-2.5">
+    <!-- Calendar Range Capsule -->
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select date">
       </div>
-
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-
-        <!-- ============================================================= -->
-        <!-- 3. WALLET / ORDERS SECTION -->
-        <!-- ============================================================= -->
-        <section id="section-orders" class="space-y-6">
-          <div class="flex items-center justify-between pb-3 gap-3">
-            <div class="min-w-0 pr-2">
-              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Active Orders & Kitchen
-                POS</h2>
-              <p class="text-xs text-slate-400 truncate">Track kitchen preparation, room service, and convert to invoice
-              </p>
-            </div>
-            <button type="button" id="btn-quick-new-order"
-              class="btn-Aurelia-primary text-xs py-2 px-3 sm:px-4 whitespace-nowrap flex-shrink-0">
-              + Add New Order
-            </button>
-          </div>
-
-          <!-- Orders Table Container -->
-          <div class="Aurelia-card overflow-hidden">
-            <div class="overflow-x-auto p-4">
-              <table class="w-full text-xs text-center">
-                <thead>
-                  <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-                    <th class="py-2.5 px-4">Order #</th>
-                    <th class="py-2.5 px-4">Time</th>
-                    <th class="py-2.5 px-4">Guest / Table</th>
-                    <th class="py-2.5 px-4">Ordered Items</th>
-                    <th class="py-2.5 px-4 text-center">Est. Total</th>
-                    <th class="py-2.5 px-4 text-center">Status</th>
-                    <th class="py-2.5 px-4 text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Dynamically populated table rows -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
       </div>
-      
+    </div>
+  </div>
+
+</div>
+
+<!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+
+  <!-- ============================================================= -->
+  <!-- 3. WALLET / ORDERS SECTION -->
+  <!-- ============================================================= -->
+  <section id="section-orders" class="space-y-6">
+    <div class="flex items-center justify-between pb-3 gap-3">
+      <div class="min-w-0 pr-2">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Active Orders & Kitchen
+          POS</h2>
+        <p class="text-xs text-slate-400 truncate">Track kitchen preparation, room service, and convert to invoice
+        </p>
+      </div>
+      <button type="button" id="btn-quick-new-order"
+        class="btn-Aurelia-primary text-xs py-2 px-3 sm:px-4 whitespace-nowrap flex-shrink-0">
+        + Add New Order
+      </button>
+    </div>
+
+    <!-- Orders Table Container -->
+    <div class="Aurelia-card overflow-hidden">
+      <div class="overflow-x-auto p-4">
+        <table class="w-full text-xs text-center">
+          <thead>
+            <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+              <th class="py-2.5 px-4">Order #</th>
+              <th class="py-2.5 px-4">Time</th>
+              <th class="py-2.5 px-4">Guest / Table</th>
+              <th class="py-2.5 px-4">Ordered Items</th>
+              <th class="py-2.5 px-4 text-center">Est. Total</th>
+              <th class="py-2.5 px-4 text-center">Status</th>
+              <th class="py-2.5 px-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Dynamically populated table rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
 <?php require_once __DIR__ . '/footer.php'; ?>
