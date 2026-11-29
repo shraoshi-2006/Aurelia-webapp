@@ -3,6 +3,7 @@ $pageTitle = 'Employee Pay Slip & Salary Advice | Aurelia Luxury Hotel & Restaur
 $basePath = '../';
 $activeNav = 'pay-slip';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -938,204 +939,224 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-                <input type="date" id="input-global-date-from" value="2026-01-01"
-                  class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select start date">
-              </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-                <input type="date" id="input-global-date-to" value="2026-10-27"
-                  class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                  title="Select end date">
-              </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MAIN VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-        <section id="section-pay-slip" class="space-y-6">
-
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
-    <div>
-      <h2 class="text-lg font-bold text-slate-900">Official Employee Pay Slip & Salary Advice</h2>
-      <p class="text-xs text-slate-400">Formal hotel salary statement with itemized earnings, statutory withholdings & verified seal</p>
-    </div>
-    <div class="flex items-center space-x-2.5">
-      <button type="button" id="btn-print-pay-slip" onclick="printPaySlipDirectly(event)" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer shadow-sm">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.32 0c.268-.07.534-.144.798-.222A2.25 2.25 0 0020.25 15.6V10.5a2.25 2.25 0 00-2.25-2.25h-12A2.25 2.25 0 003.75 10.5v5.1a2.25 2.25 0 001.792 2.178c.264.078.53.152.798.222" /></svg>
-        <span>Print Pay Slip</span>
-      </button>
-      <button type="button" id="btn-download-pay-slip" onclick="openPaySlipDownloadModal(event)" class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
-        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-        <span>Download PDF</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Slips Generated</span>
-      <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">48 / 48 (100%)</div>
-      <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">October 2026 Run</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Delivered to Staff</span>
-      <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">48 Dispatched</div>
-      <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Portal & Official Email</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Open Inquiries</span>
-      <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">0 Inquiries</div>
-      <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Zero Payroll Grievances</span>
-    </div>
-    <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-      <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Next Cutoff</span>
-      <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">25 Nov 2026</div>
-      <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">19 Days Remaining</span>
-    </div>
-  </div>
-
-  <!-- Selection Bar -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center space-x-2">
-        <span class="text-xs font-bold text-slate-500">Employee:</span>
-        <div class="relative inline-block">
-          <select id="select-slip-employee" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
-            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
-            <option value="shraoshi" selected>EMP-2026-01 - Shraoshi Basak (Front Desk Supervisor)</option>
-            <option value="piyush">EMP-2026-02 - Piyush Barua (Senior Concierge)</option>
-          </select>
-          <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
-            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-          </div>
-        </div>
-      </div>
-      <div class="flex items-center space-x-2">
-        <span class="text-xs font-bold text-slate-500">Cycle:</span>
-        <div class="relative inline-block">
-          <select id="select-slip-cycle" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
-            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
-            <option value="October 2026">October 2026</option>
-            <option value="September 2026">September 2026</option>
-            <option value="August 2026">August 2026</option>
-          </select>
-          <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
-            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-          </div>
-        </div>
-      </div>
-    </div>
-    <span class="text-xs text-slate-400 font-medium">Official Confidential Document</span>
-  </div>
-
-  <!-- PRINTABLE FORMAL PAY SLIP CARD -->
-  <div id="printable-pay-slip" class="p-4 sm:p-8 md:p-10 bg-white shadow-xl max-w-4xl mx-auto rounded-2xl border border-slate-200 space-y-5 sm:space-y-6 w-full overflow-hidden" style="background-color: #ffffff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;">
-    <!-- Hotel Letterhead Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 sm:pb-5 border-b-2 border-[#14213D] gap-3">
-      <div class="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0 flex-1">
-        <!-- Aurelia Vector Gold Emblem Logo (Direct Inline SVG for 100% PDF & Canvas Fidelity) -->
-        <svg viewBox="0 0 200 200" class="w-9 h-9 sm:w-12 sm:h-12 rounded-full shrink-0 shadow-md" style="min-width: 36px; min-height: 36px; display: inline-block;" role="img" aria-label="Aurelia Emblem">
-          <circle cx="100" cy="100" r="95" fill="#FCA311"/>
-          <circle cx="100" cy="100" r="86" fill="none" stroke="#14213D" stroke-width="2.2"/>
-          <path d="M58 162 L100 46 L142 162" fill="none" stroke="#14213D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="71" y1="126" x2="129" y2="126" stroke="#14213D" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="100" cy="104" r="8.5" fill="#FFFFFF"/>
+<!-- SUB-ACTION BAR -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
         </svg>
-        <div class="min-w-0 flex-1">
-          <h1 class="text-xs sm:text-base md:text-lg font-extrabold text-[#14213D] tracking-wide uppercase leading-tight break-words" style="font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif; font-weight: 800; color: #14213D !important; letter-spacing: 0.02em; -webkit-font-smoothing: antialiased;">AURELIA LUXURY HOTEL &amp; RESTAURANT</h1>
-          <p class="text-[9.5px] sm:text-[11px] text-slate-600 font-medium mt-0.5 leading-snug break-words" style="color: #475569 !important;">5-Star Heritage Wing, Financial District, New Delhi - 110001 | GSTIN: 07AAACA1234F1Z5</p>
-        </div>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select start date">
       </div>
-      <div class="flex items-center justify-between sm:flex-col sm:items-end sm:justify-center shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-t-0">
-        <div class="whitespace-nowrap bg-[#14213D] text-[#FCA311] rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-xs" style="background-color: #14213D !important; color: #FCA311 !important; display: inline-block; padding: 4px 12px; line-height: 1; border-radius: 9999px;">
-          <span style="font-weight: 900; letter-spacing: 0.05em; display: inline-block; line-height: 1;">SALARY STATEMENT</span>
-        </div>
-        <div id="slip-month" class="text-[10px] sm:text-xs text-slate-600 sm:mt-1.5 font-bold whitespace-nowrap" style="color: #475569 !important;">Month: October 2026</div>
-      </div>
-    </div>
-
-    <!-- Employee Information Grid -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">Employee Name</span><div id="slip-name" class="font-bold text-slate-900 text-sm mt-0.5">Shraoshi Basak</div></div>
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">Employee ID</span><div id="slip-id" class="font-bold text-slate-900 font-mono mt-0.5">EMP-2026-01</div></div>
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">Designation</span><div id="slip-role" class="font-bold text-slate-900 mt-0.5">Front Desk Supervisor</div></div>
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">Department</span><div id="slip-dept" class="font-bold text-slate-900 mt-0.5">Front Office</div></div>
-
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">Bank Account</span><div id="slip-bank" class="font-mono text-slate-700 mt-0.5">HDFC Bank ••••4812</div></div>
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">IFSC Code</span><div id="slip-ifsc" class="font-mono text-slate-700 mt-0.5">HDFC0000240</div></div>
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">PF / UAN No.</span><div id="slip-uan" class="font-mono text-slate-700 mt-0.5">100928419283</div></div>
-      <div><span class="text-[10px] text-slate-400 font-bold uppercase">Days Worked</span><div id="slip-days" class="font-bold text-emerald-600 mt-0.5">31 / 31 Days</div></div>
-    </div>
-
-    <!-- Earnings & EPF Deduction Box -->
-    <div class="border border-slate-200 rounded-xl overflow-hidden w-full">
-      <div class="bg-emerald-50 px-4 py-2 border-b border-emerald-100 font-bold text-xs text-emerald-900 flex justify-between">
-        <span>SALARY &amp; STATUTORY ALLOWANCES</span><span>AMOUNT (₹)</span>
-      </div>
-      <div class="p-3.5 space-y-2.5 text-xs">
-        <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-600">Basic Salary</span><span id="slip-basic" class="font-mono font-bold">₹48,000.00</span></div>
-        <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-600">Medical Allowance</span><span id="slip-medical" class="font-mono font-bold">₹1,000.00</span></div>
-        <!-- EPF Deduction directly under Medical Allowance -->
-        <div class="flex justify-between py-1"><span class="text-slate-600">Employee Provident Fund (EPF 12%)</span><span id="slip-epf" class="font-mono font-bold text-rose-600">-₹5,760.00</span></div>
-      </div>
-    </div>
-
-    <!-- NET TAKE-HOME PAY BANNER -->
-    <div class="p-5 rounded-2xl bg-[#14213D] text-white flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div>
-        <div class="text-[11px] font-bold tracking-widest uppercase text-[#FCA311]">NET TAKE-HOME PAYABLE</div>
-        <div id="slip-words" class="text-xs text-slate-300 italic mt-0.5">Amount in words: Rupees Forty-Three Thousand Two Hundred Forty Only</div>
-      </div>
-      <div id="slip-net" class="text-3xl font-black text-[#FCA311] font-mono">
-        ₹43,240.00
-      </div>
-    </div>
-
-    <!-- Signatures & Official Stamp -->
-    <div class="pt-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-5 text-xs text-slate-500">
-      <div class="text-left flex flex-col items-start">
-        <div class="h-8 sm:h-10 border-b border-dashed border-slate-400 w-36 sm:w-48 mb-1"></div>
-        <span class="text-[11px] sm:text-xs text-slate-600 font-medium">Employee Signature</span>
-      </div>
-      <div class="text-right flex flex-col items-end self-end sm:self-auto">
-        <div class="text-[11px] sm:text-xs text-slate-600 font-semibold">Authorized HR &amp; Accounts Stamp</div>
-        <div class="text-[9.5px] sm:text-[10px] text-slate-400">Aurelia Hospitality Management LLP</div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
       </div>
     </div>
   </div>
+</div>
 
-        </section>
+<!-- MAIN VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+  <section id="section-pay-slip" class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Official Employee Pay Slip & Salary Advice</h2>
+        <p class="text-xs text-slate-400">Formal hotel salary statement with itemized earnings, statutory withholdings & verified seal</p>
       </div>
-      
+      <div class="flex items-center space-x-2.5">
+        <button type="button" id="btn-print-pay-slip" onclick="printPaySlipDirectly(event)" class="btn-Aurelia-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer shadow-sm">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.32 0c.268-.07.534-.144.798-.222A2.25 2.25 0 0020.25 15.6V10.5a2.25 2.25 0 00-2.25-2.25h-12A2.25 2.25 0 003.75 10.5v5.1a2.25 2.25 0 001.792 2.178c.264.078.53.152.798.222" />
+          </svg>
+          <span>Print Pay Slip</span>
+        </button>
+        <button type="button" id="btn-download-pay-slip" onclick="openPaySlipDownloadModal(event)" class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 cursor-pointer">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Download PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Slips Generated</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">48 / 48 (100%)</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">October 2026 Run</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Delivered to Staff</span>
+        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">48 Dispatched</div>
+        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Portal & Official Email</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Open Inquiries</span>
+        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">0 Inquiries</div>
+        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Zero Payroll Grievances</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Next Cutoff</span>
+        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">25 Nov 2026</div>
+        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">19 Days Remaining</span>
+      </div>
+    </div>
+
+    <!-- Selection Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-bold text-slate-500">Employee:</span>
+          <div class="relative inline-block">
+            <select id="select-slip-employee" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
+              style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
+              <option value="shraoshi" selected>EMP-2026-01 - Shraoshi Basak (Front Desk Supervisor)</option>
+              <option value="piyush">EMP-2026-02 - Piyush Barua (Senior Concierge)</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
+              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-bold text-slate-500">Cycle:</span>
+          <div class="relative inline-block">
+            <select id="select-slip-cycle" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
+              style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
+              <option value="October 2026">October 2026</option>
+              <option value="September 2026">September 2026</option>
+              <option value="August 2026">August 2026</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
+              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="text-xs text-slate-400 font-medium">Official Confidential Document</span>
+    </div>
+
+    <!-- PRINTABLE FORMAL PAY SLIP CARD -->
+    <div id="printable-pay-slip" class="p-4 sm:p-8 md:p-10 bg-white shadow-xl max-w-4xl mx-auto rounded-2xl border border-slate-200 space-y-5 sm:space-y-6 w-full overflow-hidden" style="background-color: #ffffff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;">
+      <!-- Hotel Letterhead Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 sm:pb-5 border-b-2 border-[#14213D] gap-3">
+        <div class="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0 flex-1">
+          <!-- Aurelia Vector Gold Emblem Logo (Direct Inline SVG for 100% PDF & Canvas Fidelity) -->
+          <svg viewBox="0 0 200 200" class="w-9 h-9 sm:w-12 sm:h-12 rounded-full shrink-0 shadow-md" style="min-width: 36px; min-height: 36px; display: inline-block;" role="img" aria-label="Aurelia Emblem">
+            <circle cx="100" cy="100" r="95" fill="#FCA311" />
+            <circle cx="100" cy="100" r="86" fill="none" stroke="#14213D" stroke-width="2.2" />
+            <path d="M58 162 L100 46 L142 162" fill="none" stroke="#14213D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="71" y1="126" x2="129" y2="126" stroke="#14213D" stroke-width="6" stroke-linecap="round" />
+            <circle cx="100" cy="104" r="8.5" fill="#FFFFFF" />
+          </svg>
+          <div class="min-w-0 flex-1">
+            <h1 class="text-xs sm:text-base md:text-lg font-extrabold text-[#14213D] tracking-wide uppercase leading-tight break-words" style="font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif; font-weight: 800; color: #14213D !important; letter-spacing: 0.02em; -webkit-font-smoothing: antialiased;">AURELIA LUXURY HOTEL &amp; RESTAURANT</h1>
+            <p class="text-[9.5px] sm:text-[11px] text-slate-600 font-medium mt-0.5 leading-snug break-words" style="color: #475569 !important;">5-Star Heritage Wing, Financial District, New Delhi - 110001 | GSTIN: 07AAACA1234F1Z5</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between sm:flex-col sm:items-end sm:justify-center shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-t-0">
+          <div class="whitespace-nowrap bg-[#14213D] text-[#FCA311] rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-xs" style="background-color: #14213D !important; color: #FCA311 !important; display: inline-block; padding: 4px 12px; line-height: 1; border-radius: 9999px;">
+            <span style="font-weight: 900; letter-spacing: 0.05em; display: inline-block; line-height: 1;">SALARY STATEMENT</span>
+          </div>
+          <div id="slip-month" class="text-[10px] sm:text-xs text-slate-600 sm:mt-1.5 font-bold whitespace-nowrap" style="color: #475569 !important;">Month: October 2026</div>
+        </div>
+      </div>
+
+      <!-- Employee Information Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">Employee Name</span>
+          <div id="slip-name" class="font-bold text-slate-900 text-sm mt-0.5">Shraoshi Basak</div>
+        </div>
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">Employee ID</span>
+          <div id="slip-id" class="font-bold text-slate-900 font-mono mt-0.5">EMP-2026-01</div>
+        </div>
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">Designation</span>
+          <div id="slip-role" class="font-bold text-slate-900 mt-0.5">Front Desk Supervisor</div>
+        </div>
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">Department</span>
+          <div id="slip-dept" class="font-bold text-slate-900 mt-0.5">Front Office</div>
+        </div>
+
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">Bank Account</span>
+          <div id="slip-bank" class="font-mono text-slate-700 mt-0.5">HDFC Bank ••••4812</div>
+        </div>
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">IFSC Code</span>
+          <div id="slip-ifsc" class="font-mono text-slate-700 mt-0.5">HDFC0000240</div>
+        </div>
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">PF / UAN No.</span>
+          <div id="slip-uan" class="font-mono text-slate-700 mt-0.5">100928419283</div>
+        </div>
+        <div><span class="text-[10px] text-slate-400 font-bold uppercase">Days Worked</span>
+          <div id="slip-days" class="font-bold text-emerald-600 mt-0.5">31 / 31 Days</div>
+        </div>
+      </div>
+
+      <!-- Earnings & EPF Deduction Box -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden w-full">
+        <div class="bg-emerald-50 px-4 py-2 border-b border-emerald-100 font-bold text-xs text-emerald-900 flex justify-between">
+          <span>SALARY &amp; STATUTORY ALLOWANCES</span><span>AMOUNT (₹)</span>
+        </div>
+        <div class="p-3.5 space-y-2.5 text-xs">
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-600">Basic Salary</span><span id="slip-basic" class="font-mono font-bold">₹48,000.00</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-600">Medical Allowance</span><span id="slip-medical" class="font-mono font-bold">₹1,000.00</span></div>
+          <!-- EPF Deduction directly under Medical Allowance -->
+          <div class="flex justify-between py-1"><span class="text-slate-600">Employee Provident Fund (EPF 12%)</span><span id="slip-epf" class="font-mono font-bold text-rose-600">-₹5,760.00</span></div>
+        </div>
+      </div>
+
+      <!-- NET TAKE-HOME PAY BANNER -->
+      <div class="p-5 rounded-2xl bg-[#14213D] text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold tracking-widest uppercase text-[#FCA311]">NET TAKE-HOME PAYABLE</div>
+          <div id="slip-words" class="text-xs text-slate-300 italic mt-0.5">Amount in words: Rupees Forty-Three Thousand Two Hundred Forty Only</div>
+        </div>
+        <div id="slip-net" class="text-3xl font-black text-[#FCA311] font-mono">
+          ₹43,240.00
+        </div>
+      </div>
+
+      <!-- Signatures & Official Stamp -->
+      <div class="pt-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-5 text-xs text-slate-500">
+        <div class="text-left flex flex-col items-start">
+          <div class="h-8 sm:h-10 border-b border-dashed border-slate-400 w-36 sm:w-48 mb-1"></div>
+          <span class="text-[11px] sm:text-xs text-slate-600 font-medium">Employee Signature</span>
+        </div>
+        <div class="text-right flex flex-col items-end self-end sm:self-auto">
+          <div class="text-[11px] sm:text-xs text-slate-600 font-semibold">Authorized HR &amp; Accounts Stamp</div>
+          <div class="text-[9.5px] sm:text-[10px] text-slate-400">Aurelia Hospitality Management LLP</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
