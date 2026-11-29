@@ -309,19 +309,19 @@ $pageModals = <<<'HTML'
       class="Aurelia-card max-w-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
 
       <!-- Modal Header -->
-      <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
+        <div class="flex items-center space-x-3 min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md flex-shrink-0">
             <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
             </svg>
           </div>
-          <div>
-            <h3 id="preview-doc-title" class="text-base font-bold text-slate-900 dark:text-white">Document Title</h3>
-            <p id="preview-doc-meta" class="text-xs text-slate-400">Formal Template • Aurelia Hospitality Systems</p>
+          <div class="min-w-0 flex-1">
+            <h3 id="preview-doc-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">Document Title</h3>
+            <p id="preview-doc-meta" class="text-[11px] sm:text-xs text-slate-400 truncate">Formal Template • Aurelia Hospitality Systems</p>
           </div>
         </div>
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center justify-end space-x-2 flex-shrink-0 self-end sm:self-auto">
           <button type="button" id="btn-print-hr-doc" onclick="printHrDocumentDirectly(event)" class="btn-Aurelia-secondary text-xs py-1.5 px-3 flex items-center space-x-1.5 cursor-pointer">
             <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.32 0c.268-.07.534-.144.798-.222A2.25 2.25 0 0020.25 15.6V10.5a2.25 2.25 0 00-2.25-2.25h-12A2.25 2.25 0 003.75 10.5v5.1a2.25 2.25 0 001.792 2.178c.264.078.53.152.798.222" />
@@ -378,7 +378,6 @@ $pageModals = <<<'HTML'
 
       <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0 text-xs text-slate-400">
         <span>Verified for operational hospitality compliance • Refined Oct 2026</span>
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-1.5 px-4">Close</button>
       </div>
     </div>
   </div>

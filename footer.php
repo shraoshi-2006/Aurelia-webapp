@@ -257,8 +257,7 @@
       </div>
     </div>
 
-    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-      <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
+    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
       <button type="button" id="btn-order-generate-bill" class="btn-Aurelia-primary text-xs py-2 px-4">
         Generate Bill
       </button>
@@ -363,10 +362,6 @@
         </table>
       </div>
     </div>
-
-    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-right">
-      <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
-    </div>
   </div>
 </div>
 
@@ -387,8 +382,7 @@
     <div id="modal-invoice-content" class="text-xs space-y-4">
       <!-- Rendered by main.js -->
     </div>
-    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-      <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
+    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
       <div class="flex items-center space-x-2">
         <button type="button" id="btn-modal-email-bill"
           class="btn-Aurelia-secondary text-xs py-2 px-3 flex items-center space-x-1.5"
@@ -617,7 +611,6 @@
         <span class="font-bold text-base text-slate-900 dark:text-white"
           id="modal-footer-total-budget">₹5,950.00</span>
       </div>
-      <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-6">Close</button>
     </div>
   </div>
 </div>
@@ -813,7 +806,6 @@
           </svg>
           <span>Export CSV</span>
         </button>
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-4">Close</button>
         <button type="button" id="btn-modal-billings-create"
           class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5">
           <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
@@ -972,7 +964,6 @@
     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
       <span id="modal-staff-footer-count" class="text-xs text-slate-400 font-medium">Showing 48 of 48 staff
         members</span>
-      <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-5">Close</button>
     </div>
 
   </div>
@@ -1270,7 +1261,6 @@
       <!-- Modal Footer -->
       <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
         <span id="modal-dept-footer-count" class="text-xs text-slate-400 font-medium">Showing 6 of 6 departments</span>
-        <button type="button" class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-5">Close</button>
       </div>
 
     </div>
@@ -1520,8 +1510,6 @@
     <!-- Modal Footer -->
     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
       <span id="modal-devices-footer-count" class="text-xs text-slate-400 font-medium">Showing 12 of 12 devices</span>
-      <button type="button"
-        class="btn-close-modal btn-Aurelia-secondary text-xs py-2 px-5 cursor-pointer">Close</button>
     </div>
 
   </div>
