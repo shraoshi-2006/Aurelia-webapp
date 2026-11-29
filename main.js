@@ -5303,17 +5303,135 @@ $(document).ready(function () {
     }
   });
 
-  $('#input-customer-email').on('input', function () {
-    const val = $.trim($(this).val());
-    if (val && isValidEmail(val)) {
-      $('#err-customer-email').addClass('hidden');
+  // Helper to validate and style guest email fields in real-time
+  function validateGuestEmailField($input, $err, isRequired = true) {
+    let val = $input.val() || '';
+    if (/\s/.test(val)) {
+      val = val.replace(/\s+/g, '');
+      $input.val(val);
+    }
+    if (val.length > 80) {
+      val = val.slice(0, 80);
+      $input.val(val);
+    }
+
+    if (!val) {
+      if (isRequired) {
+        $input.addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+        $err.text('Valid email address is required (e.g. guest@domain.com)').removeClass('hidden');
+        return false;
+      } else {
+        $input.removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+        $err.addClass('hidden');
+        return true;
+      }
+    }
+
+    // Disallow purely numeric input (e.g. user typed phone number or repeated digits into email)
+    if (/^\d+$/.test(val)) {
+      $input.addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $err.text('Email cannot contain only numbers (e.g. guest@domain.com)').removeClass('hidden');
+      return false;
+    }
+
+    if (isValidEmail(val)) {
+      $input.removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $err.addClass('hidden');
+      return true;
+    } else {
+      $input.addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $err.text('Valid email address is required (e.g. guest@domain.com)').removeClass('hidden');
+      return false;
+    }
+  }
+
+  // Prevent spaces from being typed into email inputs
+  $(document).on('keydown', '#input-customer-email, #input-walkin-email, #cust-input-email, input[type="email"]', function (e) {
+    if (e.key === ' ' || e.keyCode === 32) {
+      e.preventDefault();
+      return false;
     }
   });
 
-  $('#input-walkin-email').on('input', function () {
-    const val = $.trim($(this).val());
-    if (val && isValidEmail(val)) {
+  // Live input & paste filter for Guest Email (Existing Customer)
+  $('#input-customer-email').on('input paste', function () {
+    let val = $(this).val().replace(/\s+/g, '');
+    if (val.length > 80) val = val.slice(0, 80);
+    $(this).val(val);
+
+    if (!val) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-customer-email').text('Valid email address is required (e.g. guest@domain.com)').removeClass('hidden');
+      return;
+    }
+
+    if (/^\d+$/.test(val)) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-customer-email').text('Email cannot contain only numbers (e.g. guest@domain.com)').removeClass('hidden');
+    } else if (isValidEmail(val)) {
+      $(this).removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-customer-email').addClass('hidden');
+    } else if (val.includes('@') && val.split('@')[1] && val.split('@')[1].includes('.')) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-customer-email').text('Valid email address is required (e.g. guest@domain.com)').removeClass('hidden');
+    }
+  }).on('blur', function () {
+    validateGuestEmailField($(this), $('#err-customer-email'), true);
+  });
+
+  // Live input & paste filter for Guest Email (Walk-in Guest)
+  $('#input-walkin-email').on('input paste', function () {
+    let val = $(this).val().replace(/\s+/g, '');
+    if (val.length > 80) val = val.slice(0, 80);
+    $(this).val(val);
+
+    if (!val) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-walkin-email').text('Valid email address is required (e.g. guest@domain.com)').removeClass('hidden');
+      return;
+    }
+
+    if (/^\d+$/.test(val)) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-walkin-email').text('Email cannot contain only numbers (e.g. guest@domain.com)').removeClass('hidden');
+    } else if (isValidEmail(val)) {
+      $(this).removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
       $('#err-walkin-email').addClass('hidden');
+    } else if (val.includes('@') && val.split('@')[1] && val.split('@')[1].includes('.')) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-walkin-email').text('Valid email address is required (e.g. guest@domain.com)').removeClass('hidden');
+    }
+  }).on('blur', function () {
+    validateGuestEmailField($(this), $('#err-walkin-email'), true);
+  });
+
+  // Live input & paste filter for Customer Modal Email
+  $('#cust-input-email').on('input paste', function () {
+    let val = $(this).val().replace(/\s+/g, '');
+    if (val.length > 80) val = val.slice(0, 80);
+    $(this).val(val);
+
+    const $err = $('#err-cust-email');
+    if (!val) {
+      $(this).removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $err.addClass('hidden');
+      return;
+    }
+
+    if (/^\d+$/.test(val)) {
+      $(this).addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $err.text('Email cannot contain only numbers (e.g. guest@domain.com)').removeClass('hidden');
+    } else if (isValidEmail(val)) {
+      $(this).removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $err.addClass('hidden');
+    }
+  }).on('blur', function () {
+    const val = $.trim($(this).val());
+    if (val) {
+      validateGuestEmailField($(this), $('#err-cust-email'), false);
+    } else {
+      $(this).removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
+      $('#err-cust-email').addClass('hidden');
     }
   });
 
@@ -5530,6 +5648,7 @@ $(document).ready(function () {
     $('#input-customer-email').val('');
     $('#input-walkin-email').val('');
     $('#err-customer-email, #err-walkin-email, #err-customer-select, #err-walkin-name, #err-walkin-phone').addClass('hidden');
+    $('#input-customer-email, #input-walkin-email, #cust-input-email').removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
     $('#check-send-email-invoice, #check-walkin-send-email').prop('checked', true);
     $('#wrapper-walkin-customer').addClass('hidden');
     $('#wrapper-existing-customer').removeClass('hidden');
@@ -5683,11 +5802,12 @@ $(document).ready(function () {
 
       if (!customerEmail || !isValidEmail(customerEmail)) {
         $('#err-customer-email').removeClass('hidden');
-        $('#input-customer-email').focus();
+        $('#input-customer-email').addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500').focus();
         showToast('Valid guest email address is required for digital e-invoice generation.', 'error');
         return null;
       }
       $('#err-customer-email').addClass('hidden');
+      $('#input-customer-email').removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
       shouldSendEmail = $('#check-send-email-invoice').is(':checked');
     } else {
       customerName = $.trim($('#input-walkin-name').val());
@@ -5707,11 +5827,12 @@ $(document).ready(function () {
       }
       if (!customerEmail || !isValidEmail(customerEmail)) {
         $('#err-walkin-email').removeClass('hidden');
-        $('#input-walkin-email').focus();
+        $('#input-walkin-email').addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500').focus();
         showToast('Valid guest email address is required (e.g. guest@domain.com).', 'error');
         return null;
       }
       $('#err-walkin-email').addClass('hidden');
+      $('#input-walkin-email').removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
       shouldSendEmail = $('#check-walkin-send-email').is(':checked');
 
       // Check if walk-in guest should be saved to directory
@@ -7548,6 +7669,15 @@ $(document).ready(function () {
     if (!/^\d{10}$/.test(phone)) {
       $('#err-cust-phone').removeClass('hidden');
       hasError = true;
+    }
+    if (email && !isValidEmail(email)) {
+      $('#err-cust-email').removeClass('hidden');
+      $('#cust-input-email').addClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500').focus();
+      showToast('Please enter a valid email address (e.g. customer@example.com)', 'error');
+      hasError = true;
+    } else {
+      $('#err-cust-email').addClass('hidden');
+      $('#cust-input-email').removeClass('border-rose-500 focus:border-rose-500 ring-1 ring-rose-500');
     }
     if (hasError) return;
 
