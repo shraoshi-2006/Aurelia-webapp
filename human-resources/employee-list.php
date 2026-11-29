@@ -4,6 +4,7 @@ $basePath = '../';
 $activeNav = 'employee-list';
 $headerClass = 'px-4 sm:px-8 pt-4 pb-3 sm:pt-7 sm:pb-5';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -374,174 +375,174 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+<!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
 
-        <!-- Left: Date Range Calendar ("From" this "To" this) -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Calendar Range Capsule -->
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select date">
-            </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
-            </div>
-          </div>
+  <!-- Left: Date Range Calendar ("From" this "To" this) -->
+  <div class="flex flex-wrap items-center gap-2.5">
+    <!-- Calendar Range Capsule -->
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
+<div class="px-4 sm:px-8 pb-5 flex-1">
+
+  <!-- ============================================================= -->
+  <!-- 9. EMPLOYEES & STAFF DIRECTORY (STANDALONE PAGE)             -->
+  <!-- ============================================================= -->
+  <section id="section-employees" class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-2 sm:gap-3 border-b border-slate-200 dark:border-slate-800">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white leading-tight break-words">Staff & Employee Directory</h2>
+        <p class="text-[11px] sm:text-xs md:text-sm text-slate-400 mt-0.5 leading-snug break-words">Hotel staffing roster, shift assignments, and live departmental attendance</p>
+      </div>
+      <div class="hidden sm:flex items-center space-x-2.5 shrink-0">
+        <button type="button" class="btn-page-add-employee-trigger btn-Aurelia-primary text-xs md:text-sm py-2 px-4 flex items-center space-x-1.5 shadow-sm">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Add Employee</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Staff Status Metrics Strip (4 equal-sized cards) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
+      <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
+        <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Headcount</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white my-1 whitespace-nowrap truncate">48 Staff</div>
+        <span class="text-[10px] md:text-xs text-slate-400 font-medium whitespace-nowrap truncate flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0"></span>
+          <span>6 Departments</span>
+        </span>
+      </div>
+      <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
+        <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 whitespace-nowrap truncate">Active On Duty</span>
+        <div class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 my-1 whitespace-nowrap truncate">42 Staff</div>
+        <span class="text-[10px] md:text-xs text-slate-400 font-medium flex items-center gap-1.5 whitespace-nowrap truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
+          <span>87.5% Duty Rate</span>
+        </span>
+      </div>
+      <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
+        <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 whitespace-nowrap truncate">On Leave Today</span>
+        <div class="text-sm sm:text-2xl font-black text-amber-600 dark:text-amber-400 my-1 whitespace-nowrap truncate">6 Staff</div>
+        <span class="text-[10px] md:text-xs text-slate-400 font-medium flex items-center gap-1.5 whitespace-nowrap truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0"></span>
+          <span>12.5% Approved Leave</span>
+        </span>
+      </div>
+      <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
+        <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Active Shifts</span>
+        <div class="text-sm sm:text-2xl font-black text-[#14213D] dark:text-white my-1 whitespace-nowrap truncate">3 Rotations</div>
+        <span class="text-[10px] md:text-xs text-slate-400 font-medium whitespace-nowrap truncate flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0"></span>
+          <span>Morning • Day • Night</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Filter Controls & Add Employee Action Row -->
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center justify-between sm:justify-start gap-2.5">
+          <button type="button" class="btn-staff-filter active py-1.5 px-3.5 rounded-full text-xs md:text-sm font-semibold bg-[#14213D] text-white shadow-xs cursor-pointer flex-shrink-0" data-filter="all">
+            All (48)
+          </button>
+          <!-- Responsive Add Employee Button (shown beside filter on mobile, hidden on desktop where it is in header) -->
+          <button type="button" id="btn-page-add-employee" class="btn-page-add-employee-trigger btn-Aurelia-primary text-xs py-1.5 px-3 sm:hidden flex items-center space-x-1.5 shadow-sm rounded-full flex-shrink-0 font-bold">
+            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>+ Add Employee</span>
+          </button>
         </div>
 
+        <select id="select-page-staff-dept" class="Aurelia-input text-xs md:text-sm py-2 pl-3 pr-8 sm:pl-4 sm:pr-10 font-semibold cursor-pointer w-full sm:w-auto">
+          <option value="all">All Departments (6)</option>
+          <option value="Front Office">Front Office (8)</option>
+          <option value="Culinary & Kitchen">Culinary & Kitchen (12)</option>
+          <option value="Food & Beverage">Food & Beverage (12)</option>
+          <option value="Housekeeping">Housekeeping (10)</option>
+          <option value="Engineering & Maintenance">Engineering & Maintenance (4)</option>
+          <option value="Security & Operations">Security & Operations (2)</option>
+        </select>
       </div>
 
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-4 sm:px-8 pb-5 flex-1">
-
-        <!-- ============================================================= -->
-        <!-- 9. EMPLOYEES & STAFF DIRECTORY (STANDALONE PAGE)             -->
-        <!-- ============================================================= -->
-        <section id="section-employees" class="space-y-6">
-          <!-- Page Header -->
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-2 sm:gap-3 border-b border-slate-200 dark:border-slate-800">
-            <div class="min-w-0 flex-1">
-              <h2 class="text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white leading-tight break-words">Staff & Employee Directory</h2>
-              <p class="text-[11px] sm:text-xs md:text-sm text-slate-400 mt-0.5 leading-snug break-words">Hotel staffing roster, shift assignments, and live departmental attendance</p>
-            </div>
-            <div class="hidden sm:flex items-center space-x-2.5 shrink-0">
-              <button type="button" class="btn-page-add-employee-trigger btn-Aurelia-primary text-xs md:text-sm py-2 px-4 flex items-center space-x-1.5 shadow-sm">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <span>Add Employee</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Staff Status Metrics Strip (4 equal-sized cards) -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
-            <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
-              <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Headcount</span>
-              <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white my-1 whitespace-nowrap truncate">48 Staff</div>
-              <span class="text-[10px] md:text-xs text-slate-400 font-medium whitespace-nowrap truncate flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0"></span>
-                <span>6 Departments</span>
-              </span>
-            </div>
-            <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
-              <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 whitespace-nowrap truncate">Active On Duty</span>
-              <div class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 my-1 whitespace-nowrap truncate">42 Staff</div>
-              <span class="text-[10px] md:text-xs text-slate-400 font-medium flex items-center gap-1.5 whitespace-nowrap truncate">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
-                <span>87.5% Duty Rate</span>
-              </span>
-            </div>
-            <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
-              <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 whitespace-nowrap truncate">On Leave Today</span>
-              <div class="text-sm sm:text-2xl font-black text-amber-600 dark:text-amber-400 my-1 whitespace-nowrap truncate">6 Staff</div>
-              <span class="text-[10px] md:text-xs text-slate-400 font-medium flex items-center gap-1.5 whitespace-nowrap truncate">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0"></span>
-                <span>12.5% Approved Leave</span>
-              </span>
-            </div>
-            <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
-              <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Active Shifts</span>
-              <div class="text-sm sm:text-2xl font-black text-[#14213D] dark:text-white my-1 whitespace-nowrap truncate">3 Rotations</div>
-              <span class="text-[10px] md:text-xs text-slate-400 font-medium whitespace-nowrap truncate flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0"></span>
-                <span>Morning • Day • Night</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Filter Controls & Add Employee Action Row -->
-          <div class="flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center justify-between sm:justify-start gap-2.5">
-                <button type="button" class="btn-staff-filter active py-1.5 px-3.5 rounded-full text-xs md:text-sm font-semibold bg-[#14213D] text-white shadow-xs cursor-pointer flex-shrink-0" data-filter="all">
-                  All (48)
-                </button>
-                <!-- Responsive Add Employee Button (shown beside filter on mobile, hidden on desktop where it is in header) -->
-                <button type="button" id="btn-page-add-employee" class="btn-page-add-employee-trigger btn-Aurelia-primary text-xs py-1.5 px-3 sm:hidden flex items-center space-x-1.5 shadow-sm rounded-full flex-shrink-0 font-bold">
-                  <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                  </svg>
-                  <span>+ Add Employee</span>
-                </button>
-              </div>
-
-              <select id="select-page-staff-dept" class="Aurelia-input text-xs md:text-sm py-2 pl-3 pr-8 sm:pl-4 sm:pr-10 font-semibold cursor-pointer w-full sm:w-auto">
-                <option value="all">All Departments (6)</option>
-                <option value="Front Office">Front Office (8)</option>
-                <option value="Culinary & Kitchen">Culinary & Kitchen (12)</option>
-                <option value="Food & Beverage">Food & Beverage (12)</option>
-                <option value="Housekeeping">Housekeeping (10)</option>
-                <option value="Engineering & Maintenance">Engineering & Maintenance (4)</option>
-                <option value="Security & Operations">Security & Operations (2)</option>
-              </select>
-            </div>
-
-            <div class="relative w-full">
-              <input type="text" id="input-page-staff-search" class="Aurelia-input w-full text-xs md:text-sm pl-9 font-medium"
-                placeholder="Search staff by name, role...">
-              <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Staff Table -->
-          <div id="staff-table-card" class="Aurelia-card p-0 overflow-hidden shadow-sm">
-            <div class="overflow-x-auto">
-              <table id="page-staff-table" class="w-full text-xs md:text-sm text-center">
-                <thead class="bg-slate-50/70 dark:bg-slate-800 text-slate-500 font-semibold text-[10px] md:text-xs border-b border-slate-200 dark:border-slate-700">
-                  <tr>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Employee ID</th>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Employee Name</th>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Role & Department</th>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Assigned Station</th>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Shift Timing</th>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-center">Status</th>
-                    <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Contact</th>
-                  </tr>
-                </thead>
-                <tbody id="page-staff-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Rendered dynamically by main.js -->
-                </tbody>
-              </table>
-            </div>
-            <div id="page-staff-empty" class="p-8 text-center text-xs md:text-sm text-slate-400 hidden">
-              No staff members found matching your search.
-            </div>
-            <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs md:text-sm text-slate-400">
-              <span id="page-staff-count-label" class="whitespace-nowrap flex-shrink-0">Showing 48 of 48 staff members</span>
-              <span class="whitespace-nowrap flex-shrink-0 text-right">Active Hotel Operations</span>
-            </div>
-          </div>
-        </section>
-
+      <div class="relative w-full">
+        <input type="text" id="input-page-staff-search" class="Aurelia-input w-full text-xs md:text-sm pl-9 font-medium"
+          placeholder="Search staff by name, role...">
+        <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
       </div>
-      
+    </div>
+
+    <!-- Staff Table -->
+    <div id="staff-table-card" class="Aurelia-card p-0 overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table id="page-staff-table" class="w-full text-xs md:text-sm text-center">
+          <thead class="bg-slate-50/70 dark:bg-slate-800 text-slate-500 font-semibold text-[10px] md:text-xs border-b border-slate-200 dark:border-slate-700">
+            <tr>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Employee ID</th>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Employee Name</th>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Role & Department</th>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Assigned Station</th>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Shift Timing</th>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-center">Status</th>
+              <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Contact</th>
+            </tr>
+          </thead>
+          <tbody id="page-staff-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Rendered dynamically by main.js -->
+          </tbody>
+        </table>
+      </div>
+      <div id="page-staff-empty" class="p-8 text-center text-xs md:text-sm text-slate-400 hidden">
+        No staff members found matching your search.
+      </div>
+      <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs md:text-sm text-slate-400">
+        <span id="page-staff-count-label" class="whitespace-nowrap flex-shrink-0">Showing 48 of 48 staff members</span>
+        <span class="whitespace-nowrap flex-shrink-0 text-right">Active Hotel Operations</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
