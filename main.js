@@ -10857,30 +10857,35 @@ $(document).ready(function () {
     document.addEventListener('DOMContentLoaded', () => {
       applyHeaderStyles();
       const mainEl = document.getElementById('main-app-content');
-      border - color: #0284c7!important;
-      color: #0284c7!important;
-      const mainEl = document.getElementById('main-app-content');
       if (mainEl && !mainEl.__aureliaScrollBound) {
         mainEl.__aureliaScrollBound = true;
         mainEl.addEventListener('scroll', updateHeaderScrollState, { passive: true });
       }
+    });
+  } else {
+    applyHeaderStyles();
+    const mainEl = document.getElementById('main-app-content');
+    if (mainEl && !mainEl.__aureliaScrollBound) {
+      mainEl.__aureliaScrollBound = true;
+      mainEl.addEventListener('scroll', updateHeaderScrollState, { passive: true });
     }
-}) ();
+  }
+})();
 
-  // =========================================================================
-  // INSTANT ZERO-DELAY HOVER TOOLTIPS & INSTANT SIDEBAR HOVER HIGHLIGHT
-  // =========================================================================
-  (function initInstantTooltips() {
-    function setup() {
-      if (!document.body) return;
+// =========================================================================
+// INSTANT ZERO-DELAY HOVER TOOLTIPS & INSTANT SIDEBAR HOVER HIGHLIGHT
+// =========================================================================
+(function initInstantTooltips() {
+  function setup() {
+    if (!document.body) return;
 
-      let style = document.getElementById('aurelia-instant-tooltip-styles');
-      if (!style) {
-        style = document.createElement('style');
-        style.id = 'aurelia-instant-tooltip-styles';
-        document.head.appendChild(style);
-      }
-      style.textContent = `
+    let style = document.getElementById('aurelia-instant-tooltip-styles');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'aurelia-instant-tooltip-styles';
+      document.head.appendChild(style);
+    }
+    style.textContent = `
       /* Instant 0ms hover response for sidebar navigation links */
       #app-sidebar .Aurelia-nav-item,
       #app-sidebar .aurelia-nav-item,
@@ -10925,458 +10930,458 @@ $(document).ready(function () {
       }
     `;
 
-      let tipEl = document.getElementById('aurelia-instant-tooltip');
-      if (!tipEl) {
-        tipEl = document.createElement('div');
-        tipEl.id = 'aurelia-instant-tooltip';
-        tipEl.setAttribute('role', 'tooltip');
-        document.body.appendChild(tipEl);
-      }
+    let tipEl = document.getElementById('aurelia-instant-tooltip');
+    if (!tipEl) {
+      tipEl = document.createElement('div');
+      tipEl.id = 'aurelia-instant-tooltip';
+      tipEl.setAttribute('role', 'tooltip');
+      document.body.appendChild(tipEl);
+    }
 
-      let activeTrigger = null;
+    let activeTrigger = null;
 
-      function migrateTitleAttr(el) {
-        if (!el || el.nodeType !== 1) return '';
-        const tag = (el.tagName || '').toUpperCase();
-        if (tag === 'IFRAME' || tag === 'TITLE') return '';
-        if (el.hasAttribute('title')) {
-          const raw = el.getAttribute('title');
-          el.removeAttribute('title');
-          if (raw && raw.trim()) {
-            const clean = raw.trim();
-            el.setAttribute('data-instant-tooltip', clean);
-            if (!el.getAttribute('aria-label') && !(el.textContent || '').trim()) {
-              el.setAttribute('aria-label', clean);
-            }
-            if (el === activeTrigger && tipEl.style.display === 'block') {
-              tipEl.textContent = clean;
-            }
+    function migrateTitleAttr(el) {
+      if (!el || el.nodeType !== 1) return '';
+      const tag = (el.tagName || '').toUpperCase();
+      if (tag === 'IFRAME' || tag === 'TITLE') return '';
+      if (el.hasAttribute('title')) {
+        const raw = el.getAttribute('title');
+        el.removeAttribute('title');
+        if (raw && raw.trim()) {
+          const clean = raw.trim();
+          el.setAttribute('data-instant-tooltip', clean);
+          if (!el.getAttribute('aria-label') && !(el.textContent || '').trim()) {
+            el.setAttribute('aria-label', clean);
+          }
+          if (el === activeTrigger && tipEl.style.display === 'block') {
+            tipEl.textContent = clean;
           }
         }
-        return el.getAttribute('data-instant-tooltip') || '';
       }
+      return el.getAttribute('data-instant-tooltip') || '';
+    }
 
-      function migrateAllTitles(root) {
-        if (!root || !root.querySelectorAll) return;
-        const list = root.querySelectorAll('[title]:not(iframe)');
-        for (let i = 0; i < list.length; i++) {
-          migrateTitleAttr(list[i]);
-        }
+    function migrateAllTitles(root) {
+      if (!root || !root.querySelectorAll) return;
+      const list = root.querySelectorAll('[title]:not(iframe)');
+      for (let i = 0; i < list.length; i++) {
+        migrateTitleAttr(list[i]);
       }
+    }
 
-      migrateAllTitles(document);
+    migrateAllTitles(document);
 
-      if (typeof MutationObserver !== 'undefined') {
-        const observer = new MutationObserver(function (mutations) {
-          for (let i = 0; i < mutations.length; i++) {
-            const m = mutations[i];
-            if (m.type === 'attributes' && m.attributeName === 'title' && m.target) {
-              migrateTitleAttr(m.target);
-            } else if (m.addedNodes && m.addedNodes.length) {
-              for (let j = 0; j < m.addedNodes.length; j++) {
-                const node = m.addedNodes[j];
-                if (node.nodeType === 1) {
-                  if (node.hasAttribute && node.hasAttribute('title')) {
-                    migrateTitleAttr(node);
-                  }
-                  migrateAllTitles(node);
+    if (typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(function (mutations) {
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === 'attributes' && m.attributeName === 'title' && m.target) {
+            migrateTitleAttr(m.target);
+          } else if (m.addedNodes && m.addedNodes.length) {
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              const node = m.addedNodes[j];
+              if (node.nodeType === 1) {
+                if (node.hasAttribute && node.hasAttribute('title')) {
+                  migrateTitleAttr(node);
                 }
+                migrateAllTitles(node);
               }
             }
           }
-        });
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['title']
-        });
-      }
-
-      function positionTooltip(clientX, clientY, anchorEl) {
-        if (!tipEl || tipEl.style.display === 'none') return;
-        const pad = 8;
-        const tipW = tipEl.offsetWidth;
-        const tipH = tipEl.offsetHeight;
-        let left;
-        let top;
-
-        if (typeof clientX === 'number' && typeof clientY === 'number' && (clientX !== 0 || clientY !== 0)) {
-          left = clientX + 12;
-          top = clientY + 18;
-        } else if (anchorEl) {
-          const rect = anchorEl.getBoundingClientRect();
-          left = rect.left + Math.min(rect.width * 0.5, 40);
-          top = rect.bottom + 6;
-        } else {
-          return;
-        }
-
-        if (left + tipW > window.innerWidth - pad) {
-          left = Math.max(pad, window.innerWidth - tipW - pad);
-        }
-        if (left < pad) left = pad;
-
-        if (top + tipH > window.innerHeight - pad) {
-          const fallbackY = (typeof clientY === 'number' && clientY !== 0)
-            ? clientY - tipH - 10
-            : (anchorEl ? anchorEl.getBoundingClientRect().top - tipH - 6 : pad);
-          top = Math.max(pad, fallbackY);
-        }
-        if (top < pad) top = pad;
-
-        tipEl.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
-      }
-
-      function showTooltip(trigger, clientX, clientY) {
-        if (!trigger) return;
-        const text = migrateTitleAttr(trigger) || trigger.getAttribute('data-instant-tooltip') || '';
-        if (!text) {
-          hideTooltip();
-          return;
-        }
-        activeTrigger = trigger;
-        tipEl.textContent = text;
-        tipEl.style.display = 'block';
-        positionTooltip(clientX, clientY, trigger);
-      }
-
-      function hideTooltip() {
-        activeTrigger = null;
-        if (tipEl) {
-          tipEl.style.display = 'none';
-        }
-      }
-
-      document.addEventListener('mouseover', function (e) {
-        const target = e.target && e.target.closest ? e.target.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
-        if (!target) {
-          if (activeTrigger) hideTooltip();
-          return;
-        }
-        showTooltip(target, e.clientX, e.clientY);
-      }, true);
-
-      document.addEventListener('mousemove', function (e) {
-        if (!activeTrigger) return;
-        positionTooltip(e.clientX, e.clientY, activeTrigger);
-      }, true);
-
-      document.addEventListener('mouseout', function (e) {
-        const nextTrigger = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
-        if (nextTrigger !== activeTrigger) {
-          if (nextTrigger) {
-            showTooltip(nextTrigger, e.clientX, e.clientY);
-          } else {
-            hideTooltip();
-          }
-        }
-      }, true);
-
-      document.addEventListener('focusin', function (e) {
-        const target = e.target && e.target.closest ? e.target.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
-        if (target && target.matches && target.matches(':focus-visible')) {
-          showTooltip(target, 0, 0);
-        }
-      }, true);
-
-      document.addEventListener('focusout', hideTooltip, true);
-      document.addEventListener('mousedown', hideTooltip, true);
-      document.addEventListener('scroll', hideTooltip, true);
-      window.addEventListener('blur', hideTooltip);
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') hideTooltip();
-      }, true);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setup);
-    } else {
-      setup();
-    }
-  })();
-
-  // =========================================================================
-  // UNIVERSAL 3D MAGNIFYING GLASS SEARCH ICON ENGINE
-  // =========================================================================
-  function applyUniversalSearchIcons() {
-    try {
-      const searchInputs = document.querySelectorAll(
-        'input[id*="search" i], input[id*="Search"], input[placeholder*="search" i], input[placeholder*="Search"], input[type="search"]'
-      );
-      searchInputs.forEach(function (inp) {
-        inp.classList.add('aurelia-search-input');
-        if (inp.parentElement) {
-          const svgs = inp.parentElement.querySelectorAll(':scope > svg, :scope > div > svg');
-          svgs.forEach(function (svg) {
-            svg.style.display = 'none';
-            svg.style.opacity = '0';
-            svg.style.visibility = 'hidden';
-            svg.setAttribute('aria-hidden', 'true');
-          });
         }
       });
-    } catch (e) {
-      console.warn('applyUniversalSearchIcons error:', e);
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['title']
+      });
     }
+
+    function positionTooltip(clientX, clientY, anchorEl) {
+      if (!tipEl || tipEl.style.display === 'none') return;
+      const pad = 8;
+      const tipW = tipEl.offsetWidth;
+      const tipH = tipEl.offsetHeight;
+      let left;
+      let top;
+
+      if (typeof clientX === 'number' && typeof clientY === 'number' && (clientX !== 0 || clientY !== 0)) {
+        left = clientX + 12;
+        top = clientY + 18;
+      } else if (anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        left = rect.left + Math.min(rect.width * 0.5, 40);
+        top = rect.bottom + 6;
+      } else {
+        return;
+      }
+
+      if (left + tipW > window.innerWidth - pad) {
+        left = Math.max(pad, window.innerWidth - tipW - pad);
+      }
+      if (left < pad) left = pad;
+
+      if (top + tipH > window.innerHeight - pad) {
+        const fallbackY = (typeof clientY === 'number' && clientY !== 0)
+          ? clientY - tipH - 10
+          : (anchorEl ? anchorEl.getBoundingClientRect().top - tipH - 6 : pad);
+        top = Math.max(pad, fallbackY);
+      }
+      if (top < pad) top = pad;
+
+      tipEl.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    }
+
+    function showTooltip(trigger, clientX, clientY) {
+      if (!trigger) return;
+      const text = migrateTitleAttr(trigger) || trigger.getAttribute('data-instant-tooltip') || '';
+      if (!text) {
+        hideTooltip();
+        return;
+      }
+      activeTrigger = trigger;
+      tipEl.textContent = text;
+      tipEl.style.display = 'block';
+      positionTooltip(clientX, clientY, trigger);
+    }
+
+    function hideTooltip() {
+      activeTrigger = null;
+      if (tipEl) {
+        tipEl.style.display = 'none';
+      }
+    }
+
+    document.addEventListener('mouseover', function (e) {
+      const target = e.target && e.target.closest ? e.target.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
+      if (!target) {
+        if (activeTrigger) hideTooltip();
+        return;
+      }
+      showTooltip(target, e.clientX, e.clientY);
+    }, true);
+
+    document.addEventListener('mousemove', function (e) {
+      if (!activeTrigger) return;
+      positionTooltip(e.clientX, e.clientY, activeTrigger);
+    }, true);
+
+    document.addEventListener('mouseout', function (e) {
+      const nextTrigger = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
+      if (nextTrigger !== activeTrigger) {
+        if (nextTrigger) {
+          showTooltip(nextTrigger, e.clientX, e.clientY);
+        } else {
+          hideTooltip();
+        }
+      }
+    }, true);
+
+    document.addEventListener('focusin', function (e) {
+      const target = e.target && e.target.closest ? e.target.closest('[data-instant-tooltip], [title]:not(iframe)') : null;
+      if (target && target.matches && target.matches(':focus-visible')) {
+        showTooltip(target, 0, 0);
+      }
+    }, true);
+
+    document.addEventListener('focusout', hideTooltip, true);
+    document.addEventListener('mousedown', hideTooltip, true);
+    document.addEventListener('scroll', hideTooltip, true);
+    window.addEventListener('blur', hideTooltip);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hideTooltip();
+    }, true);
   }
 
-  // Run on ready and observe DOM for search inputs in modals
-  applyUniversalSearchIcons();
-  $(document).ready(function () {
-    applyUniversalSearchIcons();
-    setTimeout(applyUniversalSearchIcons, 100);
-    setTimeout(applyUniversalSearchIcons, 500);
-  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup);
+  } else {
+    setup();
+  }
+})();
 
-  if (typeof window !== 'undefined' && window.MutationObserver) {
-    const aureliaSearchObserver = new MutationObserver(function (mutations) {
-      let shouldCheck = false;
-      for (let i = 0; i < mutations.length; i++) {
-        const added = mutations[i].addedNodes;
-        if (added && added.length > 0) {
-          for (let j = 0; j < added.length; j++) {
-            if (added[j].nodeType === 1) {
-              shouldCheck = true;
-              break;
-            }
-          }
-        }
-        if (shouldCheck) break;
-      }
-      if (shouldCheck) {
-        applyUniversalSearchIcons();
+// =========================================================================
+// UNIVERSAL 3D MAGNIFYING GLASS SEARCH ICON ENGINE
+// =========================================================================
+function applyUniversalSearchIcons() {
+  try {
+    const searchInputs = document.querySelectorAll(
+      'input[id*="search" i], input[id*="Search"], input[placeholder*="search" i], input[placeholder*="Search"], input[type="search"]'
+    );
+    searchInputs.forEach(function (inp) {
+      inp.classList.add('aurelia-search-input');
+      if (inp.parentElement) {
+        const svgs = inp.parentElement.querySelectorAll(':scope > svg, :scope > div > svg');
+        svgs.forEach(function (svg) {
+          svg.style.display = 'none';
+          svg.style.opacity = '0';
+          svg.style.visibility = 'hidden';
+          svg.setAttribute('aria-hidden', 'true');
+        });
       }
     });
-    if (document.body) {
+  } catch (e) {
+    console.warn('applyUniversalSearchIcons error:', e);
+  }
+}
+
+// Run on ready and observe DOM for search inputs in modals
+applyUniversalSearchIcons();
+$(document).ready(function () {
+  applyUniversalSearchIcons();
+  setTimeout(applyUniversalSearchIcons, 100);
+  setTimeout(applyUniversalSearchIcons, 500);
+});
+
+if (typeof window !== 'undefined' && window.MutationObserver) {
+  const aureliaSearchObserver = new MutationObserver(function (mutations) {
+    let shouldCheck = false;
+    for (let i = 0; i < mutations.length; i++) {
+      const added = mutations[i].addedNodes;
+      if (added && added.length > 0) {
+        for (let j = 0; j < added.length; j++) {
+          if (added[j].nodeType === 1) {
+            shouldCheck = true;
+            break;
+          }
+        }
+      }
+      if (shouldCheck) break;
+    }
+    if (shouldCheck) {
+      applyUniversalSearchIcons();
+    }
+  });
+  if (document.body) {
+    aureliaSearchObserver.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
       aureliaSearchObserver.observe(document.body, { childList: true, subtree: true });
-    } else {
-      document.addEventListener('DOMContentLoaded', function () {
-        aureliaSearchObserver.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+}
+
+// =========================================================================
+// UNIVERSAL EDITABLE BRAND NAME & DYNAMIC LOGO ENGINE
+// =========================================================================
+(function initBrandCustomizationEngine() {
+  const BRAND_STORAGE_KEY = 'aurelia_custom_brand_name';
+  const LOGO_IMG_STORAGE_KEY = 'aurelia_custom_brand_logo_img';
+  const HOTEL_INFO_STORAGE_KEY = 'aurelia_hotel_info';
+  const DEFAULT_BRAND_NAME = 'AURELIA';
+
+  function getSavedHotelInfo() {
+    try {
+      const raw = localStorage.getItem(HOTEL_INFO_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) { }
+    const currentBrand = getSavedBrandName();
+    return {
+      hotelName: currentBrand === 'AURELIA' ? 'Hotel Aurelia' : currentBrand,
+      gstin: '29AABCU9603R1Z7',
+      posCounter: 'Counter 01 - Executive Front Desk'
+    };
+  }
+
+  function saveHotelInfo(data) {
+    try {
+      localStorage.setItem(HOTEL_INFO_STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.error('Error saving hotel info:', e);
+    }
+  }
+
+  function syncHotelInfoUI() {
+    const info = getSavedHotelInfo();
+    document.querySelectorAll('#input-hotel-info-name').forEach(function (inp) {
+      if (document.activeElement !== inp) inp.value = info.hotelName || '';
+    });
+    document.querySelectorAll('#input-hotel-info-gstin').forEach(function (inp) {
+      if (document.activeElement !== inp) inp.value = info.gstin || '';
+    });
+    document.querySelectorAll('#input-hotel-info-pos').forEach(function (inp) {
+      if (document.activeElement !== inp) inp.value = info.posCounter || '';
+    });
+  }
+
+  function saveHotelInfoFromCard() {
+    const nameInput = document.getElementById('input-hotel-info-name');
+    const gstinInput = document.getElementById('input-hotel-info-gstin');
+    const posInput = document.getElementById('input-hotel-info-pos');
+
+    const rawName = nameInput ? nameInput.value : '';
+    const cleanHotelName = (rawName || '').trim();
+    const gstin = gstinInput ? gstinInput.value.trim() : '';
+    const pos = posInput ? posInput.value.trim() : '';
+
+    const newInfo = {
+      hotelName: cleanHotelName || DEFAULT_BRAND_NAME,
+      gstin: gstin || '29AABCU9603R1Z7',
+      posCounter: pos || 'Counter 01 - Executive Front Desk'
+    };
+    saveHotelInfo(newInfo);
+
+    // Sync hotel name across the branding engine (Card 1, sidebar, mobile header, page title)
+    if (cleanHotelName) {
+      const finalBrandName = cleanHotelName.toUpperCase();
+      try {
+        localStorage.setItem(BRAND_STORAGE_KEY, finalBrandName);
+      } catch (e) { }
+      applyBrandName(finalBrandName, false);
+    }
+
+    if (typeof window.showToast === 'function') {
+      window.showToast('Hotel information and branding saved successfully!', 'success');
+    }
+    if (window.AureliaNotifications) {
+      window.AureliaNotifications.push({
+        title: 'Hotel Information Updated',
+        description: `Updated property details: ${newInfo.hotelName} (GSTIN: ${newInfo.gstin}).`,
+        category: 'System',
+        module: 'Hotel Settings',
+        recordId: newInfo.gstin,
+        actionLabel: 'View Settings',
+        actionUrl: 'index.html#settings',
+        important: true,
+        dedupeKey: `hotel-info-${newInfo.hotelName}-${newInfo.gstin}-${newInfo.posCounter}`
       });
     }
   }
 
-  // =========================================================================
-  // UNIVERSAL EDITABLE BRAND NAME & DYNAMIC LOGO ENGINE
-  // =========================================================================
-  (function initBrandCustomizationEngine() {
-    const BRAND_STORAGE_KEY = 'aurelia_custom_brand_name';
-    const LOGO_IMG_STORAGE_KEY = 'aurelia_custom_brand_logo_img';
-    const HOTEL_INFO_STORAGE_KEY = 'aurelia_hotel_info';
-    const DEFAULT_BRAND_NAME = 'AURELIA';
-
-    function getSavedHotelInfo() {
-      try {
-        const raw = localStorage.getItem(HOTEL_INFO_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') return parsed;
-        }
-      } catch (e) { }
-      const currentBrand = getSavedBrandName();
-      return {
-        hotelName: currentBrand === 'AURELIA' ? 'Hotel Aurelia' : currentBrand,
-        gstin: '29AABCU9603R1Z7',
-        posCounter: 'Counter 01 - Executive Front Desk'
-      };
+  function getCustomLogoImage() {
+    try {
+      return localStorage.getItem(LOGO_IMG_STORAGE_KEY) || null;
+    } catch (e) {
+      return null;
     }
+  }
 
-    function saveHotelInfo(data) {
-      try {
-        localStorage.setItem(HOTEL_INFO_STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        console.error('Error saving hotel info:', e);
+  function saveCustomLogoImage(dataUrl) {
+    try {
+      if (dataUrl) {
+        localStorage.setItem(LOGO_IMG_STORAGE_KEY, dataUrl);
+      } else {
+        localStorage.removeItem(LOGO_IMG_STORAGE_KEY);
       }
+    } catch (e) {
+      console.error('Error saving custom logo image:', e);
     }
+  }
 
-    function syncHotelInfoUI() {
-      const info = getSavedHotelInfo();
-      document.querySelectorAll('#input-hotel-info-name').forEach(function (inp) {
-        if (document.activeElement !== inp) inp.value = info.hotelName || '';
-      });
-      document.querySelectorAll('#input-hotel-info-gstin').forEach(function (inp) {
-        if (document.activeElement !== inp) inp.value = info.gstin || '';
-      });
-      document.querySelectorAll('#input-hotel-info-pos').forEach(function (inp) {
-        if (document.activeElement !== inp) inp.value = info.posCounter || '';
-      });
+  function getActiveCardBorderColor() {
+    try {
+      const raw = localStorage.getItem('aurelia_theme_settings');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.cardBorder) return parsed.cardBorder.toUpperCase();
+      }
+    } catch (e) { }
+    return '#FCA311';
+  }
+
+  function isLightColor(color) {
+    try {
+      let r = 0, g = 0, b = 0;
+      if (!color) return false;
+      if (color.startsWith('#')) {
+        let hex = color.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        r = parseInt(hex.substring(0, 2), 16);
+        g = parseInt(hex.substring(2, 4), 16);
+        b = parseInt(hex.substring(4, 6), 16);
+      }
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 165;
+    } catch (e) {
+      return false;
     }
+  }
 
-    function saveHotelInfoFromCard() {
-      const nameInput = document.getElementById('input-hotel-info-name');
-      const gstinInput = document.getElementById('input-hotel-info-gstin');
-      const posInput = document.getElementById('input-hotel-info-pos');
-
-      const rawName = nameInput ? nameInput.value : '';
-      const cleanHotelName = (rawName || '').trim();
-      const gstin = gstinInput ? gstinInput.value.trim() : '';
-      const pos = posInput ? posInput.value.trim() : '';
-
-      const newInfo = {
-        hotelName: cleanHotelName || DEFAULT_BRAND_NAME,
-        gstin: gstin || '29AABCU9603R1Z7',
-        posCounter: pos || 'Counter 01 - Executive Front Desk'
-      };
-      saveHotelInfo(newInfo);
-
-      // Sync hotel name across the branding engine (Card 1, sidebar, mobile header, page title)
-      if (cleanHotelName) {
-        const finalBrandName = cleanHotelName.toUpperCase();
-        try {
-          localStorage.setItem(BRAND_STORAGE_KEY, finalBrandName);
-        } catch (e) { }
-        applyBrandName(finalBrandName, false);
+  function getSavedBrandName() {
+    try {
+      const saved = localStorage.getItem(BRAND_STORAGE_KEY);
+      if (saved && saved.trim()) {
+        return saved.trim();
       }
+    } catch (e) { }
+    return DEFAULT_BRAND_NAME;
+  }
 
-      if (typeof window.showToast === 'function') {
-        window.showToast('Hotel information and branding saved successfully!', 'success');
-      }
-      if (window.AureliaNotifications) {
-        window.AureliaNotifications.push({
-          title: 'Hotel Information Updated',
-          description: `Updated property details: ${newInfo.hotelName} (GSTIN: ${newInfo.gstin}).`,
-          category: 'System',
-          module: 'Hotel Settings',
-          recordId: newInfo.gstin,
-          actionLabel: 'View Settings',
-          actionUrl: 'index.html#settings',
-          important: true,
-          dedupeKey: `hotel-info-${newInfo.hotelName}-${newInfo.gstin}-${newInfo.posCounter}`
-        });
-      }
-    }
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
 
-    function getCustomLogoImage() {
-      try {
-        return localStorage.getItem(LOGO_IMG_STORAGE_KEY) || null;
-      } catch (e) {
-        return null;
-      }
-    }
+  function updateFavicon(brandName, cardBorderColor) {
+    try {
+      const customImg = getCustomLogoImage();
+      let faviconUrl = '';
+      let isSvg = false;
 
-    function saveCustomLogoImage(dataUrl) {
-      try {
-        if (dataUrl) {
-          localStorage.setItem(LOGO_IMG_STORAGE_KEY, dataUrl);
+      if (customImg) {
+        faviconUrl = customImg;
+        isSvg = customImg.startsWith('data:image/svg');
+      } else {
+        const cleanName = (brandName || getSavedBrandName()).trim();
+        const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+        const initial = (cleanName.charAt(0) || 'A').toUpperCase();
+        const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
+        const isLight = isLightColor(logoBg);
+        const accentColor = isLight ? '#14213D' : '#FFFFFF';
+        const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
+
+        let rawSvg = '';
+        if (isDefault) {
+          rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="${logoBg}"/><circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/><path d="M58 162 L100 46 L142 162" fill="none" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="71" y1="126" x2="129" y2="126" stroke="${accentColor}" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/></svg>`;
         } else {
-          localStorage.removeItem(LOGO_IMG_STORAGE_KEY);
+          rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="${logoBg}"/><circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/><text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text></svg>`;
         }
-      } catch (e) {
-        console.error('Error saving custom logo image:', e);
+
+        faviconUrl = 'data:image/svg+xml,' + encodeURIComponent(rawSvg);
+        isSvg = true;
       }
+
+      // Remove old icon elements to force instant browser tab repaint
+      const oldIcons = document.querySelectorAll("link[rel*='icon']");
+      oldIcons.forEach(function (el) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+
+      const iconLink = document.createElement('link');
+      iconLink.rel = 'icon';
+      if (isSvg) iconLink.type = 'image/svg+xml';
+      iconLink.href = faviconUrl;
+      document.head.appendChild(iconLink);
+
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = faviconUrl;
+      document.head.appendChild(appleLink);
+    } catch (err) {
+      console.error('Favicon update error:', err);
     }
+  }
 
-    function getActiveCardBorderColor() {
-      try {
-        const raw = localStorage.getItem('aurelia_theme_settings');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.cardBorder) return parsed.cardBorder.toUpperCase();
-        }
-      } catch (e) { }
-      return '#FCA311';
-    }
+  function syncAuthBrandingUI(brandName, cardBorderColor, customLogo) {
+    const cleanName = (brandName || getSavedBrandName()).trim();
+    const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
+    const customImg = customLogo !== undefined ? customLogo : getCustomLogoImage();
+    const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+    const initial = (cleanName.charAt(0) || 'A').toUpperCase();
+    const isLight = isLightColor(logoBg);
+    const accentColor = isLight ? '#14213D' : '#FFFFFF';
+    const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
 
-    function isLightColor(color) {
-      try {
-        let r = 0, g = 0, b = 0;
-        if (!color) return false;
-        if (color.startsWith('#')) {
-          let hex = color.replace('#', '');
-          if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-          r = parseInt(hex.substring(0, 2), 16);
-          g = parseInt(hex.substring(2, 4), 16);
-          b = parseInt(hex.substring(4, 6), 16);
-        }
-        return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 165;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function getSavedBrandName() {
-      try {
-        const saved = localStorage.getItem(BRAND_STORAGE_KEY);
-        if (saved && saved.trim()) {
-          return saved.trim();
-        }
-      } catch (e) { }
-      return DEFAULT_BRAND_NAME;
-    }
-
-    function escapeAttr(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function updateFavicon(brandName, cardBorderColor) {
-      try {
-        const customImg = getCustomLogoImage();
-        let faviconUrl = '';
-        let isSvg = false;
-
-        if (customImg) {
-          faviconUrl = customImg;
-          isSvg = customImg.startsWith('data:image/svg');
-        } else {
-          const cleanName = (brandName || getSavedBrandName()).trim();
-          const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
-          const initial = (cleanName.charAt(0) || 'A').toUpperCase();
-          const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
-          const isLight = isLightColor(logoBg);
-          const accentColor = isLight ? '#14213D' : '#FFFFFF';
-          const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
-
-          let rawSvg = '';
-          if (isDefault) {
-            rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="${logoBg}"/><circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/><path d="M58 162 L100 46 L142 162" fill="none" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="71" y1="126" x2="129" y2="126" stroke="${accentColor}" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/></svg>`;
-          } else {
-            rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="${logoBg}"/><circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/><text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text></svg>`;
-          }
-
-          faviconUrl = 'data:image/svg+xml,' + encodeURIComponent(rawSvg);
-          isSvg = true;
-        }
-
-        // Remove old icon elements to force instant browser tab repaint
-        const oldIcons = document.querySelectorAll("link[rel*='icon']");
-        oldIcons.forEach(function (el) {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        });
-
-        const iconLink = document.createElement('link');
-        iconLink.rel = 'icon';
-        if (isSvg) iconLink.type = 'image/svg+xml';
-        iconLink.href = faviconUrl;
-        document.head.appendChild(iconLink);
-
-        const appleLink = document.createElement('link');
-        appleLink.rel = 'apple-touch-icon';
-        appleLink.href = faviconUrl;
-        document.head.appendChild(appleLink);
-      } catch (err) {
-        console.error('Favicon update error:', err);
-      }
-    }
-
-    function syncAuthBrandingUI(brandName, cardBorderColor, customLogo) {
-      const cleanName = (brandName || getSavedBrandName()).trim();
-      const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
-      const customImg = customLogo !== undefined ? customLogo : getCustomLogoImage();
-      const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
-      const initial = (cleanName.charAt(0) || 'A').toUpperCase();
-      const isLight = isLightColor(logoBg);
-      const accentColor = isLight ? '#14213D' : '#FFFFFF';
-      const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
-
-      let svgHtml = '';
-      if (isDefault) {
-        svgHtml = `
+    let svgHtml = '';
+    if (isDefault) {
+      svgHtml = `
           <svg id="auth-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full object-contain" role="img" aria-label="Aurelia Emblem">
             <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
             <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
@@ -11385,142 +11390,142 @@ $(document).ready(function () {
             <circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/>
           </svg>
         `;
-      } else {
-        svgHtml = `
+    } else {
+      svgHtml = `
           <svg id="auth-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full object-contain" role="img" aria-label="${escapeAttr(cleanName)} Emblem">
             <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
             <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
             <text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text>
           </svg>
         `;
-      }
-
-      document.querySelectorAll('#auth-container').forEach(function (authBox) {
-        // 1. Auth logo emblem or image
-        authBox.querySelectorAll('img, svg').forEach(function (el) {
-          if ((el.src && (el.src.includes('aurelia-mark') || el.src.startsWith('data:image'))) || el.id === 'auth-logo-mark' || (el.getAttribute('aria-label') && el.getAttribute('aria-label').includes('Emblem'))) {
-            if (customImg) {
-              if (el.tagName && el.tagName.toLowerCase() === 'img') {
-                el.src = customImg;
-                el.alt = escapeAttr(cleanName) + ' Logo';
-                el.className = 'w-full h-full object-cover rounded-full';
-              } else {
-                const newImg = document.createElement('img');
-                newImg.id = 'auth-logo-mark';
-                newImg.src = customImg;
-                newImg.alt = escapeAttr(cleanName) + ' Logo';
-                newImg.className = 'w-full h-full object-cover rounded-full';
-                if (el.parentNode) el.parentNode.replaceChild(newImg, el);
-              }
-            } else {
-              const wrap = document.createElement('div');
-              wrap.className = 'w-full h-full flex items-center justify-center';
-              wrap.innerHTML = svgHtml;
-              if (el.parentNode) el.parentNode.replaceChild(wrap, el);
-            }
-          }
-        });
-
-        // 2. Auth top-bar brand title (e.g. "SURELIA")
-        authBox.querySelectorAll('span').forEach(function (sp) {
-          const style = sp.getAttribute('style') || '';
-          const txt = sp.textContent.trim().toUpperCase();
-          if (style.includes('Cormorant Garamond') || sp.getAttribute('data-auth-brand-name') === 'true') {
-            sp.setAttribute('data-auth-brand-name', 'true');
-            sp.textContent = cleanName;
-          } else if (txt.includes('LUXURY POS') || sp.getAttribute('data-luxury-badge') === 'true') {
-            sp.setAttribute('data-luxury-badge', 'true');
-            sp.textContent = `${cleanName} Luxury POS`;
-          } else if (txt.includes('STAFF') && (txt.includes('JOIN') || sp.getAttribute('data-join-badge') === 'true')) {
-            sp.setAttribute('data-join-badge', 'true');
-            sp.textContent = `Join ${cleanName} Staff`;
-          }
-        });
-
-        // 3. Login submit button: "Sign In to [cleanName]"
-        const loginBtnSpan = authBox.querySelector('#btn-login-submit > span');
-        if (loginBtnSpan) {
-          loginBtnSpan.textContent = `Sign In to ${cleanName}`;
-        }
-
-        // 4. Register subtitle
-        const regSubtitle = authBox.querySelector('#auth-card-register p');
-        if (regSubtitle && regSubtitle.textContent.includes('operations')) {
-          regSubtitle.innerHTML = `Register a new profile for ${escapeAttr(cleanName)} Hotel &amp; Restaurant operations.`;
-        }
-
-        // 5. Terms & Privacy disclaimers
-        authBox.querySelectorAll('p, span').forEach(function (el) {
-          if (el.textContent.includes('Hotel Management') || el.getAttribute('data-terms-disclaimer') === 'true') {
-            el.setAttribute('data-terms-disclaimer', 'true');
-            el.innerHTML = `By clicking Sign In or Google, you agree to ${escapeAttr(cleanName)} Hotel Management <span class="underline">Terms &amp; Conditions</span> and <span class="underline">Privacy Policy</span>.`;
-          } else if (el.textContent.includes('Terms of Service & privacy') || el.getAttribute('data-reg-terms') === 'true') {
-            el.setAttribute('data-reg-terms', 'true');
-            el.textContent = `I agree to the ${cleanName} Terms of Service & privacy confidentiality policy.`;
-          }
-        });
-      });
     }
 
-    window.syncAuthBrandingUI = syncAuthBrandingUI;
-    window.getSavedBrandName = getSavedBrandName;
-
-    function renderBrandLogo(brandName, cardBorderColor) {
-      const cleanName = (brandName || getSavedBrandName()).trim();
-      const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
-      const initial = (cleanName.charAt(0) || 'A').toUpperCase();
-      const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
-      const isLight = isLightColor(logoBg);
-      const accentColor = isLight ? '#14213D' : '#FFFFFF';
-      const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
-
-      const customImg = getCustomLogoImage();
-
-      // Toggle remove button on the branding card
-      document.querySelectorAll('#btn-remove-brand-logo').forEach(function (btn) {
-        if (customImg) {
-          btn.classList.remove('hidden');
-        } else {
-          btn.classList.add('hidden');
+    document.querySelectorAll('#auth-container').forEach(function (authBox) {
+      // 1. Auth logo emblem or image
+      authBox.querySelectorAll('img, svg').forEach(function (el) {
+        if ((el.src && (el.src.includes('aurelia-mark') || el.src.startsWith('data:image'))) || el.id === 'auth-logo-mark' || (el.getAttribute('aria-label') && el.getAttribute('aria-label').includes('Emblem'))) {
+          if (customImg) {
+            if (el.tagName && el.tagName.toLowerCase() === 'img') {
+              el.src = customImg;
+              el.alt = escapeAttr(cleanName) + ' Logo';
+              el.className = 'w-full h-full object-cover rounded-full';
+            } else {
+              const newImg = document.createElement('img');
+              newImg.id = 'auth-logo-mark';
+              newImg.src = customImg;
+              newImg.alt = escapeAttr(cleanName) + ' Logo';
+              newImg.className = 'w-full h-full object-cover rounded-full';
+              if (el.parentNode) el.parentNode.replaceChild(newImg, el);
+            }
+          } else {
+            const wrap = document.createElement('div');
+            wrap.className = 'w-full h-full flex items-center justify-center';
+            wrap.innerHTML = svgHtml;
+            if (el.parentNode) el.parentNode.replaceChild(wrap, el);
+          }
         }
       });
 
+      // 2. Auth top-bar brand title (e.g. "SURELIA")
+      authBox.querySelectorAll('span').forEach(function (sp) {
+        const style = sp.getAttribute('style') || '';
+        const txt = sp.textContent.trim().toUpperCase();
+        if (style.includes('Cormorant Garamond') || sp.getAttribute('data-auth-brand-name') === 'true') {
+          sp.setAttribute('data-auth-brand-name', 'true');
+          sp.textContent = cleanName;
+        } else if (txt.includes('LUXURY POS') || sp.getAttribute('data-luxury-badge') === 'true') {
+          sp.setAttribute('data-luxury-badge', 'true');
+          sp.textContent = `${cleanName} Luxury POS`;
+        } else if (txt.includes('STAFF') && (txt.includes('JOIN') || sp.getAttribute('data-join-badge') === 'true')) {
+          sp.setAttribute('data-join-badge', 'true');
+          sp.textContent = `Join ${cleanName} Staff`;
+        }
+      });
+
+      // 3. Login submit button: "Sign In to [cleanName]"
+      const loginBtnSpan = authBox.querySelector('#btn-login-submit > span');
+      if (loginBtnSpan) {
+        loginBtnSpan.textContent = `Sign In to ${cleanName}`;
+      }
+
+      // 4. Register subtitle
+      const regSubtitle = authBox.querySelector('#auth-card-register p');
+      if (regSubtitle && regSubtitle.textContent.includes('operations')) {
+        regSubtitle.innerHTML = `Register a new profile for ${escapeAttr(cleanName)} Hotel &amp; Restaurant operations.`;
+      }
+
+      // 5. Terms & Privacy disclaimers
+      authBox.querySelectorAll('p, span').forEach(function (el) {
+        if (el.textContent.includes('Hotel Management') || el.getAttribute('data-terms-disclaimer') === 'true') {
+          el.setAttribute('data-terms-disclaimer', 'true');
+          el.innerHTML = `By clicking Sign In or Google, you agree to ${escapeAttr(cleanName)} Hotel Management <span class="underline">Terms &amp; Conditions</span> and <span class="underline">Privacy Policy</span>.`;
+        } else if (el.textContent.includes('Terms of Service & privacy') || el.getAttribute('data-reg-terms') === 'true') {
+          el.setAttribute('data-reg-terms', 'true');
+          el.textContent = `I agree to the ${cleanName} Terms of Service & privacy confidentiality policy.`;
+        }
+      });
+    });
+  }
+
+  window.syncAuthBrandingUI = syncAuthBrandingUI;
+  window.getSavedBrandName = getSavedBrandName;
+
+  function renderBrandLogo(brandName, cardBorderColor) {
+    const cleanName = (brandName || getSavedBrandName()).trim();
+    const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+    const initial = (cleanName.charAt(0) || 'A').toUpperCase();
+    const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
+    const isLight = isLightColor(logoBg);
+    const accentColor = isLight ? '#14213D' : '#FFFFFF';
+    const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
+
+    const customImg = getCustomLogoImage();
+
+    // Toggle remove button on the branding card
+    document.querySelectorAll('#btn-remove-brand-logo').forEach(function (btn) {
       if (customImg) {
-        // Render custom uploaded image across Desktop Sidebar, Settings Card, Mobile Header and Mobile Drawer
-        const sidebarHtml = `<img id="sidebar-logo-mark" src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-11 h-11 rounded-full object-cover shadow-sm">`;
-        document.querySelectorAll('#sidebar-logo-container').forEach(function (container) {
-          container.innerHTML = sidebarHtml;
-        });
-
-        const cardHtml = `<img src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-14 h-14 rounded-full object-cover shadow-sm">`;
-        document.querySelectorAll('#branding-card-logo-container').forEach(function (container) {
-          container.innerHTML = cardHtml;
-        });
-
-        // Mobile header and mobile drawer
-        document.querySelectorAll('#app-mobile-header img, #mobile-user-menu-drawer img').forEach(function (img) {
-          if ((img.src && (img.src.includes('aurelia-mark') || img.src.startsWith('data:image'))) || img.id === 'sidebar-logo-mark') {
-            img.src = customImg;
-            img.alt = escapeAttr(cleanName) + ' Logo';
-            img.classList.remove('object-contain');
-            img.classList.add('object-cover');
-          }
-        });
-        document.querySelectorAll('#app-mobile-header svg, #mobile-user-menu-drawer svg').forEach(function (svg) {
-          if (svg.id === 'sidebar-logo-mark' || (svg.getAttribute('aria-label') && svg.getAttribute('aria-label').includes('Emblem'))) {
-            const newImg = document.createElement('img');
-            newImg.id = 'sidebar-logo-mark';
-            newImg.src = customImg;
-            newImg.alt = escapeAttr(cleanName) + ' Logo';
-            newImg.className = 'w-full h-full rounded-full object-cover shadow-xs';
-            if (svg.parentNode) svg.parentNode.replaceChild(newImg, svg);
-          }
-        });
+        btn.classList.remove('hidden');
       } else {
-        let svgHtml = '';
-        if (isDefault) {
-          // Exact Default Aurelia Medallion Emblem with stylized A and white pearl dot
-          svgHtml = `
+        btn.classList.add('hidden');
+      }
+    });
+
+    if (customImg) {
+      // Render custom uploaded image across Desktop Sidebar, Settings Card, Mobile Header and Mobile Drawer
+      const sidebarHtml = `<img id="sidebar-logo-mark" src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-11 h-11 rounded-full object-cover shadow-sm">`;
+      document.querySelectorAll('#sidebar-logo-container').forEach(function (container) {
+        container.innerHTML = sidebarHtml;
+      });
+
+      const cardHtml = `<img src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-14 h-14 rounded-full object-cover shadow-sm">`;
+      document.querySelectorAll('#branding-card-logo-container').forEach(function (container) {
+        container.innerHTML = cardHtml;
+      });
+
+      // Mobile header and mobile drawer
+      document.querySelectorAll('#app-mobile-header img, #mobile-user-menu-drawer img').forEach(function (img) {
+        if ((img.src && (img.src.includes('aurelia-mark') || img.src.startsWith('data:image'))) || img.id === 'sidebar-logo-mark') {
+          img.src = customImg;
+          img.alt = escapeAttr(cleanName) + ' Logo';
+          img.classList.remove('object-contain');
+          img.classList.add('object-cover');
+        }
+      });
+      document.querySelectorAll('#app-mobile-header svg, #mobile-user-menu-drawer svg').forEach(function (svg) {
+        if (svg.id === 'sidebar-logo-mark' || (svg.getAttribute('aria-label') && svg.getAttribute('aria-label').includes('Emblem'))) {
+          const newImg = document.createElement('img');
+          newImg.id = 'sidebar-logo-mark';
+          newImg.src = customImg;
+          newImg.alt = escapeAttr(cleanName) + ' Logo';
+          newImg.className = 'w-full h-full rounded-full object-cover shadow-xs';
+          if (svg.parentNode) svg.parentNode.replaceChild(newImg, svg);
+        }
+      });
+    } else {
+      let svgHtml = '';
+      if (isDefault) {
+        // Exact Default Aurelia Medallion Emblem with stylized A and white pearl dot
+        svgHtml = `
             <svg id="sidebar-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-11 h-11 rounded-full object-contain" role="img" aria-label="Aurelia Emblem">
               <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
               <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
@@ -11529,83 +11534,83 @@ $(document).ready(function () {
               <circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/>
             </svg>
           `;
-        } else {
-          // Dynamic First Alphabet Emblem retaining exact circular gold/navy medallion and brand serif
-          svgHtml = `
+      } else {
+        // Dynamic First Alphabet Emblem retaining exact circular gold/navy medallion and brand serif
+        svgHtml = `
             <svg id="sidebar-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-11 h-11 rounded-full object-contain" role="img" aria-label="${escapeAttr(cleanName)} Emblem">
               <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
               <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
               <text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text>
             </svg>
           `;
-        }
-
-        const containers = document.querySelectorAll('#sidebar-logo-container');
-        containers.forEach(function (container) {
-          container.innerHTML = svgHtml;
-        });
-
-        const cardContainers = document.querySelectorAll('#branding-card-logo-container');
-        cardContainers.forEach(function (container) {
-          container.innerHTML = svgHtml.replace(/w-11 h-11/g, 'w-14 h-14');
-        });
-
-        // Also update mobile header and mobile drawer emblems (Responsive Mobile)
-        document.querySelectorAll('#app-mobile-header img, #mobile-user-menu-drawer img').forEach(function (img) {
-          if ((img.src && (img.src.includes('aurelia-mark') || img.src.startsWith('data:image'))) || img.id === 'sidebar-logo-mark') {
-            const wrap = document.createElement('div');
-            wrap.className = (img.className || '').replace(/object-cover|object-contain/g, '').trim() + ' flex items-center justify-center';
-            wrap.innerHTML = svgHtml.replace(/w-11 h-11/g, 'w-full h-full');
-            if (img.parentNode) img.parentNode.replaceChild(wrap, img);
-          }
-        });
-        document.querySelectorAll('#app-mobile-header svg, #mobile-user-menu-drawer svg').forEach(function (svg) {
-          if (svg.id === 'sidebar-logo-mark' || (svg.getAttribute('aria-label') && svg.getAttribute('aria-label').includes('Emblem'))) {
-            svg.outerHTML = svgHtml.replace(/w-11 h-11/g, 'w-full h-full');
-          }
-        });
       }
 
-      // Update mobile header and drawer brand title texts
-      document.querySelectorAll('#app-mobile-header span, #mobile-user-menu-drawer span').forEach(function (sp) {
-        const txt = sp.textContent.trim().toUpperCase();
-        if (txt === 'AURELIA' || sp.getAttribute('data-brand-synced') === 'true') {
-          sp.setAttribute('data-brand-synced', 'true');
-          sp.textContent = cleanName;
-        }
+      const containers = document.querySelectorAll('#sidebar-logo-container');
+      containers.forEach(function (container) {
+        container.innerHTML = svgHtml;
       });
 
-      // Always update browser tab favicon with matching card border color or custom logo
-      updateFavicon(cleanName, logoBg);
+      const cardContainers = document.querySelectorAll('#branding-card-logo-container');
+      cardContainers.forEach(function (container) {
+        container.innerHTML = svgHtml.replace(/w-11 h-11/g, 'w-14 h-14');
+      });
 
-      // Sync Auth / Login Stage branding (Emblem/Logo + Brand Name + Buttons)
-      syncAuthBrandingUI(cleanName, logoBg, customImg);
+      // Also update mobile header and mobile drawer emblems (Responsive Mobile)
+      document.querySelectorAll('#app-mobile-header img, #mobile-user-menu-drawer img').forEach(function (img) {
+        if ((img.src && (img.src.includes('aurelia-mark') || img.src.startsWith('data:image'))) || img.id === 'sidebar-logo-mark') {
+          const wrap = document.createElement('div');
+          wrap.className = (img.className || '').replace(/object-cover|object-contain/g, '').trim() + ' flex items-center justify-center';
+          wrap.innerHTML = svgHtml.replace(/w-11 h-11/g, 'w-full h-full');
+          if (img.parentNode) img.parentNode.replaceChild(wrap, img);
+        }
+      });
+      document.querySelectorAll('#app-mobile-header svg, #mobile-user-menu-drawer svg').forEach(function (svg) {
+        if (svg.id === 'sidebar-logo-mark' || (svg.getAttribute('aria-label') && svg.getAttribute('aria-label').includes('Emblem'))) {
+          svg.outerHTML = svgHtml.replace(/w-11 h-11/g, 'w-full h-full');
+        }
+      });
     }
 
-    window.renderBrandLogo = renderBrandLogo;
-    window.updateFavicon = updateFavicon;
+    // Update mobile header and drawer brand title texts
+    document.querySelectorAll('#app-mobile-header span, #mobile-user-menu-drawer span').forEach(function (sp) {
+      const txt = sp.textContent.trim().toUpperCase();
+      if (txt === 'AURELIA' || sp.getAttribute('data-brand-synced') === 'true') {
+        sp.setAttribute('data-brand-synced', 'true');
+        sp.textContent = cleanName;
+      }
+    });
 
-    function updateDocumentTitle(brandName) {
-      try {
-        const cleanName = (brandName || DEFAULT_BRAND_NAME).trim();
-        if (!document.title) return;
-        if (!document.documentElement.dataset.origTitle) {
-          document.documentElement.dataset.origTitle = document.title;
-        }
-        const baseTitle = document.documentElement.dataset.origTitle;
-        if (cleanName.toUpperCase() === DEFAULT_BRAND_NAME) {
-          document.title = baseTitle;
-        } else {
-          document.title = baseTitle.replace(/Aurelia/gi, cleanName);
-        }
-      } catch (e) { }
-    }
+    // Always update browser tab favicon with matching card border color or custom logo
+    updateFavicon(cleanName, logoBg);
 
-    function applyStyles() {
-      if (document.getElementById('aurelia-brand-customizer-styles')) return;
-      const style = document.createElement('style');
-      style.id = 'aurelia-brand-customizer-styles';
-      style.textContent = `
+    // Sync Auth / Login Stage branding (Emblem/Logo + Brand Name + Buttons)
+    syncAuthBrandingUI(cleanName, logoBg, customImg);
+  }
+
+  window.renderBrandLogo = renderBrandLogo;
+  window.updateFavicon = updateFavicon;
+
+  function updateDocumentTitle(brandName) {
+    try {
+      const cleanName = (brandName || DEFAULT_BRAND_NAME).trim();
+      if (!document.title) return;
+      if (!document.documentElement.dataset.origTitle) {
+        document.documentElement.dataset.origTitle = document.title;
+      }
+      const baseTitle = document.documentElement.dataset.origTitle;
+      if (cleanName.toUpperCase() === DEFAULT_BRAND_NAME) {
+        document.title = baseTitle;
+      } else {
+        document.title = baseTitle.replace(/Aurelia/gi, cleanName);
+      }
+    } catch (e) { }
+  }
+
+  function applyStyles() {
+    if (document.getElementById('aurelia-brand-customizer-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'aurelia-brand-customizer-styles';
+    style.textContent = `
         #btn-branding-card-edit {
           opacity: 0.7;
           transition: opacity 0.2s ease, color 0.2s ease, transform 0.2s ease;
@@ -11628,493 +11633,493 @@ $(document).ready(function () {
           transform: scale(1.15);
         }
       `;
-      document.head.appendChild(style);
-    }
+    document.head.appendChild(style);
+  }
 
-    function setupBrandingUI() {
-      applyStyles();
+  function setupBrandingUI() {
+    applyStyles();
 
-      const currentName = getSavedBrandName();
-      renderBrandLogo(currentName);
-      updateDocumentTitle(currentName);
+    const currentName = getSavedBrandName();
+    renderBrandLogo(currentName);
+    updateDocumentTitle(currentName);
 
-      // Sidebar: pure display, NO editing icons or form controls
-      const brandTitleElements = document.querySelectorAll('#sidebar-brand-title');
-      if (brandTitleElements && brandTitleElements.length) {
-        brandTitleElements.forEach(function (brandTitle) {
-          brandTitle.innerHTML = `
+    // Sidebar: pure display, NO editing icons or form controls
+    const brandTitleElements = document.querySelectorAll('#sidebar-brand-title');
+    if (brandTitleElements && brandTitleElements.length) {
+      brandTitleElements.forEach(function (brandTitle) {
+        brandTitle.innerHTML = `
             <h2 id="sidebar-brand-name-text" class="text-xl font-bold tracking-[0.22em] leading-none uppercase truncate" style="font-family: 'Cormorant Garamond', Georgia, serif;">${escapeAttr(currentName)}</h2>
             <div class="w-8 h-[1.5px] bg-[#FCA311] my-1 shadow-xs"></div>
             <span class="text-[9px] font-semibold text-[#5C677D] tracking-[0.22em] uppercase leading-tight truncate">Hotel &amp; Restaurant</span>
           `;
-        });
-      }
-
-      // Card 1: Website Branding & Identity
-      document.querySelectorAll('#branding-card-name-text').forEach(function (el) {
-        el.textContent = currentName;
       });
-      document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
-        if (document.activeElement !== inp) inp.value = currentName;
-      });
-
-      // Card 3: Hotel Information
-      syncHotelInfoUI();
-
-      // Login / Auth Stage Branding
-      syncAuthBrandingUI(currentName);
     }
 
-    function applyBrandName(name, showFeedback = true) {
-      const cleanName = (name || DEFAULT_BRAND_NAME).trim();
-      const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+    // Card 1: Website Branding & Identity
+    document.querySelectorAll('#branding-card-name-text').forEach(function (el) {
+      el.textContent = currentName;
+    });
+    document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
+      if (document.activeElement !== inp) inp.value = currentName;
+    });
 
-      // Update all sidebar brand text elements
-      document.querySelectorAll('#sidebar-brand-name-text').forEach(function (el) {
-        el.textContent = cleanName;
-      });
+    // Card 3: Hotel Information
+    syncHotelInfoUI();
 
-      // Update card brand text elements
-      document.querySelectorAll('#branding-card-name-text').forEach(function (el) {
-        el.textContent = cleanName;
-      });
+    // Login / Auth Stage Branding
+    syncAuthBrandingUI(currentName);
+  }
 
-      // Update all inputs
-      document.querySelectorAll('#input-branding-card-name, #input-brand-name').forEach(function (inp) {
+  function applyBrandName(name, showFeedback = true) {
+    const cleanName = (name || DEFAULT_BRAND_NAME).trim();
+    const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+
+    // Update all sidebar brand text elements
+    document.querySelectorAll('#sidebar-brand-name-text').forEach(function (el) {
+      el.textContent = cleanName;
+    });
+
+    // Update card brand text elements
+    document.querySelectorAll('#branding-card-name-text').forEach(function (el) {
+      el.textContent = cleanName;
+    });
+
+    // Update all inputs
+    document.querySelectorAll('#input-branding-card-name, #input-brand-name').forEach(function (inp) {
+      inp.value = cleanName;
+    });
+
+    // Update Hotel Information input as well
+    document.querySelectorAll('#input-hotel-info-name').forEach(function (inp) {
+      if (document.activeElement !== inp) {
         inp.value = cleanName;
-      });
-
-      // Update Hotel Information input as well
-      document.querySelectorAll('#input-hotel-info-name').forEach(function (inp) {
-        if (document.activeElement !== inp) {
-          inp.value = cleanName;
-        }
-      });
-      try {
-        const currInfo = getSavedHotelInfo();
-        currInfo.hotelName = cleanName;
-        saveHotelInfo(currInfo);
-      } catch (e) { }
-
-      // Update logos
-      renderBrandLogo(cleanName);
-
-      // Sync Login / Auth Stage branding
-      syncAuthBrandingUI(cleanName);
-
-      // Update document title
-      updateDocumentTitle(cleanName);
-
-      if (showFeedback && typeof window.showToast === 'function') {
-        if (isDefault) {
-          window.showToast('Restored default branding: AURELIA', 'info');
-        } else {
-          window.showToast(`Website name updated to "${cleanName}"`, 'success');
-        }
       }
-      if (showFeedback && window.AureliaNotifications) {
+    });
+    try {
+      const currInfo = getSavedHotelInfo();
+      currInfo.hotelName = cleanName;
+      saveHotelInfo(currInfo);
+    } catch (e) { }
+
+    // Update logos
+    renderBrandLogo(cleanName);
+
+    // Sync Login / Auth Stage branding
+    syncAuthBrandingUI(cleanName);
+
+    // Update document title
+    updateDocumentTitle(cleanName);
+
+    if (showFeedback && typeof window.showToast === 'function') {
+      if (isDefault) {
+        window.showToast('Restored default branding: AURELIA', 'info');
+      } else {
+        window.showToast(`Website name updated to "${cleanName}"`, 'success');
+      }
+    }
+    if (showFeedback && window.AureliaNotifications) {
+      window.AureliaNotifications.push({
+        title: isDefault ? 'Branding Restored to Default' : 'Website Branding Updated',
+        description: isDefault ? 'Restored website branding to default "AURELIA".' : `Updated website brand name to "${cleanName}".`,
+        category: 'System',
+        module: 'Website Branding',
+        recordId: cleanName,
+        actionLabel: 'View Settings',
+        actionUrl: 'index.html#settings',
+        important: false,
+        dedupeKey: `brand-name-${cleanName}`
+      });
+    }
+  }
+
+  function saveBrandNameFromCard() {
+    const input = document.getElementById('input-branding-card-name');
+    const rawVal = input ? input.value : '';
+    const trimmedVal = (rawVal || '').trim();
+
+    if (!trimmedVal) {
+      // Validation: Do not allow empty names or names containing only spaces.
+      // Default Reset: If the customer clears the saved name, restore default branding "AURELIA" with letter "A" in logo
+      try {
+        localStorage.removeItem(BRAND_STORAGE_KEY);
+      } catch (e) { }
+      applyBrandName(DEFAULT_BRAND_NAME, true);
+    } else {
+      const finalName = trimmedVal.toUpperCase();
+      try {
+        localStorage.setItem(BRAND_STORAGE_KEY, finalName);
+      } catch (e) { }
+      applyBrandName(finalName, true);
+    }
+
+    // Exit card edit mode
+    document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
+      em.classList.add('hidden');
+    });
+    document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
+      dm.classList.remove('hidden');
+    });
+  }
+
+  function cancelBrandNameCardEdit() {
+    const current = getSavedBrandName();
+    document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
+      inp.value = current;
+    });
+    document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
+      em.classList.add('hidden');
+    });
+    document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
+      dm.classList.remove('hidden');
+    });
+  }
+
+  // Event delegation for branding controls
+  document.addEventListener('click', function (e) {
+    // 1. Upload logo button on card ([+] sign)
+    const uploadBtn = e.target.closest('#btn-upload-brand-logo');
+    if (uploadBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const fileInput = document.getElementById('input-brand-logo-file');
+      if (fileInput) {
+        fileInput.click();
+      }
+      return;
+    }
+
+    // 2. Remove custom logo button on card (red [X] sign)
+    const removeBtn = e.target.closest('#btn-remove-brand-logo');
+    if (removeBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveCustomLogoImage(null);
+      const fileInput = document.getElementById('input-brand-logo-file');
+      if (fileInput) fileInput.value = '';
+      renderBrandLogo();
+      if (typeof window.AureliaNotifications !== 'undefined') {
         window.AureliaNotifications.push({
-          title: isDefault ? 'Branding Restored to Default' : 'Website Branding Updated',
-          description: isDefault ? 'Restored website branding to default "AURELIA".' : `Updated website brand name to "${cleanName}".`,
+          title: 'Custom Brand Logo Removed',
+          description: 'Uploaded brand logo was removed and the dynamic Aurelia emblem was restored.',
           category: 'System',
-          module: 'Website Branding',
-          recordId: cleanName,
-          actionLabel: 'View Settings',
-          actionUrl: 'index.html#settings',
+          module: 'System Branding',
+          recordId: 'BRAND-LOGO-REMOVED',
+          actionLabel: 'View Dashboard',
+          actionUrl: 'index.html#dashboard',
           important: false,
-          dedupeKey: `brand-name-${cleanName}`
+          dedupeKey: 'brand-logo-removed'
         });
       }
-    }
-
-    function saveBrandNameFromCard() {
-      const input = document.getElementById('input-branding-card-name');
-      const rawVal = input ? input.value : '';
-      const trimmedVal = (rawVal || '').trim();
-
-      if (!trimmedVal) {
-        // Validation: Do not allow empty names or names containing only spaces.
-        // Default Reset: If the customer clears the saved name, restore default branding "AURELIA" with letter "A" in logo
-        try {
-          localStorage.removeItem(BRAND_STORAGE_KEY);
-        } catch (e) { }
-        applyBrandName(DEFAULT_BRAND_NAME, true);
-      } else {
-        const finalName = trimmedVal.toUpperCase();
-        try {
-          localStorage.setItem(BRAND_STORAGE_KEY, finalName);
-        } catch (e) { }
-        applyBrandName(finalName, true);
+      if (typeof window.showToast === 'function') {
+        window.showToast('Custom logo image removed. Dynamic emblem restored.', 'info');
       }
-
-      // Exit card edit mode
-      document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
-        em.classList.add('hidden');
-      });
-      document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
-        dm.classList.remove('hidden');
-      });
+      return;
     }
 
-    function cancelBrandNameCardEdit() {
+    // 3. Edit button on card
+    const editBtn = e.target.closest('#btn-branding-card-edit');
+    if (editBtn) {
+      e.preventDefault();
+      e.stopPropagation();
       const current = getSavedBrandName();
       document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
         inp.value = current;
       });
-      document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
-        em.classList.add('hidden');
-      });
       document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
-        dm.classList.remove('hidden');
+        dm.classList.add('hidden');
       });
+      document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
+        em.classList.remove('hidden');
+      });
+      const activeInput = document.getElementById('input-branding-card-name');
+      if (activeInput) {
+        setTimeout(function () {
+          activeInput.focus();
+          activeInput.select();
+        }, 30);
+      }
+      return;
     }
 
-    // Event delegation for branding controls
-    document.addEventListener('click', function (e) {
-      // 1. Upload logo button on card ([+] sign)
-      const uploadBtn = e.target.closest('#btn-upload-brand-logo');
-      if (uploadBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        const fileInput = document.getElementById('input-brand-logo-file');
-        if (fileInput) {
-          fileInput.click();
-        }
-        return;
-      }
+    // 4. Save button on card
+    const saveBtn = e.target.closest('#btn-branding-card-save');
+    if (saveBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveBrandNameFromCard();
+      return;
+    }
 
-      // 2. Remove custom logo button on card (red [X] sign)
-      const removeBtn = e.target.closest('#btn-remove-brand-logo');
-      if (removeBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        saveCustomLogoImage(null);
-        const fileInput = document.getElementById('input-brand-logo-file');
-        if (fileInput) fileInput.value = '';
-        renderBrandLogo();
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          window.AureliaNotifications.push({
-            title: 'Custom Brand Logo Removed',
-            description: 'Uploaded brand logo was removed and the dynamic Aurelia emblem was restored.',
-            category: 'System',
-            module: 'System Branding',
-            recordId: 'BRAND-LOGO-REMOVED',
-            actionLabel: 'View Dashboard',
-            actionUrl: 'index.html#dashboard',
-            important: false,
-            dedupeKey: 'brand-logo-removed'
-          });
-        }
+    // 5. Cancel button on card
+    const cancelBtn = e.target.closest('#btn-branding-card-cancel');
+    if (cancelBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      cancelBrandNameCardEdit();
+      return;
+    }
+
+    // 6. Reset to default button on card
+    const resetBtn = e.target.closest('#btn-branding-card-reset');
+    if (resetBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        localStorage.removeItem(BRAND_STORAGE_KEY);
+      } catch (err) { }
+      saveCustomLogoImage(null);
+      const fileInput = document.getElementById('input-brand-logo-file');
+      if (fileInput) fileInput.value = '';
+      applyBrandName(DEFAULT_BRAND_NAME, true);
+      cancelBrandNameCardEdit();
+      return;
+    }
+
+    // 7. Save button on Hotel Information card
+    const saveHotelBtn = e.target.closest('#btn-save-hotel-info');
+    if (saveHotelBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveHotelInfoFromCard();
+      return;
+    }
+
+    const brandInput = e.target.closest('#input-branding-card-name');
+    if (brandInput) {
+      e.stopPropagation();
+    }
+  }, true);
+
+  // File upload change listener
+  document.addEventListener('change', function (e) {
+    const fileInput = e.target.closest ? e.target.closest('#input-brand-logo-file') : null;
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      if (!file.type.startsWith('image/')) {
         if (typeof window.showToast === 'function') {
-          window.showToast('Custom logo image removed. Dynamic emblem restored.', 'info');
+          window.showToast('Please select a valid image file (PNG, JPG, SVG, WebP).', 'error');
         }
         return;
       }
 
-      // 3. Edit button on card
-      const editBtn = e.target.closest('#btn-branding-card-edit');
-      if (editBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        const current = getSavedBrandName();
-        document.querySelectorAll('#input-branding-card-name').forEach(function (inp) {
-          inp.value = current;
-        });
-        document.querySelectorAll('#branding-card-display-mode').forEach(function (dm) {
-          dm.classList.add('hidden');
-        });
-        document.querySelectorAll('#branding-card-edit-mode').forEach(function (em) {
-          em.classList.remove('hidden');
-        });
-        const activeInput = document.getElementById('input-branding-card-name');
-        if (activeInput) {
-          setTimeout(function () {
-            activeInput.focus();
-            activeInput.select();
-          }, 30);
+      if (file.size > 5 * 1024 * 1024) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Image size should be less than 5MB.', 'warning');
         }
         return;
       }
 
-      // 4. Save button on card
-      const saveBtn = e.target.closest('#btn-branding-card-save');
-      if (saveBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        saveBrandNameFromCard();
-        return;
-      }
-
-      // 5. Cancel button on card
-      const cancelBtn = e.target.closest('#btn-branding-card-cancel');
-      if (cancelBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        cancelBrandNameCardEdit();
-        return;
-      }
-
-      // 6. Reset to default button on card
-      const resetBtn = e.target.closest('#btn-branding-card-reset');
-      if (resetBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        try {
-          localStorage.removeItem(BRAND_STORAGE_KEY);
-        } catch (err) { }
-        saveCustomLogoImage(null);
-        const fileInput = document.getElementById('input-brand-logo-file');
-        if (fileInput) fileInput.value = '';
-        applyBrandName(DEFAULT_BRAND_NAME, true);
-        cancelBrandNameCardEdit();
-        return;
-      }
-
-      // 7. Save button on Hotel Information card
-      const saveHotelBtn = e.target.closest('#btn-save-hotel-info');
-      if (saveHotelBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        saveHotelInfoFromCard();
-        return;
-      }
-
-      const brandInput = e.target.closest('#input-branding-card-name');
-      if (brandInput) {
-        e.stopPropagation();
-      }
-    }, true);
-
-    // File upload change listener
-    document.addEventListener('change', function (e) {
-      const fileInput = e.target.closest ? e.target.closest('#input-brand-logo-file') : null;
-      if (fileInput && fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        if (!file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const rawDataUrl = evt.target.result;
+        const emitLogoUpdated = function () {
+          if (typeof window.AureliaNotifications !== 'undefined') {
+            window.AureliaNotifications.push({
+              title: 'Company Logo Updated',
+              description: `Custom brand logo "${file.name}" applied across sidebar & invoices.`,
+              category: 'System',
+              module: 'System Branding',
+              recordId: 'BRAND-LOGO-UPDATED',
+              actionLabel: 'View Dashboard',
+              actionUrl: 'index.html#dashboard',
+              important: false,
+              dedupeKey: 'brand-logo-updated'
+            });
+          }
+        };
+        if (file.type === 'image/svg+xml') {
+          saveCustomLogoImage(rawDataUrl);
+          renderBrandLogo();
+          emitLogoUpdated();
           if (typeof window.showToast === 'function') {
-            window.showToast('Please select a valid image file (PNG, JPG, SVG, WebP).', 'error');
+            window.showToast('Company logo updated successfully!', 'success');
           }
           return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-          if (typeof window.showToast === 'function') {
-            window.showToast('Image size should be less than 5MB.', 'warning');
-          }
-          return;
-        }
+        // Optimize raster images using Canvas (max 300x300) to keep localStorage lightweight and fast
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const canvas = document.createElement('canvas');
+            const maxDim = 300;
+            let width = img.width;
+            let height = img.height;
 
-        const reader = new FileReader();
-        reader.onload = function (evt) {
-          const rawDataUrl = evt.target.result;
-          const emitLogoUpdated = function () {
-            if (typeof window.AureliaNotifications !== 'undefined') {
-              window.AureliaNotifications.push({
-                title: 'Company Logo Updated',
-                description: `Custom brand logo "${file.name}" applied across sidebar & invoices.`,
-                category: 'System',
-                module: 'System Branding',
-                recordId: 'BRAND-LOGO-UPDATED',
-                actionLabel: 'View Dashboard',
-                actionUrl: 'index.html#dashboard',
-                important: false,
-                dedupeKey: 'brand-logo-updated'
-              });
+            if (width > height) {
+              if (width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              }
+            } else {
+              if (height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
             }
-          };
-          if (file.type === 'image/svg+xml') {
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const optimizedDataUrl = canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.9);
+            saveCustomLogoImage(optimizedDataUrl);
+            renderBrandLogo();
+            emitLogoUpdated();
+            if (typeof window.showToast === 'function') {
+              window.showToast('Company logo updated successfully!', 'success');
+            }
+          } catch (err) {
+            console.error('Canvas processing failed, using raw data URL:', err);
             saveCustomLogoImage(rawDataUrl);
             renderBrandLogo();
             emitLogoUpdated();
             if (typeof window.showToast === 'function') {
               window.showToast('Company logo updated successfully!', 'success');
             }
-            return;
           }
-
-          // Optimize raster images using Canvas (max 300x300) to keep localStorage lightweight and fast
-          const img = new Image();
-          img.onload = function () {
-            try {
-              const canvas = document.createElement('canvas');
-              const maxDim = 300;
-              let width = img.width;
-              let height = img.height;
-
-              if (width > height) {
-                if (width > maxDim) {
-                  height = Math.round((height * maxDim) / width);
-                  width = maxDim;
-                }
-              } else {
-                if (height > maxDim) {
-                  width = Math.round((width * maxDim) / height);
-                  height = maxDim;
-                }
-              }
-
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, width, height);
-              const optimizedDataUrl = canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.9);
-              saveCustomLogoImage(optimizedDataUrl);
-              renderBrandLogo();
-              emitLogoUpdated();
-              if (typeof window.showToast === 'function') {
-                window.showToast('Company logo updated successfully!', 'success');
-              }
-            } catch (err) {
-              console.error('Canvas processing failed, using raw data URL:', err);
-              saveCustomLogoImage(rawDataUrl);
-              renderBrandLogo();
-              emitLogoUpdated();
-              if (typeof window.showToast === 'function') {
-                window.showToast('Company logo updated successfully!', 'success');
-              }
-            }
-          };
-          img.onerror = function () {
-            saveCustomLogoImage(rawDataUrl);
-            renderBrandLogo();
-          };
-          img.src = rawDataUrl;
         };
-        reader.readAsDataURL(file);
-      }
-    }, true);
-
-    document.addEventListener('keydown', function (e) {
-      const brandInput = e.target.closest ? e.target.closest('#input-branding-card-name') : null;
-      if (brandInput) {
-        e.stopPropagation();
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          saveBrandNameFromCard();
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          cancelBrandNameCardEdit();
-        }
-        return;
-      }
-
-      const hotelInput = e.target.closest ? e.target.closest('#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-pos') : null;
-      if (hotelInput && e.key === 'Enter') {
-        e.preventDefault();
-        e.stopPropagation();
-        saveHotelInfoFromCard();
-        return;
-      }
-    }, true);
-
-    // Cross-tab synchronization via storage event
-    window.addEventListener('storage', function (e) {
-      if (e.key === BRAND_STORAGE_KEY) {
-        applyBrandName(getSavedBrandName(), false);
-        syncHotelInfoUI();
-      } else if (e.key === HOTEL_INFO_STORAGE_KEY) {
-        syncHotelInfoUI();
-      } else if (e.key === LOGO_IMG_STORAGE_KEY) {
-        renderBrandLogo(null);
-      } else if (e.key === 'aurelia_theme_settings') {
-        renderBrandLogo(null);
-      }
-    });
-
-    // Run setup immediately and on DOM events
-    setupBrandingUI();
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupBrandingUI);
-    } else {
-      setTimeout(setupBrandingUI, 50);
-    }
-  })();
-
-  // =========================================================================
-  // NOTIFICATION CENTRE DASHBOARD CONTROLLER (notification.html)
-  // =========================================================================
-  (function () {
-    const notifFilterState = {
-      category: 'All',
-      readMode: 'all',      // 'all' | 'unread'
-      importantOnly: false,
-      date: '',
-      sort: 'newest',       // 'newest' | 'oldest'
-      search: ''
-    };
-
-    let isHydratingNotif = true;
-
-    function escapeNotifHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getCategoryStyle(category) {
-      const map = {
-        'Orders': {
-          badgeCls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',
-          iconBg: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25',
-          svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />'
-        },
-        'Leave Requests': {
-          badgeCls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
-          iconBg: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/25',
-          svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />'
-        },
-        'Billing & Payments': {
-          badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
-          iconBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
-          svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />'
-        },
-        'Customers': {
-          badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
-          iconBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25',
-          svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />'
-        },
-        'Menu': {
-          badgeCls: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
-          iconBg: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/25',
-          svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.87c1.355 0 2.697.055 4.024.165C17.155 8.51 18 9.473 18 10.608v2.513m-3-4.87v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0L3 16.5m15-3.38a48.474 48.474 0 00-6-.37c-2.032 0-4.034.125-6 .37m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.17c0 .62-.504 1.124-1.125 1.124H4.125A1.125 1.125 0 013 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 016 13.12M12.265 3.11a.375.375 0 11-.53 0L12 2.845l.265.265zm-3 0a.375.375 0 11-.53 0L9 2.845l.265.265zm6 0a.375.375 0 11-.53 0L15 2.845l.265.265z" />'
-        },
-        'System': {
-          badgeCls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
-          iconBg: 'bg-slate-500/15 text-[#14213D] dark:text-slate-300 border-slate-500/25',
-          svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />'
-        }
+        img.onerror = function () {
+          saveCustomLogoImage(rawDataUrl);
+          renderBrandLogo();
+        };
+        img.src = rawDataUrl;
       };
-      return map[category] || map['System'];
+      reader.readAsDataURL(file);
+    }
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    const brandInput = e.target.closest ? e.target.closest('#input-branding-card-name') : null;
+    if (brandInput) {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveBrandNameFromCard();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelBrandNameCardEdit();
+      }
+      return;
     }
 
-    function formatNotifTime(iso) {
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return { rel: 'Just now', full: '-' };
-      const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
-      let rel = 'Just now';
-      if (diffSec >= 86400) rel = `${Math.floor(diffSec / 86400)}d ago`;
-      else if (diffSec >= 3600) rel = `${Math.floor(diffSec / 3600)}h ago`;
-      else if (diffSec >= 60) rel = `${Math.floor(diffSec / 60)}m ago`;
-      const full = d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
-      return { rel, full };
+    const hotelInput = e.target.closest ? e.target.closest('#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-pos') : null;
+    if (hotelInput && e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      saveHotelInfoFromCard();
+      return;
     }
+  }, true);
 
-    function buildNotifCardHtml(n) {
-      const st = getCategoryStyle(n.category);
-      const t = formatNotifTime(n.timestamp);
-      const isUnread = !n.read;
-      const isImp = !!n.important;
-      const isCrit = !!n.critical;
+  // Cross-tab synchronization via storage event
+  window.addEventListener('storage', function (e) {
+    if (e.key === BRAND_STORAGE_KEY) {
+      applyBrandName(getSavedBrandName(), false);
+      syncHotelInfoUI();
+    } else if (e.key === HOTEL_INFO_STORAGE_KEY) {
+      syncHotelInfoUI();
+    } else if (e.key === LOGO_IMG_STORAGE_KEY) {
+      renderBrandLogo(null);
+    } else if (e.key === 'aurelia_theme_settings') {
+      renderBrandLogo(null);
+    }
+  });
 
-      const cardHighlight = isImp
-        ? 'border-l-4 border-l-[#FCA311] bg-amber-50/40 dark:bg-amber-950/20 shadow-md'
-        : (isUnread ? 'border-l-4 border-l-[#14213D] dark:border-l-[#FCA311]' : 'opacity-90');
-      const hasTargetUrl = Boolean(n.actionUrl && n.actionUrl !== '#');
+  // Run setup immediately and on DOM events
+  setupBrandingUI();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupBrandingUI);
+  } else {
+    setTimeout(setupBrandingUI, 50);
+  }
+})();
 
-      return `
+// =========================================================================
+// NOTIFICATION CENTRE DASHBOARD CONTROLLER (notification.html)
+// =========================================================================
+(function () {
+  const notifFilterState = {
+    category: 'All',
+    readMode: 'all',      // 'all' | 'unread'
+    importantOnly: false,
+    date: '',
+    sort: 'newest',       // 'newest' | 'oldest'
+    search: ''
+  };
+
+  let isHydratingNotif = true;
+
+  function escapeNotifHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getCategoryStyle(category) {
+    const map = {
+      'Orders': {
+        badgeCls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',
+        iconBg: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />'
+      },
+      'Leave Requests': {
+        badgeCls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
+        iconBg: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />'
+      },
+      'Billing & Payments': {
+        badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+        iconBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />'
+      },
+      'Customers': {
+        badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+        iconBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />'
+      },
+      'Menu': {
+        badgeCls: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
+        iconBg: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.87c1.355 0 2.697.055 4.024.165C17.155 8.51 18 9.473 18 10.608v2.513m-3-4.87v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0L3 16.5m15-3.38a48.474 48.474 0 00-6-.37c-2.032 0-4.034.125-6 .37m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.17c0 .62-.504 1.124-1.125 1.124H4.125A1.125 1.125 0 013 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 016 13.12M12.265 3.11a.375.375 0 11-.53 0L12 2.845l.265.265zm-3 0a.375.375 0 11-.53 0L9 2.845l.265.265zm6 0a.375.375 0 11-.53 0L15 2.845l.265.265z" />'
+      },
+      'System': {
+        badgeCls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+        iconBg: 'bg-slate-500/15 text-[#14213D] dark:text-slate-300 border-slate-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />'
+      }
+    };
+    return map[category] || map['System'];
+  }
+
+  function formatNotifTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return { rel: 'Just now', full: '-' };
+    const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    let rel = 'Just now';
+    if (diffSec >= 86400) rel = `${Math.floor(diffSec / 86400)}d ago`;
+    else if (diffSec >= 3600) rel = `${Math.floor(diffSec / 3600)}h ago`;
+    else if (diffSec >= 60) rel = `${Math.floor(diffSec / 60)}m ago`;
+    const full = d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+    return { rel, full };
+  }
+
+  function buildNotifCardHtml(n) {
+    const st = getCategoryStyle(n.category);
+    const t = formatNotifTime(n.timestamp);
+    const isUnread = !n.read;
+    const isImp = !!n.important;
+    const isCrit = !!n.critical;
+
+    const cardHighlight = isImp
+      ? 'border-l-4 border-l-[#FCA311] bg-amber-50/40 dark:bg-amber-950/20 shadow-md'
+      : (isUnread ? 'border-l-4 border-l-[#14213D] dark:border-l-[#FCA311]' : 'opacity-90');
+    const hasTargetUrl = Boolean(n.actionUrl && n.actionUrl !== '#');
+
+    return `
       <div class="Aurelia-card p-4 sm:p-5 transition-all duration-200 ${hasTargetUrl ? 'cursor-pointer hover:shadow-lg' : ''} ${cardHighlight}" data-notif-id="${escapeNotifHtml(n.id)}" data-url="${escapeNotifHtml(n.actionUrl || '')}">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3.5">
           <div class="flex items-start gap-3.5 min-w-0 flex-1">
@@ -12129,14 +12134,14 @@ $(document).ready(function () {
                   ${escapeNotifHtml(n.title)}
                 </h4>
                 ${isUnread
-          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311] uppercase tracking-wide">Unread</span>'
-          : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Read</span>'}
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311] uppercase tracking-wide">Unread</span>'
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Read</span>'}
                 ${isImp
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCA311] text-black shadow-2xs ${isCrit && isUnread ? 'animate-pulse' : ''}">
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCA311] text-black shadow-2xs ${isCrit && isUnread ? 'animate-pulse' : ''}">
                       <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                       Important
                     </span>`
-          : ''}
+                  : ''}
               </div>
 
               <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">
@@ -12173,344 +12178,344 @@ $(document).ready(function () {
         </div>
       </div>
     `;
-    }
-
-    function renderNotificationCentre() {
-      const section = document.getElementById('section-notifications');
-      if (!section || !window.AureliaNotifications) return;
-
-      const loadingEl = document.getElementById('notif-loading-state');
-      const errorEl = document.getElementById('notif-error-state');
-      const emptyEl = document.getElementById('notif-empty-state');
-      const searchEmptyEl = document.getElementById('notif-search-empty-state');
-      const impSection = document.getElementById('notif-important-section');
-      const impList = document.getElementById('notif-important-list');
-      const regSection = document.getElementById('notif-regular-section');
-      const regList = document.getElementById('notif-main-list');
-
-      if (isHydratingNotif && loadingEl) {
-        loadingEl.classList.remove('hidden');
-        setTimeout(function () {
-          isHydratingNotif = false;
-          renderNotificationCentre();
-        }, 120);
-        return;
-      }
-      if (loadingEl) loadingEl.classList.add('hidden');
-
-      const { items, error } = window.AureliaNotifications.getAll();
-      if (error) {
-        if (errorEl) {
-          errorEl.classList.remove('hidden');
-          const msgEl = document.getElementById('notif-error-message');
-          if (msgEl) msgEl.textContent = error;
-        }
-        if (emptyEl) emptyEl.classList.add('hidden');
-        if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
-        if (impSection) impSection.classList.add('hidden');
-        if (regSection) regSection.classList.add('hidden');
-        return;
-      }
-      if (errorEl) errorEl.classList.add('hidden');
-
-      // Summary stats across ALL stored notifications
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const totalCount = items.length;
-      const unreadCount = items.filter(n => !n.read).length;
-      const impCount = items.filter(n => n.important).length;
-      const todayCount = items.filter(n => (n.timestamp || '').slice(0, 10) === todayStr).length;
-
-      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
-      setText('notif-header-total', totalCount);
-      setText('notif-header-unread', unreadCount);
-      setText('notif-header-important', impCount);
-      setText('stat-notif-all', totalCount);
-      setText('stat-notif-unread', unreadCount);
-      setText('stat-notif-important', impCount);
-      setText('stat-notif-today', todayCount);
-
-      // Update category pill counts
-      document.querySelectorAll('.notif-cat-btn').forEach(btn => {
-        const cat = btn.getAttribute('data-category');
-        const count = cat === 'All' ? totalCount : items.filter(n => n.category === cat).length;
-        const badge = btn.querySelector('.notif-cat-count');
-        if (badge) badge.textContent = String(count);
-        const isActive = cat === notifFilterState.category;
-        btn.classList.toggle('bg-[#14213D]', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('shadow-xs', isActive);
-        btn.classList.toggle('bg-white/70', !isActive);
-        btn.classList.toggle('text-slate-600', !isActive);
-        btn.classList.toggle('dark:bg-slate-800/70', !isActive);
-        btn.classList.toggle('dark:text-slate-300', !isActive);
-      });
-
-      // Apply filters & sorting
-      const q = (notifFilterState.search || '').trim().toLowerCase();
-      let filtered = items.filter(n => {
-        if (notifFilterState.category !== 'All' && n.category !== notifFilterState.category) return false;
-        if (notifFilterState.readMode === 'unread' && n.read) return false;
-        if (notifFilterState.importantOnly && !n.important) return false;
-        if (notifFilterState.date && (n.timestamp || '').slice(0, 10) !== notifFilterState.date) return false;
-        if (q) {
-          const hay = `${n.title} ${n.description} ${n.category} ${n.module} ${n.recordId}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      filtered.sort((a, b) => {
-        const ta = new Date(a.timestamp || 0).getTime();
-        const tb = new Date(b.timestamp || 0).getTime();
-        return notifFilterState.sort === 'oldest' ? ta - tb : tb - ta;
-      });
-
-      if (totalCount === 0) {
-        if (emptyEl) emptyEl.classList.remove('hidden');
-        if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
-        if (impSection) impSection.classList.add('hidden');
-        if (regSection) regSection.classList.add('hidden');
-        return;
-      }
-      if (emptyEl) emptyEl.classList.add('hidden');
-
-      if (filtered.length === 0) {
-        if (searchEmptyEl) searchEmptyEl.classList.remove('hidden');
-        if (impSection) impSection.classList.add('hidden');
-        if (regSection) regSection.classList.add('hidden');
-        return;
-      }
-      if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
-
-      const importantItems = filtered.filter(n => n.important);
-      const regularItems = filtered.filter(n => !n.important);
-
-      if (impSection && impList) {
-        if (importantItems.length > 0) {
-          impSection.classList.remove('hidden');
-          setText('notif-important-section-count', importantItems.length);
-          impList.innerHTML = importantItems.map(buildNotifCardHtml).join('');
-        } else {
-          impSection.classList.add('hidden');
-          impList.innerHTML = '';
-        }
-      }
-
-      if (regSection && regList) {
-        if (regularItems.length > 0) {
-          regSection.classList.remove('hidden');
-          setText('notif-regular-section-count', regularItems.length);
-          regList.innerHTML = regularItems.map(buildNotifCardHtml).join('');
-        } else {
-          regSection.classList.add('hidden');
-          regList.innerHTML = '';
-        }
-      }
-    }
-
-    window.renderNotificationCentre = renderNotificationCentre;
-
-    $(document).ready(function () {
-      if ($('#section-notifications').length) {
-        renderNotificationCentre();
-
-        $(document).on('click', '.notif-cat-btn', function () {
-          notifFilterState.category = $(this).attr('data-category') || 'All';
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '.notif-read-toggle', function () {
-          notifFilterState.readMode = $(this).attr('data-mode') || 'all';
-          $('.notif-read-toggle').removeClass('bg-[#14213D] text-white').addClass('text-slate-600');
-          $(this).addClass('bg-[#14213D] text-white').removeClass('text-slate-600');
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '#notif-toggle-important', function () {
-          notifFilterState.importantOnly = !notifFilterState.importantOnly;
-          $(this).toggleClass('bg-[#FCA311] text-black font-bold', notifFilterState.importantOnly);
-          renderNotificationCentre();
-        });
-
-        $(document).on('change', '#notif-filter-date', function () {
-          notifFilterState.date = $(this).val() || '';
-          $('#btn-notif-clear-date').toggleClass('hidden', !notifFilterState.date);
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '#btn-notif-clear-date', function () {
-          notifFilterState.date = '';
-          $('#notif-filter-date').val('');
-          $(this).addClass('hidden');
-          renderNotificationCentre();
-        });
-
-        $(document).on('change', '#notif-sort-order', function () {
-          notifFilterState.sort = $(this).val() || 'newest';
-          renderNotificationCentre();
-        });
-
-        $(document).on('input', '#notif-search-input', function () {
-          notifFilterState.search = $(this).val() || '';
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '#btn-notif-reset-filters', function () {
-          notifFilterState.category = 'All';
-          notifFilterState.readMode = 'all';
-          notifFilterState.importantOnly = false;
-          notifFilterState.date = '';
-          notifFilterState.sort = 'newest';
-          notifFilterState.search = '';
-          $('#notif-search-input').val('');
-          $('#notif-filter-date').val('');
-          $('#btn-notif-clear-date').addClass('hidden');
-          $('#notif-sort-order').val('newest');
-          $('#notif-toggle-important').removeClass('bg-[#FCA311] text-black font-bold');
-          $('.notif-read-toggle').removeClass('bg-[#14213D] text-white').addClass('text-slate-600');
-          $('.notif-read-toggle[data-mode="all"]').addClass('bg-[#14213D] text-white').removeClass('text-slate-600');
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '#btn-notif-retry', function () {
-          isHydratingNotif = true;
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '[data-notif-shortcut]', function () {
-          const mode = $(this).attr('data-notif-shortcut');
-          if (mode === 'all') {
-            $('#btn-notif-reset-filters').trigger('click');
-          } else if (mode === 'unread') {
-            $('.notif-read-toggle[data-mode="unread"]').trigger('click');
-          } else if (mode === 'important') {
-            notifFilterState.importantOnly = true;
-            $('#notif-toggle-important').addClass('bg-[#FCA311] text-black font-bold');
-            renderNotificationCentre();
-          } else if (mode === 'today') {
-            const today = new Date().toISOString().slice(0, 10);
-            notifFilterState.date = today;
-            $('#notif-filter-date').val(today);
-            $('#btn-notif-clear-date').removeClass('hidden');
-            renderNotificationCentre();
-          }
-        });
-
-        function openNotificationTarget(id, url) {
-          if (id) window.AureliaNotifications.markRead(id, true);
-          if (url && url !== '#') {
-            window.location.href = window.AureliaNotifications.resolveUrl(url);
-          }
-        }
-
-        $(document).on('click', '.btn-notif-action', function (e) {
-          e.stopPropagation();
-          openNotificationTarget($(this).attr('data-id'), $(this).attr('data-url'));
-        });
-
-        $(document).on('click', '.Aurelia-card[data-notif-id]', function (e) {
-          if ($(e.target).closest('button, a, input, select').length) return;
-          openNotificationTarget($(this).attr('data-notif-id'), $(this).attr('data-url'));
-        });
-
-        $(document).on('click', '.btn-notif-toggle-read', function () {
-          const id = $(this).attr('data-id');
-          const { items } = window.AureliaNotifications.getAll();
-          const found = items.find(x => x.id === id);
-          if (found) {
-            window.AureliaNotifications.markRead(id, !found.read);
-            renderNotificationCentre();
-          }
-        });
-
-        $(document).on('click', '.btn-notif-toggle-imp', function () {
-          const id = $(this).attr('data-id');
-          window.AureliaNotifications.toggleImportant(id);
-          renderNotificationCentre();
-        });
-
-        $(document).on('click', '.btn-notif-delete', function () {
-          const id = $(this).attr('data-id');
-          window.AureliaNotifications.remove(id);
-          renderNotificationCentre();
-          if (typeof window.showToast === 'function') window.showToast('Notification deleted.', 'info');
-        });
-
-        $(document).on('click', '#btn-notif-mark-all-read', function () {
-          window.AureliaNotifications.markAllRead();
-          renderNotificationCentre();
-          if (typeof window.showToast === 'function') window.showToast('All notifications marked as read.', 'success');
-        });
-
-        $(document).on('click', '#btn-notif-clear-all', function () {
-          const { items } = window.AureliaNotifications.getAll();
-          if (!items.length) return;
-          const doClear = () => {
-            window.AureliaNotifications.clearAll();
-            renderNotificationCentre();
-            if (typeof window.showToast === 'function') window.showToast('All notifications cleared.', 'info');
-          };
-          if (typeof Swal !== 'undefined') {
-            Swal.fire({
-              title: 'Clear all notifications?',
-              text: 'This will permanently remove all notifications from your Notification Centre.',
-              icon: 'warning',
-              showCancelButton: true,
-              confirmButtonText: 'Yes, clear all',
-              cancelButtonText: 'Cancel'
-            }).then(res => { if (res.isConfirmed) doClear(); });
-          } else if (confirm('Clear all notifications?')) {
-            doClear();
-          }
-        });
-      }
-
-      window.addEventListener('aurelia:notifications-updated', function () {
-        if (window.AureliaNotifications) window.AureliaNotifications.syncBadges();
-        if ($('#section-notifications').length) renderNotificationCentre();
-      });
-    });
-  })();
-
-  // =========================================================================
-  // UNIVERSAL SIDEBAR DROPDOWN EXPAND ARROW ENGINE (Collapsed: ">", Expanded: "v")
-  // =========================================================================
-  function syncExpandChevrons() {
-    const chevronConfigs = [
-      { id: 'chevron-nav-billing', submenuId: 'submenu-billing' },
-      { id: 'chevron-nav-hr', submenuId: 'submenu-human-resource' },
-      { id: 'chevron-sub-leave', submenuId: 'nested-leave-mgmt-menu' },
-      { id: 'chevron-sub-payroll', submenuId: 'nested-payroll-menu' },
-      { id: 'chevron-nav-dept', submenuId: 'submenu-department' }
-    ];
-
-    chevronConfigs.forEach(function (cfg) {
-      const chevrons = document.querySelectorAll('#' + cfg.id);
-      const submenu = document.getElementById(cfg.submenuId);
-      const isExpanded = submenu && !submenu.classList.contains('hidden');
-
-      chevrons.forEach(function (svg) {
-        // Enforce right-pointing arrow ">"
-        const path = svg.querySelector('path');
-        if (path && path.getAttribute('d') !== 'M8.25 4.5l7.5 7.5-7.5 7.5') {
-          path.setAttribute('d', 'M8.25 4.5l7.5 7.5-7.5 7.5');
-        }
-        svg.classList.remove('rotate-180');
-        if (isExpanded) {
-          svg.classList.add('rotate-90');
-        } else {
-          svg.classList.remove('rotate-90');
-        }
-      });
-    });
   }
 
-  // Inject styles to guarantee rotate-90 always renders pointing DOWN "v"
-  (function initChevronStyles() {
-    if (document.getElementById('aurelia-chevron-expand-styles')) return;
-    const style = document.createElement('style');
-    style.id = 'aurelia-chevron-expand-styles';
-    style.textContent = `
+  function renderNotificationCentre() {
+    const section = document.getElementById('section-notifications');
+    if (!section || !window.AureliaNotifications) return;
+
+    const loadingEl = document.getElementById('notif-loading-state');
+    const errorEl = document.getElementById('notif-error-state');
+    const emptyEl = document.getElementById('notif-empty-state');
+    const searchEmptyEl = document.getElementById('notif-search-empty-state');
+    const impSection = document.getElementById('notif-important-section');
+    const impList = document.getElementById('notif-important-list');
+    const regSection = document.getElementById('notif-regular-section');
+    const regList = document.getElementById('notif-main-list');
+
+    if (isHydratingNotif && loadingEl) {
+      loadingEl.classList.remove('hidden');
+      setTimeout(function () {
+        isHydratingNotif = false;
+        renderNotificationCentre();
+      }, 120);
+      return;
+    }
+    if (loadingEl) loadingEl.classList.add('hidden');
+
+    const { items, error } = window.AureliaNotifications.getAll();
+    if (error) {
+      if (errorEl) {
+        errorEl.classList.remove('hidden');
+        const msgEl = document.getElementById('notif-error-message');
+        if (msgEl) msgEl.textContent = error;
+      }
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
+      if (impSection) impSection.classList.add('hidden');
+      if (regSection) regSection.classList.add('hidden');
+      return;
+    }
+    if (errorEl) errorEl.classList.add('hidden');
+
+    // Summary stats across ALL stored notifications
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const totalCount = items.length;
+    const unreadCount = items.filter(n => !n.read).length;
+    const impCount = items.filter(n => n.important).length;
+    const todayCount = items.filter(n => (n.timestamp || '').slice(0, 10) === todayStr).length;
+
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+    setText('notif-header-total', totalCount);
+    setText('notif-header-unread', unreadCount);
+    setText('notif-header-important', impCount);
+    setText('stat-notif-all', totalCount);
+    setText('stat-notif-unread', unreadCount);
+    setText('stat-notif-important', impCount);
+    setText('stat-notif-today', todayCount);
+
+    // Update category pill counts
+    document.querySelectorAll('.notif-cat-btn').forEach(btn => {
+      const cat = btn.getAttribute('data-category');
+      const count = cat === 'All' ? totalCount : items.filter(n => n.category === cat).length;
+      const badge = btn.querySelector('.notif-cat-count');
+      if (badge) badge.textContent = String(count);
+      const isActive = cat === notifFilterState.category;
+      btn.classList.toggle('bg-[#14213D]', isActive);
+      btn.classList.toggle('text-white', isActive);
+      btn.classList.toggle('shadow-xs', isActive);
+      btn.classList.toggle('bg-white/70', !isActive);
+      btn.classList.toggle('text-slate-600', !isActive);
+      btn.classList.toggle('dark:bg-slate-800/70', !isActive);
+      btn.classList.toggle('dark:text-slate-300', !isActive);
+    });
+
+    // Apply filters & sorting
+    const q = (notifFilterState.search || '').trim().toLowerCase();
+    let filtered = items.filter(n => {
+      if (notifFilterState.category !== 'All' && n.category !== notifFilterState.category) return false;
+      if (notifFilterState.readMode === 'unread' && n.read) return false;
+      if (notifFilterState.importantOnly && !n.important) return false;
+      if (notifFilterState.date && (n.timestamp || '').slice(0, 10) !== notifFilterState.date) return false;
+      if (q) {
+        const hay = `${n.title} ${n.description} ${n.category} ${n.module} ${n.recordId}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      const ta = new Date(a.timestamp || 0).getTime();
+      const tb = new Date(b.timestamp || 0).getTime();
+      return notifFilterState.sort === 'oldest' ? ta - tb : tb - ta;
+    });
+
+    if (totalCount === 0) {
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
+      if (impSection) impSection.classList.add('hidden');
+      if (regSection) regSection.classList.add('hidden');
+      return;
+    }
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    if (filtered.length === 0) {
+      if (searchEmptyEl) searchEmptyEl.classList.remove('hidden');
+      if (impSection) impSection.classList.add('hidden');
+      if (regSection) regSection.classList.add('hidden');
+      return;
+    }
+    if (searchEmptyEl) searchEmptyEl.classList.add('hidden');
+
+    const importantItems = filtered.filter(n => n.important);
+    const regularItems = filtered.filter(n => !n.important);
+
+    if (impSection && impList) {
+      if (importantItems.length > 0) {
+        impSection.classList.remove('hidden');
+        setText('notif-important-section-count', importantItems.length);
+        impList.innerHTML = importantItems.map(buildNotifCardHtml).join('');
+      } else {
+        impSection.classList.add('hidden');
+        impList.innerHTML = '';
+      }
+    }
+
+    if (regSection && regList) {
+      if (regularItems.length > 0) {
+        regSection.classList.remove('hidden');
+        setText('notif-regular-section-count', regularItems.length);
+        regList.innerHTML = regularItems.map(buildNotifCardHtml).join('');
+      } else {
+        regSection.classList.add('hidden');
+        regList.innerHTML = '';
+      }
+    }
+  }
+
+  window.renderNotificationCentre = renderNotificationCentre;
+
+  $(document).ready(function () {
+    if ($('#section-notifications').length) {
+      renderNotificationCentre();
+
+      $(document).on('click', '.notif-cat-btn', function () {
+        notifFilterState.category = $(this).attr('data-category') || 'All';
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '.notif-read-toggle', function () {
+        notifFilterState.readMode = $(this).attr('data-mode') || 'all';
+        $('.notif-read-toggle').removeClass('bg-[#14213D] text-white').addClass('text-slate-600');
+        $(this).addClass('bg-[#14213D] text-white').removeClass('text-slate-600');
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#notif-toggle-important', function () {
+        notifFilterState.importantOnly = !notifFilterState.importantOnly;
+        $(this).toggleClass('bg-[#FCA311] text-black font-bold', notifFilterState.importantOnly);
+        renderNotificationCentre();
+      });
+
+      $(document).on('change', '#notif-filter-date', function () {
+        notifFilterState.date = $(this).val() || '';
+        $('#btn-notif-clear-date').toggleClass('hidden', !notifFilterState.date);
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#btn-notif-clear-date', function () {
+        notifFilterState.date = '';
+        $('#notif-filter-date').val('');
+        $(this).addClass('hidden');
+        renderNotificationCentre();
+      });
+
+      $(document).on('change', '#notif-sort-order', function () {
+        notifFilterState.sort = $(this).val() || 'newest';
+        renderNotificationCentre();
+      });
+
+      $(document).on('input', '#notif-search-input', function () {
+        notifFilterState.search = $(this).val() || '';
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#btn-notif-reset-filters', function () {
+        notifFilterState.category = 'All';
+        notifFilterState.readMode = 'all';
+        notifFilterState.importantOnly = false;
+        notifFilterState.date = '';
+        notifFilterState.sort = 'newest';
+        notifFilterState.search = '';
+        $('#notif-search-input').val('');
+        $('#notif-filter-date').val('');
+        $('#btn-notif-clear-date').addClass('hidden');
+        $('#notif-sort-order').val('newest');
+        $('#notif-toggle-important').removeClass('bg-[#FCA311] text-black font-bold');
+        $('.notif-read-toggle').removeClass('bg-[#14213D] text-white').addClass('text-slate-600');
+        $('.notif-read-toggle[data-mode="all"]').addClass('bg-[#14213D] text-white').removeClass('text-slate-600');
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#btn-notif-retry', function () {
+        isHydratingNotif = true;
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '[data-notif-shortcut]', function () {
+        const mode = $(this).attr('data-notif-shortcut');
+        if (mode === 'all') {
+          $('#btn-notif-reset-filters').trigger('click');
+        } else if (mode === 'unread') {
+          $('.notif-read-toggle[data-mode="unread"]').trigger('click');
+        } else if (mode === 'important') {
+          notifFilterState.importantOnly = true;
+          $('#notif-toggle-important').addClass('bg-[#FCA311] text-black font-bold');
+          renderNotificationCentre();
+        } else if (mode === 'today') {
+          const today = new Date().toISOString().slice(0, 10);
+          notifFilterState.date = today;
+          $('#notif-filter-date').val(today);
+          $('#btn-notif-clear-date').removeClass('hidden');
+          renderNotificationCentre();
+        }
+      });
+
+      function openNotificationTarget(id, url) {
+        if (id) window.AureliaNotifications.markRead(id, true);
+        if (url && url !== '#') {
+          window.location.href = window.AureliaNotifications.resolveUrl(url);
+        }
+      }
+
+      $(document).on('click', '.btn-notif-action', function (e) {
+        e.stopPropagation();
+        openNotificationTarget($(this).attr('data-id'), $(this).attr('data-url'));
+      });
+
+      $(document).on('click', '.Aurelia-card[data-notif-id]', function (e) {
+        if ($(e.target).closest('button, a, input, select').length) return;
+        openNotificationTarget($(this).attr('data-notif-id'), $(this).attr('data-url'));
+      });
+
+      $(document).on('click', '.btn-notif-toggle-read', function () {
+        const id = $(this).attr('data-id');
+        const { items } = window.AureliaNotifications.getAll();
+        const found = items.find(x => x.id === id);
+        if (found) {
+          window.AureliaNotifications.markRead(id, !found.read);
+          renderNotificationCentre();
+        }
+      });
+
+      $(document).on('click', '.btn-notif-toggle-imp', function () {
+        const id = $(this).attr('data-id');
+        window.AureliaNotifications.toggleImportant(id);
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '.btn-notif-delete', function () {
+        const id = $(this).attr('data-id');
+        window.AureliaNotifications.remove(id);
+        renderNotificationCentre();
+        if (typeof window.showToast === 'function') window.showToast('Notification deleted.', 'info');
+      });
+
+      $(document).on('click', '#btn-notif-mark-all-read', function () {
+        window.AureliaNotifications.markAllRead();
+        renderNotificationCentre();
+        if (typeof window.showToast === 'function') window.showToast('All notifications marked as read.', 'success');
+      });
+
+      $(document).on('click', '#btn-notif-clear-all', function () {
+        const { items } = window.AureliaNotifications.getAll();
+        if (!items.length) return;
+        const doClear = () => {
+          window.AureliaNotifications.clearAll();
+          renderNotificationCentre();
+          if (typeof window.showToast === 'function') window.showToast('All notifications cleared.', 'info');
+        };
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({
+            title: 'Clear all notifications?',
+            text: 'This will permanently remove all notifications from your Notification Centre.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, clear all',
+            cancelButtonText: 'Cancel'
+          }).then(res => { if (res.isConfirmed) doClear(); });
+        } else if (confirm('Clear all notifications?')) {
+          doClear();
+        }
+      });
+    }
+
+    window.addEventListener('aurelia:notifications-updated', function () {
+      if (window.AureliaNotifications) window.AureliaNotifications.syncBadges();
+      if ($('#section-notifications').length) renderNotificationCentre();
+    });
+  });
+})();
+
+// =========================================================================
+// UNIVERSAL SIDEBAR DROPDOWN EXPAND ARROW ENGINE (Collapsed: ">", Expanded: "v")
+// =========================================================================
+function syncExpandChevrons() {
+  const chevronConfigs = [
+    { id: 'chevron-nav-billing', submenuId: 'submenu-billing' },
+    { id: 'chevron-nav-hr', submenuId: 'submenu-human-resource' },
+    { id: 'chevron-sub-leave', submenuId: 'nested-leave-mgmt-menu' },
+    { id: 'chevron-sub-payroll', submenuId: 'nested-payroll-menu' },
+    { id: 'chevron-nav-dept', submenuId: 'submenu-department' }
+  ];
+
+  chevronConfigs.forEach(function (cfg) {
+    const chevrons = document.querySelectorAll('#' + cfg.id);
+    const submenu = document.getElementById(cfg.submenuId);
+    const isExpanded = submenu && !submenu.classList.contains('hidden');
+
+    chevrons.forEach(function (svg) {
+      // Enforce right-pointing arrow ">"
+      const path = svg.querySelector('path');
+      if (path && path.getAttribute('d') !== 'M8.25 4.5l7.5 7.5-7.5 7.5') {
+        path.setAttribute('d', 'M8.25 4.5l7.5 7.5-7.5 7.5');
+      }
+      svg.classList.remove('rotate-180');
+      if (isExpanded) {
+        svg.classList.add('rotate-90');
+      } else {
+        svg.classList.remove('rotate-90');
+      }
+    });
+  });
+}
+
+// Inject styles to guarantee rotate-90 always renders pointing DOWN "v"
+(function initChevronStyles() {
+  if (document.getElementById('aurelia-chevron-expand-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'aurelia-chevron-expand-styles';
+  style.textContent = `
       #chevron-nav-billing,
       #chevron-nav-hr,
       #chevron-sub-leave,
@@ -12527,229 +12532,229 @@ $(document).ready(function () {
         transform: rotate(90deg) !important;
       }
     `;
-    document.head.appendChild(style);
-  })();
+  document.head.appendChild(style);
+})();
 
-  $(document).ready(function () {
-    syncExpandChevrons();
-    setTimeout(syncExpandChevrons, 100);
-    setTimeout(syncExpandChevrons, 400);
-  });
+$(document).ready(function () {
+  syncExpandChevrons();
+  setTimeout(syncExpandChevrons, 100);
+  setTimeout(syncExpandChevrons, 400);
+});
 
-  // =========================================================================
-  // GLOBAL STRICT NUMERIC FORMATTING ENGINE (Phone, Room, Amount, Quantity)
-  // =========================================================================
-  (function initStrictNumericFormatting() {
-    const CONTROL_KEYS = new Set([
-      'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
-      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
-    ]);
+// =========================================================================
+// GLOBAL STRICT NUMERIC FORMATTING ENGINE (Phone, Room, Amount, Quantity)
+// =========================================================================
+(function initStrictNumericFormatting() {
+  const CONTROL_KEYS = new Set([
+    'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
+  ]);
 
-    const hintTimers = new WeakMap();
+  const hintTimers = new WeakMap();
 
-    /**
-     * Determine numeric enforcement config for an input element.
-     */
-    function getNumericConfig(el) {
-      if (!el || el.tagName !== 'INPUT' || el.readOnly || el.disabled) return null;
-      const explicit = (el.getAttribute('data-numeric-only') || '').toLowerCase();
-      const rawMax = parseInt(el.getAttribute('data-max-digits') || el.getAttribute('maxlength') || '', 10);
-      const maxDigits = !isNaN(rawMax) && rawMax > 0 ? rawMax : null;
+  /**
+   * Determine numeric enforcement config for an input element.
+   */
+  function getNumericConfig(el) {
+    if (!el || el.tagName !== 'INPUT' || el.readOnly || el.disabled) return null;
+    const explicit = (el.getAttribute('data-numeric-only') || '').toLowerCase();
+    const rawMax = parseInt(el.getAttribute('data-max-digits') || el.getAttribute('maxlength') || '', 10);
+    const maxDigits = !isNaN(rawMax) && rawMax > 0 ? rawMax : null;
 
-      if (explicit === 'amount' || explicit === 'decimal') {
-        return { mode: 'amount', maxDigits: null };
+    if (explicit === 'amount' || explicit === 'decimal') {
+      return { mode: 'amount', maxDigits: null };
+    }
+    if (explicit === 'digits') {
+      return { mode: 'digits', maxDigits };
+    }
+    const t = (el.type || '').toLowerCase();
+    if (t === 'tel') return { mode: 'digits', maxDigits: maxDigits || 10 };
+    if (t === 'number') {
+      const step = (el.getAttribute('step') || '').toLowerCase();
+      if (step === 'any' || step === '0.01') return { mode: 'amount', maxDigits: null };
+      return { mode: 'digits', maxDigits };
+    }
+    const im = (el.getAttribute('inputmode') || '').toLowerCase();
+    if (im === 'numeric') return { mode: 'digits', maxDigits };
+    if (im === 'decimal') return { mode: 'amount', maxDigits: null };
+    return null;
+  }
+
+  /**
+   * Sanitize input strings cleanly according to digits-only (with optional max digits) or amount (max 2 decimals).
+   */
+  function sanitizeNumericValue(raw, mode = 'digits', maxDigits = null) {
+    const str = String(raw == null ? '' : raw);
+    if (mode !== 'amount' && mode !== 'decimal') {
+      let digits = str.replace(/[^0-9]/g, '');
+      if (maxDigits && maxDigits > 0) {
+        digits = digits.slice(0, maxDigits);
       }
-      if (explicit === 'digits') {
-        return { mode: 'digits', maxDigits };
-      }
-      const t = (el.type || '').toLowerCase();
-      if (t === 'tel') return { mode: 'digits', maxDigits: maxDigits || 10 };
-      if (t === 'number') {
-        const step = (el.getAttribute('step') || '').toLowerCase();
-        if (step === 'any' || step === '0.01') return { mode: 'amount', maxDigits: null };
-        return { mode: 'digits', maxDigits };
-      }
-      const im = (el.getAttribute('inputmode') || '').toLowerCase();
-      if (im === 'numeric') return { mode: 'digits', maxDigits };
-      if (im === 'decimal') return { mode: 'amount', maxDigits: null };
-      return null;
+      return digits;
     }
 
-    /**
-     * Sanitize input strings cleanly according to digits-only (with optional max digits) or amount (max 2 decimals).
-     */
-    function sanitizeNumericValue(raw, mode = 'digits', maxDigits = null) {
-      const str = String(raw == null ? '' : raw);
-      if (mode !== 'amount' && mode !== 'decimal') {
-        let digits = str.replace(/[^0-9]/g, '');
-        if (maxDigits && maxDigits > 0) {
-          digits = digits.slice(0, maxDigits);
-        }
-        return digits;
-      }
+    let cleaned = str.replace(/[^0-9.]/g, '');
+    const firstDot = cleaned.indexOf('.');
+    if (firstDot === -1) return cleaned;
 
-      let cleaned = str.replace(/[^0-9.]/g, '');
-      const firstDot = cleaned.indexOf('.');
-      if (firstDot === -1) return cleaned;
+    let intPart = cleaned.slice(0, firstDot);
+    if (!intPart) intPart = '0';
+    const fracPart = cleaned.slice(firstDot + 1).replace(/\./g, '').slice(0, 2);
+    return `${intPart}.${fracPart}`;
+  }
 
-      let intPart = cleaned.slice(0, firstDot);
-      if (!intPart) intPart = '0';
-      const fracPart = cleaned.slice(firstDot + 1).replace(/\./g, '').slice(0, 2);
-      return `${intPart}.${fracPart}`;
+  window.sanitizeAureliaNumeric = sanitizeNumericValue;
+
+  /**
+   * Show temporary non-intrusive inline validation message beneath an input field.
+   */
+  function showNumericHint(el, msg) {
+    if (!el || !el.parentElement || typeof document === 'undefined' || !document.createElement) return;
+    const host = el.parentElement;
+    let hint = host.querySelector ? host.querySelector('.aurelia-numeric-hint') : null;
+    if (!hint) {
+      hint = document.createElement('p');
+      hint.className = 'aurelia-numeric-hint text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-1';
+      host.appendChild(hint);
     }
+    hint.textContent = msg;
+    hint.classList.remove('hidden');
 
-    window.sanitizeAureliaNumeric = sanitizeNumericValue;
+    const prevTimer = hintTimers.get(el);
+    if (prevTimer) clearTimeout(prevTimer);
+    hintTimers.set(el, setTimeout(() => {
+      hint.classList.add('hidden');
+    }, 2200));
+  }
 
-    /**
-     * Show temporary non-intrusive inline validation message beneath an input field.
-     */
-    function showNumericHint(el, msg) {
-      if (!el || !el.parentElement || typeof document === 'undefined' || !document.createElement) return;
-      const host = el.parentElement;
-      let hint = host.querySelector ? host.querySelector('.aurelia-numeric-hint') : null;
-      if (!hint) {
-        hint = document.createElement('p');
-        hint.className = 'aurelia-numeric-hint text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-1';
-        host.appendChild(hint);
-      }
-      hint.textContent = msg;
-      hint.classList.remove('hidden');
+  /**
+   * Clear numeric hint immediately once valid input resumes.
+   */
+  function clearNumericHint(el) {
+    if (!el || !el.parentElement || !el.parentElement.querySelector) return;
+    const hint = el.parentElement.querySelector('.aurelia-numeric-hint');
+    if (hint) hint.classList.add('hidden');
+  }
 
-      const prevTimer = hintTimers.get(el);
-      if (prevTimer) clearTimeout(prevTimer);
-      hintTimers.set(el, setTimeout(() => {
-        hint.classList.add('hidden');
-      }, 2200));
+  /**
+   * Predict the resulting value when typing/inserting text into an input element.
+   */
+  function getPredictedValue(el, insertedText) {
+    const val = String(el.value || '');
+    if ((el.type || '').toLowerCase() !== 'number' && typeof el.selectionStart === 'number') {
+      const start = el.selectionStart;
+      const end = el.selectionEnd != null ? el.selectionEnd : start;
+      return val.slice(0, start) + insertedText + val.slice(end);
     }
+    return val + insertedText;
+  }
 
-    /**
-     * Clear numeric hint immediately once valid input resumes.
-     */
-    function clearNumericHint(el) {
-      if (!el || !el.parentElement || !el.parentElement.querySelector) return;
-      const hint = el.parentElement.querySelector('.aurelia-numeric-hint');
-      if (hint) hint.classList.add('hidden');
-    }
+  // 1. Block invalid keys, overflow digits, and >2 decimals at keydown
+  document.addEventListener('keydown', function (e) {
+    const el = e.target;
+    const cfg = getNumericConfig(el);
+    if (!cfg) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || CONTROL_KEYS.has(e.key)) return;
+    if (!e.key || e.key === 'Unidentified' || e.key === 'Process' || e.key.length > 1) return;
 
-    /**
-     * Predict the resulting value when typing/inserting text into an input element.
-     */
-    function getPredictedValue(el, insertedText) {
-      const val = String(el.value || '');
-      if ((el.type || '').toLowerCase() !== 'number' && typeof el.selectionStart === 'number') {
-        const start = el.selectionStart;
-        const end = el.selectionEnd != null ? el.selectionEnd : start;
-        return val.slice(0, start) + insertedText + val.slice(end);
-      }
-      return val + insertedText;
-    }
-
-    // 1. Block invalid keys, overflow digits, and >2 decimals at keydown
-    document.addEventListener('keydown', function (e) {
-      const el = e.target;
-      const cfg = getNumericConfig(el);
-      if (!cfg) return;
-      if (e.ctrlKey || e.metaKey || e.altKey || CONTROL_KEYS.has(e.key)) return;
-      if (!e.key || e.key === 'Unidentified' || e.key === 'Process' || e.key.length > 1) return;
-
-      if (cfg.mode === 'amount') {
-        if (!/^[0-9.]$/.test(e.key)) {
-          e.preventDefault();
-          showNumericHint(el, 'Numbers and max 2 decimal places only (e.g. 1250.50).');
-          return;
-        }
-        const next = getPredictedValue(el, e.key);
-        if (e.key === '.' && String(el.value || '').includes('.') && next.split('.').length > 2) {
-          e.preventDefault();
-          return;
-        }
-        if (!/^\d*(\.\d{0,2})?$/.test(next)) {
-          e.preventDefault();
-          showNumericHint(el, 'Maximum 2 digits allowed after decimal point.');
-          return;
-        }
-        clearNumericHint(el);
+    if (cfg.mode === 'amount') {
+      if (!/^[0-9.]$/.test(e.key)) {
+        e.preventDefault();
+        showNumericHint(el, 'Numbers and max 2 decimal places only (e.g. 1250.50).');
         return;
       }
-
-      // Strict digits-only mode (Phone max 10, Room max 3, Qty/Counts)
-      if (!/^[0-9]$/.test(e.key)) {
+      const next = getPredictedValue(el, e.key);
+      if (e.key === '.' && String(el.value || '').includes('.') && next.split('.').length > 2) {
         e.preventDefault();
-        showNumericHint(el, 'Only numeric digits (0-9) are allowed.');
         return;
       }
-      const nextDigits = getPredictedValue(el, e.key);
-      if (cfg.maxDigits && nextDigits.replace(/[^0-9]/g, '').length > cfg.maxDigits) {
+      if (!/^\d*(\.\d{0,2})?$/.test(next)) {
         e.preventDefault();
-        showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
+        showNumericHint(el, 'Maximum 2 digits allowed after decimal point.');
         return;
       }
       clearNumericHint(el);
-    }, true);
+      return;
+    }
 
-    // 2. Catch mobile virtual keyboards / IME text insertion
-    document.addEventListener('beforeinput', function (e) {
-      const el = e.target;
-      const cfg = getNumericConfig(el);
-      if (!cfg || !e.data) return;
-      if (e.inputType && e.inputType.startsWith('delete')) return;
-
-      const validChunk = cfg.mode === 'amount' ? /^[0-9.]+$/ : /^[0-9]+$/;
-      if (!validChunk.test(e.data)) {
-        e.preventDefault();
-        showNumericHint(el, cfg.mode === 'amount' ? 'Numbers and max 2 decimal places only.' : 'Only numeric digits (0-9) are allowed.');
-        return;
-      }
-      const next = getPredictedValue(el, e.data);
-      if (cfg.mode === 'amount') {
-        if (!/^\d*(\.\d{0,2})?$/.test(next)) {
-          e.preventDefault();
-          showNumericHint(el, 'Maximum 2 digits allowed after decimal point.');
-        }
-      } else if (cfg.maxDigits && next.replace(/[^0-9]/g, '').length > cfg.maxDigits) {
-        e.preventDefault();
-        showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
-      }
-    }, true);
-
-    // 3. Sanitize pasted text strictly per field rule (max digits / 2 decimals)
-    document.addEventListener('paste', function (e) {
-      const el = e.target;
-      const cfg = getNumericConfig(el);
-      if (!cfg || !e.clipboardData) return;
-
-      const rawText = e.clipboardData.getData('text') || '';
-      const cleaned = sanitizeNumericValue(rawText, cfg.mode, cfg.maxDigits);
+    // Strict digits-only mode (Phone max 10, Room max 3, Qty/Counts)
+    if (!/^[0-9]$/.test(e.key)) {
       e.preventDefault();
-      if (!cleaned) {
-        showNumericHint(el, 'Invalid paste blocked: numbers only.');
-        return;
-      }
+      showNumericHint(el, 'Only numeric digits (0-9) are allowed.');
+      return;
+    }
+    const nextDigits = getPredictedValue(el, e.key);
+    if (cfg.maxDigits && nextDigits.replace(/[^0-9]/g, '').length > cfg.maxDigits) {
+      e.preventDefault();
+      showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
+      return;
+    }
+    clearNumericHint(el);
+  }, true);
 
-      if ((el.type || '').toLowerCase() !== 'number' && typeof el.selectionStart === 'number') {
-        const start = el.selectionStart;
-        const end = el.selectionEnd != null ? el.selectionEnd : start;
-        const combined = el.value.slice(0, start) + cleaned + el.value.slice(end);
-        el.value = sanitizeNumericValue(combined, cfg.mode, cfg.maxDigits);
-        const nextCaret = Math.min(el.value.length, start + cleaned.length);
-        try { el.setSelectionRange(nextCaret, nextCaret); } catch (err) { }
-      } else {
-        el.value = cleaned;
-      }
-      clearNumericHint(el);
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    }, true);
+  // 2. Catch mobile virtual keyboards / IME text insertion
+  document.addEventListener('beforeinput', function (e) {
+    const el = e.target;
+    const cfg = getNumericConfig(el);
+    if (!cfg || !e.data) return;
+    if (e.inputType && e.inputType.startsWith('delete')) return;
 
-    // 4. Final input sanitization pass for autofill / dynamic edits
-    document.addEventListener('input', function (e) {
-      const el = e.target;
-      const cfg = getNumericConfig(el);
-      if (!cfg) return;
-      let raw = String(el.value || '');
-      if (cfg.mode === 'amount' && raw === '.') raw = '0.';
-      const nextVal = sanitizeNumericValue(raw, cfg.mode, cfg.maxDigits);
-      if (el.value !== nextVal) {
-        el.value = nextVal;
+    const validChunk = cfg.mode === 'amount' ? /^[0-9.]+$/ : /^[0-9]+$/;
+    if (!validChunk.test(e.data)) {
+      e.preventDefault();
+      showNumericHint(el, cfg.mode === 'amount' ? 'Numbers and max 2 decimal places only.' : 'Only numeric digits (0-9) are allowed.');
+      return;
+    }
+    const next = getPredictedValue(el, e.data);
+    if (cfg.mode === 'amount') {
+      if (!/^\d*(\.\d{0,2})?$/.test(next)) {
+        e.preventDefault();
+        showNumericHint(el, 'Maximum 2 digits allowed after decimal point.');
       }
-    }, true);
-  })();
+    } else if (cfg.maxDigits && next.replace(/[^0-9]/g, '').length > cfg.maxDigits) {
+      e.preventDefault();
+      showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
+    }
+  }, true);
+
+  // 3. Sanitize pasted text strictly per field rule (max digits / 2 decimals)
+  document.addEventListener('paste', function (e) {
+    const el = e.target;
+    const cfg = getNumericConfig(el);
+    if (!cfg || !e.clipboardData) return;
+
+    const rawText = e.clipboardData.getData('text') || '';
+    const cleaned = sanitizeNumericValue(rawText, cfg.mode, cfg.maxDigits);
+    e.preventDefault();
+    if (!cleaned) {
+      showNumericHint(el, 'Invalid paste blocked: numbers only.');
+      return;
+    }
+
+    if ((el.type || '').toLowerCase() !== 'number' && typeof el.selectionStart === 'number') {
+      const start = el.selectionStart;
+      const end = el.selectionEnd != null ? el.selectionEnd : start;
+      const combined = el.value.slice(0, start) + cleaned + el.value.slice(end);
+      el.value = sanitizeNumericValue(combined, cfg.mode, cfg.maxDigits);
+      const nextCaret = Math.min(el.value.length, start + cleaned.length);
+      try { el.setSelectionRange(nextCaret, nextCaret); } catch (err) { }
+    } else {
+      el.value = cleaned;
+    }
+    clearNumericHint(el);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, true);
+
+  // 4. Final input sanitization pass for autofill / dynamic edits
+  document.addEventListener('input', function (e) {
+    const el = e.target;
+    const cfg = getNumericConfig(el);
+    if (!cfg) return;
+    let raw = String(el.value || '');
+    if (cfg.mode === 'amount' && raw === '.') raw = '0.';
+    const nextVal = sanitizeNumericValue(raw, cfg.mode, cfg.maxDigits);
+    if (el.value !== nextVal) {
+      el.value = nextVal;
+    }
+  }, true);
+})();
