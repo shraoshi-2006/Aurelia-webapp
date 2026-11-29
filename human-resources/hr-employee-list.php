@@ -3,6 +3,7 @@ $pageTitle = 'HR List & Templates | Aurelia Luxury Hotel & Restaurant';
 $basePath = '../';
 $activeNav = 'hr-employee-list';
 $extraHeadCss = <<<'CSS'
+
 /* ========================================================================= */
     /* SIDEBAR NAVIGATION IN SOPHISTICATED DEEP SLATE (#494D5F)                  */
     /* ========================================================================= */
@@ -918,155 +919,155 @@ require_once dirname(__DIR__) . '/sidebar.php';
 ?>
 
 
-      <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
-      <div
-        class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+<!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
+<div
+  class="px-6 sm:px-8 pt-3 sm:pt-4 pb-2 sm:pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
 
-        <!-- Left: Date Range Calendar ("From" this "To" this) -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Calendar Range Capsule -->
-          <div
-            class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
-            <!-- First Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
-              title="Choose start date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
-              <input type="date" id="input-global-date-from" value="2026-01-01"
-                class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select date">
-            </div>
-            <!-- Middle Calendar Icon (Live, Clickable) -->
-            <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
-              title="Choose date">
-              <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </button>
-            <!-- To Date Input -->
-            <div class="flex items-center space-x-1">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-              <input type="date" id="input-global-date-to" value="2026-10-27"
-                class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
-                title="Select end date">
-            </div>
-          </div>
+  <!-- Left: Date Range Calendar ("From" this "To" this) -->
+  <div class="flex flex-wrap items-center gap-2.5">
+    <!-- Calendar Range Capsule -->
+    <div
+      class="calendar-range-capsule flex items-center bg-white rounded-full px-3 py-1.5 border border-[#E5E5E5] shadow-xs hover:border-[#FCA311] transition-all cursor-pointer">
+      <!-- First Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-1 mr-1.5 text-[#FCA311] cursor-pointer"
+        title="Choose start date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</span>
+        <input type="date" id="input-global-date-from" value="2026-01-01"
+          class="date-picker-input text-xs font-bold text-[#14213D] bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select date">
+      </div>
+      <!-- Middle Calendar Icon (Live, Clickable) -->
+      <button type="button" class="calendar-icon-trigger p-0.5 mx-1 text-[#FCA311] cursor-pointer"
+        title="Choose date">
+        <svg class="w-4 h-4 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+      </button>
+      <!-- To Date Input -->
+      <div class="flex items-center space-x-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
+        <input type="date" id="input-global-date-to" value="2026-10-27"
+          class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
+          title="Select end date">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
+<div class="px-6 sm:px-8 pb-5 flex-1">
+
+  <!-- ============================================================= -->
+  <!-- 8. HR DOCUMENT TEMPLATES SECTION (STANDALONE PAGE)            -->
+  <!-- ============================================================= -->
+  <section id="section-hr-documents" class="space-y-6">
+    <!-- Page Header -->
+    <div
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">HR List & Extended Templates</h2>
+        <p class="text-xs text-slate-400">Complete extended registry of hotel operational policies, SOPs,
+          agreements & training contracts</p>
+      </div>
+      <div class="flex items-center space-x-2.5">
+        <a href="hr-document-template.php"
+          class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 shadow-xs">
+          <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Back to Templates (Top 4)</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- HR Document Metrics Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Templates</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate" id="hr-total-templates-stat">12 Documents</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">4 Distinct Categories</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Active Roster</span>
+        <div class="text-sm sm:text-2xl font-black text-[#14213D] dark:text-amber-400 mt-1 whitespace-nowrap truncate">48 Staff</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">100% Signed & Active</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Legal Compliance</span>
+        <div class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 whitespace-nowrap truncate">Standardized</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Hospitality Labor Code 2026</span>
+      </div>
+      <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Format Coverage</span>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">PDF & Digital</div>
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Official Hotel Letterhead</span>
+      </div>
+    </div>
+
+    <!-- Filter Dropdown -->
+    <div class="flex items-center justify-between gap-3">
+      <!-- Department Filter Dropdown -->
+      <div class="relative w-full sm:w-64">
+        <select id="select-hr-doc-category"
+          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+          <option value="all">All Departments</option>
+          <option value="Front Desk">Front Desk</option>
+          <option value="Housekeeping">Housekeeping</option>
+          <option value="Food & Beverage">Food & Beverage</option>
+          <option value="Human Resources">Human Resources</option>
+          <option value="Accounts & Finance">Accounts & Finance</option>
+          <option value="Management">Management</option>
+        </select>
+        <div
+          class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
         </div>
+      </div>
+    </div>
 
+    <!-- Document Templates Table Card -->
+    <div class="Aurelia-card p-0 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-center">
+          <thead
+            class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
+            <tr>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR ID</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Employee Name</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Department</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Format</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Verification</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="hr-templates-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Rendered row-wise by main.js (Top 4 rows) -->
+          </tbody>
+        </table>
       </div>
 
-      <!-- MAIN SCROLLABLE DASHBOARD VIEW CONTAINER -->
-      <div class="px-6 sm:px-8 pb-5 flex-1">
-
-        <!-- ============================================================= -->
-        <!-- 8. HR DOCUMENT TEMPLATES SECTION (STANDALONE PAGE)            -->
-        <!-- ============================================================= -->
-        <section id="section-hr-documents" class="space-y-6">
-          <!-- Page Header -->
-          <div
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
-            <div>
-              <h2 class="text-lg font-bold text-slate-900 dark:text-white">HR List & Extended Templates</h2>
-              <p class="text-xs text-slate-400">Complete extended registry of hotel operational policies, SOPs,
-                agreements & training contracts</p>
-            </div>
-            <div class="flex items-center space-x-2.5">
-              <a href="hr-document-template.php"
-                class="btn-Aurelia-secondary text-xs py-2 px-3.5 flex items-center space-x-1.5 shadow-xs">
-                <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                </svg>
-                <span>Back to Templates (Top 4)</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- HR Document Metrics Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-            <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Templates</span>
-              <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate" id="hr-total-templates-stat">12 Documents</div>
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">4 Distinct Categories</span>
-            </div>
-            <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Active Roster</span>
-              <div class="text-sm sm:text-2xl font-black text-[#14213D] dark:text-amber-400 mt-1 whitespace-nowrap truncate">48 Staff</div>
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">100% Signed & Active</span>
-            </div>
-            <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Legal Compliance</span>
-              <div class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 whitespace-nowrap truncate">Standardized</div>
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Hospitality Labor Code 2026</span>
-            </div>
-            <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
-              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Format Coverage</span>
-              <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">PDF & Digital</div>
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Official Hotel Letterhead</span>
-            </div>
-          </div>
-
-          <!-- Filter Dropdown -->
-          <div class="flex items-center justify-between gap-3">
-            <!-- Department Filter Dropdown -->
-            <div class="relative w-full sm:w-64">
-              <select id="select-hr-doc-category"
-                style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-                class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-                <option value="all">All Departments</option>
-                <option value="Front Desk">Front Desk</option>
-                <option value="Housekeeping">Housekeeping</option>
-                <option value="Food & Beverage">Food & Beverage</option>
-                <option value="Human Resources">Human Resources</option>
-                <option value="Accounts & Finance">Accounts & Finance</option>
-                <option value="Management">Management</option>
-              </select>
-              <div
-                class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
-                <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- Document Templates Table Card -->
-          <div class="Aurelia-card p-0 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-center">
-                <thead
-                  class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
-                  <tr>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR ID</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Employee Name</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Department</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Format</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Verification</th>
-                    <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="hr-templates-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                  <!-- Rendered row-wise by main.js (Top 4 rows) -->
-                </tbody>
-              </table>
-            </div>
-
-            <div id="hr-templates-empty" class="p-10 text-center text-xs text-slate-400 hidden">
-              No document templates found matching your search.
-            </div>
-
-            <div
-              class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-              <span id="hr-templates-count-label" class="whitespace-nowrap flex-shrink-0">Showing all HR records</span>
-            </div>
-          </div>
-        </section>
-
+      <div id="hr-templates-empty" class="p-10 text-center text-xs text-slate-400 hidden">
+        No document templates found matching your search.
       </div>
-      
+
+      <div
+        class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
+        <span id="hr-templates-count-label" class="whitespace-nowrap flex-shrink-0">Showing all HR records</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
 <?php require_once dirname(__DIR__) . '/footer.php'; ?>
