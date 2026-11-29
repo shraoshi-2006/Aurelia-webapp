@@ -6,7 +6,7 @@
 
 **A modern hospitality operations, POS billing, analytics, and workforce management web platform with dynamic white-label branding and zero-dependency Node.js authentication.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-aurelia--webapp.vercel.app-FCA311?style=for-the-badge&logo=vercel&logoColor=000000)](https://aurelia-webapp.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-bookaurelia.gt.tc-FCA311?style=for-the-badge)](https://bookaurelia.gt.tc/)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Aurelia--webapp-14213D?style=for-the-badge&logo=github&logoColor=FFFFFF)](https://github.com/shraoshi-2006/Aurelia-webapp)
 [![License: ISC](https://img.shields.io/badge/License-ISC-0284C7?style=for-the-badge)](./package.json)
 
@@ -76,7 +76,7 @@ Small and mid-sized hotels, boutique resorts, and restaurant properties frequent
 ### Authentication & User Profiles
 - **Role-Based Auth Portal:** Sliding **Login**, **Register**, and **Forgot Password** views with role selector tabs (**Front Desk Supervisor** and **General Manager**), password visibility toggles, `#login` route guarding, and an interactive 3D concierge login visual.
 - **Google OAuth 2.0 Sign-In:** Integrated with **Google Identity Services (GIS)** to authenticate staff with Google profiles.
-- **Dual Backend / Static Fallback:** Connects automatically to `server.js` SQLite endpoints (`/api/auth/*`) when run locally on Node.js, and transparently switches to client-side `localStorage` / `sessionStorage` authentication when hosted on static platforms like Vercel or GitHub Pages.
+- **Dual Backend / Static Fallback:** Connects automatically to `server.js` SQLite endpoints (`/api/auth/*`) when run locally on Node.js, and transparently switches to client-side `localStorage` / `sessionStorage` authentication when hosted on InfinityFree shared hosting.
 - **Profile & Device Management:** Editable staff profile modal (name, username, email, phone, role, department, Employee ID), custom avatar photo upload/removal, and a click-to-copy **Device ID** badge (`DEV08` default).
 
 ### Dynamic Branding, Theme Customization & Data Controls
@@ -108,7 +108,7 @@ Every technology listed below is directly verified in the project source code:
 | **UI Alerts & Feedback** | SweetAlert2 (`assets/sweetalert2.all.min.js` + CDN fallback), Custom Toast Engine | Confirmation dialogs, form validation alerts, and non-blocking notifications |
 | **Authentication** | Google Identity Services (OAuth 2.0), Node.js `node:crypto` (`scrypt`) + Session Tokens | Google Sign-In, password hashing, and hybrid server/static session management |
 | **Backend & Database** | Node.js Built-in `node:http`, `node:fs`, `node:path`, `node:sqlite` (`DatabaseSync`) | Zero-dependency HTTP server, clean-URL static serving, and WAL-mode SQLite auth storage (`auth.db`) |
-| **Deployment** | Vercel (`vercel.json`, `.vercelignore`), GitHub Actions (`SamKirkland/FTP-Deploy-Action@v4.3.5`) | Static production hosting on Vercel and automated FTP sync to InfinityFree |
+| **Deployment** | InfinityFree Shared Hosting (`.htaccess`), GitHub Actions (`SamKirkland/FTP-Deploy-Action@v4.3.5`) | Static production hosting and automated FTP sync to InfinityFree |
 
 > **Zero External npm Runtime Dependencies:** `package.json` contains zero third-party `dependencies`; client libraries are loaded via verified CDN links or bundled directly inside `assets/`, while `server.js` uses only Node.js built-in modules.
 
@@ -118,7 +118,7 @@ Every technology listed below is directly verified in the project source code:
 
 Aurelia ships with its custom gold-accented vector emblem ([assets/aurelia-mark.svg](assets/aurelia-mark.svg)) and dynamically adapts both logos and theme variables in real time when customized in Settings.
 
-- **Interactive Live Web App:** [https://aurelia-webapp.vercel.app/](https://aurelia-webapp.vercel.app/)
+- **Interactive Live Web App:** [https://bookaurelia.gt.tc/](https://bookaurelia.gt.tc/)
 
 > **Note on Visual Previews:** The repository stores brand icons, staff avatars, and UI assets under `assets/` rather than pre-rendered application screenshot PNGs. Visit the live deployment linked above to explore the interactive login showcase, analytics charts, POS billing calculator, PDF receipt generator, and 4-card branding studio directly in your browser.
 
@@ -132,7 +132,7 @@ hotel_billing/
 │   └── workflows/
 │       └── deploy.yml                  # GitHub Actions FTP deploy workflow to InfinityFree htdocs
 ├── .gitignore                          # Excludes node_modules and SQLite runtime files (auth.db*)
-├── .vercelignore                       # Excludes Node server & DB files for static Vercel hosting
+├── .htaccess                           # InfinityFree Apache cache-control & revalidation rules
 ├── assets/
 │   ├── images/                         # Staff portraits, sample badges, and avatar images
 │   ├── aurelia-mark.svg                # Primary Aurelia vector medallion emblem
@@ -173,8 +173,7 @@ hotel_billing/
 ├── package.json                        # Project metadata & Node execution scripts
 ├── README.md                           # Project documentation
 ├── sample_template.csv                 # Sample HR document CSV structure
-├── server.js                           # Zero-dependency Node HTTP & node:sqlite auth server
-└── vercel.json                         # Vercel static deployment config & HR clean URL rewrites
+└── server.js                           # Zero-dependency Node HTTP & node:sqlite auth server
 ```
 
 ---
@@ -227,13 +226,12 @@ npx serve .
 
 ## Deployment
 
-### Vercel (Current Live Production Host)
+### InfinityFree (Current Live Production Host)
 
-The repository is configured for zero-build static deployment on Vercel via [vercel.json](vercel.json) and [.vercelignore](.vercelignore):
+The site is hosted exclusively as a static frontend on InfinityFree shared Apache hosting ([bookaurelia.gt.tc](https://bookaurelia.gt.tc/)) with [.htaccess](.htaccess):
 
-- **Static Output:** `"framework": null`, `"outputDirectory": "."`, `"cleanUrls": true`
-- **Route Rewrites:** Maps clean routes (`/employee-list`, `/add-employee`, `/holiday-list`, `/hr-document-template`, `/hr-document-templates`) to files under `human-resources/`.
-- **Client-Side Auth Mode:** `.vercelignore` excludes `server.js` and `auth.db*` from Vercel bundles. When accessed via `*.vercel.app`, `auth.js` detects the static host and operates cleanly with `localStorage`, `sessionStorage`, and Google Identity Services OAuth without requiring a persistent SQLite filesystem.
+- **Apache Cache Control:** `.htaccess` sets `no-cache, no-store, must-revalidate` on HTML pages and `no-cache, must-revalidate` on `.js`/`.css` assets so `?v=` cache-busted updates load immediately.
+- **Client-Side Auth Mode:** Because InfinityFree provides shared Apache hosting rather than a Node.js runtime, `auth.js` detects InfinityFree domains (`.gt.tc`, `.rf.gd`, `.epizy.com`, `.infinityfreeapp.com`) and operates cleanly with `localStorage`, `sessionStorage`, and Google Identity Services OAuth without requiring `server.js`.
 
 ### GitHub Actions FTP Deployment
 
@@ -249,7 +247,7 @@ A workflow at [.github/workflows/deploy.yml](.github/workflows/deploy.yml) autom
   - Password reset requests (`POST /api/auth/forgot-password`) return a generic non-enumerating `200 OK` JSON response so account existence is not leaked. *(Note: No outbound SMTP email provider is currently wired; reset requests log to the server console for local verification.)*
 - **Client-Side Storage & Static Fallback Mode (`auth.js` & `main.js`):**
   - Branding preferences (`aurelia_custom_brand_name`, custom resized brand logo image, sidebar/border colors), hotel billing drafts, menu updates, customer updates, and static-host fallback accounts/sessions are persisted locally in `localStorage` and `sessionStorage`.
-  - When deployed strictly as a static site (such as on Vercel), authentication operates purely in browser storage—intended for demonstration and client-side workflows rather than multi-tenant production security enforcement.
+  - When deployed strictly as a static site (such as on InfinityFree), authentication operates purely in browser storage—intended for demonstration and client-side workflows rather than multi-tenant production security enforcement.
 - **Google Identity Services (OAuth 2.0):**
   - Google Sign-In uses the official `https://accounts.google.com/gsi/client` OAuth 2.0 token client requesting `email profile openid` scopes. Authorized origins must be configured in Google Cloud Console for any custom domain.
 - **Privacy & Repository Hygiene:**
@@ -261,7 +259,7 @@ A workflow at [.github/workflows/deploy.yml](.github/workflows/deploy.yml) autom
 
 The following enhancements represent **planned roadmap items** not yet implemented in the current codebase:
 
-- **Persistent Cloud Database Backend:** Replace browser-local business data (`localStorage` POS bills, menu, customers, and HR records) and ephemeral `/tmp` serverless SQLite paths with a managed cloud database (e.g., PostgreSQL or Supabase) with full CRUD REST/GraphQL endpoints.
+- **Persistent Cloud Database Backend:** Replace browser-local business data (`localStorage` POS bills, menu, customers, and HR records) and local SQLite auth storage with a managed cloud database (e.g., PostgreSQL or Supabase) with full CRUD REST/GraphQL endpoints.
 - **Automated Email & Notification Delivery:** Integrate an SMTP / transactional email provider for real password-reset links, guest invoice emailing, and HR leave notifications.
 - **Automated Test Suite & Linting:** Introduce unit and end-to-end tests (such as Playwright and Node test runner suites) alongside automated CI checks.
 - **Role-Based Access Enforcement (RBAC):** Enforce granular server-side permissions separating cashier/front-desk POS capabilities from general manager financial and payroll controls.
@@ -277,5 +275,5 @@ The following enhancements represent **planned roadmap items** not yet implement
   - [Shraoshi Basak (@shraoshi-2006)](https://github.com/shraoshi-2006)
   - [Piyush Barua (@piyushbaruadebug)](https://github.com/piyushbaruadebug)
 - **Repository:** [https://github.com/shraoshi-2006/Aurelia-webapp](https://github.com/shraoshi-2006/Aurelia-webapp)
-- **Live Website:** [https://aurelia-webapp.vercel.app/](https://aurelia-webapp.vercel.app/)
+- **Live Website:** [https://bookaurelia.gt.tc/](https://bookaurelia.gt.tc/)
 - **License:** ISC

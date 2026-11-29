@@ -29,10 +29,9 @@
         return `http://${host}:3000`;
       }
 
-      // 3. Static host without Node.js backend (e.g. GitHub Pages, Vercel, Netlify, InfinityFree)
+      // 3. Static host without Node.js backend (e.g. InfinityFree, GitHub Pages, Netlify)
       const isStaticHost = loc.hostname && (
         loc.hostname.includes('github.io') ||
-        loc.hostname.includes('vercel.app') ||
         loc.hostname.includes('netlify.app') ||
         loc.hostname.includes('pages.dev') ||
         loc.hostname.includes('surge.sh') ||
@@ -753,7 +752,7 @@
       return false;
     }
 
-    // In static mode (e.g. Vercel), authenticate immediately using localStorage
+    // In static mode (e.g. InfinityFree), authenticate immediately using localStorage
     if (!API_BASE) {
       return loginLocally();
     }
@@ -791,7 +790,7 @@
         renderAuthenticatedState(user);
         return false;
       } else if (res.status === 404 || res.status === 405 || res.status >= 500) {
-        // Backend API route not found on this host (e.g. Vercel static host or proxy)
+        // Backend API route not found on this host (e.g. InfinityFree static host or proxy)
         console.warn(`[Auth API] Server returned ${res.status}. Falling back to local offline credentials.`);
         return loginLocally();
       } else {

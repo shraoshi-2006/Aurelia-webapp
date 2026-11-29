@@ -13,7 +13,6 @@ const { DatabaseSync } = require('node:sqlite');
 const PORT = process.env.PORT || 3000;
 const MAX_JSON_BODY_BYTES = 1024 * 1024; // 1 MB guard against oversized request payloads
 const isServerless = Boolean(
-  process.env.VERCEL ||
   process.env.AWS_LAMBDA_FUNCTION_NAME ||
   process.env.LAMBDA_TASK_ROOT
 );
