@@ -79,6 +79,8 @@
           outline-width: 0px !important;
           overflow: hidden !important;
           border-radius: 28px !important;
+          clip-path: inset(0 round 28px) !important;
+          -webkit-clip-path: inset(0 round 28px) !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -108,6 +110,8 @@
           outline-color: transparent !important;
           overflow: hidden !important;
           border-radius: 28px !important;
+          clip-path: inset(0 round 28px) !important;
+          -webkit-clip-path: inset(0 round 28px) !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -125,6 +129,8 @@
           outline-color: transparent !important;
           overflow: hidden !important;
           border-radius: 28px !important;
+          clip-path: inset(0 round 28px) !important;
+          -webkit-clip-path: inset(0 round 28px) !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
@@ -1048,10 +1054,23 @@ $(document).ready(function () {
       display: none !important;
     }
 
-    /* Cards fit full mobile width cleanly with zero horizontal slide */
+    /* Cards fit full mobile width cleanly with zero horizontal slide & crisp rounded clipping */
     .Aurelia-card,
-    .aurelia-card {
+    .aurelia-card,
+    .finset-card,
+    .spatial-card,
+    #section-dashboard .Aurelia-card,
+    #main-app-content .Aurelia-card,
+    .glass-money-flow,
+    div:has(> table).Aurelia-card,
+    div:has(> .overflow-x-auto > table) {
       max-width: 100% !important;
+      border-radius: 28px !important;
+      overflow: hidden !important;
+      clip-path: inset(0 round 28px) !important;
+      -webkit-clip-path: inset(0 round 28px) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
 
     /* Table scroll container: allows smooth horizontal scroll INSIDE the card */
@@ -1369,6 +1388,8 @@ $(document).ready(function () {
     border: 0.1px solid var(--aurelia-card-border, rgba(255, 255, 255, 0.82)) !important;
     border-radius: 28px !important;
     overflow: hidden !important;
+    clip-path: inset(0 round 28px) !important;
+    -webkit-clip-path: inset(0 round 28px) !important;
     box-shadow:
       inset 1.5px 1.5px 2px 0px rgba(255, 255, 255, 0.98),
       inset 0.5px 0.5px 1px 0px rgba(255, 255, 255, 0.9),
@@ -1648,6 +1669,8 @@ $(document).ready(function () {
       padding: 0.625rem 0.625rem !important;
       border-radius: 28px !important;
       overflow: hidden !important;
+      clip-path: inset(0 round 28px) !important;
+      -webkit-clip-path: inset(0 round 28px) !important;
     }
     .grid.grid-cols-2 .Aurelia-card > div.text-2xl,
     .grid.grid-cols-2 .Aurelia-card > div.text-xl,
@@ -9880,6 +9903,8 @@ $(document).ready(function () {
         outline-width: 0px !important;
         overflow: hidden !important;
         border-radius: 28px !important;
+        clip-path: inset(0 round 28px) !important;
+        -webkit-clip-path: inset(0 round 28px) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
@@ -9909,6 +9934,8 @@ $(document).ready(function () {
         outline-color: transparent !important;
         overflow: hidden !important;
         border-radius: 28px !important;
+        clip-path: inset(0 round 28px) !important;
+        -webkit-clip-path: inset(0 round 28px) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
@@ -9926,6 +9953,8 @@ $(document).ready(function () {
         outline-color: transparent !important;
         overflow: hidden !important;
         border-radius: 28px !important;
+        clip-path: inset(0 round 28px) !important;
+        -webkit-clip-path: inset(0 round 28px) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }

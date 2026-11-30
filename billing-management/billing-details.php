@@ -26,10 +26,19 @@ $extraHeadCss = <<<'CSS'
         width: 100% !important;
         min-width: 0 !important;
       }
-
       .Aurelia-card,
-      .aurelia-card {
+      .aurelia-card,
+      .finset-card,
+      .spatial-card,
+      div:has(> table).Aurelia-card,
+      div:has(> .overflow-x-auto > table) {
         max-width: 100% !important;
+        border-radius: 28px !important;
+        overflow: hidden !important;
+        clip-path: inset(0 round 28px) !important;
+        -webkit-clip-path: inset(0 round 28px) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
 
       .overflow-x-auto,

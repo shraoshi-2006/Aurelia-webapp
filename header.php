@@ -148,7 +148,7 @@ if (!function_exists('aurelia_render_top_header')) {
                 var ac = isL ? '#000000' : '#FFFFFF';
                 return '#btn-sidebar-collapse,#btn-sidebar-collapse svg,#btn-sidebar-collapse svg path,#btn-sidebar-collapse path,#app-sidebar.is-collapsed #btn-sidebar-collapse,#app-sidebar.is-collapsed #btn-sidebar-collapse svg,#app-sidebar.is-collapsed #btn-sidebar-collapse svg path,#btn-sidebar-collapse:hover svg,#btn-sidebar-collapse:hover svg path,#app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg,#app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg path{color:' + ac + ' !important;stroke:' + ac + ' !important;}';
               })() +
-              (isDef ? '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow{border:0.1px solid rgba(255,255,255,0.82) !important;outline:0px !important;outline-width:0px !important;overflow:hidden !important;border-radius:28px !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{background:' + rim + ' !important;border-radius:inherit !important;overflow:hidden !important;}' : '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow,.Aurelia-card:hover,.aurelia-card:hover,.finset-card:hover,.spatial-card:hover,#section-dashboard .Aurelia-card:hover,#main-app-content .Aurelia-card:hover,.glass-money-flow:hover{border:0.1px solid ' + cb + ' !important;border-color:' + cb + ' !important;outline:0px !important;outline-width:0px !important;overflow:hidden !important;border-radius:28px !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{display:none !important;content:none !important;}') +
+              (isDef ? '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow{border:0.1px solid rgba(255,255,255,0.82) !important;outline:0px !important;outline-width:0px !important;overflow:hidden !important;border-radius:28px !important;clip-path:inset(0 round 28px) !important;-webkit-clip-path:inset(0 round 28px) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{background:' + rim + ' !important;border-radius:inherit !important;overflow:hidden !important;}' : '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow,.Aurelia-card:hover,.aurelia-card:hover,.finset-card:hover,.spatial-card:hover,#section-dashboard .Aurelia-card:hover,#main-app-content .Aurelia-card:hover,.glass-money-flow:hover{border:0.1px solid ' + cb + ' !important;border-color:' + cb + ' !important;outline:0px !important;outline-width:0px !important;overflow:hidden !important;border-radius:28px !important;clip-path:inset(0 round 28px) !important;-webkit-clip-path:inset(0 round 28px) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{display:none !important;content:none !important;}') +
               '.btn-Aurelia-primary,.btn-aurelia-primary,.btn-finset-primary,.btn-view-order-items,.btn-order-to-bill,.quick-nav-bill,#btn-theme-save,#btn-save-profile,#btn-confirm-reset-action,button.btn-finset-primary,button.btn-Aurelia-primary{background:' + btnBg + ' !important;background-color:' + btnBg + ' !important;color:' + btnText + ' !important;border-color:' + btnBorder + ' !important;box-shadow:none !important;}' +
               '.btn-Aurelia-primary *,.btn-aurelia-primary *,.btn-finset-primary *,.btn-view-order-items *,.btn-order-to-bill *,.quick-nav-bill *{color:' + btnText + ' !important;}' +
               '.btn-Aurelia-primary:hover,.btn-aurelia-primary:hover,.btn-finset-primary:hover,.btn-view-order-items:hover,.btn-order-to-bill:hover,.quick-nav-bill:hover,#btn-theme-save:hover{filter:brightness(0.92) !important;color:' + btnText + ' !important;box-shadow:none !important;}.btn-Aurelia-primary:active,.btn-aurelia-primary:active,.btn-finset-primary:active{box-shadow:none !important;}';
@@ -430,6 +430,8 @@ if (!function_exists('aurelia_render_top_header')) {
         -webkit-backdrop-filter: none !important;
         border: 0.1px solid var(--aurelia-card-border, rgba(255, 255, 255, 0.82)) !important;
         border-radius: 28px !important;
+        clip-path: inset(0 round 28px) !important;
+        -webkit-clip-path: inset(0 round 28px) !important;
         box-shadow:
           /* Specular rim highlight on top & left (mimics light source) */
           inset 1.5px 1.5px 2px 0px rgba(255, 255, 255, 0.98),
@@ -600,8 +602,21 @@ if (!function_exists('aurelia_render_top_header')) {
         }
 
         .Aurelia-card,
-        .aurelia-card {
+        .aurelia-card,
+        .finset-card,
+        .spatial-card,
+        #section-dashboard .Aurelia-card,
+        #main-app-content .Aurelia-card,
+        .glass-money-flow,
+        div:has(> table).Aurelia-card,
+        div:has(> .overflow-x-auto > table) {
           max-width: 100% !important;
+          border-radius: 28px !important;
+          overflow: hidden !important;
+          clip-path: inset(0 round 28px) !important;
+          -webkit-clip-path: inset(0 round 28px) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
         }
 
         .overflow-x-auto,
@@ -1776,6 +1791,9 @@ if (!function_exists('aurelia_render_top_header')) {
         background: #FFFFFF !important;
         border: 1px solid rgba(226, 232, 240, 0.95) !important;
         border-radius: 24px !important;
+        overflow: hidden !important;
+        clip-path: inset(0 round 24px) !important;
+        -webkit-clip-path: inset(0 round 24px) !important;
         box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(15, 23, 42, 0.05) !important;
         color: #0F172A !important;
         transform: none !important;
@@ -2488,8 +2506,8 @@ if (!function_exists('aurelia_render_top_header')) {
       #top-desktop-header.is-scrolled {
         background: #DCE4ED !important;
         background: linear-gradient(135deg, rgba(207, 216, 227, 0.98) 0%, rgba(220, 228, 237, 0.98) 50%, rgba(208, 217, 228, 0.98) 100%) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
         box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
       }
@@ -2507,8 +2525,8 @@ if (!function_exists('aurelia_render_top_header')) {
       .dark #top-desktop-header.is-scrolled {
         background: #14213D !important;
         background: linear-gradient(135deg, rgba(20, 33, 61, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
         box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
       }

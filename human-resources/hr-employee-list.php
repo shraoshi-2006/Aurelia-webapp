@@ -24,8 +24,19 @@ $extraHeadCss = <<<'CSS'
       section > div.absolute.rounded-full.blur-3xl {
         display: none !important;
       }
-      .Aurelia-card, .aurelia-card {
+      .Aurelia-card,
+      .aurelia-card,
+      .finset-card,
+      .spatial-card,
+      div:has(> table).Aurelia-card,
+      div:has(> .overflow-x-auto > table) {
         max-width: 100% !important;
+        border-radius: 28px !important;
+        overflow: hidden !important;
+        clip-path: inset(0 round 28px) !important;
+        -webkit-clip-path: inset(0 round 28px) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
       .overflow-x-auto, .overflow-x-scroll, .table-responsive, div:has(> table) {
         overflow-x: auto !important;
@@ -222,9 +233,9 @@ $extraHeadCss = <<<'CSS'
       appearance: none !important;
       -webkit-appearance: none !important;
       -moz-appearance: none !important;
-      background: rgba(255, 255, 255, 0.75) !important;
-      backdrop-filter: blur(16px) !important;
-      -webkit-backdrop-filter: blur(16px) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
       color: #0F172A !important;
       border-radius: 9999px !important;
