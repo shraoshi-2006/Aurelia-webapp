@@ -77,6 +77,10 @@
           border: 0.1px solid rgba(255, 255, 255, 0.82) !important;
           outline: 0px !important;
           outline-width: 0px !important;
+          overflow: hidden !important;
+          border-radius: 28px !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
         }
         .Aurelia-card::before,
         .aurelia-card::before,
@@ -86,6 +90,8 @@
         #main-app-content .Aurelia-card::before,
         .glass-money-flow::before {
           background: ${rimBgValue} !important;
+          border-radius: inherit !important;
+          overflow: hidden !important;
         }
         ` : `
         .Aurelia-card,
@@ -100,6 +106,10 @@
           outline: 0px !important;
           outline-width: 0px !important;
           outline-color: transparent !important;
+          overflow: hidden !important;
+          border-radius: 28px !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
         }
         .Aurelia-card:hover,
         .aurelia-card:hover,
@@ -113,6 +123,10 @@
           outline: 0px !important;
           outline-width: 0px !important;
           outline-color: transparent !important;
+          overflow: hidden !important;
+          border-radius: 28px !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
         }
         .Aurelia-card::before,
         .aurelia-card::before,
@@ -1347,13 +1361,14 @@ $(document).ready(function () {
   section .aurelia-card:has(table),
   section .finset-card:has(table) {
     background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.68) 0%,
-      rgba(255, 255, 255, 0.32) 45%,
-      rgba(235, 243, 252, 0.45) 100%) !important;
-    backdrop-filter: blur(28px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.48) 45%,
+      rgba(235, 243, 252, 0.62) 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: 0.1px solid var(--aurelia-card-border, rgba(255, 255, 255, 0.82)) !important;
     border-radius: 28px !important;
+    overflow: hidden !important;
     box-shadow:
       inset 1.5px 1.5px 2px 0px rgba(255, 255, 255, 0.98),
       inset 0.5px 0.5px 1px 0px rgba(255, 255, 255, 0.9),
@@ -1631,6 +1646,8 @@ $(document).ready(function () {
     .grid.grid-cols-2 > .Aurelia-card,
     .grid.grid-cols-2 .finset-card {
       padding: 0.625rem 0.625rem !important;
+      border-radius: 28px !important;
+      overflow: hidden !important;
     }
     .grid.grid-cols-2 .Aurelia-card > div.text-2xl,
     .grid.grid-cols-2 .Aurelia-card > div.text-xl,
@@ -9861,6 +9878,10 @@ $(document).ready(function () {
         border: 0.1px solid rgba(255, 255, 255, 0.82) !important;
         outline: 0px !important;
         outline-width: 0px !important;
+        overflow: hidden !important;
+        border-radius: 28px !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
       .Aurelia-card::before,
       .aurelia-card::before,
@@ -9870,6 +9891,8 @@ $(document).ready(function () {
       #main-app-content .Aurelia-card::before,
       .glass-money-flow::before {
         background: ${rimBgValue} !important;
+        border-radius: inherit !important;
+        overflow: hidden !important;
       }
       ` : `
       .Aurelia-card,
@@ -9884,6 +9907,10 @@ $(document).ready(function () {
         outline: 0px !important;
         outline-width: 0px !important;
         outline-color: transparent !important;
+        overflow: hidden !important;
+        border-radius: 28px !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
       .Aurelia-card:hover,
       .aurelia-card:hover,
@@ -9897,6 +9924,10 @@ $(document).ready(function () {
         outline: 0px !important;
         outline-width: 0px !important;
         outline-color: transparent !important;
+        overflow: hidden !important;
+        border-radius: 28px !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
       .Aurelia-card::before,
       .aurelia-card::before,

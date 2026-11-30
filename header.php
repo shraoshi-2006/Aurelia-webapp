@@ -148,7 +148,7 @@ if (!function_exists('aurelia_render_top_header')) {
                 var ac = isL ? '#000000' : '#FFFFFF';
                 return '#btn-sidebar-collapse,#btn-sidebar-collapse svg,#btn-sidebar-collapse svg path,#btn-sidebar-collapse path,#app-sidebar.is-collapsed #btn-sidebar-collapse,#app-sidebar.is-collapsed #btn-sidebar-collapse svg,#app-sidebar.is-collapsed #btn-sidebar-collapse svg path,#btn-sidebar-collapse:hover svg,#btn-sidebar-collapse:hover svg path,#app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg,#app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg path{color:' + ac + ' !important;stroke:' + ac + ' !important;}';
               })() +
-              (isDef ? '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow{border:0.1px solid rgba(255,255,255,0.82) !important;outline:0px !important;outline-width:0px !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{background:' + rim + ' !important;}' : '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow,.Aurelia-card:hover,.aurelia-card:hover,.finset-card:hover,.spatial-card:hover,#section-dashboard .Aurelia-card:hover,#main-app-content .Aurelia-card:hover,.glass-money-flow:hover{border:0.1px solid ' + cb + ' !important;border-color:' + cb + ' !important;outline:0px !important;outline-width:0px !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{display:none !important;content:none !important;}') +
+              (isDef ? '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow{border:0.1px solid rgba(255,255,255,0.82) !important;outline:0px !important;outline-width:0px !important;overflow:hidden !important;border-radius:28px !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{background:' + rim + ' !important;border-radius:inherit !important;overflow:hidden !important;}' : '.Aurelia-card,.aurelia-card,.finset-card,.spatial-card,#section-dashboard .Aurelia-card,#main-app-content .Aurelia-card,.glass-money-flow,.Aurelia-card:hover,.aurelia-card:hover,.finset-card:hover,.spatial-card:hover,#section-dashboard .Aurelia-card:hover,#main-app-content .Aurelia-card:hover,.glass-money-flow:hover{border:0.1px solid ' + cb + ' !important;border-color:' + cb + ' !important;outline:0px !important;outline-width:0px !important;overflow:hidden !important;border-radius:28px !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}.Aurelia-card::before,.aurelia-card::before,.finset-card::before,.spatial-card::before,#section-dashboard .Aurelia-card::before,#main-app-content .Aurelia-card::before,.glass-money-flow::before{display:none !important;content:none !important;}') +
               '.btn-Aurelia-primary,.btn-aurelia-primary,.btn-finset-primary,.btn-view-order-items,.btn-order-to-bill,.quick-nav-bill,#btn-theme-save,#btn-save-profile,#btn-confirm-reset-action,button.btn-finset-primary,button.btn-Aurelia-primary{background:' + btnBg + ' !important;background-color:' + btnBg + ' !important;color:' + btnText + ' !important;border-color:' + btnBorder + ' !important;box-shadow:none !important;}' +
               '.btn-Aurelia-primary *,.btn-aurelia-primary *,.btn-finset-primary *,.btn-view-order-items *,.btn-order-to-bill *,.quick-nav-bill *{color:' + btnText + ' !important;}' +
               '.btn-Aurelia-primary:hover,.btn-aurelia-primary:hover,.btn-finset-primary:hover,.btn-view-order-items:hover,.btn-order-to-bill:hover,.quick-nav-bill:hover,#btn-theme-save:hover{filter:brightness(0.92) !important;color:' + btnText + ' !important;box-shadow:none !important;}.btn-Aurelia-primary:active,.btn-aurelia-primary:active,.btn-finset-primary:active{box-shadow:none !important;}';
@@ -423,11 +423,11 @@ if (!function_exists('aurelia_render_top_header')) {
       .glass-money-flow {
         position: relative;
         background: linear-gradient(135deg,
-            rgba(255, 255, 255, 0.68) 0%,
-            rgba(255, 255, 255, 0.32) 45%,
-            rgba(235, 243, 252, 0.45) 100%) !important;
-        backdrop-filter: blur(28px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+            rgba(255, 255, 255, 0.78) 0%,
+            rgba(255, 255, 255, 0.48) 45%,
+            rgba(235, 243, 252, 0.62) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 0.1px solid var(--aurelia-card-border, rgba(255, 255, 255, 0.82)) !important;
         border-radius: 28px !important;
         box-shadow:
@@ -448,7 +448,7 @@ if (!function_exists('aurelia_render_top_header')) {
           transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
           box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
           border-color 0.28s ease !important;
-        overflow: hidden;
+        overflow: hidden !important;
         z-index: 10;
       }
 
@@ -463,7 +463,8 @@ if (!function_exists('aurelia_render_top_header')) {
         content: '';
         position: absolute;
         inset: 0;
-        border-radius: inherit;
+        border-radius: inherit !important;
+        overflow: hidden !important;
         padding: 1.5px;
         background: var(--aurelia-card-rim-bg, linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0.1) 65%, rgba(255, 255, 255, 0.75) 100%));
         mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -515,9 +516,9 @@ if (!function_exists('aurelia_render_top_header')) {
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.75) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255, 255, 255, 0.9) !important;
         box-shadow:
           inset 1px 1px 1.5px rgba(255, 255, 255, 0.95),
@@ -991,9 +992,9 @@ if (!function_exists('aurelia_render_top_header')) {
       .Aurelia-input,
       .aurelia-input,
       .finset-input {
-        background: rgba(255, 255, 255, 0.72) !important;
-        backdrop-filter: blur(16px) !important;
-        -webkit-backdrop-filter: blur(16px) !important;
+        background: rgba(255, 255, 255, 0.88) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
         border-radius: 14px;
         padding: 10px 14px;
@@ -1016,7 +1017,7 @@ if (!function_exists('aurelia_render_top_header')) {
       .finset-input:focus {
         outline: none;
         border-color: rgba(255, 255, 255, 1) !important;
-        background: rgba(255, 255, 255, 0.9) !important;
+        background: rgba(255, 255, 255, 0.96) !important;
         box-shadow:
           inset 1px 1px 1.5px rgba(255, 255, 255, 1),
           0 0 0 3px rgba(252, 163, 17, 0.25),
@@ -1027,9 +1028,9 @@ if (!function_exists('aurelia_render_top_header')) {
       .Aurelia-table-header,
       .aurelia-table-header,
       .finset-table-header {
-        background: rgba(255, 255, 255, 0.55) !important;
-        backdrop-filter: blur(16px) !important;
-        -webkit-backdrop-filter: blur(16px) !important;
+        background: rgba(255, 255, 255, 0.75) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255, 255, 255, 0.75) !important;
         border-radius: 0;
         color: #475569 !important;
@@ -1378,9 +1379,9 @@ if (!function_exists('aurelia_render_top_header')) {
       /* Frosted Glass Metric Badge Pills */
       .stat-badge-pill,
       #section-dashboard .stat-badge-pill {
-        background: rgba(255, 255, 255, 0.68) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255, 255, 255, 0.85) !important;
         box-shadow:
           inset 1px 1px 1.5px rgba(255, 255, 255, 0.95),
@@ -1649,9 +1650,9 @@ if (!function_exists('aurelia_render_top_header')) {
       }
 
       .calendar-range-capsule {
-        background: rgba(255, 255, 255, 0.72) !important;
-        backdrop-filter: blur(20px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+        background: rgba(255, 255, 255, 0.88) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
         box-shadow:
           inset 1px 1px 1.5px 0px rgba(255, 255, 255, 0.95),
@@ -1662,7 +1663,7 @@ if (!function_exists('aurelia_render_top_header')) {
 
       .calendar-range-capsule:focus-within {
         border-color: rgba(255, 255, 255, 1) !important;
-        background: rgba(255, 255, 255, 0.9) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
         box-shadow:
           inset 1px 1px 1.5px 0px rgba(255, 255, 255, 1),
           0 0 0 3px rgba(252, 163, 17, 0.25),
@@ -1673,9 +1674,9 @@ if (!function_exists('aurelia_render_top_header')) {
       select.Aurelia-input,
       #select-money-flow-account,
       #select-trans-account {
-        background: rgba(255, 255, 255, 0.75) !important;
-        backdrop-filter: blur(16px) !important;
-        -webkit-backdrop-filter: blur(16px) !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
         color: #0F172A !important;
         border-radius: 9999px !important;
@@ -1705,9 +1706,9 @@ if (!function_exists('aurelia_render_top_header')) {
       /* User Profile Capsule & Top Notifications (Frosted Glass) */
       #user-profile-capsule,
       #btn-top-notifications {
-        background: rgba(255, 255, 255, 0.72) !important;
-        backdrop-filter: blur(20px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+        background: rgba(255, 255, 255, 0.88) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
         color: #14213D !important;
         box-shadow:
@@ -1720,7 +1721,7 @@ if (!function_exists('aurelia_render_top_header')) {
       #user-profile-capsule:hover,
       #btn-top-notifications:hover {
         border-color: rgba(255, 255, 255, 1) !important;
-        background: rgba(255, 255, 255, 0.9) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
         box-shadow:
           inset 1px 1px 1.5px 0px rgba(255, 255, 255, 1),
           0 6px 18px rgba(15, 23, 42, 0.1) !important;
@@ -1748,9 +1749,9 @@ if (!function_exists('aurelia_render_top_header')) {
       /* Frosted Glass Segmented Tab Controls */
       #main-app-content .inline-flex.rounded-full.border,
       #main-app-content .inline-flex.rounded-lg.border {
-        background: rgba(255, 255, 255, 0.65) !important;
-        backdrop-filter: blur(16px) !important;
-        -webkit-backdrop-filter: blur(16px) !important;
+        background: rgba(255, 255, 255, 0.82) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-color: rgba(255, 255, 255, 0.8) !important;
         box-shadow:
           inset 1px 1px 1.5px rgba(255, 255, 255, 0.95),
