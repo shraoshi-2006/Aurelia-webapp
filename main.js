@@ -20,9 +20,20 @@
         g = parseInt(btnBg.slice(3, 5), 16) || 0;
         b = parseInt(btnBg.slice(5, 7), 16) || 0;
       }
-      const isLight = ((r * 299 + g * 587 + b * 114) / 1000) > 170;
+      const isLight = ((0.2126 * r + 0.7152 * g + 0.0722 * b) > 165);
       const btnText = isLight ? '#000000' : '#FFFFFF';
       const btnBorder = isLight ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.25)';
+
+      let sr = 73, sg = 77, sb_b = 95;
+      if (sidebarBg.startsWith('#') && sidebarBg.length === 7) {
+        sr = parseInt(sidebarBg.slice(1, 3), 16) || 0;
+        sg = parseInt(sidebarBg.slice(3, 5), 16) || 0;
+        sb_b = parseInt(sidebarBg.slice(5, 7), 16) || 0;
+      }
+      const sbIsLight = ((0.2126 * sr + 0.7152 * sg + 0.0722 * sb_b) > 165);
+      const sbIsAmber = (sidebarBg === '#FCA311' || (sr > 200 && sg > 130 && sb_b < 80));
+      document.documentElement.classList.toggle('aurelia-sidebar-light', sbIsLight);
+      document.documentElement.classList.toggle('aurelia-sidebar-amber', sbIsAmber);
 
       let $style = $('#aurelia-dynamic-theme-override');
       if (!$style.length) {
@@ -52,15 +63,15 @@
         #btn-sidebar-collapse svg,
         #app-sidebar.is-collapsed #btn-sidebar-collapse,
         #app-sidebar.is-collapsed #btn-sidebar-collapse svg {
-          color: ${isLight ? '#000000' : '#FFFFFF'} !important;
-          stroke: ${isLight ? '#000000' : '#FFFFFF'} !important;
+          color: ${sbIsLight ? '#000000' : '#FFFFFF'} !important;
+          stroke: ${sbIsLight ? '#000000' : '#FFFFFF'} !important;
         }
         #btn-sidebar-collapse:hover svg,
         #btn-sidebar-collapse:hover svg path,
         #app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg,
         #app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg path {
-          color: ${isLight ? '#000000' : '#FFFFFF'} !important;
-          stroke: ${isLight ? '#000000' : '#FFFFFF'} !important;
+          color: ${sbIsLight ? '#000000' : '#FFFFFF'} !important;
+          stroke: ${sbIsLight ? '#000000' : '#FFFFFF'} !important;
         }
         #btn-sidebar-collapse:hover,
         #app-sidebar.is-collapsed #btn-sidebar-collapse:hover {
@@ -9822,6 +9833,32 @@ $(document).ready(function () {
     }
   }
 
+  function isAmberSidebarColor(color) {
+    try {
+      if (!color) return false;
+      const upper = color.trim().toUpperCase();
+      if (upper === '#FCA311') return true;
+      let r = 0, g = 0, b = 0;
+      if (color.startsWith('#')) {
+        let hex = color.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        r = parseInt(hex.substring(0, 2), 16) || 0;
+        g = parseInt(hex.substring(2, 4), 16) || 0;
+        b = parseInt(hex.substring(4, 6), 16) || 0;
+      } else if (color.startsWith('rgb')) {
+        const match = color.match(/\d+/g);
+        if (match && match.length >= 3) {
+          r = parseInt(match[0]) || 0;
+          g = parseInt(match[1]) || 0;
+          b = parseInt(match[2]) || 0;
+        }
+      }
+      return r > 200 && g > 130 && b < 80;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function applyThemeColors(sidebarBg, cardBorder) {
     const root = document.documentElement;
     const isDefaultBorder = !cardBorder || cardBorder.includes('rgba');
@@ -10020,6 +10057,7 @@ $(document).ready(function () {
     });
 
     const isSbLightMode = isColorLight(sidebarBg);
+    const isSbAmberMode = isAmberSidebarColor(sidebarBg);
     const arrowCol = isSbLightMode ? '#000000' : '#FFFFFF';
     $('#btn-sidebar-collapse').css('color', arrowCol);
     $('#btn-sidebar-collapse svg, #btn-sidebar-collapse svg path, #btn-sidebar-collapse path').css({
@@ -10027,10 +10065,19 @@ $(document).ready(function () {
       'stroke': arrowCol
     }).attr('stroke', arrowCol);
 
-    if (isColorLight(sidebarBg)) {
-      $('#app-sidebar, #mobile-user-menu-drawer').addClass('sidebar-light-mode');
+    root.classList.toggle('aurelia-sidebar-light', isSbLightMode);
+    root.classList.toggle('aurelia-sidebar-amber', isSbAmberMode);
+
+    if (isSbLightMode) {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').addClass('sidebar-light-mode');
     } else {
-      $('#app-sidebar, #mobile-user-menu-drawer').removeClass('sidebar-light-mode');
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').removeClass('sidebar-light-mode');
+    }
+
+    if (isSbAmberMode) {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').addClass('sidebar-amber-mode');
+    } else {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').removeClass('sidebar-amber-mode');
     }
 
     $('.Aurelia-card, .aurelia-card, .finset-card, .spatial-card, #section-dashboard .Aurelia-card, #main-app-content .Aurelia-card, .glass-money-flow').each(function () {

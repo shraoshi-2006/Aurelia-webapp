@@ -545,27 +545,6 @@ $extraHeadCss = <<<'CSS'
       transform: scale(1.12);
       transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
     }
-
-    #app-sidebar.sidebar-light-mode .sidebar-label,
-    #app-sidebar.sidebar-light-mode #sidebar-brand-title h2,
-    #app-sidebar.sidebar-light-mode .sidebar-section-header,
-    #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active),
-    #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active),
-    #app-sidebar.sidebar-light-mode .finset-nav-item:not(.active),
-    #app-sidebar.sidebar-light-mode .hr-sub-item:not(.active),
-    #app-sidebar.sidebar-light-mode .dept-sub-item:not(.active),
-    #app-sidebar.sidebar-light-mode #btn-sidebar-help,
-    #app-sidebar.sidebar-light-mode #btn-sidebar-logout {
-      color: #1e293b !important;
-    }
-
-    #app-sidebar.sidebar-light-mode svg:not(.active svg):not(#btn-sidebar-collapse svg) {
-      color: #475569 !important;
-    }
-
-    #app-sidebar.sidebar-light-mode .sidebar-section-divider {
-      border-color: rgba(0, 0, 0, 0.08) !important;
-    }
 CSS;
 $pageModals = <<<'HTML'
 <div id="modal-adjust-quota" class="fixed inset-0 bg-[#14213D]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">

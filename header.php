@@ -141,10 +141,21 @@ if (!function_exists('aurelia_render_top_header')) {
               '#app-sidebar,#mobile-user-menu-drawer,#mobile-drawer,.mobile-sidebar-drawer,#app-mobile-header,#btn-sidebar-collapse,#app-sidebar.is-collapsed #btn-sidebar-collapse{background:' + sb + ' !important;background-color:' + sb + ' !important;}' + (function() {
                 var h = (sb || '').replace('#', '');
                 if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-                var r = parseInt(h.substring(0, 2), 16) || 0,
-                  g = parseInt(h.substring(2, 4), 16) || 0,
-                  b = parseInt(h.substring(4, 6), 16) || 0;
-                var isL = ((0.2126 * r + 0.7152 * g + 0.0722 * b) > 165);
+                var sr = parseInt(h.substring(0, 2), 16) || 0,
+                  sg = parseInt(h.substring(2, 4), 16) || 0,
+                  sbl = parseInt(h.substring(4, 6), 16) || 0;
+                var isL = ((0.2126 * sr + 0.7152 * sg + 0.0722 * sbl) > 165);
+                var isAmb = (sb.toUpperCase() === '#FCA311' || (sr > 200 && sg > 130 && sbl < 80));
+                if (isL) {
+                  document.documentElement.classList.add('aurelia-sidebar-light');
+                } else {
+                  document.documentElement.classList.remove('aurelia-sidebar-light');
+                }
+                if (isAmb) {
+                  document.documentElement.classList.add('aurelia-sidebar-amber');
+                } else {
+                  document.documentElement.classList.remove('aurelia-sidebar-amber');
+                }
                 var ac = isL ? '#000000' : '#FFFFFF';
                 return '#btn-sidebar-collapse,#btn-sidebar-collapse svg,#btn-sidebar-collapse svg path,#btn-sidebar-collapse path,#app-sidebar.is-collapsed #btn-sidebar-collapse,#app-sidebar.is-collapsed #btn-sidebar-collapse svg,#app-sidebar.is-collapsed #btn-sidebar-collapse svg path,#btn-sidebar-collapse:hover svg,#btn-sidebar-collapse:hover svg path,#app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg,#app-sidebar.is-collapsed #btn-sidebar-collapse:hover svg path{color:' + ac + ' !important;stroke:' + ac + ' !important;}';
               })() +
@@ -2703,25 +2714,240 @@ if (!function_exists('aurelia_render_top_header')) {
         transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      #app-sidebar.sidebar-light-mode .sidebar-label,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active) .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active) .sidebar-label,
+      #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active) .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active) .sidebar-label,
+      #app-sidebar.sidebar-light-mode .finset-nav-item:not(.active) .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .finset-nav-item:not(.active) .sidebar-label,
+      #app-sidebar.sidebar-light-mode .sidebar-section-header .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .sidebar-section-header .sidebar-label,
+      #app-sidebar.sidebar-light-mode #btn-sidebar-help .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-help .sidebar-label,
       #app-sidebar.sidebar-light-mode #sidebar-brand-title h2,
+      html.aurelia-sidebar-light #app-sidebar #sidebar-brand-title h2,
+      #app-sidebar.sidebar-light-mode #sidebar-brand-title span,
+      html.aurelia-sidebar-light #app-sidebar #sidebar-brand-title span,
       #app-sidebar.sidebar-light-mode .sidebar-section-header,
+      html.aurelia-sidebar-light #app-sidebar .sidebar-section-header,
       #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active),
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active),
       #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active),
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active),
       #app-sidebar.sidebar-light-mode .finset-nav-item:not(.active),
+      html.aurelia-sidebar-light #app-sidebar .finset-nav-item:not(.active),
+      #app-sidebar.sidebar-light-mode .billing-sub-item:not(.active),
+      html.aurelia-sidebar-light #app-sidebar .billing-sub-item:not(.active),
+      #app-sidebar.sidebar-light-mode .billing-sub-item:not(.active) span,
+      html.aurelia-sidebar-light #app-sidebar .billing-sub-item:not(.active) span,
       #app-sidebar.sidebar-light-mode .hr-sub-item:not(.active),
+      html.aurelia-sidebar-light #app-sidebar .hr-sub-item:not(.active),
+      #app-sidebar.sidebar-light-mode .hr-sub-item:not(.active) span,
+      html.aurelia-sidebar-light #app-sidebar .hr-sub-item:not(.active) span,
       #app-sidebar.sidebar-light-mode .dept-sub-item:not(.active),
+      html.aurelia-sidebar-light #app-sidebar .dept-sub-item:not(.active),
+      #app-sidebar.sidebar-light-mode .dept-sub-item:not(.active) span,
+      html.aurelia-sidebar-light #app-sidebar .dept-sub-item:not(.active) span,
+      #app-sidebar.sidebar-light-mode #btn-sub-leave-mgmt,
+      html.aurelia-sidebar-light #app-sidebar #btn-sub-leave-mgmt,
+      #app-sidebar.sidebar-light-mode #btn-sub-payroll,
+      html.aurelia-sidebar-light #app-sidebar #btn-sub-payroll,
       #app-sidebar.sidebar-light-mode #btn-sidebar-help,
-      #app-sidebar.sidebar-light-mode #btn-sidebar-logout {
-        color: #1e293b !important;
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-help {
+        color: #1E293B !important;
       }
 
-      #app-sidebar.sidebar-light-mode svg:not(.active svg):not(#btn-sidebar-collapse svg) {
-        color: #475569 !important;
+      /* Keep active pill text bright white inside dark active pill even on light/yellow sidebars */
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item.active,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item.active,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item.active .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item.active .sidebar-label,
+      #app-sidebar.sidebar-light-mode .aurelia-nav-item.active,
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item.active,
+      #app-sidebar.sidebar-light-mode .aurelia-nav-item.active .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item.active .sidebar-label,
+      #app-sidebar.sidebar-light-mode .finset-nav-item.active,
+      html.aurelia-sidebar-light #app-sidebar .finset-nav-item.active,
+      #app-sidebar.sidebar-light-mode .finset-nav-item.active .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .finset-nav-item.active .sidebar-label {
+        color: #FFFFFF !important;
       }
 
-      #app-sidebar.sidebar-light-mode .sidebar-section-divider {
-        border-color: rgba(0, 0, 0, 0.08) !important;
+      /* Light/Yellow Sidebar: Explicit dark stroke & color for all non-active nav icons & chevrons */
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active) svg,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active) svg,
+      #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active) svg,
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active) svg,
+      #app-sidebar.sidebar-light-mode .finset-nav-item:not(.active) svg,
+      html.aurelia-sidebar-light #app-sidebar .finset-nav-item:not(.active) svg,
+      #app-sidebar.sidebar-light-mode .sidebar-dropdown-group svg:not(.active svg),
+      html.aurelia-sidebar-light #app-sidebar .sidebar-dropdown-group svg:not(.active svg),
+      #app-sidebar.sidebar-light-mode nav svg:not(.active svg),
+      html.aurelia-sidebar-light #app-sidebar nav svg:not(.active svg),
+      #app-sidebar.sidebar-light-mode #btn-sidebar-help svg,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-help svg,
+      #app-sidebar.sidebar-light-mode #btn-sidebar-close-mobile svg,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-close-mobile svg {
+        color: #1E293B !important;
+        stroke: #1E293B !important;
+      }
+
+      /* Hover states in light/yellow sidebar */
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):hover,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):hover,
+      #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active):hover,
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active):hover,
+      #app-sidebar.sidebar-light-mode .billing-sub-item:not(.active):hover,
+      html.aurelia-sidebar-light #app-sidebar .billing-sub-item:not(.active):hover,
+      #app-sidebar.sidebar-light-mode .hr-sub-item:not(.active):hover,
+      html.aurelia-sidebar-light #app-sidebar .hr-sub-item:not(.active):hover,
+      #app-sidebar.sidebar-light-mode .dept-sub-item:not(.active):hover,
+      html.aurelia-sidebar-light #app-sidebar .dept-sub-item:not(.active):hover,
+      #app-sidebar.sidebar-light-mode #btn-sub-leave-mgmt:hover,
+      html.aurelia-sidebar-light #app-sidebar #btn-sub-leave-mgmt:hover,
+      #app-sidebar.sidebar-light-mode #btn-sub-payroll:hover,
+      html.aurelia-sidebar-light #app-sidebar #btn-sub-payroll:hover,
+      #app-sidebar.sidebar-light-mode #btn-sidebar-help:hover,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-help:hover {
+        background: rgba(15, 23, 42, 0.08) !important;
+        color: #0F172A !important;
+        box-shadow: none !important;
+      }
+
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):hover svg,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):hover svg,
+      #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active):hover svg,
+      html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active):hover svg,
+      #app-sidebar.sidebar-light-mode #btn-sidebar-help:hover svg,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-help:hover svg {
+        color: #0F172A !important;
+        stroke: #0F172A !important;
+      }
+
+      /* Logout button, mobile close button, dividers, and submenu borders in light/yellow sidebar */
+      #app-sidebar.sidebar-light-mode #btn-sidebar-logout,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-logout {
+        background: rgba(225, 29, 72, 0.14) !important;
+        border-color: rgba(225, 29, 72, 0.35) !important;
+        color: #BE123C !important;
+      }
+
+      #app-sidebar.sidebar-light-mode #btn-sidebar-logout svg,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-logout svg {
+        color: #BE123C !important;
+        stroke: #BE123C !important;
+      }
+
+      #app-sidebar.sidebar-light-mode #btn-sidebar-close-mobile,
+      html.aurelia-sidebar-light #app-sidebar #btn-sidebar-close-mobile {
+        color: #0F172A !important;
+        background: rgba(15, 23, 42, 0.08) !important;
+        border-color: rgba(15, 23, 42, 0.18) !important;
+      }
+
+      #app-sidebar.sidebar-light-mode .sidebar-section-divider,
+      html.aurelia-sidebar-light #app-sidebar .sidebar-section-divider {
+        background-color: rgba(15, 23, 42, 0.14) !important;
+        border-color: rgba(15, 23, 42, 0.14) !important;
+      }
+
+      #app-sidebar.sidebar-light-mode .sidebar-submenu,
+      html.aurelia-sidebar-light #app-sidebar .sidebar-submenu,
+      #app-sidebar.sidebar-light-mode #nested-leave-mgmt-menu,
+      html.aurelia-sidebar-light #app-sidebar #nested-leave-mgmt-menu,
+      #app-sidebar.sidebar-light-mode #nested-payroll-menu,
+      html.aurelia-sidebar-light #app-sidebar #nested-payroll-menu,
+      #app-sidebar.sidebar-light-mode #sidebar-bottom-controls,
+      html.aurelia-sidebar-light #app-sidebar #sidebar-bottom-controls {
+        border-color: rgba(15, 23, 42, 0.14) !important;
+      }
+
+      #app-sidebar.sidebar-light-mode .billing-sub-item > span.rounded-full,
+      html.aurelia-sidebar-light #app-sidebar .billing-sub-item > span.rounded-full,
+      #app-sidebar.sidebar-light-mode .hr-sub-item > span.rounded-full,
+      html.aurelia-sidebar-light #app-sidebar .hr-sub-item > span.rounded-full,
+      #app-sidebar.sidebar-light-mode .dept-sub-item > span.rounded-full,
+      html.aurelia-sidebar-light #app-sidebar .dept-sub-item > span.rounded-full {
+        border-color: #64748B !important;
+      }
+
+      /* Mobile top bar & mobile user drawer in light/yellow sidebar mode */
+      #app-mobile-header.sidebar-light-mode,
+      html.aurelia-sidebar-light #app-mobile-header {
+        border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+      }
+
+      #app-mobile-header.sidebar-light-mode span,
+      html.aurelia-sidebar-light #app-mobile-header span,
+      #mobile-user-menu-drawer.sidebar-light-mode span,
+      html.aurelia-sidebar-light #mobile-user-menu-drawer span {
+        color: #1E293B !important;
+      }
+
+      #app-mobile-header.sidebar-light-mode .btn-sidebar-trigger,
+      html.aurelia-sidebar-light #app-mobile-header .btn-sidebar-trigger,
+      #app-mobile-header.sidebar-light-mode #btn-mobile-more,
+      html.aurelia-sidebar-light #app-mobile-header #btn-mobile-more,
+      #mobile-user-menu-drawer.sidebar-light-mode #btn-close-mobile-user-menu,
+      html.aurelia-sidebar-light #mobile-user-menu-drawer #btn-close-mobile-user-menu {
+        color: #0F172A !important;
+        background: rgba(15, 23, 42, 0.08) !important;
+        border-color: rgba(15, 23, 42, 0.18) !important;
+      }
+
+      #app-mobile-header.sidebar-light-mode button svg,
+      html.aurelia-sidebar-light #app-mobile-header button svg,
+      #mobile-user-menu-drawer.sidebar-light-mode svg:not(#sidebar-logo-mark):not(#sidebar-logo-mark *),
+      html.aurelia-sidebar-light #mobile-user-menu-drawer svg:not(#sidebar-logo-mark):not(#sidebar-logo-mark *) {
+        color: #1E293B !important;
+        stroke: #1E293B !important;
+      }
+
+      #mobile-user-menu-drawer.sidebar-light-mode button,
+      html.aurelia-sidebar-light #mobile-user-menu-drawer button {
+        background: rgba(15, 23, 42, 0.05) !important;
+        border-color: rgba(15, 23, 42, 0.12) !important;
+      }
+
+      /* Yellow/Amber Sidebar Mode (#FCA311): High-contrast navy boxes for notification count badges */
+      #app-sidebar.sidebar-amber-mode .Aurelia-nav-item:not(.active) .sidebar-badge,
+      html.aurelia-sidebar-amber #app-sidebar .Aurelia-nav-item:not(.active) .sidebar-badge,
+      #app-sidebar.sidebar-amber-mode .Aurelia-nav-item:not(.active) #badge-pending-orders,
+      html.aurelia-sidebar-amber #app-sidebar .Aurelia-nav-item:not(.active) #badge-pending-orders,
+      #app-sidebar.sidebar-amber-mode .Aurelia-nav-item:not(.active) #badge-menu-count,
+      html.aurelia-sidebar-amber #app-sidebar .Aurelia-nav-item:not(.active) #badge-menu-count,
+      #app-sidebar.sidebar-amber-mode .Aurelia-nav-item:not(.active) #badge-customers-count,
+      html.aurelia-sidebar-amber #app-sidebar .Aurelia-nav-item:not(.active) #badge-customers-count {
+        background: #14213D !important;
+        border: 1px solid #14213D !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25) !important;
+      }
+
+      #app-sidebar.sidebar-amber-mode .Aurelia-nav-item.active .sidebar-badge,
+      html.aurelia-sidebar-amber #app-sidebar .Aurelia-nav-item.active .sidebar-badge {
+        background: #FCA311 !important;
+        border: 1px solid #FCA311 !important;
+        color: #000000 !important;
+      }
+
+      #app-sidebar.is-collapsed.sidebar-amber-mode .Aurelia-nav-item:not(.active) .sidebar-badge,
+      html.aurelia-sidebar-amber #app-sidebar.is-collapsed .Aurelia-nav-item:not(.active) .sidebar-badge,
+      #app-sidebar.is-collapsed.sidebar-amber-mode .Aurelia-nav-item:not(.active) #badge-pending-orders,
+      html.aurelia-sidebar-amber #app-sidebar.is-collapsed .Aurelia-nav-item:not(.active) #badge-pending-orders,
+      #app-sidebar.is-collapsed.sidebar-amber-mode .Aurelia-nav-item:not(.active) #badge-menu-count,
+      html.aurelia-sidebar-amber #app-sidebar.is-collapsed .Aurelia-nav-item:not(.active) #badge-menu-count,
+      #app-sidebar.is-collapsed.sidebar-amber-mode .Aurelia-nav-item:not(.active) #badge-customers-count,
+      html.aurelia-sidebar-amber #app-sidebar.is-collapsed .Aurelia-nav-item:not(.active) #badge-customers-count {
+        background: #14213D !important;
+        border: none !important;
+        color: transparent !important;
+        box-shadow: 0 0 0 1.5px #FFFFFF !important;
+      }
+
+      #app-sidebar.sidebar-amber-mode .sidebar-section-header > div.bg-\[\#FCA311\],
+      html.aurelia-sidebar-amber #app-sidebar .sidebar-section-header > div.bg-\[\#FCA311\] {
+        background-color: #14213D !important;
       }
 
       /* ========================================================================= */
