@@ -2,3 +2,4 @@ node_modules/
 auth.db
 auth.db-shm
 auth.db-wal
+config/db.local.php
