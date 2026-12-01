@@ -2455,6 +2455,19 @@ $(document).ready(function () {
     'pay-slip': 'Official Employee Pay Slip & Salary Advice'
   };
 
+  let pendingThemeDraft = null;
+  let isThemeDraftDirty = false;
+
+  function revertUnsavedThemePreview() {
+    if (!isThemeDraftDirty) return;
+    const saved = getSavedTheme();
+    pendingThemeDraft = { ...saved };
+    isThemeDraftDirty = false;
+    applyThemeColors(saved.sidebarBg, saved.cardBorder);
+    updateThemeUI(saved);
+    updateSaveButtonState(false);
+  }
+
   function switchSection(target) {
     if (window.Auth && typeof window.Auth.isAuthenticated === 'function' && !window.Auth.isAuthenticated()) {
       window.Auth.showView('login');
@@ -2467,6 +2480,11 @@ $(document).ready(function () {
       else if (window.location.pathname.includes('billing')) target = 'billing';
       else if (window.location.pathname.toLowerCase().includes('notification')) target = 'notifications';
       else target = 'dashboard';
+    }
+
+    // Discard any unsaved theme color preview when leaving Settings without clicking Save Changes
+    if (target !== 'settings') {
+      revertUnsavedThemePreview();
     }
 
     // Update nav links active styling
@@ -10131,8 +10149,11 @@ $(document).ready(function () {
 
   function renderSettingsSection() {
     const theme = getSavedTheme();
+    pendingThemeDraft = { ...theme };
+    isThemeDraftDirty = false;
     applyThemeColors(theme.sidebarBg, theme.cardBorder);
     updateThemeUI(theme);
+    updateSaveButtonState(false);
   }
 
   function updateSaveButtonState(isSaved) {
@@ -10148,11 +10169,13 @@ $(document).ready(function () {
 
   function initThemeSettings() {
     const currentTheme = getSavedTheme();
+    pendingThemeDraft = { ...currentTheme };
+    isThemeDraftDirty = false;
     applyThemeColors(currentTheme.sidebarBg, currentTheme.cardBorder);
     updateThemeUI(currentTheme);
     updateSaveButtonState(false);
 
-    // Click on circular preset swatch (instant real-time live preview)
+    // Click on circular preset swatch (temporary live preview only — does NOT save until Save Changes)
     $(document).on('click', '.aurelia-theme-swatch', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -10160,24 +10183,29 @@ $(document).ready(function () {
       const color = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
       if (!target || !color || !FIXED_THEME_COLORS.includes(color)) return;
 
-      const theme = getSavedTheme();
+      const draft = pendingThemeDraft ? { ...pendingThemeDraft } : getSavedTheme();
       if (target === 'sidebar') {
-        theme.sidebarBg = color;
+        draft.sidebarBg = color;
       } else if (target === 'cardBorder') {
-        theme.cardBorder = color;
+        draft.cardBorder = color;
       }
 
-      applyThemeColors(theme.sidebarBg, theme.cardBorder);
-      saveTheme(theme);
-      updateThemeUI(theme);
+      pendingThemeDraft = draft;
+      const saved = getSavedTheme();
+      isThemeDraftDirty = (draft.sidebarBg !== saved.sidebarBg || draft.cardBorder !== saved.cardBorder);
+
+      applyThemeColors(draft.sidebarBg, draft.cardBorder);
+      updateThemeUI(draft);
       updateSaveButtonState(false);
     });
 
-    // Save Changes Button (Confirmation feedback)
+    // Save Changes Button (Only place swatch theme changes are persisted)
     $(document).on('click', '#btn-theme-save', function (e) {
       e.preventDefault();
-      const theme = getSavedTheme();
+      const theme = pendingThemeDraft ? { ...pendingThemeDraft } : getSavedTheme();
       saveTheme(theme);
+      pendingThemeDraft = { ...theme };
+      isThemeDraftDirty = false;
       applyThemeColors(theme.sidebarBg, theme.cardBorder);
       updateThemeUI(theme);
       updateSaveButtonState(true);
@@ -10204,6 +10232,8 @@ $(document).ready(function () {
       e.preventDefault();
       const theme = { ...DEFAULT_THEME };
       saveTheme(theme);
+      pendingThemeDraft = { ...theme };
+      isThemeDraftDirty = false;
       applyThemeColors(theme.sidebarBg, theme.cardBorder);
       updateThemeUI(theme);
       updateSaveButtonState(false);
@@ -10223,6 +10253,11 @@ $(document).ready(function () {
       if (typeof showToast === 'function') {
         showToast('Theme preferences reset to baseline defaults.', 'info');
       }
+    });
+
+    // Revert any unsaved live preview on browser back/forward cache restore
+    $(window).on('pageshow', function () {
+      revertUnsavedThemePreview();
     });
   }
 
