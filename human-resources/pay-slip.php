@@ -921,6 +921,20 @@ const staffSlips = {
         }
       });
 
+      // Compute days remaining to next 25th payroll cutoff dynamically
+      (function syncCutoff() {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let cutoff = new Date(now.getFullYear(), now.getMonth(), 25);
+        if (todayStart > cutoff) {
+          cutoff = new Date(now.getFullYear(), now.getMonth() + 1, 25);
+        }
+        const diff = Math.round((cutoff.getTime() - todayStart.getTime()) / 86400000);
+        const cutoffStr = cutoff.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        $('#ps-cutoff-date').text(cutoffStr);
+        $('#ps-cutoff-remaining').text(diff === 0 ? 'Today (Cutoff)' : `${diff} Day${diff === 1 ? '' : 's'} Remaining`);
+      })();
+
       // Event handler for cycle dropdown
       $('#select-slip-cycle').on('change', function() {
         const cycle = $(this).val();
@@ -981,7 +995,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <!-- To Date Input -->
       <div class="flex items-center space-x-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-        <input type="date" id="input-global-date-to" value="2026-10-27"
+        <input type="date" id="input-global-date-to" value="<?php echo date('Y-m-d'); ?>"
           class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
           title="Select end date">
       </div>
@@ -1032,8 +1046,8 @@ require_once dirname(__DIR__) . '/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Next Cutoff</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">25 Nov 2026</div>
-        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">19 Days Remaining</span>
+        <div id="ps-cutoff-date" class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">25 Dec 2026</div>
+        <span id="ps-cutoff-remaining" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">23 Days Remaining</span>
       </div>
     </div>
 

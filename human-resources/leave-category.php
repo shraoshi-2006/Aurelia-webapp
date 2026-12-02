@@ -885,7 +885,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <!-- To Date Input -->
       <div class="flex items-center space-x-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-        <input type="date" id="input-global-date-to" value="2026-10-27"
+        <input type="date" id="input-global-date-to" value="<?php echo date('Y-m-d'); ?>"
           class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
           title="Select end date">
       </div>

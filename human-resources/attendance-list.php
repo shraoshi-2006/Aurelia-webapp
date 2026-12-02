@@ -505,7 +505,7 @@ let isRosterPrinting = false;
               </div>
               <div style="text-align: right;">
                 <div style="display: inline-block; background: #14213D; color: #FCA311; font-size: 10px; font-family: monospace; font-weight: bold; padding: 2px 8px; border-radius: 4px;">REF: AUR/ROSTER/2026-11</div>
-                <p style="font-size: 10px; color: #64748b; margin: 4px 0 0 0;">Date: Friday, Nov 06, 2026</p>
+                <p style="font-size: 10px; color: #64748b; margin: 4px 0 0 0;">Date: <?php echo date('l, jS F, Y'); ?></p>
               </div>
             </div>
 
@@ -666,7 +666,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <!-- To Date Input -->
       <div class="flex items-center space-x-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-        <input type="date" id="input-global-date-to" value="2026-10-27"
+        <input type="date" id="input-global-date-to" value="<?php echo date('Y-m-d'); ?>"
           class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
           title="Select end date">
       </div>

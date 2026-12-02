@@ -3538,6 +3538,24 @@ $(document).ready(function () {
     return `${y}-${m}-${d}`;
   }
 
+  function formatOrdinalDate(dateObj, shortMonth = false) {
+    const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+    if (isNaN(d.getTime())) return '';
+    const day = d.getDate();
+    const rem100 = day % 100;
+    const suffix = (rem100 >= 11 && rem100 <= 13)
+      ? 'th'
+      : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th');
+    const monthNames = shortMonth
+      ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    return `${day}${suffix} ${monthNames[d.getMonth()]}, ${d.getFullYear()}`;
+  }
+  window.formatAureliaOrdinalDate = formatOrdinalDate;
+
+  // Ensure global "To" date inputs default to today's actual date instead of stale October sample date
+  $('#input-global-date-to, #input-graph-date-to').val(getTodayDateStr());
+
   function formatPeriodDateLabel(d1, d2) {
     const l1 = d1.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const l2 = d2 ? d2.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Today';
@@ -9316,10 +9334,43 @@ $(document).ready(function () {
     { date: '04 Sep 2026', day: 'Friday', name: 'Janmashtami', type: 'floating', typeLabel: 'Floating Holiday', policy: 'Floating leave option upon prior supervisor approval', status: 'Observed' },
     { date: '02 Oct 2026', day: 'Friday', name: 'Mahatma Gandhi Jayanti', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Dry day observed across hotel bars; room service normal', status: 'Observed' },
     { date: '20 Oct 2026', day: 'Tuesday', name: 'Dussehra (Vijayadashami)', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'High dining volume; full operational staffing bonus', status: 'Observed' },
-    { date: '08 Nov 2026', day: 'Sunday', name: 'Diwali (Deepavali)', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Festive hamper bonus + 2x compensatory shift allowance', status: 'Upcoming' },
-    { date: '24 Nov 2026', day: 'Tuesday', name: 'Guru Nanak Jayanti', type: 'floating', typeLabel: 'Floating Holiday', policy: 'Floating leave selection; minimum desk skeleton crew', status: 'Upcoming' },
+    { date: '08 Nov 2026', day: 'Sunday', name: 'Diwali (Deepavali)', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Festive hamper bonus + 2x compensatory shift allowance', status: 'Observed' },
+    { date: '24 Nov 2026', day: 'Tuesday', name: 'Guru Nanak Jayanti', type: 'floating', typeLabel: 'Floating Holiday', policy: 'Floating leave selection; minimum desk skeleton crew', status: 'Observed' },
     { date: '25 Dec 2026', day: 'Friday', name: 'Christmas Day', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Gala Dinner peak operational schedule; festive holiday bonus', status: 'Upcoming' }
   ];
+
+  // Dynamically sync holiday Observed / Upcoming status & countdown against today's date
+  function parseHolidayDateLocal(str) {
+    const parsed = new Date(str);
+    return isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  }
+  function syncDynamicHolidayDates() {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let nextHoliday = null;
+    HOTEL_HOLIDAYS_2026.forEach(h => {
+      const hd = parseHolidayDateLocal(h.date);
+      if (!hd) return;
+      const diffDays = Math.round((hd.getTime() - todayStart.getTime()) / 86400000);
+      h.daysRemaining = diffDays;
+      h.status = diffDays >= 0 ? 'Upcoming' : 'Observed';
+      if (diffDays >= 0 && (!nextHoliday || diffDays < nextHoliday.daysRemaining)) {
+        nextHoliday = h;
+      }
+    });
+    if (nextHoliday) {
+      const shortParts = nextHoliday.date.split(' ');
+      const shortDate = shortParts.length >= 2 ? `${shortParts[0]} ${shortParts[1]}` : nextHoliday.date;
+      const shortName = nextHoliday.name.split('(')[0].trim();
+      $('#holiday-next-name').text(`${shortName} (${shortDate})`);
+      $('#holiday-next-remaining').text(
+        nextHoliday.daysRemaining === 0 ? 'Today' : `${nextHoliday.daysRemaining} Day${nextHoliday.daysRemaining === 1 ? '' : 's'} Remaining`
+      );
+    } else {
+      $('#holiday-next-name').text('All 2026 Observed');
+      $('#holiday-next-remaining').text('Year Complete');
+    }
+  }
 
   // Load persisted deleted holidays if any
   (function syncPersistedHolidays() {
@@ -9352,6 +9403,7 @@ $(document).ready(function () {
   }
 
   function renderHolidaysSection() {
+    syncDynamicHolidayDates();
     const filtered = getFilteredHolidays();
 
     const $tbody = $('#page-holiday-tbody');
@@ -9364,6 +9416,7 @@ $(document).ready(function () {
       filtered.forEach(h => {
         const isGazetted = h.type === 'gazetted';
         const isUpcoming = h.status === 'Upcoming';
+        const countdownLabel = h.daysRemaining === 0 ? '● Today' : `● In ${h.daysRemaining} Days`;
 
         $tbody.append(`
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-name="${escapeHtml(h.name)}" data-date="${escapeHtml(h.date)}">
@@ -9392,7 +9445,7 @@ $(document).ready(function () {
             ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400'
             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
           }">
-                ${isUpcoming ? '● In 8 Days' : 'Observed'}
+                ${isUpcoming ? countdownLabel : 'Observed'}
               </span>
             </td>
           </tr>

@@ -685,6 +685,9 @@ function exportLeaveAssignCSV(e) {
           const onLeave = storedStaff.filter(s => s.status === 'On Leave').length;
           $('#la-stat-staff-scope').text(`Across ${total} Hotel Staff`);
           $('#la-stat-on-leave').text(`${onLeave} Staff`);
+          if (typeof window.formatAureliaOrdinalDate === 'function') {
+            $('#la-stat-today-date').text(`Today (${window.formatAureliaOrdinalDate(new Date())})`);
+          }
           $('#select-la-dept option[value="all"]').text(`All Staff (${total})`);
           $('#select-la-dept option[value="front"]').text(`Front Office (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('front')).length})`);
           $('#select-la-dept option[value="culinary"]').text(`Culinary (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('culinary')).length})`);
@@ -757,7 +760,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <!-- To Date Input -->
       <div class="flex items-center space-x-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-        <input type="date" id="input-global-date-to" value="2026-10-27"
+        <input type="date" id="input-global-date-to" value="<?php echo date('Y-m-d'); ?>"
           class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
           title="Select end date">
       </div>
@@ -809,7 +812,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Staff On Leave</span>
         <div id="la-stat-on-leave" class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">0 Staff</div>
-        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">Today (Nov 06, 2026)</span>
+        <span id="la-stat-today-date" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">Today (<?php echo date('jS F, Y'); ?>)</span>
       </div>
     </div>
 

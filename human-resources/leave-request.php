@@ -653,9 +653,9 @@ $pageModals = <<<'HTML'
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Start Date</label><input type="date"
-              class="Aurelia-input w-full text-xs" value="2026-11-10"></div>
+              class="Aurelia-input w-full text-xs" value="<?php echo date('Y-m-d'); ?>"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">End Date</label><input type="date"
-              class="Aurelia-input w-full text-xs" value="2026-11-12"></div>
+              class="Aurelia-input w-full text-xs" value="<?php echo date('Y-m-d', strtotime('+2 days')); ?>"></div>
         </div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Reason / Notes</label><textarea
             id="input-apply-reason" class="Aurelia-input w-full text-xs" rows="2"
@@ -1291,7 +1291,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <!-- To Date Input -->
       <div class="flex items-center space-x-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-        <input type="date" id="input-global-date-to" value="2026-10-27"
+        <input type="date" id="input-global-date-to" value="<?php echo date('Y-m-d'); ?>"
           class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
           title="Select end date">
       </div>
@@ -1425,7 +1425,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
                         class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
                     </div>
                     <div class="flex items-center space-x-2 text-[11px] text-slate-400">
-                      <span>Applied: Today (07 Nov 2026)</span>
+                      <span>Applied: Today (<?php echo date('jS F, Y'); ?>)</span>
                       <span>&bull;</span>
                       <span class="font-mono text-slate-600 dark:text-slate-300">shraoshibasak.9090@gmail.com</span>
                     </div>

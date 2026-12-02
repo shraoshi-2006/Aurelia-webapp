@@ -578,8 +578,8 @@ let isHolidayPrinting = false;
         { date: '04 Sep 2026', day: 'Friday', name: 'Janmashtami', type: 'floating', typeLabel: 'Floating Holiday', policy: 'Floating leave option upon prior supervisor approval', status: 'Observed' },
         { date: '02 Oct 2026', day: 'Friday', name: 'Mahatma Gandhi Jayanti', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Dry day observed across hotel bars; room service normal', status: 'Observed' },
         { date: '20 Oct 2026', day: 'Tuesday', name: 'Dussehra (Vijayadashami)', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'High dining volume; full operational staffing bonus', status: 'Observed' },
-        { date: '08 Nov 2026', day: 'Sunday', name: 'Diwali (Deepavali)', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Festive hamper bonus + 2x compensatory shift allowance', status: 'Upcoming' },
-        { date: '24 Nov 2026', day: 'Tuesday', name: 'Guru Nanak Jayanti', type: 'floating', typeLabel: 'Floating Holiday', policy: 'Floating leave selection; minimum desk skeleton crew', status: 'Upcoming' },
+        { date: '08 Nov 2026', day: 'Sunday', name: 'Diwali (Deepavali)', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Festive hamper bonus + 2x compensatory shift allowance', status: 'Observed' },
+        { date: '24 Nov 2026', day: 'Tuesday', name: 'Guru Nanak Jayanti', type: 'floating', typeLabel: 'Floating Holiday', policy: 'Floating leave selection; minimum desk skeleton crew', status: 'Observed' },
         { date: '25 Dec 2026', day: 'Friday', name: 'Christmas Day', type: 'gazetted', typeLabel: 'Gazetted Holiday', policy: 'Gala Dinner peak operational schedule; festive holiday bonus', status: 'Upcoming' }
       ];
 
@@ -668,7 +668,7 @@ let isHolidayPrinting = false;
                 <div><span style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Total Holidays</span><div style="font-weight: 900; color: #0f172a; font-size: 13px; margin-top: 2px;">14 Days</div></div>
                 <div><span style="color: #047857; font-size: 9px; text-transform: uppercase; font-weight: bold;">Mandatory Gazetted</span><div style="font-weight: 900; color: #047857; font-size: 13px; margin-top: 2px;">10 Days</div></div>
                 <div><span style="color: #0369a1; font-size: 9px; text-transform: uppercase; font-weight: bold;">Floating / Optional</span><div style="font-weight: 900; color: #0369a1; font-size: 13px; margin-top: 2px;">4 Days</div></div>
-                <div><span style="color: #b45309; font-size: 9px; text-transform: uppercase; font-weight: bold;">Next Upcoming</span><div style="font-weight: 900; color: #b45309; font-size: 13px; margin-top: 2px;">Diwali (Nov 08)</div></div>
+                <div><span style="color: #b45309; font-size: 9px; text-transform: uppercase; font-weight: bold;">Next Upcoming</span><div style="font-weight: 900; color: #b45309; font-size: 13px; margin-top: 2px;">Christmas Day (25 Dec)</div></div>
               </div>
 
               <!-- Holiday Table -->
@@ -836,7 +836,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <!-- To Date Input -->
       <div class="flex items-center space-x-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">To</span>
-        <input type="date" id="input-global-date-to" value="2026-10-27"
+        <input type="date" id="input-global-date-to" value="<?php echo date('Y-m-d'); ?>"
           class="date-picker-input text-xs font-bold text-[#14213D] dark:text-white bg-transparent border-0 focus:outline-none cursor-pointer"
           title="Select end date">
       </div>
@@ -890,8 +890,8 @@ require_once dirname(__DIR__) . '/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 whitespace-nowrap truncate">Next Upcoming</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 whitespace-nowrap truncate">Diwali (Nov 08)</div>
-        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">8 Days Remaining</span>
+        <div id="holiday-next-name" class="text-sm sm:text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 whitespace-nowrap truncate">Christmas Day (25 Dec)</div>
+        <span id="holiday-next-remaining" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">23 Days Remaining</span>
       </div>
     </div>
 
