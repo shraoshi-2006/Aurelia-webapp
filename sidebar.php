@@ -4,7 +4,7 @@
  */
 $basePath = isset($basePath) ? (string)$basePath : '';
 $activeNav = isset($activeNav) ? (string)$activeNav : 'dashboard';
-$isBillingOpen = in_array($activeNav, ['billing-details'], true);
+$isBillingOpen = in_array($activeNav, ['add-bill', 'billing-details'], true);
 $hrLeaveItems = ['leave-category', 'leave-assign', 'leave-request'];
 $hrPayrollItems = ['salary-grade', 'manage-salary', 'disburse-salary-update', 'pay-slip'];
 $hrAllItems = array_merge(
@@ -126,7 +126,16 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
             <div id="submenu-billing"
               class="sidebar-submenu hidden pl-5 pr-2 py-2 space-y-1 text-[13px] font-medium border-l border-white/15 ml-5 mt-1 transition-all">
 
-              <!-- Billing Details -->
+              <!-- 1. Add Bill -->
+              <a href="<?php echo $basePath; ?>billing-management/add-bill.php"
+                class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
+                data-action="add-bill" id="btn-add-bill">
+                <span
+                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
+                <span>Add Bill</span>
+              </a>
+
+              <!-- 2. Billing Details -->
               <a href="<?php echo $basePath; ?>billing-management/billing-details.php"
                 class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
                 data-action="billing-details" id="btn-billing-details">
