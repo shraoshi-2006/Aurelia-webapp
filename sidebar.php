@@ -4,7 +4,7 @@
  */
 $basePath = isset($basePath) ? (string)$basePath : '';
 $activeNav = isset($activeNav) ? (string)$activeNav : 'dashboard';
-$isBillingOpen = in_array($activeNav, ['add-bill', 'billing-details'], true);
+$isBillingOpen = in_array($activeNav, ['billing-details'], true);
 $hrLeaveItems = ['leave-category', 'leave-assign', 'leave-request'];
 $hrPayrollItems = ['salary-grade', 'manage-salary', 'disburse-salary-update', 'pay-slip'];
 $hrAllItems = array_merge(
@@ -71,10 +71,15 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
             </div>
           </a>
           <a href="<?php echo $basePath; ?>billing-management/add-bill.php"
-            class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-4 rounded-lg text-[13px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-            data-action="add-bill" id="btn-dashboard-add-bill" title="Add Bill">
-            <span class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-            <span class="sidebar-label">Add Bill</span>
+            class="nav-link Aurelia-nav-item<?php echo ($activeNav === 'add-bill') ? ' active' : ''; ?>"
+            data-target="add-bill" id="btn-dashboard-add-bill" title="Add Bill">
+            <div class="flex items-center space-x-3.5">
+              <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+              <span class="sidebar-label">Add Bill</span>
+            </div>
           </a>
         </nav>
 
@@ -121,16 +126,7 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
             <div id="submenu-billing"
               class="sidebar-submenu hidden pl-5 pr-2 py-2 space-y-1 text-[13px] font-medium border-l border-white/15 ml-5 mt-1 transition-all">
 
-              <!-- 1. Add Bill -->
-              <a href="<?php echo $basePath; ?>billing-management/add-bill.php"
-                class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
-                data-action="add-bill" id="btn-add-bill">
-                <span
-                  class="w-1.5 h-1.5 rounded-full border border-slate-400 group-hover:border-[#FCA311] group-hover:bg-[#FCA311] transition-all flex-shrink-0"></span>
-                <span>Add Bill</span>
-              </a>
-
-              <!-- 2. Billing Details -->
+              <!-- Billing Details -->
               <a href="<?php echo $basePath; ?>billing-management/billing-details.php"
                 class="billing-sub-item flex items-center space-x-2.5 py-1.5 px-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors group cursor-pointer"
                 data-action="billing-details" id="btn-billing-details">

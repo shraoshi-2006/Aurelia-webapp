@@ -2623,15 +2623,14 @@ $(document).ready(function () {
       $activeItem.find('span.rounded-full').addClass('border-sky-400 bg-sky-400').removeClass('border-slate-400');
     }
 
-    // Auto-sync Billing submenu expansion and active pill
-    if (['billing', 'add-bill', 'billing-details'].includes(target)) {
+    // Auto-sync Billing submenu expansion and active pill (Add Bill lives in main navigation)
+    if (['billing', 'billing-details'].includes(target)) {
       $('#submenu-billing').removeClass('hidden');
       $('#chevron-nav-billing').addClass('rotate-90');
       $('#btn-nav-billing').addClass('active');
-      const act = target === 'billing-details' ? 'billing-details' : 'add-bill';
       $('.billing-sub-item').removeClass('text-[#FCA311] font-bold active').addClass('text-slate-300');
       $('.billing-sub-item span.rounded-full').removeClass('border-[#FCA311] bg-[#FCA311]').addClass('border-slate-400');
-      const $activeItem = $(`.billing-sub-item[data-action="${act}"]`);
+      const $activeItem = $('.billing-sub-item[data-action="billing-details"]');
       $activeItem.addClass('text-[#FCA311] font-bold active').removeClass('text-slate-300');
       $activeItem.find('span.rounded-full').addClass('border-[#FCA311] bg-[#FCA311]').removeClass('border-slate-400');
     }
