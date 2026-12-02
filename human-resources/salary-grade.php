@@ -513,7 +513,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-700 whitespace-nowrap truncate">Staff Assigned</span>
-        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">48 / 48 (100%)</div>
+        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">2 / 2 (100%)</div>
         <span class="text-[10px] sm:text-[11px] text-purple-600 font-semibold mt-1 whitespace-nowrap truncate">Fully Structured</span>
       </div>
     </div>
@@ -544,7 +544,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 text-slate-600">40% (₹38,000)</td>
               <td class="py-3.5 px-4 text-slate-600">₹25,000</td>
               <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹1,58,000 - ₹2,03,000</td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">2 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">0 Staff</span></td>
               <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
             </tr>
             <tr class="hover:bg-slate-50">
@@ -557,7 +557,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 text-slate-600">40% (₹26,000)</td>
               <td class="py-3.5 px-4 text-slate-600">₹18,000</td>
               <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹1,09,000 - ₹1,29,000</td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">5 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">0 Staff</span></td>
               <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
             </tr>
             <tr class="hover:bg-slate-50">
@@ -570,7 +570,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 text-slate-600">35% (₹15,750)</td>
               <td class="py-3.5 px-4 text-slate-600">₹12,000</td>
               <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹72,750 - ₹87,750</td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">8 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">1 Staff</span></td>
               <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
             </tr>
             <tr class="hover:bg-slate-50">
@@ -583,7 +583,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 text-slate-600">35% (₹11,200)</td>
               <td class="py-3.5 px-4 text-slate-600">₹9,500</td>
               <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹52,700 - ₹62,700</td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">14 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">1 Staff</span></td>
               <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
             </tr>
             <tr class="hover:bg-slate-50">
@@ -596,7 +596,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 text-slate-600">30% (₹7,200)</td>
               <td class="py-3.5 px-4 text-slate-600">₹6,000</td>
               <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹37,200 - ₹43,200</td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">12 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">0 Staff</span></td>
               <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
             </tr>
             <tr class="hover:bg-slate-50">
@@ -609,7 +609,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 text-slate-600">30% (₹5,400)</td>
               <td class="py-3.5 px-4 text-slate-600">₹4,500</td>
               <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">₹27,900 - ₹31,900</td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">7 Staff</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">0 Staff</span></td>
               <td class="py-3.5 px-4 text-center"><button class="btn-Aurelia-secondary text-[11px] py-1 px-2.5">Edit Band</button></td>
             </tr>
           </tbody>

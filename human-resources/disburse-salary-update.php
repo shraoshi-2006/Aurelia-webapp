@@ -912,6 +912,14 @@ $pageScripts = <<<'HTML'
         });
 
         $('#ds-showing-count').text(`Showing ${visibleCount} of ${totalCount} Disbursement Records`);
+        const disbursedCount = $('#page-ds-tbody tr[data-status="disbursed"]').length;
+        const pendingCount = $('#page-ds-tbody tr[data-status="pending"]').length;
+        $('#ds-stat-total-staff').text(`${totalCount} Total Staff`);
+        $('#ds-stat-processed-staff').text(`${disbursedCount} Staff Processed`);
+        $('#ds-stat-pending-staff').text(`${pendingCount} Staff in Queue`);
+        $('#select-ds-status option[value="all"]').text(`All Records (${totalCount})`);
+        $('#select-ds-status option[value="disbursed"]').text(`Disbursed (${disbursedCount})`);
+        $('#select-ds-status option[value="pending"]').text(`Pending Queue (${pendingCount})`);
       }
 
       $('#select-ds-status').on('change', updateDisburseTableFilter);
@@ -1023,17 +1031,17 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Total Net Disbursable</span>
         <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹21,87,328</div>
-        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">48 Total Staff</span>
+        <span id="ds-stat-total-staff" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">2 Total Staff</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Disbursed Successfully</span>
         <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹18,45,100</div>
-        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">39 Staff Processed</span>
+        <span id="ds-stat-processed-staff" class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">1 Staff Processed</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Pending Authorization</span>
         <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">₹3,42,228</div>
-        <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">9 Staff in Queue</span>
+        <span id="ds-stat-pending-staff" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">1 Staff in Queue</span>
       </div>
     </div>
 
@@ -1043,9 +1051,9 @@ require_once dirname(__DIR__) . '/sidebar.php';
         <select id="select-ds-status"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Records (48)</option>
-          <option value="disbursed">Disbursed (39)</option>
-          <option value="pending">Pending Queue (9)</option>
+          <option value="all" selected>All Records (2)</option>
+          <option value="disbursed">Disbursed (1)</option>
+          <option value="pending">Pending Queue (1)</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
           <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">

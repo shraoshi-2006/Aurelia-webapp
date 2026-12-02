@@ -2881,20 +2881,26 @@ $(document).ready(function () {
     $(this).addClass('text-sky-400 font-bold active').removeClass('text-slate-300');
     $(this).find('span.rounded-full').addClass('border-sky-400 bg-sky-400').removeClass('border-slate-400');
 
+    const hrStaffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+    const hrTotal = hrStaffList.length;
+    const hrOnDuty = hrStaffList.filter(s => s.status === 'On Duty').length;
+    const hrOnLeave = Math.max(0, hrTotal - hrOnDuty);
+    const hrDutyPct = hrTotal > 0 ? ((hrOnDuty / hrTotal) * 100).toFixed(1) : '0.0';
+
     const hrToastMap = {
       'hr-employee-list': ['Viewing HR List & Document Templates', 'info'],
-      'employee-list': ['Viewing Employee Directory (48 staff members)', 'info'],
+      'employee-list': [`Viewing Employee Directory (${hrTotal} staff member${hrTotal === 1 ? '' : 's'})`, 'info'],
       'add-employee': ['Human Resource: Add Employee panel ready', 'info'],
       'holiday-list': ['Holiday List: 14 official paid holidays & gazetted calendar for 2026', 'info'],
       'hr-doc-templates': ['HR Document Templates: 12 official hotel agreements, contracts & policies available', 'info'],
       'leave-category': ['Leave Categories: Casual Leave, Sick Leave, Earned Leave, Maternity/Paternity', 'info'],
-      'leave-assign': ['Leave Allocation: Annual quotas assigned for 48 staff members', 'info'],
-      'leave-request': ['Leave Requests: 6 staff members currently on approved leave today', 'warning'],
-      'attendance-list': ['Attendance Ledger: 42 of 48 staff on duty (87.5% attendance rate)', 'info'],
+      'leave-assign': [`Leave Allocation: Annual quotas assigned for ${hrTotal} staff member${hrTotal === 1 ? '' : 's'}`, 'info'],
+      'leave-request': [`Leave Requests: ${hrOnLeave} staff member${hrOnLeave === 1 ? '' : 's'} currently on approved leave today`, hrOnLeave > 0 ? 'warning' : 'info'],
+      'attendance-list': [`Attendance Ledger: ${hrOnDuty} of ${hrTotal} staff on duty (${hrDutyPct}% attendance rate)`, 'info'],
       'attendance-report': ['Monthly Attendance Report generated for October 2026', 'info'],
       'salary-grade': ['Salary Grades: Executive Grade A to Support Grade E configured', 'info'],
       'manage-salary': ['Salary Management: Base salary, HRA, DA, and shift allowances active', 'info'],
-      'disburse-salary-update': ['Disburse Salary: October payroll processed for 48 employees', 'success'],
+      'disburse-salary-update': [`Disburse Salary: October payroll processed for ${hrTotal} employee${hrTotal === 1 ? '' : 's'}`, 'success'],
       'pay-slip': ['Pay Slips: Digital salary slips with PF and Tax breakdown ready for dispatch', 'info']
     };
 
@@ -2911,7 +2917,7 @@ $(document).ready(function () {
       name: 'Front Office & Concierge',
       code: 'DEPT-FO',
       head: 'Shraoshi Basak',
-      staffCount: 1,
+      staffCount: 2,
       location: 'Ground Floor Main Lobby',
       shift: '24/7 Continuous (3 Shifts)',
       desc: 'Guest check-in/out, concierge, VIP arrivals, baggage handling, and reservations.'
@@ -2970,14 +2976,35 @@ $(document).ready(function () {
 
   let hotelDepartments = defaultDepartments;
   try {
-    if (!localStorage.getItem('aurelia_departments_two_v1')) {
+    if (!localStorage.getItem('aurelia_departments_two_v2')) {
       localStorage.setItem('aurelia_departments', JSON.stringify(defaultDepartments));
-      localStorage.setItem('aurelia_departments_two_v1', 'true');
+      localStorage.setItem('aurelia_departments_two_v2', 'true');
     } else {
       hotelDepartments = JSON.parse(localStorage.getItem('aurelia_departments')) || defaultDepartments;
     }
   } catch (e) {
     hotelDepartments = defaultDepartments;
+  }
+
+  function getDepartmentLiveStaffCount(dept, staffList) {
+    const deptMatchMap = {
+      'DEPT-FO': ['front office', 'front desk'],
+      'DEPT-KIT': ['culinary', 'kitchen'],
+      'DEPT-FNB': ['food & beverage', 'restaurant', 'f&b'],
+      'DEPT-HK': ['housekeeping', 'laundry'],
+      'DEPT-ENG': ['engineering', 'maintenance'],
+      'DEPT-SEC': ['security', 'operations']
+    };
+    const keywords = deptMatchMap[dept.code];
+    if (keywords) {
+      return staffList.filter(s => {
+        const d = (s.department || '').toLowerCase();
+        return keywords.some(kw => d.includes(kw));
+      }).length;
+    }
+    const ownName = (dept.name || '').toLowerCase();
+    const matched = staffList.filter(s => (s.department || '').toLowerCase() === ownName).length;
+    return matched > 0 ? matched : (parseInt(dept.staffCount, 10) || 0);
   }
 
   function saveDepartments() {
@@ -2987,6 +3014,13 @@ $(document).ready(function () {
   function renderDepartmentsGrid(filterText = '') {
     const $grid = $('#modal-dept-grid');
     if (!$grid.length) return;
+
+    const liveStaff = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+    hotelDepartments.forEach(d => {
+      if (['DEPT-FO', 'DEPT-KIT', 'DEPT-FNB', 'DEPT-HK', 'DEPT-ENG', 'DEPT-SEC'].includes(d.code)) {
+        d.staffCount = getDepartmentLiveStaffCount(d, liveStaff);
+      }
+    });
 
     const query = (filterText || '').toLowerCase().trim();
     const filtered = hotelDepartments.filter(d =>
@@ -3000,6 +3034,8 @@ $(document).ready(function () {
     $('#stat-dept-count').text(`${hotelDepartments.length} Wings`);
     const totalStaff = hotelDepartments.reduce((acc, d) => acc + (parseInt(d.staffCount) || 0), 0);
     $('#stat-dept-staff').text(`${totalStaff} Staff`);
+    const avgDept = (totalStaff / Math.max(hotelDepartments.length, 1)).toFixed(1);
+    $('#stat-dept-avg').text(`${avgDept} avg / dept`);
     $('#modal-dept-footer-count').text(`Showing ${filtered.length} of ${hotelDepartments.length} departments`);
 
     if (filtered.length === 0) {
@@ -3734,7 +3770,7 @@ $(document).ready(function () {
     const onDutyEmployees = staffList.filter(s => s.status === 'On Duty').length;
     const onLeaveEmployees = totalEmployees - onDutyEmployees;
     const attendancePct = totalEmployees > 0 ? (onDutyEmployees / totalEmployees) * 100 : 0;
-    const deptCount = new Set(staffList.map(s => s.department).filter(Boolean)).size || 6;
+    const deptCount = new Set(staffList.map(s => s.department).filter(Boolean)).size;
 
     animateNumber('#stat-total-employee, #stat-total-savings', totalEmployees, {
       duration: 900,
@@ -3746,7 +3782,7 @@ $(document).ready(function () {
     animateNumber('#stat-employee-attendance', attendancePct, { duration: 900, decimals: 1, suffix: '%', useLocale: false });
     animateNumber('#stat-employee-leave', onLeaveEmployees, { duration: 900, decimals: 0, suffix: ' Staff' });
     if ($('#stat-employee-depts').length) {
-      $('#stat-employee-depts').text(`${deptCount} Depts`);
+      $('#stat-employee-depts').text(`${deptCount} ${deptCount === 1 ? 'Dept' : 'Depts'}`);
     }
   }
 
@@ -4747,18 +4783,37 @@ $(document).ready(function () {
     const search = $.trim($('#modal-staff-search').val()).toLowerCase();
     const deptFilter = $('#modal-staff-filter-dept').val() || 'all';
 
+    const totalCount = staffList.length;
     const onDutyCount = staffList.filter(s => s.status === 'On Duty').length;
     const onLeaveCount = staffList.filter(s => s.status === 'On Leave').length;
+    const activeDepts = new Set(staffList.map(s => s.department).filter(Boolean)).size;
+    const dutyPct = totalCount > 0 ? ((onDutyCount / totalCount) * 100).toFixed(1) : '0.0';
+    const leavePct = totalCount > 0 ? ((onLeaveCount / totalCount) * 100).toFixed(1) : '0.0';
 
     const baseDelay = isInitialOpen ? 40 : 0;
-    animateNumber('#modal-staff-count-badge', staffList.length, { duration: 600, delay: baseDelay, suffix: ' Total Staff', useLocale: false, rollAnim: isInitialOpen });
-    animateNumber('#modal-staff-stat-total', staffList.length, { duration: 800, delay: baseDelay + 40, suffix: ' Staff', useLocale: false, rollAnim: isInitialOpen });
+    animateNumber('#modal-staff-count-badge', totalCount, { duration: 600, delay: baseDelay, suffix: ' Total Staff', useLocale: false, rollAnim: isInitialOpen });
+    animateNumber('#modal-staff-stat-total', totalCount, { duration: 800, delay: baseDelay + 40, suffix: ' Staff', useLocale: false, rollAnim: isInitialOpen });
     animateNumber('#modal-staff-stat-onduty', onDutyCount, { duration: 800, delay: baseDelay + 80, suffix: ' Staff', useLocale: false, rollAnim: isInitialOpen });
     animateNumber('#modal-staff-stat-leave', onLeaveCount, { duration: 800, delay: baseDelay + 120, suffix: ' Staff', useLocale: false, rollAnim: isInitialOpen });
 
-    animateNumber('#modal-staff-badge-all', staffList.length, { duration: 500, useLocale: false });
+    $('#modal-staff-stat-depts').text(`${activeDepts} ${activeDepts === 1 ? 'Department' : 'Departments'}`);
+    $('#modal-staff-pct-onduty').text(`● ${dutyPct}% Present`);
+    $('#modal-staff-pct-leave').text(`● ${leavePct}% On Leave`);
+
+    animateNumber('#modal-staff-badge-all', totalCount, { duration: 500, useLocale: false });
     animateNumber('#modal-staff-badge-onduty', onDutyCount, { duration: 500, useLocale: false });
     animateNumber('#modal-staff-badge-leave', onLeaveCount, { duration: 500, useLocale: false });
+
+    $('#modal-staff-filter-dept option').each(function () {
+      const val = $(this).val();
+      if (val === 'all') {
+        const deptOpts = $('#modal-staff-filter-dept option[value!="all"]').length;
+        $(this).text(`All Departments (${activeDepts || deptOpts})`);
+      } else {
+        const cnt = staffList.filter(s => s.department === val).length;
+        $(this).text(`${val} (${cnt})`);
+      }
+    });
 
     let filtered = staffList.filter(s => {
       const matchStatus = (currentStaffFilterStatus === 'all') ||
@@ -8649,6 +8704,9 @@ $(document).ready(function () {
   let currentHrDocCategory = 'all';
 
   function renderHrDocumentsSection() {
+    const activeStaffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+    $('#hr-active-roster-stat').text(`${activeStaffList.length} Staff`);
+
     const $tbody = $('#hr-templates-tbody');
     if (!$tbody.length) return;
 
@@ -8965,6 +9023,32 @@ $(document).ready(function () {
 
   function renderEmployeesSection() {
     const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+    const totalCount = staffList.length;
+    const onDutyCount = staffList.filter(s => s.status === 'On Duty').length;
+    const onLeaveCount = staffList.filter(s => s.status === 'On Leave').length;
+    const activeDepts = new Set(staffList.map(s => s.department).filter(Boolean)).size;
+    const dutyPct = totalCount > 0 ? ((onDutyCount / totalCount) * 100).toFixed(1) : '0.0';
+    const leavePct = totalCount > 0 ? ((onLeaveCount / totalCount) * 100).toFixed(1) : '0.0';
+
+    $('#page-staff-stat-total').text(`${totalCount} Staff`);
+    $('#page-staff-stat-depts').text(`${activeDepts} ${activeDepts === 1 ? 'Department' : 'Departments'}`);
+    $('#page-staff-stat-onduty').text(`${onDutyCount} Staff`);
+    $('#page-staff-stat-dutyrate').text(`${dutyPct}% Duty Rate`);
+    $('#page-staff-stat-leave').text(`${onLeaveCount} Staff`);
+    $('#page-staff-stat-leaverate').text(`${leavePct}% Approved Leave`);
+    $('#page-staff-btn-all-count').text(`All (${totalCount})`);
+
+    $('#select-page-staff-dept option').each(function () {
+      const val = $(this).val();
+      if (val === 'all') {
+        const deptOpts = $('#select-page-staff-dept option[value!="all"]').length;
+        $(this).text(`All Departments (${activeDepts || deptOpts})`);
+      } else {
+        const cnt = staffList.filter(s => s.department === val).length;
+        $(this).text(`${val} (${cnt})`);
+      }
+    });
+
     const search = $.trim($('#input-page-staff-search').val()).toLowerCase();
     const deptFilter = $('#select-page-staff-dept').val() || 'all';
 
@@ -10600,7 +10684,8 @@ $(document).ready(function () {
         const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
         Storage.set(STORAGE_KEYS.STAFF, staffList.filter(s => !ids.includes(String(s.id))));
         if (typeof renderEmployeesSection === 'function') renderEmployeesSection();
-        if (tbodyId === 'modal-staff-tbody' && typeof renderStaffDirectoryModal === 'function') renderStaffDirectoryModal();
+        if (tbodyId === 'modal-staff-tbody' && typeof renderModalStaffList === 'function') renderModalStaffList(false);
+        if (typeof animateStaffMetrics === 'function') animateStaffMetrics();
         showToast(`Deleted ${count} employee record${count > 1 ? 's' : ''} successfully.`, 'info');
         return;
       }

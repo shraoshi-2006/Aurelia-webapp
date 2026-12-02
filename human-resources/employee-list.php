@@ -456,26 +456,26 @@ require_once dirname(__DIR__) . '/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
       <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
         <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Headcount</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white my-1 whitespace-nowrap truncate">48 Staff</div>
+        <div id="page-staff-stat-total" class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white my-1 whitespace-nowrap truncate">2 Staff</div>
         <span class="text-[10px] md:text-xs text-slate-400 font-medium whitespace-nowrap truncate flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0"></span>
-          <span>6 Departments</span>
+          <span id="page-staff-stat-depts">1 Department</span>
         </span>
       </div>
       <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
         <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 whitespace-nowrap truncate">Active On Duty</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 my-1 whitespace-nowrap truncate">42 Staff</div>
+        <div id="page-staff-stat-onduty" class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 my-1 whitespace-nowrap truncate">2 Staff</div>
         <span class="text-[10px] md:text-xs text-slate-400 font-medium flex items-center gap-1.5 whitespace-nowrap truncate">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
-          <span>87.5% Duty Rate</span>
+          <span id="page-staff-stat-dutyrate">100.0% Duty Rate</span>
         </span>
       </div>
       <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
         <span class="text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 whitespace-nowrap truncate">On Leave Today</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 dark:text-amber-400 my-1 whitespace-nowrap truncate">6 Staff</div>
+        <div id="page-staff-stat-leave" class="text-sm sm:text-2xl font-black text-amber-600 dark:text-amber-400 my-1 whitespace-nowrap truncate">0 Staff</div>
         <span class="text-[10px] md:text-xs text-slate-400 font-medium flex items-center gap-1.5 whitespace-nowrap truncate">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0"></span>
-          <span>12.5% Approved Leave</span>
+          <span id="page-staff-stat-leaverate">0.0% Approved Leave</span>
         </span>
       </div>
       <div class="Aurelia-card p-3 sm:p-4 flex flex-col justify-between h-full min-h-[92px] sm:min-h-[110px]">
@@ -492,8 +492,8 @@ require_once dirname(__DIR__) . '/sidebar.php';
     <div class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center justify-between sm:justify-start gap-2.5">
-          <button type="button" class="btn-staff-filter active py-1.5 px-3.5 rounded-full text-xs md:text-sm font-semibold bg-[#14213D] text-white shadow-xs cursor-pointer flex-shrink-0" data-filter="all">
-            All (48)
+          <button type="button" id="page-staff-btn-all-count" class="btn-staff-filter active py-1.5 px-3.5 rounded-full text-xs md:text-sm font-semibold bg-[#14213D] text-white shadow-xs cursor-pointer flex-shrink-0" data-filter="all">
+            All (2)
           </button>
           <!-- Responsive Add Employee Button (shown beside filter on mobile, hidden on desktop where it is in header) -->
           <button type="button" id="btn-page-add-employee" class="btn-page-add-employee-trigger btn-Aurelia-primary text-xs py-1.5 px-3 sm:hidden flex items-center space-x-1.5 shadow-sm rounded-full flex-shrink-0 font-bold">
@@ -505,13 +505,13 @@ require_once dirname(__DIR__) . '/sidebar.php';
         </div>
 
         <select id="select-page-staff-dept" class="Aurelia-input text-xs md:text-sm py-2 pl-3 pr-8 sm:pl-4 sm:pr-10 font-semibold cursor-pointer w-full sm:w-auto">
-          <option value="all">All Departments (6)</option>
-          <option value="Front Office">Front Office (8)</option>
-          <option value="Culinary & Kitchen">Culinary & Kitchen (12)</option>
-          <option value="Food & Beverage">Food & Beverage (12)</option>
-          <option value="Housekeeping">Housekeeping (10)</option>
-          <option value="Engineering & Maintenance">Engineering & Maintenance (4)</option>
-          <option value="Security & Operations">Security & Operations (2)</option>
+          <option value="all">All Departments (1)</option>
+          <option value="Front Office">Front Office (2)</option>
+          <option value="Culinary & Kitchen">Culinary & Kitchen (0)</option>
+          <option value="Food & Beverage">Food & Beverage (0)</option>
+          <option value="Housekeeping">Housekeeping (0)</option>
+          <option value="Engineering & Maintenance">Engineering & Maintenance (0)</option>
+          <option value="Security & Operations">Security & Operations (0)</option>
         </select>
       </div>
 
@@ -548,7 +548,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
         No staff members found matching your search.
       </div>
       <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs md:text-sm text-slate-400">
-        <span id="page-staff-count-label" class="whitespace-nowrap flex-shrink-0">Showing 48 of 48 staff members</span>
+        <span id="page-staff-count-label" class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 staff members</span>
         <span class="whitespace-nowrap flex-shrink-0 text-right">Active Hotel Operations</span>
       </div>
     </div>

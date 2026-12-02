@@ -859,9 +859,9 @@
       <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total
           Headcount</span>
-        <div id="modal-staff-stat-total" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">48
+        <div id="modal-staff-stat-total" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">2
           Staff</div>
-        <span class="text-[10px] text-slate-500 font-medium">6 Departments</span>
+        <span id="modal-staff-stat-depts" class="text-[10px] text-slate-500 font-medium">1 Department</span>
       </div>
       <div
         class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/40">
@@ -869,8 +869,8 @@
           class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">Active
           On Duty</span>
         <div id="modal-staff-stat-onduty"
-          class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">42 Staff</div>
-        <span class="text-[10px] text-emerald-600 font-semibold">● 87.5% Present</span>
+          class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">2 Staff</div>
+        <span id="modal-staff-pct-onduty" class="text-[10px] text-emerald-600 font-semibold">● 100.0% Present</span>
       </div>
       <div
         class="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-800/40">
@@ -878,9 +878,9 @@
           class="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block mb-0.5">On
           Leave Today</span>
         <div id="modal-staff-stat-leave" class="text-lg sm:text-xl font-extrabold text-amber-700 dark:text-amber-400">
-          6
+          0
           Staff</div>
-        <span class="text-[10px] text-amber-600 font-semibold">● 12.5% On Leave</span>
+        <span id="modal-staff-pct-leave" class="text-[10px] text-amber-600 font-semibold">● 0.0% On Leave</span>
       </div>
       <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Active Shifts</span>
@@ -898,29 +898,29 @@
           <button type="button"
             class="tab-staff-status px-3 py-1 rounded-lg bg-[#14213D] text-white transition-all cursor-pointer"
             data-status="all">
-            All (<span id="modal-staff-badge-all">48</span>)
+            All (<span id="modal-staff-badge-all">2</span>)
           </button>
           <button type="button"
             class="tab-staff-status px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all cursor-pointer"
             data-status="onduty">
-            ● On Duty (<span id="modal-staff-badge-onduty">42</span>)
+            ● On Duty (<span id="modal-staff-badge-onduty">2</span>)
           </button>
           <button type="button"
             class="tab-staff-status px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all cursor-pointer"
             data-status="leave">
-            ● On Leave (<span id="modal-staff-badge-leave">6</span>)
+            ● On Leave (<span id="modal-staff-badge-leave">0</span>)
           </button>
         </div>
 
         <!-- Department Filter -->
         <select id="modal-staff-filter-dept" class="Aurelia-input text-xs py-1.5 px-3 font-semibold">
-          <option value="all">All Departments (6)</option>
-          <option value="Front Office">Front Office (8)</option>
-          <option value="Culinary & Kitchen">Culinary & Kitchen (12)</option>
-          <option value="Food & Beverage">Food & Beverage (12)</option>
-          <option value="Housekeeping">Housekeeping (10)</option>
-          <option value="Engineering & Maintenance">Engineering & Maintenance (4)</option>
-          <option value="Security & Operations">Security & Operations (2)</option>
+          <option value="all">All Departments (1)</option>
+          <option value="Front Office">Front Office (2)</option>
+          <option value="Culinary & Kitchen">Culinary & Kitchen (0)</option>
+          <option value="Food & Beverage">Food & Beverage (0)</option>
+          <option value="Housekeeping">Housekeeping (0)</option>
+          <option value="Engineering & Maintenance">Engineering & Maintenance (0)</option>
+          <option value="Security & Operations">Security & Operations (0)</option>
         </select>
       </div>
       <!-- Search Input -->
@@ -962,7 +962,7 @@
 
     <!-- Modal Footer -->
     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-      <span id="modal-staff-footer-count" class="text-xs text-slate-400 font-medium">Showing 48 of 48 staff
+      <span id="modal-staff-footer-count" class="text-xs text-slate-400 font-medium">Showing 2 of 2 staff
         members</span>
     </div>
 
@@ -1216,9 +1216,9 @@
         <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total Assigned
             Staff</span>
-          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">48 Staff
+          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">2 Staff
           </div>
-          <span class="text-[10px] text-slate-400 font-medium">8.0 avg / dept</span>
+          <span id="stat-dept-avg" class="text-[10px] text-slate-400 font-medium">0.3 avg / dept</span>
         </div>
         <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">24/7 Coverage</span>

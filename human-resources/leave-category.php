@@ -625,11 +625,11 @@ let isLeaveReportPrinting = false;
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
               <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #f8fafc;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #64748b;">Total Records</div>
-                <div style="font-size: 16px; font-weight: 900; color: #0f172a; margin-top: 2px;">12 Active</div>
+                <div style="font-size: 16px; font-weight: 900; color: #0f172a; margin-top: 2px;">${$('#emp-leave-records-tbody tr:visible').length || 2} Active</div>
               </div>
               <div style="border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; background: #f0fdf4;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #15803d;">Staff On Duty</div>
-                <div style="font-size: 16px; font-weight: 900; color: #16a34a; margin-top: 2px;">42 Staff</div>
+                <div style="font-size: 16px; font-weight: 900; color: #16a34a; margin-top: 2px;">1 Staff</div>
               </div>
               <div style="border: 1px solid #fecdd3; border-radius: 10px; padding: 10px; background: #fff1f2;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #be123c;">Currently On Leave</div>
@@ -637,7 +637,7 @@ let isLeaveReportPrinting = false;
               </div>
               <div style="border: 1px solid #bae6fd; border-radius: 10px; padding: 10px; background: #f0f9ff;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #0369a1;">Total Days Taken</div>
-                <div style="font-size: 16px; font-weight: 900; color: #0284c7; margin-top: 2px;">31 Days</div>
+                <div style="font-size: 16px; font-weight: 900; color: #0284c7; margin-top: 2px;">6 Days</div>
               </div>
             </div>
 
@@ -932,7 +932,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
           class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total
           Leave Records</span>
         <div
-          class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">12
+          class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">2
           Active</div>
         <span
           class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Employee
@@ -943,11 +943,12 @@ require_once dirname(__DIR__) . '/sidebar.php';
           class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 whitespace-nowrap truncate">Staff
           On Duty</span>
         <div
+          id="lc-stat-on-duty"
           class="text-sm sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 whitespace-nowrap truncate">
-          42 Staff</div>
+          1 Staff</div>
         <span
           class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 flex items-center gap-1.5 whitespace-nowrap truncate"><span
-            class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span><span>Full Shift
+            class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span><span>Active Shift
             Coverage</span></span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">

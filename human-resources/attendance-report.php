@@ -568,11 +568,11 @@ $pageScripts = <<<'HTML'
             <div style="margin-bottom: 12px; text-align: center;">
               <h2 style="font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #0f172a; margin: 0 0 4px 0;">Monthly Attendance & Labor Compliance Audit Ledger</h2>
               <div style="display: flex; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 12px; font-size: 10px; font-weight: 600;">
-                <span>Average Attendance: <strong style="color: #15803d;">94.6%</strong></span>
+                <span>Average Attendance: <strong style="color: #15803d;">99.3%</strong></span>
                 <span>Total Man-Hours: <strong style="color: #0284c7;">9,840.0 hrs</strong></span>
-                <span>Overtime Logged: <strong style="color: #b45309;">312.0 hrs</strong></span>
+                <span>Overtime Logged: <strong style="color: #b45309;">32.0 hrs</strong></span>
                 <span>Scheduled Days: <strong style="color: #14213D;">26 Days</strong></span>
-                <span>Active Headcount: <strong style="color: #475569;">48 Staff</strong></span>
+                <span>Active Headcount: <strong style="color: #475569;">2 Staff</strong></span>
               </div>
             </div>
 
@@ -748,7 +748,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-700 whitespace-nowrap truncate">Perfect Attendance</span>
-        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">18 Staff</div>
+        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">1 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-purple-600 font-semibold mt-1 whitespace-nowrap truncate">Eligible for Monthly Bonus</span>
       </div>
     </div>

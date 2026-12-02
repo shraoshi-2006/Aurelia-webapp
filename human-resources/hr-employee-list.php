@@ -1014,7 +1014,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Active Roster</span>
-        <div class="text-sm sm:text-2xl font-black text-[#14213D] dark:text-amber-400 mt-1 whitespace-nowrap truncate">48 Staff</div>
+        <div id="hr-active-roster-stat" class="text-sm sm:text-2xl font-black text-[#14213D] dark:text-amber-400 mt-1 whitespace-nowrap truncate">2 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">100% Signed & Active</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">

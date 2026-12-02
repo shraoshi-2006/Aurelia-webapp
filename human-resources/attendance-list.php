@@ -513,11 +513,11 @@ let isRosterPrinting = false;
             <div style="margin-bottom: 12px; text-align: center;">
               <h2 style="font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #0f172a; margin: 0 0 4px 0;">Daily Duty & Biometric Shift Attendance Roster</h2>
               <div style="display: flex; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 12px; font-size: 10px; font-weight: 600;">
-                <span>Total Headcount: <strong style="color: #14213D;">48 Staff</strong></span>
-                <span>Present on Duty: <strong style="color: #15803d;">42 Staff (87.5%)</strong></span>
-                <span>Punctual: <strong style="color: #0284c7;">38 Staff</strong></span>
-                <span>Late Arrival: <strong style="color: #b45309;">4 Staff</strong></span>
-                <span>Approved Leave: <strong style="color: #475569;">6 Staff</strong></span>
+                <span>Total Headcount: <strong style="color: #14213D;">2 Staff</strong></span>
+                <span>Present on Duty: <strong style="color: #15803d;">2 Staff (100.0%)</strong></span>
+                <span>Punctual: <strong style="color: #0284c7;">2 Staff</strong></span>
+                <span>Late Arrival: <strong style="color: #b45309;">0 Staff</strong></span>
+                <span>Approved Leave: <strong style="color: #475569;">0 Staff</strong></span>
               </div>
             </div>
 
@@ -525,15 +525,15 @@ let isRosterPrinting = false;
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 10px;">
               <div style="border: 1px solid #e2e8f0; border-left: 3px solid #0284c7; padding: 6px 8px; border-radius: 4px; background: #f8fafc;">
                 <strong style="color: #0284c7;">Morning Shift</strong> (06:00 - 14:00)<br>
-                <span style="color: #475569;">24 Staff Scheduled • Active</span>
+                <span style="color: #475569;">2 Staff Scheduled • Active</span>
               </div>
               <div style="border: 1px solid #e2e8f0; border-left: 3px solid #7c3aed; padding: 6px 8px; border-radius: 4px; background: #f8fafc;">
                 <strong style="color: #7c3aed;">Evening Shift</strong> (14:00 - 22:00)<br>
-                <span style="color: #475569;">18 Staff Scheduled • Handover</span>
+                <span style="color: #475569;">0 Staff Scheduled • Handover</span>
               </div>
               <div style="border: 1px solid #e2e8f0; border-left: 3px solid #334155; padding: 6px 8px; border-radius: 4px; background: #f8fafc;">
                 <strong style="color: #334155;">Night Audit</strong> (22:00 - 06:00)<br>
-                <span style="color: #475569;">6 Staff Scheduled • Upcoming</span>
+                <span style="color: #475569;">0 Staff Scheduled • Upcoming</span>
               </div>
             </div>
 
@@ -702,22 +702,22 @@ require_once dirname(__DIR__) . '/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Present on Duty</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">42 / 48 Staff</div>
-        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">87.5% Attendance Rate</span>
+        <div id="al-stat-present" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">2 / 2 Staff</div>
+        <span id="al-stat-rate" class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">100.0% Attendance Rate</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Punctual Check-ins</span>
-        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">38 Staff</div>
+        <div id="al-stat-punctual" class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">2 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Within 10m Grace</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Late Arrivals</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">4 Staff</div>
+        <div id="al-stat-late" class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">0 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">15 min Threshold</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Scheduled Off / Leave</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">6 Staff</div>
+        <div id="al-stat-leave" class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">0 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Authorized Absences</span>
       </div>
     </div>
@@ -728,7 +728,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
         <select id="select-al-shift"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Shifts (48)</option>
+          <option value="all" selected>All Shifts (2)</option>
           <option value="morning">Morning (06:00 - 14:00)</option>
           <option value="evening">Evening (14:00 - 22:00)</option>
           <option value="night">Night Audit (22:00 - 06:00)</option>

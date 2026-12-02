@@ -360,9 +360,9 @@ require_once dirname(__DIR__) . '/sidebar.php';
           class="Aurelia-card p-3.5">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total Assigned
             Staff</span>
-          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">48
+          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">2
             Staff</div>
-          <span class="text-[10px] text-slate-400 font-medium">8.0 avg / dept</span>
+          <span id="stat-dept-avg" class="text-[10px] text-slate-400 font-medium">0.3 avg / dept</span>
         </div>
         <div
           class="Aurelia-card p-3.5">

@@ -193,7 +193,7 @@ require_once __DIR__ . '/sidebar.php';
                   <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">Total Employee</span>
                   <span id="stat-employee-onduty"
                     class="stat-badge-pill inline-flex items-center text-[10px] font-bold text-[#12B76A] bg-[#ECFDF3]/85 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-300/40">
-                    ● 42 On Duty
+                    ● 2 On Duty
                   </span>
                 </div>
                 <button type="button" id="btn-dashboard-total-staff" class="btn-circle-arrow"
@@ -209,7 +209,7 @@ require_once __DIR__ . '/sidebar.php';
                     Roster</span>
                   <div id="stat-total-employee"
                     class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-baseline">
-                    48<span class="text-slate-400 font-semibold text-lg ml-1.5">Staff</span>
+                    2<span class="text-slate-400 font-semibold text-lg ml-1.5">Staff</span>
                   </div>
                 </div>
               </div>
@@ -222,7 +222,7 @@ require_once __DIR__ . '/sidebar.php';
                   </div>
                   <div id="stat-employee-attendance"
                     class="font-bold text-slate-900 dark:text-slate-100 text-sm mt-0.5">
-                    87.5%
+                    100.0%
                   </div>
                 </div>
                 <div class="border-l border-slate-100 dark:border-slate-800/80 pl-3">
@@ -230,10 +230,10 @@ require_once __DIR__ . '/sidebar.php';
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                     <span class="font-medium">On Leave</span>
                     <span id="stat-employee-depts"
-                      class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold ml-auto">6 Depts</span>
+                      class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold ml-auto">1 Dept</span>
                   </div>
                   <div id="stat-employee-leave" class="font-bold text-slate-900 dark:text-slate-100 text-sm mt-0.5">
-                    6 Staff
+                    0 Staff
                   </div>
                 </div>
               </div>

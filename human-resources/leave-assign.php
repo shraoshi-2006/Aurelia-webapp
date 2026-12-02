@@ -677,6 +677,22 @@ function exportLeaveAssignCSV(e) {
         if (typeof showToast === 'function') showToast('Staff leave quota adjusted successfully!', 'success');
       });
 
+      // Sync staff leave stats dynamically with actual localStorage staff roster
+      try {
+        const storedStaff = JSON.parse(localStorage.getItem('aurelia_staff') || '[]');
+        if (Array.isArray(storedStaff) && storedStaff.length > 0) {
+          const total = storedStaff.length;
+          const onLeave = storedStaff.filter(s => s.status === 'On Leave').length;
+          $('#la-stat-staff-scope').text(`Across ${total} Hotel Staff`);
+          $('#la-stat-on-leave').text(`${onLeave} Staff`);
+          $('#select-la-dept option[value="all"]').text(`All Staff (${total})`);
+          $('#select-la-dept option[value="front"]').text(`Front Office (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('front')).length})`);
+          $('#select-la-dept option[value="culinary"]').text(`Culinary (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('culinary')).length})`);
+          $('#select-la-dept option[value="fnb"]').text(`F&B Dining (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('food')).length})`);
+          $('#select-la-dept option[value="hk"]').text(`Housekeeping (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('housekeeping')).length})`);
+        }
+      } catch (e) { }
+
       // Synchronize approved leave requests from Leave Request page
       function checkLeaveSync() {
         if (localStorage.getItem('aurelia_tanvi_leave_approved') === 'true') {
@@ -778,7 +794,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Quota Allocated</span>
         <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">1,344 Days</div>
-        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Across 48 Hotel Staff</span>
+        <span id="la-stat-staff-scope" class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Across 2 Hotel Staff</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Quota Utilized</span>
@@ -792,7 +808,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Staff On Leave</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">4 Staff</div>
+        <div id="la-stat-on-leave" class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">0 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">Today (Nov 06, 2026)</span>
       </div>
     </div>
@@ -803,11 +819,11 @@ require_once dirname(__DIR__) . '/sidebar.php';
         <select id="select-la-dept"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Staff (48)</option>
-          <option value="front">Front Office (12)</option>
-          <option value="culinary">Culinary (10)</option>
-          <option value="fnb">F&B Dining (14)</option>
-          <option value="hk">Housekeeping (8)</option>
+          <option value="all" selected>All Staff (2)</option>
+          <option value="front">Front Office (2)</option>
+          <option value="culinary">Culinary (0)</option>
+          <option value="fnb">F&B Dining (0)</option>
+          <option value="hk">Housekeeping (0)</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
           <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
