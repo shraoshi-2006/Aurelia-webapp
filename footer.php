@@ -40,7 +40,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Price (₹) *</label>
           <input type="text" id="menu-input-price" class="Aurelia-input w-full text-xs font-bold"
-            placeholder="e.g. 1250.50" inputmode="decimal" data-numeric-only="amount">
+            placeholder="e.g. 280" inputmode="decimal" data-numeric-only="amount">
           <p id="err-menu-price" class="text-[11px] text-rose-600 mt-1 hidden font-medium">Valid price required</p>
         </div>
       </div>
@@ -1579,7 +1579,7 @@
 <!-- Authentication Controller -->
 <script src="<?php echo $basePath; ?>auth.js?v=20261128_11"></script>
 <!-- Main JavaScript Logic -->
-<script src="<?php echo $basePath; ?>main.js?v=20261128_28"></script>
+<script src="<?php echo $basePath; ?>main.js?v=20261202_29"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts . "\n"; ?>
 </body>
 

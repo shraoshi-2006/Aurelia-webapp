@@ -1920,34 +1920,34 @@ $(document).ready(function () {
   ];
 
   const DEFAULT_MENU_ITEMS = [
-    ['item-1', 'Paneer Butter Masala', 'Main Course', 16.50, true, 'Fresh cottage cheese in rich tomato butter gravy'],
-    ['item-2', 'Dal Makhani', 'Main Course', 12.00, true, 'Slow-cooked black lentils with fresh cream'],
-    ['item-3', 'Chicken Tikka Masala', 'Main Course', 18.50, true, 'Charcoal-grilled chicken chunks in spiced gravy'],
-    ['item-4', 'Mutton Rogan Josh', 'Main Course', 22.00, true, 'Traditional Kashmiri aromatic slow-cooked lamb'],
-    ['item-5', 'Kadai Paneer', 'Main Course', 15.00, true, 'Bell peppers and cottage cheese with crushed spices'],
-    ['item-6', 'Butter Chicken Grand Style', 'Main Course', 19.50, true, 'Signature mild tandoori chicken simmered in makhani sauce'],
-    ['item-7', 'Paneer Tikka Angara', 'Starters', 14.00, true, 'Clay oven roasted spiced cottage cheese skewers'],
-    ['item-8', 'Chicken 65 Hyderabadi', 'Starters', 15.50, true, 'Crispy tempered fried chicken with curry leaves'],
-    ['item-9', 'Hara Bhara Kabab', 'Starters', 11.50, true, 'Spinach and green pea patties shallow fried'],
-    ['item-10', 'Crispy Corn Pepper Salt', 'Starters', 10.50, true, 'Golden fried sweet corn tossed with scallions'],
-    ['item-11', 'Tandoori Chicken Half', 'Starters', 17.00, false, 'Spiced yogurt marinated bone-in chicken'],
-    ['item-12', 'Butter Naan', 'Breads', 3.50, true, 'Tandoori leavened flatbread brushed with butter'],
-    ['item-13', 'Garlic Naan', 'Breads', 4.50, true, 'Leavened bread topped with minced roasted garlic'],
-    ['item-14', 'Tandoori Roti', 'Breads', 2.50, true, 'Whole wheat flatbread baked in clay oven'],
-    ['item-15', 'Lachha Paratha', 'Breads', 4.00, true, 'Multi-layered flaky whole wheat bread'],
-    ['item-16', 'Hyderabadi Chicken Dum Biryani', 'Rice and Biryani', 19.00, true, 'Fragrant basmati rice layered with spiced chicken and saffron'],
-    ['item-17', 'Royal Veg Dum Biryani', 'Rice and Biryani', 14.50, true, 'Assorted vegetables cooked on dum with aromatic herbs'],
-    ['item-18', 'Mutton Gosht Biryani', 'Rice and Biryani', 23.50, true, 'Tender lamb cuts infused with aged long-grain basmati'],
-    ['item-19', 'Jeera Basmati Rice', 'Rice and Biryani', 8.50, true, 'Cumin tempered steamed fragrant basmati rice'],
-    ['item-20', 'Gulab Jamun with Rabri', 'Desserts', 7.50, true, 'Warm milk dumplings soaked in cardamom sugar syrup'],
-    ['item-21', 'Kesar Rasmalai (2 Pcs)', 'Desserts', 8.00, true, 'Spongy cottage cheese patties in saffron clotted milk'],
-    ['item-22', 'Shahi Matka Kulfi', 'Desserts', 6.50, true, 'Traditional condensed milk ice cream with pistachios'],
-    ['item-23', 'South Indian Filter Coffee', 'Beverages', 4.00, true, 'Freshly brewed chicory coffee with frothy hot milk'],
-    ['item-24', 'Masala Chai Pot', 'Beverages', 3.50, true, 'Assam tea simmered with fresh ginger and green cardamom'],
-    ['item-25', 'Fresh Lime Soda', 'Beverages', 4.50, true, 'Chilled sparkling limeade with rock salt'],
-    ['item-26', 'Mango Lassi', 'Beverages', 6.00, true, 'Thick yogurt shake blended with Alphonso pulp'],
-    ['item-27', 'Executive Club Sandwich', 'Room Service', 13.50, true, 'Triple decker toast with grilled chicken, egg and cheese'],
-    ['item-28', 'Continental Breakfast Tray', 'Room Service', 18.00, true, 'Croissant, toast, preserves, fresh juice and coffee']
+    ['item-1', 'Paneer Butter Masala', 'Main Course', 280, true, 'Fresh cottage cheese in rich tomato butter gravy'],
+    ['item-2', 'Dal Makhani', 'Main Course', 220, true, 'Slow-cooked black lentils with fresh cream'],
+    ['item-3', 'Chicken Tikka Masala', 'Main Course', 320, true, 'Charcoal-grilled chicken chunks in spiced gravy'],
+    ['item-4', 'Mutton Rogan Josh', 'Main Course', 380, true, 'Traditional Kashmiri aromatic slow-cooked lamb'],
+    ['item-5', 'Kadai Paneer', 'Main Course', 270, true, 'Bell peppers and cottage cheese with crushed spices'],
+    ['item-6', 'Butter Chicken Grand Style', 'Main Course', 350, true, 'Signature mild tandoori chicken simmered in makhani sauce'],
+    ['item-7', 'Paneer Tikka Angara', 'Starters', 240, true, 'Clay oven roasted spiced cottage cheese skewers'],
+    ['item-8', 'Chicken 65 Hyderabadi', 'Starters', 260, true, 'Crispy tempered fried chicken with curry leaves'],
+    ['item-9', 'Hara Bhara Kabab', 'Starters', 190, true, 'Spinach and green pea patties shallow fried'],
+    ['item-10', 'Crispy Corn Pepper Salt', 'Starters', 200, true, 'Golden fried sweet corn tossed with scallions'],
+    ['item-11', 'Tandoori Chicken Half', 'Starters', 320, false, 'Spiced yogurt marinated bone-in chicken'],
+    ['item-12', 'Butter Naan', 'Breads', 55, true, 'Tandoori leavened flatbread brushed with butter'],
+    ['item-13', 'Garlic Naan', 'Breads', 75, true, 'Leavened bread topped with minced roasted garlic'],
+    ['item-14', 'Tandoori Roti', 'Breads', 35, true, 'Whole wheat flatbread baked in clay oven'],
+    ['item-15', 'Lachha Paratha', 'Breads', 65, true, 'Multi-layered flaky whole wheat bread'],
+    ['item-16', 'Hyderabadi Chicken Dum Biryani', 'Rice and Biryani', 280, true, 'Fragrant basmati rice layered with spiced chicken and saffron'],
+    ['item-17', 'Royal Veg Dum Biryani', 'Rice and Biryani', 220, true, 'Assorted vegetables cooked on dum with aromatic herbs'],
+    ['item-18', 'Mutton Gosht Biryani', 'Rice and Biryani', 380, true, 'Tender lamb cuts infused with aged long-grain basmati'],
+    ['item-19', 'Jeera Basmati Rice', 'Rice and Biryani', 160, true, 'Cumin tempered steamed fragrant basmati rice'],
+    ['item-20', 'Gulab Jamun with Rabri', 'Desserts', 140, true, 'Warm milk dumplings soaked in cardamom sugar syrup'],
+    ['item-21', 'Kesar Rasmalai (2 Pcs)', 'Desserts', 130, true, 'Spongy cottage cheese patties in saffron clotted milk'],
+    ['item-22', 'Shahi Matka Kulfi', 'Desserts', 150, true, 'Traditional condensed milk ice cream with pistachios'],
+    ['item-23', 'South Indian Filter Coffee', 'Beverages', 90, true, 'Freshly brewed chicory coffee with frothy hot milk'],
+    ['item-24', 'Masala Chai Pot', 'Beverages', 120, true, 'Assam tea simmered with fresh ginger and green cardamom'],
+    ['item-25', 'Fresh Lime Soda', 'Beverages', 100, true, 'Chilled sparkling limeade with rock salt'],
+    ['item-26', 'Mango Lassi', 'Beverages', 140, true, 'Thick yogurt shake blended with Alphonso pulp'],
+    ['item-27', 'Executive Club Sandwich', 'Room Service', 260, true, 'Triple decker toast with grilled chicken, egg and cheese'],
+    ['item-28', 'Continental Breakfast Tray', 'Room Service', 380, true, 'Croissant, toast, preserves, fresh juice and coffee']
   ].map(([id, name, category, price, available, description]) => ({ id, name, category, price, available, description }));
 
   const DEFAULT_CUSTOMERS = [
@@ -1991,9 +1991,9 @@ $(document).ready(function () {
 
   const DEFAULT_ORDERS = [
     makeOrder('ORD-0089', 'Shraoshi Basak', '9874563210', 'Table 2', 'Pending', '2026-10-27T11:20:00', 'Serve starters first, medium spice level', [
-      { id: 'item-7', name: 'Paneer Tikka Angara', price: 14.00, qty: 2 },
-      { id: 'item-13', name: 'Garlic Naan', price: 4.50, qty: 3 },
-      { id: 'item-25', name: 'Fresh Lime Soda', price: 4.50, qty: 2 }
+      { id: 'item-7', name: 'Paneer Tikka Angara', price: 240, qty: 2 },
+      { id: 'item-13', name: 'Garlic Naan', price: 75, qty: 3 },
+      { id: 'item-25', name: 'Fresh Lime Soda', price: 100, qty: 2 }
     ]),
     makeOrder('ORD-0088', 'Piyush Barua', '7894561230', 'Suite 402', 'Completed', '2026-10-27T11:05:00', 'Extra raita on the side for room service', [
       { id: 'item-18', name: 'Mutton Gosht Biryani', price: 23.50, qty: 1 },
@@ -2058,6 +2058,65 @@ $(document).ready(function () {
     }
   ];
 
+  function syncUpdatedMenuCatalogPrices() {
+    const byId = {};
+    const byName = {};
+    DEFAULT_MENU_ITEMS.forEach(item => {
+      if (item && item.id) byId[item.id] = Number(item.price);
+      if (item && item.name) byName[item.name.trim().toLowerCase()] = Number(item.price);
+    });
+
+    const storedMenu = Storage.get(STORAGE_KEYS.MENU, []);
+    if (Array.isArray(storedMenu) && storedMenu.length) {
+      let menuChanged = false;
+      const updatedMenu = storedMenu.map(item => {
+        if (!item) return item;
+        const mappedPrice = (item.id && byId[item.id] !== undefined)
+          ? byId[item.id]
+          : (item.name ? byName[String(item.name).trim().toLowerCase()] : undefined);
+        if (mappedPrice !== undefined && Number(item.price) !== mappedPrice) {
+          menuChanged = true;
+          return Object.assign({}, item, { price: mappedPrice });
+        }
+        return item;
+      });
+      if (menuChanged) {
+        Storage.set(STORAGE_KEYS.MENU, updatedMenu);
+      }
+    } else {
+      Storage.set(STORAGE_KEYS.MENU, DEFAULT_MENU_ITEMS);
+    }
+
+    const storedOrders = Storage.get(STORAGE_KEYS.ORDERS, []);
+    if (Array.isArray(storedOrders) && storedOrders.length) {
+      let ordersChanged = false;
+      const updatedOrders = storedOrders.map(ord => {
+        if (!ord || ord.billNumber || ord.status === 'Completed' || ord.status === 'Cancelled') {
+          return ord;
+        }
+        let itemChanged = false;
+        const nextItems = (ord.items || []).map(it => {
+          const mappedPrice = (it && it.id && byId[it.id] !== undefined)
+            ? byId[it.id]
+            : (it && it.name ? byName[String(it.name).trim().toLowerCase()] : undefined);
+          if (mappedPrice !== undefined && Number(it.price) !== mappedPrice) {
+            itemChanged = true;
+            return Object.assign({}, it, { price: mappedPrice });
+          }
+          return it;
+        });
+        if (itemChanged) {
+          ordersChanged = true;
+          return Object.assign({}, ord, { items: nextItems });
+        }
+        return ord;
+      });
+      if (ordersChanged) {
+        Storage.set(STORAGE_KEYS.ORDERS, updatedOrders);
+      }
+    }
+  }
+
   function initializeSampleData(force = false) {
     // Automatic migration to enforce Shraoshi's 2-record standard (Shraoshi Basak & Piyush Barua)
     if (localStorage.getItem('aurelia_force_sync_two_records_v3') !== 'true') {
@@ -2093,6 +2152,9 @@ $(document).ready(function () {
       try { localStorage.removeItem('aurelia_deleted_device_sessions'); } catch (e) { }
       localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
       localStorage.setItem('aurelia_two_records_v1', 'true');
+      if (force) {
+        localStorage.setItem('aurelia_kolkata_menu_prices_v1', 'true');
+      }
     } else {
       if (needsBillsUpgrade) {
         Storage.set(STORAGE_KEYS.BILLS, DEFAULT_BILLS);
@@ -2110,6 +2172,11 @@ $(document).ready(function () {
       if (!Storage.get(STORAGE_KEYS.CUSTOMERS, []).length) {
         Storage.set(STORAGE_KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
       }
+    }
+
+    if (localStorage.getItem('aurelia_kolkata_menu_prices_v1') !== 'true') {
+      syncUpdatedMenuCatalogPrices();
+      localStorage.setItem('aurelia_kolkata_menu_prices_v1', 'true');
     }
   }
 
@@ -5291,7 +5358,9 @@ $(document).ready(function () {
     const menuItems = Storage.get(STORAGE_KEYS.MENU) || [];
     currentBillItems = (ord.items || []).map(it => {
       const menuMatch = menuItems.find(m => m.id === it.id || (m.name && it.name && m.name.toLowerCase() === it.name.toLowerCase()));
-      const price = Number(it.price) || 0;
+      const price = (!ord.billNumber && menuMatch && Number(menuMatch.price) > 0)
+        ? Number(menuMatch.price)
+        : (Number(it.price) || 0);
       const qty = Number(it.qty) || 1;
       return {
         id: it.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
