@@ -4080,7 +4080,7 @@ $(document).ready(function () {
   // Glassmorphic Area Graph for Money Flow (Jan - Jul smooth splines with translucent fills)
   function renderMoneyFlowChart() {
     const $canvas = $('#chart-money-flow');
-    if (!$canvas.length) return;
+    if (!$canvas.length || typeof Chart === 'undefined') return;
     const canvas = $canvas[0];
 
     if (moneyFlowChart) {
@@ -4379,7 +4379,7 @@ $(document).ready(function () {
   // Budget Doughnut Chart with center text and live 4-tier food sales performance
   function renderBudgetDoughnutChart() {
     const $ctx = $('#chart-budget-doughnut');
-    if (!$ctx.length) return;
+    if (!$ctx.length || typeof Chart === 'undefined') return;
     const ctx = $ctx[0];
 
     if (budgetDoughnutChart) {
@@ -10719,4 +10719,2298 @@ $(document).ready(function () {
         const ids = selectedTrs.map(extractRowId).filter(Boolean);
         const orders = Storage.get(STORAGE_KEYS.ORDERS, []);
         Storage.set(STORAGE_KEYS.ORDERS, orders.filter(o => !ids.includes(String(o.id))));
-... [truncated for diff preview]
+        if (window.AureliaNotifications) {
+          window.AureliaNotifications.push({
+            title: 'Orders Cancelled / Removed',
+            description: `Deleted ${count} order${count > 1 ? 's' : ''} from POS queue.`,
+            category: 'Orders',
+            module: 'Order Management',
+            recordId: `${count} orders`,
+            actionLabel: 'View Orders',
+            actionUrl: 'order.php',
+            important: true,
+            critical: true
+          });
+        }
+        renderOrdersSection();
+        renderSidebarBadges();
+        showToast(`Deleted ${count} order${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 3. Customers / Guests
+      if (tbodyId === 'customers-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        const customers = Storage.get(STORAGE_KEYS.CUSTOMERS, []);
+        Storage.set(STORAGE_KEYS.CUSTOMERS, customers.filter(c => !ids.includes(String(c.id))));
+        if (window.AureliaNotifications) {
+          window.AureliaNotifications.push({
+            title: 'Customer Records Removed',
+            description: `Removed ${count} guest record${count > 1 ? 's' : ''} from Customer Registry.`,
+            category: 'Customers',
+            module: 'Customer Management',
+            recordId: `${count} guests`,
+            actionLabel: 'View Customers',
+            actionUrl: 'customer.php',
+            important: true
+          });
+        }
+        renderCustomersSection();
+        populateCustomerDropdown();
+        renderSidebarBadges();
+        showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 4. Billing Details & Billings Modal
+      if (tbodyId === 'billing-history-tbody' || tbodyId === 'modal-billings-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        const bills = Storage.get(STORAGE_KEYS.BILLS, []);
+        Storage.set(STORAGE_KEYS.BILLS, bills.filter(b => !ids.includes(String(b.id))));
+        if (window.AureliaNotifications) {
+          window.AureliaNotifications.push({
+            title: 'Bills Cancelled / Removed',
+            description: `Deleted ${count} billing invoice${count > 1 ? 's' : ''} from ledger.`,
+            category: 'Billing & Payments',
+            module: 'Billing & Payments',
+            recordId: `${count} bills`,
+            actionLabel: 'View Billing',
+            actionUrl: 'billing-management/billing-details.php',
+            important: true,
+            critical: true
+          });
+        }
+        if (typeof renderBillingHistory === 'function') renderBillingHistory();
+        if (typeof renderDashboard === 'function') renderDashboard();
+        if (tbodyId === 'modal-billings-tbody' && typeof renderBillingsModal === 'function') renderBillingsModal();
+        showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 5. Add Bill Draft Items
+      if (tbodyId === 'bill-items-tbody') {
+        const indices = new Set(selectedTrs.map(tr => {
+          const idx = $(tr).find('[data-index]').first().attr('data-index');
+          return typeof idx !== 'undefined' ? parseInt(idx, 10) : $(tr).index();
+        }));
+        currentBillItems = currentBillItems.filter((_, idx) => !indices.has(idx));
+        renderBillDraftItems();
+        calculateLiveBillTotals();
+        showToast(`Removed ${count} item${count > 1 ? 's' : ''} from bill.`, 'info');
+        return;
+      }
+
+      // 6. Staff / Employee Directory
+      if (tbodyId === 'page-staff-tbody' || tbodyId === 'modal-staff-tbody') {
+        const ids = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
+        const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+        Storage.set(STORAGE_KEYS.STAFF, staffList.filter(s => !ids.includes(String(s.id))));
+        if (typeof renderEmployeesSection === 'function') renderEmployeesSection();
+        if (tbodyId === 'modal-staff-tbody' && typeof renderModalStaffList === 'function') renderModalStaffList(false);
+        if (typeof animateStaffMetrics === 'function') animateStaffMetrics();
+        showToast(`Deleted ${count} employee record${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 7. HR Document Templates & HR Employee List
+      if (tbodyId === 'hr-templates-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        HR_TEMPLATES = HR_TEMPLATES.filter(t => !ids.includes(String(t.id)));
+        try {
+          localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(HR_TEMPLATES));
+        } catch (e) { }
+        renderHrDocumentsSection();
+        showToast(`Deleted ${count} HR record${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 8. Departments Table
+      if (tbodyId === 'modal-dept-grid') {
+        const codes = selectedTrs.map(tr => $(tr).attr('data-code') || $(tr).find('[data-code]').first().attr('data-code') || extractRowId(tr)).filter(Boolean);
+        hotelDepartments = hotelDepartments.filter(d => !codes.includes(String(d.code)));
+        saveDepartments();
+        renderDepartmentsGrid($('#modal-dept-search').val());
+        showToast(`Deleted ${count} department${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 9. Holiday Schedule Table
+      if (tbodyId === 'page-holiday-tbody') {
+        const names = selectedTrs.map(tr => $(tr).attr('data-name') || $(tr).children('td:not(.bulk-cb-cell)').eq(1).text().trim()).filter(Boolean);
+        for (let i = HOTEL_HOLIDAYS_2026.length - 1; i >= 0; i--) {
+          if (names.includes(HOTEL_HOLIDAYS_2026[i].name)) {
+            HOTEL_HOLIDAYS_2026.splice(i, 1);
+          }
+        }
+        try {
+          const prev = JSON.parse(localStorage.getItem('aurelia_deleted_holidays_2026') || '[]');
+          const merged = Array.from(new Set(prev.concat(names)));
+          localStorage.setItem('aurelia_deleted_holidays_2026', JSON.stringify(merged));
+        } catch (e) { }
+        renderHolidaysSection();
+        showToast(`Deleted ${count} holiday${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 10. Dashboard Device Activity & Modal Devices
+      if (tbodyId === 'dashboard-recent-trans-tbody' || tbodyId === 'modal-devices-tbody') {
+        const ids = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
+        try {
+          const prev = JSON.parse(localStorage.getItem('aurelia_deleted_device_sessions') || '[]');
+          const merged = Array.from(new Set(prev.concat(ids)));
+          localStorage.setItem('aurelia_deleted_device_sessions', JSON.stringify(merged));
+        } catch (e) { }
+        if (typeof renderDashboardRecentTransactions === 'function') renderDashboardRecentTransactions();
+        if (tbodyId === 'modal-devices-tbody' && typeof renderAllDevicesModal === 'function') renderAllDevicesModal();
+        showToast(`Deleted ${count} device session record${count > 1 ? 's' : ''} successfully.`, 'info');
+        return;
+      }
+
+      // 11. Universal Fallback (HR static/inline tables, analytics top items, modal tables, etc.)
+      const $tbody = $table.find('tbody');
+      selectedTrs.forEach(tr => $(tr).remove());
+      if (getSelectableRows($table).length === 0) {
+        const colCount = Math.max(1, $table.find('thead > tr:first > th:not(.bulk-cb-cell)').length || 5);
+        $tbody.html(`<tr><td colspan="${colCount}" class="py-8 text-center text-slate-400 font-medium">No records remaining.</td></tr>`);
+      }
+      showToast(`Deleted ${count} record${count > 1 ? 's' : ''} successfully.`, 'info');
+    }
+
+    function scanAndInitializeTables() {
+      $('table').each(function () {
+        const $tbl = $(this);
+        if (!isEligibleTable($tbl)) return;
+        attachBulkSelectToTable($tbl);
+        syncTableCheckboxes($tbl);
+      });
+    }
+
+    // Delegated Event Handlers
+    $(document).on('click', '.btn-bulk-cancel', function (e) {
+      e.preventDefault();
+      const $toolbar = $(this).closest('.table-bulk-action-bar');
+      const $table = getTableForToolbar($toolbar);
+      if ($table.length) {
+        const $rows = getSelectableRows($table);
+        $rows.find('td.bulk-cb-cell .bulk-row-cb').prop('checked', false);
+        $rows.removeClass('is-row-selected');
+        updateToolbarCount($toolbar, $table);
+      }
+    });
+
+    $(document).on('click', '.btn-bulk-select-all', function (e) {
+      e.preventDefault();
+      const $toolbar = $(this).closest('.table-bulk-action-bar');
+      const $table = getTableForToolbar($toolbar);
+      if (!$table.length) return;
+      const $rows = getSelectableRows($table);
+      const $cbs = $rows.find('td.bulk-cb-cell .bulk-row-cb');
+      $cbs.prop('checked', false);
+      $rows.removeClass('is-row-selected');
+      updateToolbarCount($toolbar, $table);
+    });
+
+    $(document).on('change', '.bulk-master-cb', function (e) {
+      e.stopPropagation();
+      const $table = $(this).closest('table');
+      const $toolbar = getToolbarForTable($table);
+      const isChecked = $(this).is(':checked');
+      const $rows = getSelectableRows($table);
+      $rows.find('td.bulk-cb-cell .bulk-row-cb').prop('checked', isChecked);
+      $rows.toggleClass('is-row-selected', isChecked);
+      if ($toolbar.length) updateToolbarCount($toolbar, $table);
+    });
+
+    $(document).on('click', '.bulk-cb-cell', function (e) {
+      e.stopPropagation();
+      if (!$(e.target).is('input[type="checkbox"]')) {
+        const $cb = $(this).find('input[type="checkbox"]');
+        if ($cb.length) {
+          $cb.prop('checked', !$cb.is(':checked')).trigger('change');
+        }
+      }
+    });
+
+    $(document).on('change', '.bulk-row-cb', function (e) {
+      e.stopPropagation();
+      const $tr = $(this).closest('tr');
+      const $table = $tr.closest('table');
+      const $toolbar = getToolbarForTable($table);
+      $tr.toggleClass('is-row-selected', $(this).is(':checked'));
+      if ($toolbar.length) updateToolbarCount($toolbar, $table);
+    });
+
+    $(document).on('click', '.btn-table-bulk-delete', function (e) {
+      e.preventDefault();
+      const $toolbar = $(this).closest('.table-bulk-action-bar');
+      const $table = getTableForToolbar($toolbar);
+      if (!$table.length) return;
+
+      const selectedTrs = getSelectableRows($table).filter(function () {
+        return $(this).find('td.bulk-cb-cell .bulk-row-cb').is(':checked');
+      }).get();
+
+      const count = selectedTrs.length;
+      if (!count) {
+        showToast('Please select at least one row to delete.', 'warning');
+        return;
+      }
+
+      const label = count === 1 ? 'record' : 'records';
+      const msg = `Are you sure you want to permanently delete ${count} selected ${label}? This action cannot be undone.`;
+
+      const performBulkDelete = function () {
+        executeTableBulkDelete($table, selectedTrs);
+        scanAndInitializeTables();
+        const $tb = getToolbarForTable($table);
+        if ($tb.length) updateToolbarCount($tb, $table);
+      };
+
+      if (typeof openConfirmDeleteModal === 'function' && $('#modal-confirm-delete').length) {
+        openConfirmDeleteModal(msg, performBulkDelete);
+      } else if (window.confirm(msg)) {
+        performBulkDelete();
+      }
+    });
+
+    // Initial scan + fast MutationObserver so dynamically rendered/filtered tables stay synced
+    scanAndInitializeTables();
+    setTimeout(scanAndInitializeTables, 100);
+    setTimeout(scanAndInitializeTables, 400);
+
+    let observerTimer = null;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      const bulkObserver = new MutationObserver(function () {
+        if (observerTimer) clearTimeout(observerTimer);
+        observerTimer = setTimeout(scanAndInitializeTables, 30);
+      });
+      bulkObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  })();
+
+
+
+});
+
+// =========================================================================
+// STICKY TOP DESKTOP HEADER (Pinned securely with opaque background)
+// =========================================================================
+(function initStickyHeader() {
+  function applyHeaderStyles() {
+    let $style = $('#app-sticky-header-styles');
+    if (!$style.length) {
+      $style = $('<style>', { id: 'app-sticky-header-styles' }).appendTo('head');
+    }
+    const style = $style[0];
+    style.textContent = `
+      html {
+        scroll-behavior: smooth !important;
+      }
+      body,
+      #main-app-content,
+      .overflow-y-auto,
+      .overflow-x-auto,
+      .overflow-auto {
+        scroll-behavior: smooth;
+      }
+      .app-sticky-header,
+      #top-desktop-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 50 !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-bottom: 1px solid transparent !important;
+        box-shadow: none !important;
+        transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, backdrop-filter 0.2s ease !important;
+      }
+      .app-sticky-header.is-scrolled,
+      #top-desktop-header.is-scrolled {
+        background: #DCE4ED !important;
+        background: linear-gradient(135deg, rgba(207, 216, 227, 0.98) 0%, rgba(220, 228, 237, 0.98) 50%, rgba(208, 217, 228, 0.98) 100%) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
+      }
+      .dark .app-sticky-header,
+      .dark #top-desktop-header {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-bottom: 1px solid transparent !important;
+        box-shadow: none !important;
+      }
+      .dark .app-sticky-header.is-scrolled,
+      .dark #top-desktop-header.is-scrolled {
+        background: #14213D !important;
+        background: linear-gradient(135deg, rgba(20, 33, 61, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
+      }
+      .dark #topbar-welcome-title {
+        color: #FFFFFF !important;
+      }
+      .dark #topbar-welcome-title + p {
+        color: #94A3B8 !important;
+      }
+      #user-profile-capsule {
+        position: relative !important;
+        z-index: 20 !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
+      }
+      #user-profile-capsule #topbar-user-avatar,
+      #user-profile-capsule #topbar-user-avatar * {
+        pointer-events: none !important;
+      }
+      #modal-user-profile {
+        z-index: 90 !important;
+      }
+      #modal-user-profile.hidden {
+        display: none !important;
+      }
+      #modal-user-profile:not(.hidden) {
+        display: flex !important;
+      }
+      .dark #user-profile-capsule,
+      .dark #btn-top-notifications {
+        background: rgba(30, 41, 59, 0.88) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
+      }
+      .dark #topbar-welcome-title {
+        color: #FFFFFF !important;
+      }
+      .dark #topbar-welcome-title + p {
+        color: #94A3B8 !important;
+      }
+      #user-profile-capsule {
+        position: relative !important;
+        z-index: 20 !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
+      }
+      #user-profile-capsule #topbar-user-avatar,
+      #user-profile-capsule #topbar-user-avatar * {
+        pointer-events: none !important;
+      }
+      #modal-user-profile {
+        z-index: 90 !important;
+      }
+      #modal-user-profile.hidden {
+        display: none !important;
+      }
+      #modal-user-profile:not(.hidden) {
+        display: flex !important;
+      }
+      .dark #user-profile-capsule,
+      .dark #btn-top-notifications {
+        background: rgba(30, 41, 59, 0.88) !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+        color: #F8FAFC !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+      }
+      .dark #user-profile-capsule:hover,
+      .dark #btn-top-notifications:hover {
+        background: rgba(51, 65, 85, 0.94) !important;
+        border-color: rgba(252, 163, 17, 0.6) !important;
+      }
+      table th,
+      table thead th {
+        text-align: left !important;
+      }
+      select.order-status-inline-change,
+      select.order-status-inline-change:focus,
+      select.order-status-inline-change:active,
+      select.order-status-inline-change[data-status],
+      select.order-status-inline-change[data-status]:focus,
+      .dark select.order-status-inline-change,
+      .dark select.order-status-inline-change:focus,
+      .dark select.order-status-inline-change[data-status],
+      .dark select.order-status-inline-change[data-status]:focus {
+        border-radius: 9999px !important;
+        padding-left: 0.85rem !important;
+        padding-right: 1.85rem !important;
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+        background-color: #FFFFFF !important;
+        background-repeat: no-repeat !important;
+        background-position: right 0.55rem center !important;
+        background-size: 1.1em 1.1em !important;
+        font-weight: 700 !important;
+        font-size: 11.5px !important;
+        border-width: 1.5px !important;
+        border-style: solid !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+        transition: all 0.15s ease-in-out !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        cursor: pointer !important;
+        outline: none !important;
+      }
+      select.order-status-inline-change:hover {
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+        transform: translateY(-0.5px);
+      }
+      select.order-status-inline-change[data-status="completed"],
+      select.order-status-inline-change[data-status="completed"]:focus,
+      .dark select.order-status-inline-change[data-status="completed"],
+      .dark select.order-status-inline-change[data-status="completed"]:focus {
+        background-color: #FFFFFF !important;
+        border-color: #15803d !important;
+        color: #15803d !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2315803d' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+      }
+      select.order-status-inline-change[data-status="cancelled"],
+      select.order-status-inline-change[data-status="cancelled"]:focus,
+      .dark select.order-status-inline-change[data-status="cancelled"],
+      .dark select.order-status-inline-change[data-status="cancelled"]:focus {
+        background-color: #FFFFFF !important;
+        border-color: #b91c1c !important;
+        color: #b91c1c !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23b91c1c' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+      }
+      select.order-status-inline-change[data-status="preparing"],
+      select.order-status-inline-change[data-status="preparing"]:focus,
+      .dark select.order-status-inline-change[data-status="preparing"],
+      .dark select.order-status-inline-change[data-status="preparing"]:focus {
+        background-color: #FFFFFF !important;
+        border-color: #ca8a04 !important;
+        color: #ca8a04 !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ca8a04' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+      }
+      select.order-status-inline-change[data-status="pending"],
+      select.order-status-inline-change[data-status="pending"]:focus,
+      .dark select.order-status-inline-change[data-status="pending"],
+      .dark select.order-status-inline-change[data-status="pending"]:focus {
+        background-color: #FFFFFF !important;
+        border-color: #ea580c !important;
+        color: #ea580c !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ea580c' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+      }
+      select.order-status-inline-change[data-status="served"],
+      select.order-status-inline-change[data-status="served"]:focus,
+      .dark select.order-status-inline-change[data-status="served"],
+      .dark select.order-status-inline-change[data-status="served"]:focus {
+        background-color: #FFFFFF !important;
+        border-color: #0284c7 !important;
+        color: #0284c7 !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%230284c7' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+      }
+      select.order-status-inline-change option {
+        background-color: #FFFFFF !important;
+        color: #1E293B !important;
+      }
+      .dark select.order-status-inline-change option {
+        background-color: #1E293B !important;
+        color: #F8FAFC !important;
+      }
+    `;
+
+    const $hdr = $('#top-desktop-header').length ? $('#top-desktop-header') : $('.app-sticky-header').first();
+    if ($hdr.length) {
+      $hdr.addClass('app-sticky-header');
+    }
+    updateHeaderScrollState();
+  }
+
+  function updateHeaderScrollState() {
+    const $hdr = $('#top-desktop-header').length ? $('#top-desktop-header') : $('.app-sticky-header').first();
+    if (!$hdr.length) return;
+    const $mainEl = $('#main-app-content');
+    const scrollTop = Math.max(
+      $(window).scrollTop() || 0,
+      document.documentElement ? document.documentElement.scrollTop : 0,
+      document.body ? document.body.scrollTop : 0,
+      $mainEl.length ? $mainEl[0].scrollTop : 0
+    );
+    $hdr.toggleClass('is-scrolled', scrollTop > 4);
+  }
+
+  if (!window.__aureliaStickyHeaderScrollBound) {
+    window.__aureliaStickyHeaderScrollBound = true;
+    $(window)
+      .on('scroll resize', updateHeaderScrollState)
+      .on('hashchange', () => setTimeout(updateHeaderScrollState, 30))
+      .on('load', updateHeaderScrollState);
+  }
+
+  $(function () {
+    applyHeaderStyles();
+    const $mainEl = $('#main-app-content');
+    if ($mainEl.length && !$mainEl.data('aureliaScrollBound')) {
+      $mainEl.data('aureliaScrollBound', true).on('scroll', updateHeaderScrollState);
+    }
+  });
+})();
+
+// =========================================================================
+// INSTANT ZERO-DELAY HOVER TOOLTIPS & INSTANT SIDEBAR HOVER HIGHLIGHT
+// =========================================================================
+(function initInstantTooltips() {
+  function setup() {
+    if (!document.body) return;
+
+    let $style = $('#aurelia-instant-tooltip-styles');
+    if (!$style.length) {
+      $style = $('<style>', { id: 'aurelia-instant-tooltip-styles' }).appendTo('head');
+    }
+    const style = $style[0];
+    style.textContent = `
+      /* Instant 0ms hover response for sidebar navigation links */
+      #app-sidebar .Aurelia-nav-item,
+      #app-sidebar .aurelia-nav-item,
+      #app-sidebar .finset-nav-item,
+      #app-sidebar .Aurelia-nav-item svg,
+      #app-sidebar .aurelia-nav-item svg,
+      #app-sidebar .finset-nav-item svg,
+      #app-sidebar .hr-sub-item,
+      #app-sidebar .dept-sub-item,
+      #app-sidebar #btn-sidebar-help,
+      #app-sidebar #btn-sidebar-help svg,
+      #app-sidebar #btn-sidebar-logout,
+      #app-sidebar #btn-sidebar-logout svg {
+        transition: none !important;
+      }
+
+      /* Instant floating tooltip (0ms delay, portal outside overflow containers) */
+      #aurelia-instant-tooltip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 999999;
+        pointer-events: none;
+        display: none;
+        width: max-content;
+        max-width: 280px;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: #1B1E28;
+        color: #F8FAFC;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.35;
+        letter-spacing: 0.01em;
+        white-space: normal;
+        word-break: break-word;
+        user-select: none;
+        transition: none !important;
+      }
+    `;
+
+    let $tipEl = $('#aurelia-instant-tooltip');
+    if (!$tipEl.length) {
+      $tipEl = $('<div>', { id: 'aurelia-instant-tooltip', role: 'tooltip' }).appendTo('body');
+    }
+    const tipEl = $tipEl[0];
+
+    let activeTrigger = null;
+
+    function migrateTitleAttr(el) {
+      if (!el || el.nodeType !== 1) return '';
+      const $el = $(el);
+      const tag = (el.tagName || '').toUpperCase();
+      if (tag === 'IFRAME' || tag === 'TITLE') return '';
+      const raw = $el.attr('title');
+      if (raw !== undefined) {
+        $el.removeAttr('title');
+        if (raw && raw.trim()) {
+          const clean = raw.trim();
+          $el.attr('data-instant-tooltip', clean);
+          if (!$el.attr('aria-label') && !$.trim($el.text())) {
+            $el.attr('aria-label', clean);
+          }
+          if (el === activeTrigger && $tipEl.css('display') === 'block') {
+            $tipEl.text(clean);
+          }
+        }
+      }
+      return $el.attr('data-instant-tooltip') || '';
+    }
+
+    function migrateAllTitles(root) {
+      const $root = root ? $(root) : $(document);
+      $root.find('[title]:not(iframe)').each(function () {
+        migrateTitleAttr(this);
+      });
+    }
+
+    migrateAllTitles(document);
+
+    if (typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(function (mutations) {
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === 'attributes' && m.attributeName === 'title' && m.target) {
+            migrateTitleAttr(m.target);
+          } else if (m.addedNodes && m.addedNodes.length) {
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              const node = m.addedNodes[j];
+              if (node.nodeType === 1) {
+                if (node.hasAttribute && node.hasAttribute('title')) {
+                  migrateTitleAttr(node);
+                }
+                migrateAllTitles(node);
+              }
+            }
+          }
+        }
+      });
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['title']
+      });
+    }
+
+    function positionTooltip(clientX, clientY, anchorEl) {
+      if (!tipEl || tipEl.style.display === 'none') return;
+      const pad = 8;
+      const tipW = tipEl.offsetWidth;
+      const tipH = tipEl.offsetHeight;
+      let left;
+      let top;
+
+      if (typeof clientX === 'number' && typeof clientY === 'number' && (clientX !== 0 || clientY !== 0)) {
+        left = clientX + 12;
+        top = clientY + 18;
+      } else if (anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        left = rect.left + Math.min(rect.width * 0.5, 40);
+        top = rect.bottom + 6;
+      } else {
+        return;
+      }
+
+      if (left + tipW > window.innerWidth - pad) {
+        left = Math.max(pad, window.innerWidth - tipW - pad);
+      }
+      if (left < pad) left = pad;
+
+      if (top + tipH > window.innerHeight - pad) {
+        const fallbackY = (typeof clientY === 'number' && clientY !== 0)
+          ? clientY - tipH - 10
+          : (anchorEl ? anchorEl.getBoundingClientRect().top - tipH - 6 : pad);
+        top = Math.max(pad, fallbackY);
+      }
+      if (top < pad) top = pad;
+
+      tipEl.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    }
+
+    function showTooltip(trigger, clientX, clientY) {
+      if (!trigger) return;
+      const text = migrateTitleAttr(trigger) || trigger.getAttribute('data-instant-tooltip') || '';
+      if (!text) {
+        hideTooltip();
+        return;
+      }
+      activeTrigger = trigger;
+      tipEl.textContent = text;
+      tipEl.style.display = 'block';
+      positionTooltip(clientX, clientY, trigger);
+    }
+
+    function hideTooltip() {
+      activeTrigger = null;
+      if ($tipEl.length) {
+        $tipEl.css('display', 'none');
+      }
+    }
+
+    $(document)
+      .on('mouseover', '[data-instant-tooltip], [title]:not(iframe)', function (e) {
+        showTooltip(this, e.clientX, e.clientY);
+      })
+      .on('mousemove', function (e) {
+        if (!activeTrigger) return;
+        positionTooltip(e.clientX, e.clientY, activeTrigger);
+      })
+      .on('mouseout', '[data-instant-tooltip], [title]:not(iframe)', function (e) {
+        const $next = e.relatedTarget ? $(e.relatedTarget).closest('[data-instant-tooltip], [title]:not(iframe)') : $();
+        const nextTrigger = $next.length ? $next[0] : null;
+        if (nextTrigger !== activeTrigger) {
+          if (nextTrigger) {
+            showTooltip(nextTrigger, e.clientX, e.clientY);
+          } else {
+            hideTooltip();
+          }
+        }
+      })
+      .on('focusin', '[data-instant-tooltip], [title]:not(iframe)', function () {
+        if ($(this).is(':focus-visible')) {
+          showTooltip(this, 0, 0);
+        }
+      })
+      .on('focusout mousedown', hideTooltip)
+      .on('keydown', function (e) {
+        if (e.key === 'Escape') hideTooltip();
+      });
+
+    $(window).on('blur scroll', hideTooltip);
+    $('#main-app-content, .overflow-y-auto').on('scroll', hideTooltip);
+  }
+
+  $(setup);
+})();
+
+// =========================================================================
+// UNIVERSAL 3D MAGNIFYING GLASS SEARCH ICON ENGINE
+// =========================================================================
+function applyUniversalSearchIcons() {
+  try {
+    const $searchInputs = $(
+      'input[id*="search" i], input[id*="Search"], input[placeholder*="search" i], input[placeholder*="Search"], input[type="search"]'
+    );
+    $searchInputs.each(function () {
+      const $inp = $(this).addClass('aurelia-search-input');
+      const $parent = $inp.parent();
+      if ($parent.length) {
+        $parent.children('svg').add($parent.children('div').children('svg'))
+          .css({ display: 'none', opacity: '0', visibility: 'hidden' })
+          .attr('aria-hidden', 'true');
+      }
+    });
+  } catch (e) {
+    console.warn('applyUniversalSearchIcons error:', e);
+  }
+}
+
+// Run on ready and observe DOM for search inputs in modals
+applyUniversalSearchIcons();
+$(document).ready(function () {
+  applyUniversalSearchIcons();
+  setTimeout(applyUniversalSearchIcons, 100);
+  setTimeout(applyUniversalSearchIcons, 500);
+});
+
+if (typeof window !== 'undefined' && window.MutationObserver) {
+  const aureliaSearchObserver = new MutationObserver(function (mutations) {
+    let shouldCheck = false;
+    for (let i = 0; i < mutations.length; i++) {
+      const added = mutations[i].addedNodes;
+      if (added && added.length > 0) {
+        for (let j = 0; j < added.length; j++) {
+          if (added[j].nodeType === 1) {
+            shouldCheck = true;
+            break;
+          }
+        }
+      }
+      if (shouldCheck) break;
+    }
+    if (shouldCheck) {
+      applyUniversalSearchIcons();
+    }
+  });
+  $(function () {
+    if (document.body) {
+      aureliaSearchObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  });
+}
+
+// =========================================================================
+// UNIVERSAL EDITABLE BRAND NAME & DYNAMIC LOGO ENGINE
+// =========================================================================
+(function initBrandCustomizationEngine() {
+  const BRAND_STORAGE_KEY = 'aurelia_custom_brand_name';
+  const LOGO_IMG_STORAGE_KEY = 'aurelia_custom_brand_logo_img';
+  const HOTEL_INFO_STORAGE_KEY = 'aurelia_hotel_info';
+  const DEFAULT_BRAND_NAME = 'AURELIA';
+
+  function getSavedHotelInfo() {
+    try {
+      const raw = localStorage.getItem(HOTEL_INFO_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) { }
+    const currentBrand = getSavedBrandName();
+    return {
+      hotelName: currentBrand === 'AURELIA' ? 'Hotel Aurelia' : currentBrand,
+      gstin: '29AABCU9603R1Z7',
+      posCounter: 'Counter 01 - Executive Front Desk'
+    };
+  }
+
+  function saveHotelInfo(data) {
+    try {
+      localStorage.setItem(HOTEL_INFO_STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.error('Error saving hotel info:', e);
+    }
+  }
+
+  function syncHotelInfoUI() {
+    const info = getSavedHotelInfo();
+    $('#input-hotel-info-name').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.hotelName || '');
+    });
+    $('#input-hotel-info-gstin').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.gstin || '');
+    });
+    $('#input-hotel-info-pos').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.posCounter || '');
+    });
+  }
+
+  function saveHotelInfoFromCard() {
+    const $nameInput = $('#input-hotel-info-name');
+    const $gstinInput = $('#input-hotel-info-gstin');
+    const $posInput = $('#input-hotel-info-pos');
+
+    const rawName = $nameInput.length ? ($nameInput.val() || '') : '';
+    const cleanHotelName = rawName.trim();
+    const gstin = $gstinInput.length ? $.trim($gstinInput.val()) : '';
+    const pos = $posInput.length ? $.trim($posInput.val()) : '';
+
+    const newInfo = {
+      hotelName: cleanHotelName || DEFAULT_BRAND_NAME,
+      gstin: gstin || '29AABCU9603R1Z7',
+      posCounter: pos || 'Counter 01 - Executive Front Desk'
+    };
+    saveHotelInfo(newInfo);
+
+    // Sync hotel name across the branding engine (Card 1, sidebar, mobile header, page title)
+    if (cleanHotelName) {
+      const finalBrandName = cleanHotelName.toUpperCase();
+      try {
+        localStorage.setItem(BRAND_STORAGE_KEY, finalBrandName);
+      } catch (e) { }
+      applyBrandName(finalBrandName, false);
+    }
+
+    if (typeof window.showToast === 'function') {
+      window.showToast('Hotel information and branding saved successfully!', 'success');
+    }
+    if (window.AureliaNotifications) {
+      window.AureliaNotifications.push({
+        title: 'Hotel Information Updated',
+        description: `Updated property details: ${newInfo.hotelName} (GSTIN: ${newInfo.gstin}).`,
+        category: 'System',
+        module: 'Hotel Settings',
+        recordId: newInfo.gstin,
+        actionLabel: 'View Settings',
+        actionUrl: 'index.php#settings',
+        important: true,
+        dedupeKey: `hotel-info-${newInfo.hotelName}-${newInfo.gstin}-${newInfo.posCounter}`
+      });
+    }
+  }
+
+  function getCustomLogoImage() {
+    try {
+      return localStorage.getItem(LOGO_IMG_STORAGE_KEY) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCustomLogoImage(dataUrl) {
+    try {
+      if (dataUrl) {
+        localStorage.setItem(LOGO_IMG_STORAGE_KEY, dataUrl);
+      } else {
+        localStorage.removeItem(LOGO_IMG_STORAGE_KEY);
+      }
+    } catch (e) {
+      console.error('Error saving custom logo image:', e);
+    }
+  }
+
+  function getActiveCardBorderColor() {
+    try {
+      const raw = localStorage.getItem('aurelia_theme_settings');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.cardBorder) return parsed.cardBorder.toUpperCase();
+      }
+    } catch (e) { }
+    return '#FCA311';
+  }
+
+  function isLightColor(color) {
+    try {
+      let r = 0, g = 0, b = 0;
+      if (!color) return false;
+      if (color.startsWith('#')) {
+        let hex = color.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        r = parseInt(hex.substring(0, 2), 16);
+        g = parseInt(hex.substring(2, 4), 16);
+        b = parseInt(hex.substring(4, 6), 16);
+      }
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 165;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getSavedBrandName() {
+    try {
+      const saved = localStorage.getItem(BRAND_STORAGE_KEY);
+      if (saved && saved.trim()) {
+        return saved.trim();
+      }
+    } catch (e) { }
+    return DEFAULT_BRAND_NAME;
+  }
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function updateFavicon(brandName, cardBorderColor) {
+    try {
+      const customImg = getCustomLogoImage();
+      let faviconUrl = '';
+      let isSvg = false;
+
+      if (customImg) {
+        faviconUrl = customImg;
+        isSvg = customImg.startsWith('data:image/svg');
+      } else {
+        const cleanName = (brandName || getSavedBrandName()).trim();
+        const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+        const initial = (cleanName.charAt(0) || 'A').toUpperCase();
+        const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
+        const isLight = isLightColor(logoBg);
+        const accentColor = isLight ? '#14213D' : '#FFFFFF';
+        const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
+
+        let rawSvg = '';
+        if (isDefault) {
+          rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="${logoBg}"/><circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/><path d="M58 162 L100 46 L142 162" fill="none" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="71" y1="126" x2="129" y2="126" stroke="${accentColor}" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/></svg>`;
+        } else {
+          rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="${logoBg}"/><circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/><text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text></svg>`;
+        }
+
+        faviconUrl = 'data:image/svg+xml,' + encodeURIComponent(rawSvg);
+        isSvg = true;
+      }
+
+      // Remove old icon elements to force instant browser tab repaint
+      $("link[rel*='icon']").remove();
+
+      const $iconLink = $('<link>', { rel: 'icon', href: faviconUrl });
+      if (isSvg) $iconLink.attr('type', 'image/svg+xml');
+      $iconLink.appendTo('head');
+
+      $('<link>', { rel: 'apple-touch-icon', href: faviconUrl }).appendTo('head');
+    } catch (err) {
+      console.error('Favicon update error:', err);
+    }
+  }
+
+  function syncAuthBrandingUI(brandName, cardBorderColor, customLogo) {
+    const cleanName = (brandName || getSavedBrandName()).trim();
+    const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
+    const customImg = customLogo !== undefined ? customLogo : getCustomLogoImage();
+    const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+    const initial = (cleanName.charAt(0) || 'A').toUpperCase();
+    const isLight = isLightColor(logoBg);
+    const accentColor = isLight ? '#14213D' : '#FFFFFF';
+    const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
+
+    let svgHtml = '';
+    if (isDefault) {
+      svgHtml = `
+          <svg id="auth-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full object-contain" role="img" aria-label="Aurelia Emblem">
+            <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
+            <path d="M58 162 L100 46 L142 162" fill="none" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="71" y1="126" x2="129" y2="126" stroke="${accentColor}" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/>
+          </svg>
+        `;
+    } else {
+      svgHtml = `
+          <svg id="auth-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full object-contain" role="img" aria-label="${escapeAttr(cleanName)} Emblem">
+            <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
+            <text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text>
+          </svg>
+        `;
+    }
+
+    $('#auth-container').each(function () {
+      const $authBox = $(this);
+
+      // 1. Auth logo emblem or image
+      $authBox.find('img, svg').each(function () {
+        const $el = $(this);
+        const src = $el.attr('src') || '';
+        const aria = $el.attr('aria-label') || '';
+        if ((src && (src.includes('aurelia-mark') || src.startsWith('data:image'))) || $el.attr('id') === 'auth-logo-mark' || aria.includes('Emblem')) {
+          if (customImg) {
+            if ($el.is('img')) {
+              $el.attr({ src: customImg, alt: escapeAttr(cleanName) + ' Logo', 'class': 'w-full h-full object-cover rounded-full' });
+            } else {
+              $el.replaceWith($('<img>', {
+                id: 'auth-logo-mark',
+                src: customImg,
+                alt: escapeAttr(cleanName) + ' Logo',
+                'class': 'w-full h-full object-cover rounded-full'
+              }));
+            }
+          } else {
+            $el.replaceWith($('<div>', { 'class': 'w-full h-full flex items-center justify-center' }).html(svgHtml));
+          }
+        }
+      });
+
+      // 2. Auth top-bar brand title (e.g. "SURELIA")
+      $authBox.find('span').each(function () {
+        const $sp = $(this);
+        const style = $sp.attr('style') || '';
+        const txt = $.trim($sp.text()).toUpperCase();
+        if (style.includes('Cormorant Garamond') || $sp.attr('data-auth-brand-name') === 'true') {
+          $sp.attr('data-auth-brand-name', 'true').text(cleanName);
+        } else if (txt.includes('LUXURY POS') || $sp.attr('data-luxury-badge') === 'true') {
+          $sp.attr('data-luxury-badge', 'true').text(`${cleanName} Luxury POS`);
+        } else if (txt.includes('STAFF') && (txt.includes('JOIN') || $sp.attr('data-join-badge') === 'true')) {
+          $sp.attr('data-join-badge', 'true').text(`Join ${cleanName} Staff`);
+        }
+      });
+
+      // 3. Login submit button: "Sign In to [cleanName]"
+      $authBox.find('#btn-login-submit > span').text(`Sign In to ${cleanName}`);
+
+      // 4. Register subtitle
+      const $regSubtitle = $authBox.find('#auth-card-register p');
+      if ($regSubtitle.length && $regSubtitle.text().includes('operations')) {
+        $regSubtitle.html(`Register a new profile for ${escapeAttr(cleanName)} Hotel &amp; Restaurant operations.`);
+      }
+
+      // 5. Terms & Privacy disclaimers
+      $authBox.find('p, span').each(function () {
+        const $el = $(this);
+        if ($el.text().includes('Hotel Management') || $el.attr('data-terms-disclaimer') === 'true') {
+          $el.attr('data-terms-disclaimer', 'true').html(`By clicking Sign In or Google, you agree to ${escapeAttr(cleanName)} Hotel Management <span class="underline">Terms &amp; Conditions</span> and <span class="underline">Privacy Policy</span>.`);
+        } else if ($el.text().includes('Terms of Service & privacy') || $el.attr('data-reg-terms') === 'true') {
+          $el.attr('data-reg-terms', 'true').text(`I agree to the ${cleanName} Terms of Service & privacy confidentiality policy.`);
+        }
+      });
+    });
+  }
+
+  window.syncAuthBrandingUI = syncAuthBrandingUI;
+  window.getSavedBrandName = getSavedBrandName;
+
+  function renderBrandLogo(brandName, cardBorderColor) {
+    const cleanName = (brandName || getSavedBrandName()).trim();
+    const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+    const initial = (cleanName.charAt(0) || 'A').toUpperCase();
+    const logoBg = (cardBorderColor || getActiveCardBorderColor()).toUpperCase();
+    const isLight = isLightColor(logoBg);
+    const accentColor = isLight ? '#14213D' : '#FFFFFF';
+    const pearlFill = isLight ? (logoBg === '#FFFFFF' ? '#FCA311' : '#FFFFFF') : '#FCA311';
+
+    const customImg = getCustomLogoImage();
+
+    // Toggle remove button on the branding card
+    $('#btn-remove-brand-logo').toggleClass('hidden', !customImg);
+
+    if (customImg) {
+      // Render custom uploaded image across Desktop Sidebar, Settings Card, Mobile Header and Mobile Drawer
+      const sidebarHtml = `<img id="sidebar-logo-mark" src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-11 h-11 rounded-full object-cover shadow-sm">`;
+      $('#sidebar-logo-container').html(sidebarHtml);
+
+      const cardHtml = `<img src="${customImg}" alt="${escapeAttr(cleanName)} Logo" class="w-14 h-14 rounded-full object-cover shadow-sm">`;
+      $('#branding-card-logo-container').html(cardHtml);
+
+      // Mobile header and mobile drawer
+      $('#app-mobile-header img, #mobile-user-menu-drawer img').each(function () {
+        const $img = $(this);
+        const src = $img.attr('src') || '';
+        if ((src && (src.includes('aurelia-mark') || src.startsWith('data:image'))) || $img.attr('id') === 'sidebar-logo-mark') {
+          $img.attr({ src: customImg, alt: escapeAttr(cleanName) + ' Logo' })
+            .removeClass('object-contain')
+            .addClass('object-cover');
+        }
+      });
+      $('#app-mobile-header svg, #mobile-user-menu-drawer svg').each(function () {
+        const $svg = $(this);
+        const aria = $svg.attr('aria-label') || '';
+        if ($svg.attr('id') === 'sidebar-logo-mark' || aria.includes('Emblem')) {
+          $svg.replaceWith($('<img>', {
+            id: 'sidebar-logo-mark',
+            src: customImg,
+            alt: escapeAttr(cleanName) + ' Logo',
+            'class': 'w-full h-full rounded-full object-cover shadow-xs'
+          }));
+        }
+      });
+    } else {
+      let svgHtml = '';
+      if (isDefault) {
+        // Exact Default Aurelia Medallion Emblem with stylized A and white pearl dot
+        svgHtml = `
+            <svg id="sidebar-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-11 h-11 rounded-full object-contain" role="img" aria-label="Aurelia Emblem">
+              <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
+              <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
+              <path d="M58 162 L100 46 L142 162" fill="none" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="71" y1="126" x2="129" y2="126" stroke="${accentColor}" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="100" cy="104" r="8.5" fill="${pearlFill}"/>
+            </svg>
+          `;
+      } else {
+        // Dynamic First Alphabet Emblem retaining exact circular gold/navy medallion and brand serif
+        svgHtml = `
+            <svg id="sidebar-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-11 h-11 rounded-full object-contain" role="img" aria-label="${escapeAttr(cleanName)} Emblem">
+              <circle cx="100" cy="100" r="95" fill="${logoBg}"/>
+              <circle cx="100" cy="100" r="86" fill="none" stroke="${accentColor}" stroke-width="2.2"/>
+              <text x="100" y="110" text-anchor="middle" dominant-baseline="central" fill="${accentColor}" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="115">${escapeAttr(initial)}</text>
+            </svg>
+          `;
+      }
+
+      $('#sidebar-logo-container').html(svgHtml);
+      $('#branding-card-logo-container').html(svgHtml.replace(/w-11 h-11/g, 'w-14 h-14'));
+
+      // Also update mobile header and mobile drawer emblems (Responsive Mobile)
+      $('#app-mobile-header img, #mobile-user-menu-drawer img').each(function () {
+        const $img = $(this);
+        const src = $img.attr('src') || '';
+        if ((src && (src.includes('aurelia-mark') || src.startsWith('data:image'))) || $img.attr('id') === 'sidebar-logo-mark') {
+          const cleanCls = ($img.attr('class') || '').replace(/object-cover|object-contain/g, '').trim() + ' flex items-center justify-center';
+          $img.replaceWith($('<div>', { 'class': cleanCls }).html(svgHtml.replace(/w-11 h-11/g, 'w-full h-full')));
+        }
+      });
+      $('#app-mobile-header svg, #mobile-user-menu-drawer svg').each(function () {
+        const $svg = $(this);
+        const aria = $svg.attr('aria-label') || '';
+        if ($svg.attr('id') === 'sidebar-logo-mark' || aria.includes('Emblem')) {
+          $svg.replaceWith(svgHtml.replace(/w-11 h-11/g, 'w-full h-full'));
+        }
+      });
+    }
+
+    // Update mobile header and drawer brand title texts
+    $('#app-mobile-header span, #mobile-user-menu-drawer span').each(function () {
+      const $sp = $(this);
+      const txt = $.trim($sp.text()).toUpperCase();
+      if (txt === 'AURELIA' || $sp.attr('data-brand-synced') === 'true') {
+        $sp.attr('data-brand-synced', 'true').text(cleanName);
+      }
+    });
+
+    // Always update browser tab favicon with matching card border color or custom logo
+    updateFavicon(cleanName, logoBg);
+
+    // Sync Auth / Login Stage branding (Emblem/Logo + Brand Name + Buttons)
+    syncAuthBrandingUI(cleanName, logoBg, customImg);
+  }
+
+  window.renderBrandLogo = renderBrandLogo;
+  window.updateFavicon = updateFavicon;
+
+  function updateDocumentTitle(brandName) {
+    try {
+      const cleanName = (brandName || DEFAULT_BRAND_NAME).trim();
+      if (!document.title) return;
+      if (!document.documentElement.dataset.origTitle) {
+        document.documentElement.dataset.origTitle = document.title;
+      }
+      const baseTitle = document.documentElement.dataset.origTitle;
+      if (cleanName.toUpperCase() === DEFAULT_BRAND_NAME) {
+        document.title = baseTitle;
+      } else {
+        document.title = baseTitle.replace(/Aurelia/gi, cleanName);
+      }
+    } catch (e) { }
+  }
+
+  function applyStyles() {
+    if ($('#aurelia-brand-customizer-styles').length) return;
+    const $style = $('<style>', { id: 'aurelia-brand-customizer-styles' }).appendTo('head');
+    const style = $style[0];
+    style.textContent = `
+        #btn-branding-card-edit {
+          opacity: 0.7;
+          transition: opacity 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        #btn-branding-card-edit:hover {
+          opacity: 1;
+          color: #FCA311 !important;
+          transform: scale(1.1);
+        }
+        #input-branding-card-name {
+          outline: none;
+          min-width: 0;
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #btn-upload-brand-logo:hover {
+          transform: scale(1.12);
+        }
+        #btn-remove-brand-logo:hover {
+          transform: scale(1.15);
+        }
+      `;
+    document.head.appendChild(style);
+  }
+
+  function setupBrandingUI() {
+    applyStyles();
+
+    const currentName = getSavedBrandName();
+    renderBrandLogo(currentName);
+    updateDocumentTitle(currentName);
+
+    // Sidebar: pure display, NO editing icons or form controls
+    const $brandTitleElements = $('#sidebar-brand-title');
+    if ($brandTitleElements.length) {
+      $brandTitleElements.html(`
+            <h2 id="sidebar-brand-name-text" class="text-xl font-bold tracking-[0.22em] leading-none uppercase truncate" style="font-family: 'Cormorant Garamond', Georgia, serif;">${escapeAttr(currentName)}</h2>
+            <div class="w-8 h-[1.5px] bg-[#FCA311] my-1 shadow-xs"></div>
+            <span class="text-[9px] font-semibold text-[#5C677D] tracking-[0.22em] uppercase leading-tight truncate">Hotel &amp; Restaurant</span>
+          `);
+    }
+
+    // Card 1: Website Branding & Identity
+    $('#branding-card-name-text').text(currentName);
+    $('#input-branding-card-name').each(function () {
+      if (!$(this).is(':focus')) $(this).val(currentName);
+    });
+
+    // Card 3: Hotel Information
+    syncHotelInfoUI();
+
+    // Login / Auth Stage Branding
+    syncAuthBrandingUI(currentName);
+  }
+
+  function applyBrandName(name, showFeedback = true) {
+    const cleanName = (name || DEFAULT_BRAND_NAME).trim();
+    const isDefault = cleanName.toUpperCase() === DEFAULT_BRAND_NAME;
+
+    // Update all sidebar & card brand text elements
+    $('#sidebar-brand-name-text, #branding-card-name-text').text(cleanName);
+
+    // Update all inputs
+    $('#input-branding-card-name, #input-brand-name').val(cleanName);
+
+    // Update Hotel Information input as well
+    $('#input-hotel-info-name').each(function () {
+      if (!$(this).is(':focus')) {
+        $(this).val(cleanName);
+      }
+    });
+    try {
+      const currInfo = getSavedHotelInfo();
+      currInfo.hotelName = cleanName;
+      saveHotelInfo(currInfo);
+    } catch (e) { }
+
+    // Update logos
+    renderBrandLogo(cleanName);
+
+    // Sync Login / Auth Stage branding
+    syncAuthBrandingUI(cleanName);
+
+    // Update document title
+    updateDocumentTitle(cleanName);
+
+    if (showFeedback && typeof window.showToast === 'function') {
+      if (isDefault) {
+        window.showToast('Restored default branding: AURELIA', 'info');
+      } else {
+        window.showToast(`Website name updated to "${cleanName}"`, 'success');
+      }
+    }
+    if (showFeedback && window.AureliaNotifications) {
+      window.AureliaNotifications.push({
+        title: isDefault ? 'Branding Restored to Default' : 'Website Branding Updated',
+        description: isDefault ? 'Restored website branding to default "AURELIA".' : `Updated website brand name to "${cleanName}".`,
+        category: 'System',
+        module: 'Website Branding',
+        recordId: cleanName,
+        actionLabel: 'View Settings',
+        actionUrl: 'index.php#settings',
+        important: false,
+        dedupeKey: `brand-name-${cleanName}`
+      });
+    }
+  }
+
+  function saveBrandNameFromCard() {
+    const $input = $('#input-branding-card-name');
+    const rawVal = $input.length ? ($input.val() || '') : '';
+    const trimmedVal = rawVal.trim();
+
+    if (!trimmedVal) {
+      // Validation: Do not allow empty names or names containing only spaces.
+      // Default Reset: If the customer clears the saved name, restore default branding "AURELIA" with letter "A" in logo
+      try {
+        localStorage.removeItem(BRAND_STORAGE_KEY);
+      } catch (e) { }
+      applyBrandName(DEFAULT_BRAND_NAME, true);
+    } else {
+      const finalName = trimmedVal.toUpperCase();
+      try {
+        localStorage.setItem(BRAND_STORAGE_KEY, finalName);
+      } catch (e) { }
+      applyBrandName(finalName, true);
+    }
+
+    // Exit card edit mode
+    $('#branding-card-edit-mode').addClass('hidden');
+    $('#branding-card-display-mode').removeClass('hidden');
+  }
+
+  function cancelBrandNameCardEdit() {
+    const current = getSavedBrandName();
+    $('#input-branding-card-name').val(current);
+    $('#branding-card-edit-mode').addClass('hidden');
+    $('#branding-card-display-mode').removeClass('hidden');
+  }
+
+  // Event delegation for branding controls via jQuery
+  $(document)
+    .on('click', '#btn-upload-brand-logo', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const $fileInput = $('#input-brand-logo-file');
+      if ($fileInput.length) $fileInput[0].click();
+    })
+    .on('click', '#btn-remove-brand-logo', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveCustomLogoImage(null);
+      $('#input-brand-logo-file').val('');
+      renderBrandLogo();
+      if (typeof window.AureliaNotifications !== 'undefined') {
+        window.AureliaNotifications.push({
+          title: 'Custom Brand Logo Removed',
+          description: 'Uploaded brand logo was removed and the dynamic Aurelia emblem was restored.',
+          category: 'System',
+          module: 'System Branding',
+          recordId: 'BRAND-LOGO-REMOVED',
+          actionLabel: 'View Dashboard',
+          actionUrl: 'index.php#dashboard',
+          important: false,
+          dedupeKey: 'brand-logo-removed'
+        });
+      }
+      if (typeof window.showToast === 'function') {
+        window.showToast('Custom logo image removed. Dynamic emblem restored.', 'info');
+      }
+    })
+    .on('click', '#btn-branding-card-edit', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const current = getSavedBrandName();
+      $('#input-branding-card-name').val(current);
+      $('#branding-card-display-mode').addClass('hidden');
+      $('#branding-card-edit-mode').removeClass('hidden');
+      const $activeInput = $('#input-branding-card-name').first();
+      if ($activeInput.length) {
+        setTimeout(function () {
+          $activeInput.trigger('focus');
+          $activeInput[0].select();
+        }, 30);
+      }
+    })
+    .on('click', '#btn-branding-card-save', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveBrandNameFromCard();
+    })
+    .on('click', '#btn-branding-card-cancel', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      cancelBrandNameCardEdit();
+    })
+    .on('click', '#btn-branding-card-reset', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        localStorage.removeItem(BRAND_STORAGE_KEY);
+      } catch (err) { }
+      saveCustomLogoImage(null);
+      $('#input-brand-logo-file').val('');
+      applyBrandName(DEFAULT_BRAND_NAME, true);
+      cancelBrandNameCardEdit();
+    })
+    .on('click', '#btn-save-hotel-info', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveHotelInfoFromCard();
+    })
+    .on('click', '#input-branding-card-name', function (e) {
+      e.stopPropagation();
+    })
+    .on('change', '#input-brand-logo-file', function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Please select a valid image file (PNG, JPG, SVG, WebP).', 'error');
+        }
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Image size should be less than 5MB.', 'warning');
+        }
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const rawDataUrl = evt.target.result;
+        const emitLogoUpdated = function () {
+          if (typeof window.AureliaNotifications !== 'undefined') {
+            window.AureliaNotifications.push({
+              title: 'Company Logo Updated',
+              description: `Custom brand logo "${file.name}" applied across sidebar & invoices.`,
+              category: 'System',
+              module: 'System Branding',
+              recordId: 'BRAND-LOGO-UPDATED',
+              actionLabel: 'View Dashboard',
+              actionUrl: 'index.php#dashboard',
+              important: false,
+              dedupeKey: 'brand-logo-updated'
+            });
+          }
+        };
+        if (file.type === 'image/svg+xml') {
+          saveCustomLogoImage(rawDataUrl);
+          renderBrandLogo();
+          emitLogoUpdated();
+          if (typeof window.showToast === 'function') {
+            window.showToast('Company logo updated successfully!', 'success');
+          }
+          return;
+        }
+
+        // Optimize raster images using Canvas (max 300x300) to keep localStorage lightweight and fast
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const canvas = $('<canvas>')[0];
+            const maxDim = 300;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+              if (width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              }
+            } else {
+              if (height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const optimizedDataUrl = canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.9);
+            saveCustomLogoImage(optimizedDataUrl);
+            renderBrandLogo();
+            emitLogoUpdated();
+            if (typeof window.showToast === 'function') {
+              window.showToast('Company logo updated successfully!', 'success');
+            }
+          } catch (err) {
+            console.error('Canvas processing failed, using raw data URL:', err);
+            saveCustomLogoImage(rawDataUrl);
+            renderBrandLogo();
+            emitLogoUpdated();
+            if (typeof window.showToast === 'function') {
+              window.showToast('Company logo updated successfully!', 'success');
+            }
+          }
+        };
+        img.onerror = function () {
+          saveCustomLogoImage(rawDataUrl);
+          renderBrandLogo();
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  $(document)
+    .on('keydown', '#input-branding-card-name', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveBrandNameFromCard();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelBrandNameCardEdit();
+      }
+    })
+    .on('keydown', '#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-pos', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        saveHotelInfoFromCard();
+      }
+    });
+
+  // Cross-tab synchronization via storage event
+  $(window).on('storage', function (e) {
+    const ev = e.originalEvent || e;
+    if (ev.key === BRAND_STORAGE_KEY) {
+      applyBrandName(getSavedBrandName(), false);
+      syncHotelInfoUI();
+    } else if (ev.key === HOTEL_INFO_STORAGE_KEY) {
+      syncHotelInfoUI();
+    } else if (ev.key === LOGO_IMG_STORAGE_KEY) {
+      renderBrandLogo(null);
+    } else if (ev.key === 'aurelia_theme_settings') {
+      renderBrandLogo(null);
+    }
+  });
+
+  // Run setup immediately and on DOM events
+  setupBrandingUI();
+  $(setupBrandingUI);
+})();
+
+// =========================================================================
+// NOTIFICATION CENTRE DASHBOARD CONTROLLER (notification.php)
+// =========================================================================
+(function () {
+  const notifFilterState = {
+    category: 'All',
+    readMode: 'all',      // 'all' | 'unread'
+    importantOnly: false,
+    date: '',
+    sort: 'newest',       // 'newest' | 'oldest'
+    search: ''
+  };
+
+  let isHydratingNotif = true;
+
+  function escapeNotifHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getCategoryStyle(category) {
+    const map = {
+      'Orders': {
+        badgeCls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300',
+        iconBg: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />'
+      },
+      'Leave Requests': {
+        badgeCls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
+        iconBg: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />'
+      },
+      'Billing & Payments': {
+        badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+        iconBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />'
+      },
+      'Customers': {
+        badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+        iconBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />'
+      },
+      'Menu': {
+        badgeCls: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
+        iconBg: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.87c1.355 0 2.697.055 4.024.165C17.155 8.51 18 9.473 18 10.608v2.513m-3-4.87v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0L3 16.5m15-3.38a48.474 48.474 0 00-6-.37c-2.032 0-4.034.125-6 .37m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.17c0 .62-.504 1.124-1.125 1.124H4.125A1.125 1.125 0 013 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 016 13.12M12.265 3.11a.375.375 0 11-.53 0L12 2.845l.265.265zm-3 0a.375.375 0 11-.53 0L9 2.845l.265.265zm6 0a.375.375 0 11-.53 0L15 2.845l.265.265z" />'
+      },
+      'System': {
+        badgeCls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+        iconBg: 'bg-slate-500/15 text-[#14213D] dark:text-slate-300 border-slate-500/25',
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />'
+      }
+    };
+    return map[category] || map['System'];
+  }
+
+  function formatNotifTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return { rel: 'Just now', full: '-' };
+    const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    let rel = 'Just now';
+    if (diffSec >= 86400) rel = `${Math.floor(diffSec / 86400)}d ago`;
+    else if (diffSec >= 3600) rel = `${Math.floor(diffSec / 3600)}h ago`;
+    else if (diffSec >= 60) rel = `${Math.floor(diffSec / 60)}m ago`;
+    const full = d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+    return { rel, full };
+  }
+
+  function buildNotifCardHtml(n) {
+    const st = getCategoryStyle(n.category);
+    const t = formatNotifTime(n.timestamp);
+    const isUnread = !n.read;
+    const isImp = !!n.important;
+    const isCrit = !!n.critical;
+
+    const cardHighlight = isImp
+      ? 'border-l-4 border-l-[#FCA311] bg-amber-50/40 dark:bg-amber-950/20 shadow-md'
+      : (isUnread ? 'border-l-4 border-l-[#14213D] dark:border-l-[#FCA311]' : 'opacity-90');
+    const hasTargetUrl = Boolean(n.actionUrl && n.actionUrl !== '#');
+
+    return `
+      <div class="Aurelia-card p-4 sm:p-5 transition-all duration-200 ${hasTargetUrl ? 'cursor-pointer hover:shadow-lg' : ''} ${cardHighlight}" data-notif-id="${escapeNotifHtml(n.id)}" data-url="${escapeNotifHtml(n.actionUrl || '')}">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3.5">
+          <div class="flex items-start gap-3.5 min-w-0 flex-1">
+            <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border flex items-center justify-center flex-shrink-0 ${st.iconBg}">
+              <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.9">${st.svg}</svg>
+              ${isUnread ? `<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FCA311] border-2 border-white dark:border-slate-900 ${isCrit ? 'animate-pulse' : ''}" title="Unread"></span>` : ''}
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-sm sm:text-[15px] font-bold text-[#14213D] dark:text-white leading-snug">
+                  ${escapeNotifHtml(n.title)}
+                </h4>
+                ${isUnread
+                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311] uppercase tracking-wide">Unread</span>'
+                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Read</span>'}
+                ${isImp
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCA311] text-black shadow-2xs ${isCrit && isUnread ? 'animate-pulse' : ''}">
+                      <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      Important
+                    </span>`
+                  : ''}
+              </div>
+
+              <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+                ${escapeNotifHtml(n.description)}
+              </p>
+
+              <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="px-2 py-0.5 rounded-full font-semibold ${st.badgeCls}">${escapeNotifHtml(n.category)}</span>
+                <span class="font-medium">${escapeNotifHtml(n.module || n.category)}</span>
+                ${n.recordId ? `<span class="font-mono font-bold px-2 py-0.5 rounded bg-white/70 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-[#14213D] dark:text-slate-200">${escapeNotifHtml(n.recordId)}</span>` : ''}
+                <span title="${escapeNotifHtml(t.full)}">&bull; ${escapeNotifHtml(t.rel)} (${escapeNotifHtml(t.full)})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 sm:justify-end flex-shrink-0 pt-1 sm:pt-0">
+            ${n.actionUrl && n.actionUrl !== '#' ? `
+              <button type="button" class="btn-notif-action btn-Aurelia-primary text-[11px] py-1.5 px-3 shadow-2xs" data-id="${escapeNotifHtml(n.id)}" data-url="${escapeNotifHtml(n.actionUrl)}">
+                ${escapeNotifHtml(n.actionLabel || 'View Details')} &rarr;
+              </button>
+            ` : ''}
+            <button type="button" class="btn-notif-toggle-read btn-Aurelia-secondary text-[11px] py-1.5 px-2.5" data-id="${escapeNotifHtml(n.id)}" title="${isUnread ? 'Mark as Read' : 'Mark as Unread'}">
+              ${isUnread ? 'Mark Read' : 'Mark Unread'}
+            </button>
+            <button type="button" class="btn-notif-toggle-imp btn-Aurelia-secondary text-[11px] py-1.5 px-2.5 ${isImp ? 'text-amber-600 border-amber-300' : ''}" data-id="${escapeNotifHtml(n.id)}" title="${isImp ? 'Remove Importance' : 'Mark as Important'}">
+              ${isImp ? 'Unmark Priority' : 'Important'}
+            </button>
+            <button type="button" class="btn-notif-delete p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer" data-id="${escapeNotifHtml(n.id)}" title="Delete notification" aria-label="Delete notification">
+              <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNotificationCentre() {
+    const $section = $('#section-notifications');
+    if (!$section.length || !window.AureliaNotifications) return;
+
+    const $loadingEl = $('#notif-loading-state');
+    const $errorEl = $('#notif-error-state');
+    const $emptyEl = $('#notif-empty-state');
+    const $searchEmptyEl = $('#notif-search-empty-state');
+    const $impSection = $('#notif-important-section');
+    const $impList = $('#notif-important-list');
+    const $regSection = $('#notif-regular-section');
+    const $regList = $('#notif-main-list');
+
+    if (isHydratingNotif && $loadingEl.length) {
+      $loadingEl.removeClass('hidden');
+      setTimeout(function () {
+        isHydratingNotif = false;
+        renderNotificationCentre();
+      }, 120);
+      return;
+    }
+    $loadingEl.addClass('hidden');
+
+    const { items, error } = window.AureliaNotifications.getAll();
+    if (error) {
+      if ($errorEl.length) {
+        $errorEl.removeClass('hidden');
+        $('#notif-error-message').text(error);
+      }
+      $emptyEl.addClass('hidden');
+      $searchEmptyEl.addClass('hidden');
+      $impSection.addClass('hidden');
+      $regSection.addClass('hidden');
+      return;
+    }
+    $errorEl.addClass('hidden');
+
+    // Summary stats across ALL stored notifications
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const totalCount = items.length;
+    const unreadCount = items.filter(n => !n.read).length;
+    const impCount = items.filter(n => n.important).length;
+    const todayCount = items.filter(n => (n.timestamp || '').slice(0, 10) === todayStr).length;
+
+    const setText = (id, val) => { $('#' + id).text(String(val)); };
+    setText('notif-header-total', totalCount);
+    setText('notif-header-unread', unreadCount);
+    setText('notif-header-important', impCount);
+    setText('stat-notif-all', totalCount);
+    setText('stat-notif-unread', unreadCount);
+    setText('stat-notif-important', impCount);
+    setText('stat-notif-today', todayCount);
+
+    // Update category pill counts
+    $('.notif-cat-btn').each(function () {
+      const $btn = $(this);
+      const cat = $btn.attr('data-category');
+      const count = cat === 'All' ? totalCount : items.filter(n => n.category === cat).length;
+      $btn.find('.notif-cat-count').text(String(count));
+      const isActive = cat === notifFilterState.category;
+      $btn.toggleClass('bg-[#14213D]', isActive)
+        .toggleClass('text-white', isActive)
+        .toggleClass('shadow-xs', isActive)
+        .toggleClass('bg-white/70', !isActive)
+        .toggleClass('text-slate-600', !isActive)
+        .toggleClass('dark:bg-slate-800/70', !isActive)
+        .toggleClass('dark:text-slate-300', !isActive);
+    });
+
+    // Apply filters & sorting
+    const q = (notifFilterState.search || '').trim().toLowerCase();
+    let filtered = items.filter(n => {
+      if (notifFilterState.category !== 'All' && n.category !== notifFilterState.category) return false;
+      if (notifFilterState.readMode === 'unread' && n.read) return false;
+      if (notifFilterState.importantOnly && !n.important) return false;
+      if (notifFilterState.date && (n.timestamp || '').slice(0, 10) !== notifFilterState.date) return false;
+      if (q) {
+        const hay = `${n.title} ${n.description} ${n.category} ${n.module} ${n.recordId}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      const ta = new Date(a.timestamp || 0).getTime();
+      const tb = new Date(b.timestamp || 0).getTime();
+      return notifFilterState.sort === 'oldest' ? ta - tb : tb - ta;
+    });
+
+    if (totalCount === 0) {
+      $emptyEl.removeClass('hidden');
+      $searchEmptyEl.addClass('hidden');
+      $impSection.addClass('hidden');
+      $regSection.addClass('hidden');
+      return;
+    }
+    $emptyEl.addClass('hidden');
+
+    if (filtered.length === 0) {
+      $searchEmptyEl.removeClass('hidden');
+      $impSection.addClass('hidden');
+      $regSection.addClass('hidden');
+      return;
+    }
+    $searchEmptyEl.addClass('hidden');
+
+    const importantItems = filtered.filter(n => n.important);
+    const regularItems = filtered.filter(n => !n.important);
+
+    if ($impSection.length && $impList.length) {
+      if (importantItems.length > 0) {
+        $impSection.removeClass('hidden');
+        setText('notif-important-section-count', importantItems.length);
+        $impList.html(importantItems.map(buildNotifCardHtml).join(''));
+      } else {
+        $impSection.addClass('hidden');
+        $impList.empty();
+      }
+    }
+
+    if ($regSection.length && $regList.length) {
+      if (regularItems.length > 0) {
+        $regSection.removeClass('hidden');
+        setText('notif-regular-section-count', regularItems.length);
+        $regList.html(regularItems.map(buildNotifCardHtml).join(''));
+      } else {
+        $regSection.addClass('hidden');
+        $regList.empty();
+      }
+    }
+  }
+
+  window.renderNotificationCentre = renderNotificationCentre;
+
+  $(document).ready(function () {
+    if ($('#section-notifications').length) {
+      renderNotificationCentre();
+
+      $(document).on('click', '.notif-cat-btn', function () {
+        notifFilterState.category = $(this).attr('data-category') || 'All';
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '.notif-read-toggle', function () {
+        notifFilterState.readMode = $(this).attr('data-mode') || 'all';
+        $('.notif-read-toggle').removeClass('bg-[#14213D] text-white').addClass('text-slate-600');
+        $(this).addClass('bg-[#14213D] text-white').removeClass('text-slate-600');
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#notif-toggle-important', function () {
+        notifFilterState.importantOnly = !notifFilterState.importantOnly;
+        $(this).toggleClass('bg-[#FCA311] text-black font-bold', notifFilterState.importantOnly);
+        renderNotificationCentre();
+      });
+
+      $(document).on('change', '#notif-filter-date', function () {
+        notifFilterState.date = $(this).val() || '';
+        $('#btn-notif-clear-date').toggleClass('hidden', !notifFilterState.date);
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#btn-notif-clear-date', function () {
+        notifFilterState.date = '';
+        $('#notif-filter-date').val('');
+        $(this).addClass('hidden');
+        renderNotificationCentre();
+      });
+
+      $(document).on('change', '#notif-sort-order', function () {
+        notifFilterState.sort = $(this).val() || 'newest';
+        renderNotificationCentre();
+      });
+
+      $(document).on('input', '#notif-search-input', function () {
+        notifFilterState.search = $(this).val() || '';
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#btn-notif-reset-filters', function () {
+        notifFilterState.category = 'All';
+        notifFilterState.readMode = 'all';
+        notifFilterState.importantOnly = false;
+        notifFilterState.date = '';
+        notifFilterState.sort = 'newest';
+        notifFilterState.search = '';
+        $('#notif-search-input').val('');
+        $('#notif-filter-date').val('');
+        $('#btn-notif-clear-date').addClass('hidden');
+        $('#notif-sort-order').val('newest');
+        $('#notif-toggle-important').removeClass('bg-[#FCA311] text-black font-bold');
+        $('.notif-read-toggle').removeClass('bg-[#14213D] text-white').addClass('text-slate-600');
+        $('.notif-read-toggle[data-mode="all"]').addClass('bg-[#14213D] text-white').removeClass('text-slate-600');
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '#btn-notif-retry', function () {
+        isHydratingNotif = true;
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '[data-notif-shortcut]', function () {
+        const mode = $(this).attr('data-notif-shortcut');
+        if (mode === 'all') {
+          $('#btn-notif-reset-filters').trigger('click');
+        } else if (mode === 'unread') {
+          $('.notif-read-toggle[data-mode="unread"]').trigger('click');
+        } else if (mode === 'important') {
+          notifFilterState.importantOnly = true;
+          $('#notif-toggle-important').addClass('bg-[#FCA311] text-black font-bold');
+          renderNotificationCentre();
+        } else if (mode === 'today') {
+          const today = new Date().toISOString().slice(0, 10);
+          notifFilterState.date = today;
+          $('#notif-filter-date').val(today);
+          $('#btn-notif-clear-date').removeClass('hidden');
+          renderNotificationCentre();
+        }
+      });
+
+      function openNotificationTarget(id, url) {
+        if (id) window.AureliaNotifications.markRead(id, true);
+        if (url && url !== '#') {
+          window.location.href = window.AureliaNotifications.resolveUrl(url);
+        }
+      }
+
+      $(document).on('click', '.btn-notif-action', function (e) {
+        e.stopPropagation();
+        openNotificationTarget($(this).attr('data-id'), $(this).attr('data-url'));
+      });
+
+      $(document).on('click', '.Aurelia-card[data-notif-id]', function (e) {
+        if ($(e.target).closest('button, a, input, select').length) return;
+        openNotificationTarget($(this).attr('data-notif-id'), $(this).attr('data-url'));
+      });
+
+      $(document).on('click', '.btn-notif-toggle-read', function () {
+        const id = $(this).attr('data-id');
+        const { items } = window.AureliaNotifications.getAll();
+        const found = items.find(x => x.id === id);
+        if (found) {
+          window.AureliaNotifications.markRead(id, !found.read);
+          renderNotificationCentre();
+        }
+      });
+
+      $(document).on('click', '.btn-notif-toggle-imp', function () {
+        const id = $(this).attr('data-id');
+        window.AureliaNotifications.toggleImportant(id);
+        renderNotificationCentre();
+      });
+
+      $(document).on('click', '.btn-notif-delete', function () {
+        const id = $(this).attr('data-id');
+        window.AureliaNotifications.remove(id);
+        renderNotificationCentre();
+        if (typeof window.showToast === 'function') window.showToast('Notification deleted.', 'info');
+      });
+
+      $(document).on('click', '#btn-notif-mark-all-read', function () {
+        window.AureliaNotifications.markAllRead();
+        renderNotificationCentre();
+        if (typeof window.showToast === 'function') window.showToast('All notifications marked as read.', 'success');
+      });
+
+      $(document).on('click', '#btn-notif-clear-all', function () {
+        const { items } = window.AureliaNotifications.getAll();
+        if (!items.length) return;
+        const doClear = () => {
+          window.AureliaNotifications.clearAll();
+          renderNotificationCentre();
+          if (typeof window.showToast === 'function') window.showToast('All notifications cleared.', 'info');
+        };
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({
+            title: 'Clear all notifications?',
+            text: 'This will permanently remove all notifications from your Notification Centre.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, clear all',
+            cancelButtonText: 'Cancel'
+          }).then(res => { if (res.isConfirmed) doClear(); });
+        } else if (confirm('Clear all notifications?')) {
+          doClear();
+        }
+      });
+    }
+
+    $(window).on('aurelia:notifications-updated', function () {
+      if (window.AureliaNotifications) window.AureliaNotifications.syncBadges();
+      if ($('#section-notifications').length) renderNotificationCentre();
+    });
+  });
+})();
+
+// =========================================================================
+// UNIVERSAL SIDEBAR DROPDOWN EXPAND ARROW ENGINE (Collapsed: ">", Expanded: "v")
+// =========================================================================
+function syncExpandChevrons() {
+  const chevronConfigs = [
+    { id: 'chevron-nav-billing', submenuId: 'submenu-billing' },
+    { id: 'chevron-nav-hr', submenuId: 'submenu-human-resource' },
+    { id: 'chevron-sub-leave', submenuId: 'nested-leave-mgmt-menu' },
+    { id: 'chevron-sub-payroll', submenuId: 'nested-payroll-menu' },
+    { id: 'chevron-nav-dept', submenuId: 'submenu-department' }
+  ];
+
+  chevronConfigs.forEach(function (cfg) {
+    const $chevrons = $('#' + cfg.id);
+    const $submenu = $('#' + cfg.submenuId);
+    const isExpanded = $submenu.length > 0 && !$submenu.hasClass('hidden');
+
+    $chevrons.each(function () {
+      const $svg = $(this);
+      // Enforce right-pointing arrow ">"
+      const $path = $svg.find('path');
+      if ($path.length && $path.attr('d') !== 'M8.25 4.5l7.5 7.5-7.5 7.5') {
+        $path.attr('d', 'M8.25 4.5l7.5 7.5-7.5 7.5');
+      }
+      $svg.removeClass('rotate-180').toggleClass('rotate-90', isExpanded);
+    });
+  });
+}
+
+// Inject styles to guarantee rotate-90 always renders pointing DOWN "v"
+(function initChevronStyles() {
+  if ($('#aurelia-chevron-expand-styles').length) return;
+  const $style = $('<style>', { id: 'aurelia-chevron-expand-styles' }).appendTo('head');
+  const style = $style[0];
+  style.textContent = `
+      #chevron-nav-billing,
+      #chevron-nav-hr,
+      #chevron-sub-leave,
+      #chevron-sub-payroll,
+      #chevron-nav-dept {
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        transform-origin: center center !important;
+      }
+      #chevron-nav-billing.rotate-90,
+      #chevron-nav-hr.rotate-90,
+      #chevron-sub-leave.rotate-90,
+      #chevron-sub-payroll.rotate-90,
+      #chevron-nav-dept.rotate-90 {
+        transform: rotate(90deg) !important;
+      }
+    `;
+  document.head.appendChild(style);
+})();
+
+$(document).ready(function () {
+  syncExpandChevrons();
+  setTimeout(syncExpandChevrons, 100);
+  setTimeout(syncExpandChevrons, 400);
+});
+
+// =========================================================================
+// GLOBAL STRICT NUMERIC FORMATTING ENGINE (Phone, Room, Amount, Quantity)
+// =========================================================================
+(function initStrictNumericFormatting() {
+  const CONTROL_KEYS = new Set([
+    'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
+  ]);
+
+  const hintTimers = new WeakMap();
+
+  /**
+   * Determine numeric enforcement config for an input element.
+   */
+  function getNumericConfig(el) {
+    if (!el || el.tagName !== 'INPUT' || el.readOnly || el.disabled) return null;
+    const explicit = (el.getAttribute('data-numeric-only') || '').toLowerCase();
+    const rawMax = parseInt(el.getAttribute('data-max-digits') || el.getAttribute('maxlength') || '', 10);
+    const maxDigits = !isNaN(rawMax) && rawMax > 0 ? rawMax : null;
+
+    if (explicit === 'amount' || explicit === 'decimal') {
+      return { mode: 'amount', maxDigits: null };
+    }
+    if (explicit === 'digits') {
+      return { mode: 'digits', maxDigits };
+    }
+    const t = (el.type || '').toLowerCase();
+    if (t === 'tel') return { mode: 'digits', maxDigits: maxDigits || 10 };
+    if (t === 'number') {
+      const step = (el.getAttribute('step') || '').toLowerCase();
+      if (step === 'any' || step === '0.01') return { mode: 'amount', maxDigits: null };
+      return { mode: 'digits', maxDigits };
+    }
+    const im = (el.getAttribute('inputmode') || '').toLowerCase();
+    if (im === 'numeric') return { mode: 'digits', maxDigits };
+    if (im === 'decimal') return { mode: 'amount', maxDigits: null };
+    return null;
+  }
+
+  /**
+   * Sanitize input strings cleanly according to digits-only (with optional max digits) or amount (max 2 decimals).
+   */
+  function sanitizeNumericValue(raw, mode = 'digits', maxDigits = null) {
+    const str = String(raw == null ? '' : raw);
+    if (mode !== 'amount' && mode !== 'decimal') {
+      let digits = str.replace(/[^0-9]/g, '');
+      if (maxDigits && maxDigits > 0) {
+        digits = digits.slice(0, maxDigits);
+      }
+      return digits;
+    }
+
+    let cleaned = str.replace(/[^0-9.]/g, '');
+    const firstDot = cleaned.indexOf('.');
+    if (firstDot === -1) return cleaned;
+
+    let intPart = cleaned.slice(0, firstDot);
+    if (!intPart) intPart = '0';
+    const fracPart = cleaned.slice(firstDot + 1).replace(/\./g, '').slice(0, 2);
+    return `${intPart}.${fracPart}`;
+  }
+
+  window.sanitizeAureliaNumeric = sanitizeNumericValue;
+
+  /**
+   * Show temporary non-intrusive inline validation message beneath an input field.
+   */
+  function showNumericHint(el, msg) {
+    if (!el || typeof $ === 'undefined') return;
+    const $host = $(el).parent();
+    if (!$host.length) return;
+    let $hint = $host.find('.aurelia-numeric-hint').first();
+    if (!$hint.length) {
+      $hint = $('<p>', {
+        'class': 'aurelia-numeric-hint text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-1'
+      }).appendTo($host);
+    }
+    $hint.text(msg).removeClass('hidden');
+
+    const prevTimer = hintTimers.get(el);
+    if (prevTimer) clearTimeout(prevTimer);
+    hintTimers.set(el, setTimeout(() => {
+      $hint.addClass('hidden');
+    }, 2200));
+  }
+
+  /**
+   * Clear numeric hint immediately once valid input resumes.
+   */
+  function clearNumericHint(el) {
+    if (!el) return;
+    $(el).parent().find('.aurelia-numeric-hint').addClass('hidden');
+  }
+
+  /**
+   * Predict the resulting value when typing/inserting text into an input element.
+   */
+  function getPredictedValue(el, insertedText) {
+    const val = String(el.value || '');
+    if ((el.type || '').toLowerCase() !== 'number' && typeof el.selectionStart === 'number') {
+      const start = el.selectionStart;
+      const end = el.selectionEnd != null ? el.selectionEnd : start;
+      return val.slice(0, start) + insertedText + val.slice(end);
+    }
+    return val + insertedText;
+  }
+
+  // 1. Block invalid keys, overflow digits, and >2 decimals at keydown
+  $(document).on('keydown', 'input', function (e) {
+    const el = this;
+    const cfg = getNumericConfig(el);
+    if (!cfg) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || CONTROL_KEYS.has(e.key)) return;
+    if (!e.key || e.key === 'Unidentified' || e.key === 'Process' || e.key.length > 1) return;
+
+    if (cfg.mode === 'amount') {
+      if (!/^[0-9.]$/.test(e.key)) {
+        e.preventDefault();
+        showNumericHint(el, 'Numbers and max 2 decimal places only (e.g. 1250.50).');
+        return;
+      }
+      const next = getPredictedValue(el, e.key);
+      if (e.key === '.' && String(el.value || '').includes('.') && next.split('.').length > 2) {
+        e.preventDefault();
+        return;
+      }
+      if (!/^\d*(\.\d{0,2})?$/.test(next)) {
+        e.preventDefault();
+        showNumericHint(el, 'Maximum 2 digits allowed after decimal point.');
+        return;
+      }
+      clearNumericHint(el);
+      return;
+    }
+
+    // Strict digits-only mode (Phone max 10, Room max 3, Qty/Counts)
+    if (!/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      showNumericHint(el, 'Only numeric digits (0-9) are allowed.');
+      return;
+    }
+    const nextDigits = getPredictedValue(el, e.key);
+    if (cfg.maxDigits && nextDigits.replace(/[^0-9]/g, '').length > cfg.maxDigits) {
+      e.preventDefault();
+      showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
+      return;
+    }
+    clearNumericHint(el);
+  });
+
+  // 2. Catch mobile virtual keyboards / IME text insertion
+  $(document).on('beforeinput', 'input', function (e) {
+    const el = this;
+    const cfg = getNumericConfig(el);
+    const orig = e.originalEvent || e;
+    const data = e.data !== undefined ? e.data : (orig ? orig.data : '');
+    const inputType = e.inputType || (orig ? orig.inputType : '');
+    if (!cfg || !data) return;
+    if (inputType && String(inputType).startsWith('delete')) return;
+
+    const validChunk = cfg.mode === 'amount' ? /^[0-9.]+$/ : /^[0-9]+$/;
+    if (!validChunk.test(data)) {
+      e.preventDefault();
+      showNumericHint(el, cfg.mode === 'amount' ? 'Numbers and max 2 decimal places only.' : 'Only numeric digits (0-9) are allowed.');
+      return;
+    }
+    const next = getPredictedValue(el, data);
+    if (cfg.mode === 'amount') {
+      if (!/^\d*(\.\d{0,2})?$/.test(next)) {
+        e.preventDefault();
+        showNumericHint(el, 'Maximum 2 digits allowed after decimal point.');
+      }
+    } else if (cfg.maxDigits && next.replace(/[^0-9]/g, '').length > cfg.maxDigits) {
+      e.preventDefault();
+      showNumericHint(el, `Maximum ${cfg.maxDigits} digits allowed.`);
+    }
+  });
+
+  // 3. Sanitize pasted text strictly per field rule (max digits / 2 decimals)
+  $(document).on('paste', 'input', function (e) {
+    const el = this;
+    const cfg = getNumericConfig(el);
+    const orig = e.originalEvent || e;
+    const cb = e.clipboardData || (orig ? orig.clipboardData : null);
+    if (!cfg || !cb) return;
+
+    const rawText = cb.getData('text') || '';
+    const cleaned = sanitizeNumericValue(rawText, cfg.mode, cfg.maxDigits);
+    e.preventDefault();
+    if (!cleaned) {
+      showNumericHint(el, 'Invalid paste blocked: numbers only.');
+      return;
+    }
+
+    if ((el.type || '').toLowerCase() !== 'number' && typeof el.selectionStart === 'number') {
+      const start = el.selectionStart;
+      const end = el.selectionEnd != null ? el.selectionEnd : start;
+      const combined = el.value.slice(0, start) + cleaned + el.value.slice(end);
+      el.value = sanitizeNumericValue(combined, cfg.mode, cfg.maxDigits);
+      const nextCaret = Math.min(el.value.length, start + cleaned.length);
+      try { el.setSelectionRange(nextCaret, nextCaret); } catch (err) { }
+    } else {
+      el.value = cleaned;
+    }
+    clearNumericHint(el);
+    $(el).trigger('input');
+  });
+
+  // 4. Final input sanitization pass for autofill / dynamic edits
+  $(document).on('input', 'input', function () {
+    const el = this;
+    const cfg = getNumericConfig(el);
+    if (!cfg) return;
+    let raw = String(el.value || '');
+    if (cfg.mode === 'amount' && raw === '.') raw = '0.';
+    const nextVal = sanitizeNumericValue(raw, cfg.mode, cfg.maxDigits);
+    if (el.value !== nextVal) {
+      el.value = nextVal;
+    }
+  });
+})();

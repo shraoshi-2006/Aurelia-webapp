@@ -184,7 +184,7 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
               <span class="sidebar-label">Customer</span>
             </div>
             <span id="badge-customers-count"
-              class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">6</span>
+              class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">2</span>
           </a>
 
           <!-- 6. Human Resource Dropdown Group -->
