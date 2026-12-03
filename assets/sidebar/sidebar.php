@@ -59,9 +59,9 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
           </button>
         </div>
 
-        <!-- 1. Dashboard (Active Pill - Fixed at top) -->
+        <!-- 1. Dashboard & Quick Add Bill (Pinned Pill Style - Fixed at top) -->
         <nav class="space-y-1.5 mb-1" aria-label="Main navigation">
-          <a href="<?php echo ($activeNav === 'dashboard') ? '#dashboard' : $basePath . 'index.php#dashboard'; ?>" data-target="dashboard" class="nav-link Aurelia-nav-item<?php echo ($activeNav === 'dashboard') ? ' active' : ''; ?>" title="Dashboard">
+          <a href="<?php echo ($activeNav === 'dashboard') ? '#dashboard' : $basePath . 'index.php#dashboard'; ?>" data-target="dashboard" class="nav-link Aurelia-nav-item aurelia-pinned-pill<?php echo ($activeNav === 'dashboard') ? ' active' : ''; ?>" title="Dashboard">
             <div class="flex items-center space-x-3.5">
               <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -71,7 +71,7 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
             </div>
           </a>
           <a href="<?php echo $basePath; ?>billing-management/add-bill.php"
-            class="nav-link Aurelia-nav-item<?php echo ($activeNav === 'add-bill') ? ' active' : ''; ?>"
+            class="nav-link Aurelia-nav-item aurelia-pinned-pill<?php echo ($activeNav === 'add-bill') ? ' active' : ''; ?>"
             data-target="add-bill" id="btn-dashboard-add-bill" title="Add Bill">
             <div class="flex items-center space-x-3.5">
               <svg class="w-5 h-5 stroke-current flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8">

@@ -895,7 +895,9 @@ if (!function_exists('aurelia_render_top_header')) {
 
       .Aurelia-nav-item.active,
       .aurelia-nav-item.active,
-      .finset-nav-item.active {
+      .finset-nav-item.active,
+      .Aurelia-nav-item.aurelia-pinned-pill,
+      .Aurelia-nav-item.aurelia-pinned-pill:hover {
         background: #1E212D !important;
         color: #FFFFFF !important;
         font-weight: 700 !important;
@@ -905,7 +907,9 @@ if (!function_exists('aurelia_render_top_header')) {
 
       .Aurelia-nav-item.active svg,
       .aurelia-nav-item.active svg,
-      .finset-nav-item.active svg {
+      .finset-nav-item.active svg,
+      .Aurelia-nav-item.aurelia-pinned-pill svg,
+      .Aurelia-nav-item.aurelia-pinned-pill:hover svg {
         stroke: #FCA311 !important;
       }
 
@@ -1153,7 +1157,9 @@ if (!function_exists('aurelia_render_top_header')) {
 
       #app-sidebar.is-collapsed .Aurelia-nav-item.active,
       #app-sidebar.is-collapsed .aurelia-nav-item.active,
-      #app-sidebar.is-collapsed .finset-nav-item.active {
+      #app-sidebar.is-collapsed .finset-nav-item.active,
+      #app-sidebar.is-collapsed .Aurelia-nav-item.aurelia-pinned-pill,
+      #app-sidebar.is-collapsed .Aurelia-nav-item.aurelia-pinned-pill:hover {
         background: #1E212D !important;
         color: #FFFFFF !important;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.35) !important;
@@ -1162,7 +1168,9 @@ if (!function_exists('aurelia_render_top_header')) {
 
       #app-sidebar.is-collapsed .Aurelia-nav-item.active svg,
       #app-sidebar.is-collapsed .aurelia-nav-item.active svg,
-      #app-sidebar.is-collapsed .finset-nav-item.active svg {
+      #app-sidebar.is-collapsed .finset-nav-item.active svg,
+      #app-sidebar.is-collapsed .Aurelia-nav-item.aurelia-pinned-pill svg,
+      #app-sidebar.is-collapsed .Aurelia-nav-item.aurelia-pinned-pill:hover svg {
         stroke: #FCA311 !important;
       }
 
@@ -2757,11 +2765,15 @@ if (!function_exists('aurelia_render_top_header')) {
         color: #1E293B !important;
       }
 
-      /* Keep active pill text bright white inside dark active pill even on light/yellow sidebars */
+      /* Keep active pill & pinned pill text bright white inside dark pill even on light/yellow sidebars */
       #app-sidebar.sidebar-light-mode .Aurelia-nav-item.active,
       html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item.active,
       #app-sidebar.sidebar-light-mode .Aurelia-nav-item.active .sidebar-label,
       html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item.active .sidebar-label,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item.aurelia-pinned-pill,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item.aurelia-pinned-pill,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item.aurelia-pinned-pill .sidebar-label,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item.aurelia-pinned-pill .sidebar-label,
       #app-sidebar.sidebar-light-mode .aurelia-nav-item.active,
       html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item.active,
       #app-sidebar.sidebar-light-mode .aurelia-nav-item.active .sidebar-label,
@@ -2770,20 +2782,21 @@ if (!function_exists('aurelia_render_top_header')) {
       html.aurelia-sidebar-light #app-sidebar .finset-nav-item.active,
       #app-sidebar.sidebar-light-mode .finset-nav-item.active .sidebar-label,
       html.aurelia-sidebar-light #app-sidebar .finset-nav-item.active .sidebar-label {
+        background: #1E212D !important;
         color: #FFFFFF !important;
       }
 
       /* Light/Yellow Sidebar: Explicit dark stroke & color for all non-active nav icons & chevrons */
-      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active) svg,
-      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active) svg,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):not(.aurelia-pinned-pill) svg,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):not(.aurelia-pinned-pill) svg,
       #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active) svg,
       html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active) svg,
       #app-sidebar.sidebar-light-mode .finset-nav-item:not(.active) svg,
       html.aurelia-sidebar-light #app-sidebar .finset-nav-item:not(.active) svg,
       #app-sidebar.sidebar-light-mode .sidebar-dropdown-group svg:not(.active svg),
       html.aurelia-sidebar-light #app-sidebar .sidebar-dropdown-group svg:not(.active svg),
-      #app-sidebar.sidebar-light-mode nav svg:not(.active svg),
-      html.aurelia-sidebar-light #app-sidebar nav svg:not(.active svg),
+      #app-sidebar.sidebar-light-mode nav svg:not(.active svg):not(.aurelia-pinned-pill svg),
+      html.aurelia-sidebar-light #app-sidebar nav svg:not(.active svg):not(.aurelia-pinned-pill svg),
       #app-sidebar.sidebar-light-mode #btn-sidebar-help svg,
       html.aurelia-sidebar-light #app-sidebar #btn-sidebar-help svg,
       #app-sidebar.sidebar-light-mode #btn-sidebar-close-mobile svg,
@@ -2793,8 +2806,8 @@ if (!function_exists('aurelia_render_top_header')) {
       }
 
       /* Hover states in light/yellow sidebar */
-      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):hover,
-      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):hover,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):not(.aurelia-pinned-pill):hover,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):not(.aurelia-pinned-pill):hover,
       #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active):hover,
       html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active):hover,
       #app-sidebar.sidebar-light-mode .billing-sub-item:not(.active):hover,
@@ -2814,8 +2827,8 @@ if (!function_exists('aurelia_render_top_header')) {
         box-shadow: none !important;
       }
 
-      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):hover svg,
-      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):hover svg,
+      #app-sidebar.sidebar-light-mode .Aurelia-nav-item:not(.active):not(.aurelia-pinned-pill):hover svg,
+      html.aurelia-sidebar-light #app-sidebar .Aurelia-nav-item:not(.active):not(.aurelia-pinned-pill):hover svg,
       #app-sidebar.sidebar-light-mode .aurelia-nav-item:not(.active):hover svg,
       html.aurelia-sidebar-light #app-sidebar .aurelia-nav-item:not(.active):hover svg,
       #app-sidebar.sidebar-light-mode #btn-sidebar-help:hover svg,
