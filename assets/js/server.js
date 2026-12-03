@@ -16,7 +16,8 @@ const isServerless = Boolean(
   process.env.AWS_LAMBDA_FUNCTION_NAME ||
   process.env.LAMBDA_TASK_ROOT
 );
-const DB_FILE = isServerless ? path.join('/tmp', 'auth.db') : path.join(__dirname, 'auth.db');
+const ROOT_DIR = path.resolve(__dirname, '../..');
+const DB_FILE = isServerless ? path.join('/tmp', 'auth.db') : path.join(ROOT_DIR, 'auth.db');
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -427,22 +428,23 @@ const server = http.createServer((req, res) => {
   // Static Asset & Clean-URL Page Serving
   const safePath = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
   const requestedRel = (safePath === '/' || safePath === '\\')
-    ? (fs.existsSync(path.join(__dirname, 'index.php')) ? 'index.php' : 'index.html')
+    ? (fs.existsSync(path.join(ROOT_DIR, 'index.php')) ? 'index.php' : 'index.html')
     : safePath.replace(/^[/\\]+/, '');
-  let filePath = path.resolve(__dirname, requestedRel);
+  let filePath = path.resolve(ROOT_DIR, requestedRel);
 
-  // Resolve extensionless routes (e.g., /notification -> notification.php or subdirectory .php/.html)
+  // Resolve extensionless routes (e.g., /notification -> assets/header/notification.php or subdirectory .php/.html)
   if (!path.extname(filePath)) {
     const cleanName = path.basename(filePath);
     const cleanCandidates = [
       filePath + '.php',
       filePath + '.html',
-      path.join(__dirname, 'human-resources', cleanName + '.php'),
-      path.join(__dirname, 'human-resources', cleanName + '.html'),
-      path.join(__dirname, 'billing-management', cleanName + '.php'),
-      path.join(__dirname, 'billing-management', cleanName + '.html'),
-      path.join(__dirname, 'department', cleanName + '.php'),
-      path.join(__dirname, 'department', cleanName + '.html')
+      path.join(ROOT_DIR, 'assets', 'header', cleanName + '.php'),
+      path.join(ROOT_DIR, 'human-resources', cleanName + '.php'),
+      path.join(ROOT_DIR, 'human-resources', cleanName + '.html'),
+      path.join(ROOT_DIR, 'billing-management', cleanName + '.php'),
+      path.join(ROOT_DIR, 'billing-management', cleanName + '.html'),
+      path.join(ROOT_DIR, 'department', cleanName + '.php'),
+      path.join(ROOT_DIR, 'department', cleanName + '.html')
     ];
     for (const candidate of cleanCandidates) {
       if (fs.existsSync(candidate)) {
@@ -453,7 +455,7 @@ const server = http.createServer((req, res) => {
   }
 
   // Security check: keep resolved paths strictly inside workspace directory
-  if (filePath !== __dirname && !filePath.startsWith(__dirname + path.sep)) {
+  if (filePath !== ROOT_DIR && !filePath.startsWith(ROOT_DIR + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('Access Denied');
     return;
@@ -461,13 +463,13 @@ const server = http.createServer((req, res) => {
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      const hrCandidate = path.join(__dirname, 'human-resources', path.basename(filePath));
+      const hrCandidate = path.join(ROOT_DIR, 'human-resources', path.basename(filePath));
       if (fs.existsSync(hrCandidate) && fs.statSync(hrCandidate).isFile()) {
         return sendFileResponse(res, hrCandidate, MIME_TYPES['.html']);
       }
-      const fallbackIndex = fs.existsSync(path.join(__dirname, 'index.php'))
-        ? path.join(__dirname, 'index.php')
-        : path.join(__dirname, 'index.html');
+      const fallbackIndex = fs.existsSync(path.join(ROOT_DIR, 'index.php'))
+        ? path.join(ROOT_DIR, 'index.php')
+        : path.join(ROOT_DIR, 'index.html');
       return sendFileResponse(res, fallbackIndex, MIME_TYPES['.html'], 404);
     }
 

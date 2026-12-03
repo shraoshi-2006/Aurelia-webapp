@@ -37,7 +37,7 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
             <!-- Aurelia Gold Medallion Mark -->
             <div id="sidebar-logo-container"
               class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-md">
-              <img id="sidebar-logo-mark" src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem"
+              <img id="sidebar-logo-mark" src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem"
                 class="w-11 h-11 rounded-full object-contain">
             </div>
             <div id="sidebar-brand-title" class="flex flex-col min-w-0">

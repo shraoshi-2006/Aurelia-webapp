@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Aurelia Luxury Hotel & Restaurant Billing POS with Secure Authentication",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
+    "start": "node ../js/server.js",
+    "dev": "node ../js/server.js",
     "build": "echo 'Static site ready for deployment'"
   },
   "keywords": [

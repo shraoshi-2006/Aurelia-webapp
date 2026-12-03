@@ -1255,8 +1255,8 @@ $(document).ready(function () {
     });
   </script>
 HTML;
-require_once dirname(__DIR__) . '/header.php';
-require_once dirname(__DIR__) . '/sidebar.php';
+require_once dirname(__DIR__) . '/assets/header/header.php';
+require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 ?>
 
 
@@ -1377,7 +1377,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               </td>
               <td class="py-3 px-3 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-2.5 min-w-0">
-                  <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak"
+                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak"
                     class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div class="font-bold text-slate-900 dark:text-white text-xs truncate">Shraoshi Basak</div>
                 </div>
@@ -1484,7 +1484,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               </td>
               <td class="py-3 px-4 whitespace-nowrap">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/images/avatar-male.png" alt="Piyush Barua"
+                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua"
                     class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div class="font-bold text-slate-900 dark:text-white text-xs">Piyush Barua</div>
                 </div>
@@ -1523,4 +1523,4 @@ require_once dirname(__DIR__) . '/sidebar.php';
   </section>
 </div>
 
-<?php require_once dirname(__DIR__) . '/footer.php'; ?>
+<?php require_once dirname(__DIR__) . '/assets/footer/footer.php'; ?>

@@ -630,8 +630,8 @@ let isRosterPrinting = false;
     });
   </script>
 HTML;
-require_once dirname(__DIR__) . '/header.php';
-require_once dirname(__DIR__) . '/sidebar.php';
+require_once dirname(__DIR__) . '/assets/header/header.php';
+require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 ?>
 
 
@@ -768,7 +768,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span></td>
               <td class="py-3.5 px-4">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
                     <div class="font-bold text-slate-900">Shraoshi Basak</div>
                     <div class="text-[11px] text-slate-400">Front Desk Supervisor</div>
@@ -794,7 +794,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span></td>
               <td class="py-3.5 px-4">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/images/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
                     <div class="font-bold text-slate-900">Piyush Barua</div>
                     <div class="text-[11px] text-slate-400">Senior Concierge</div>
@@ -828,4 +828,4 @@ require_once dirname(__DIR__) . '/sidebar.php';
   </section>
 </div>
 
-<?php require_once dirname(__DIR__) . '/footer.php'; ?>
+<?php require_once dirname(__DIR__) . '/assets/footer/footer.php'; ?>

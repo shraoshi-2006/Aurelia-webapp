@@ -2034,7 +2034,7 @@ $(document).ready(function () {
       id: 'doc-emp-01',
       empId: 'EMP-2026-01',
       empName: 'Shraoshi Basak',
-      avatar: 'images/avatar-female.png',
+      avatar: 'img/avatar-female.png',
       initials: 'SB',
       department: 'Front Desk',
       deptCode: 'FD',
@@ -2047,7 +2047,7 @@ $(document).ready(function () {
       id: 'doc-emp-02',
       empId: 'EMP-2026-02',
       empName: 'Piyush Barua',
-      avatar: 'images/emp-piyush.jpg',
+      avatar: 'img/emp-piyush.jpg',
       initials: 'PB',
       department: 'Front Desk',
       deptCode: 'FD',
@@ -2652,7 +2652,7 @@ $(document).ready(function () {
         'menu': mapPage('menu.php'),
         'customers': mapPage('customer.php'),
         'analytics': mapPage('analytics.php'),
-        'notifications': mapPage('notification.php'),
+        'notifications': mapPage('assets/header/notification.php'),
         'hr-documents': mapPage('human-resources/hr-document-template.php'),
         'hr-employee-list': mapPage('human-resources/hr-employee-list.php'),
         'add-employee': mapPage('human-resources/add-employee.php'),
@@ -4929,7 +4929,7 @@ $(document).ready(function () {
         const isSubdir = window.location.pathname.includes('/human-resources/') ||
           window.location.pathname.includes('/department/') ||
           window.location.pathname.includes('/billing-management/');
-        const pfx = isSubdir ? '../assets/images/' : 'assets/images/';
+        const pfx = isSubdir ? '../assets/img/' : 'assets/img/';
         const femaleNames = [
           'tanvi', 'priya', 'priyanka', 'ananya', 'neha', 'sunita', 'meenakshi',
           'aarti', 'pooja', 'deepa', 'simran', 'shanti', 'lakshmi', 'rekha',
@@ -6336,11 +6336,12 @@ $(document).ready(function () {
       </div>
     `).join('');
 
+    const modalLogoSrc = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('assets/img/aurelia-mark.svg') : 'assets/img/aurelia-mark.svg';
     const html = `
       <div class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl space-y-3 font-sans">
         <div class="text-center pb-3 border-b border-slate-200 dark:border-slate-700">
           <div class="flex justify-center mb-1.5">
-            <img src="assets/aurelia-mark.svg" alt="Aurelia" class="w-10 h-10 rounded-full shadow-xs object-contain">
+            <img src="${modalLogoSrc}" alt="Aurelia" class="w-10 h-10 rounded-full shadow-xs object-contain">
           </div>
           <h4 class="text-base font-bold text-[#14213D] dark:text-white tracking-[0.22em] uppercase leading-none" style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</h4>
           <div class="w-8 h-[1.5px] bg-[#FCA311] mx-auto my-1"></div>
@@ -6505,10 +6506,11 @@ $(document).ready(function () {
       </tr>
     `).join('');
 
+    const printLogoSrc = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('assets/img/aurelia-mark.svg') : 'assets/img/aurelia-mark.svg';
     const printHtml = `
       <div style="max-width: 450px; margin: 0 auto; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #111; padding: 20px;">
         <div style="text-align: center; margin-bottom: 16px;">
-          <img src="assets/aurelia-mark.svg" alt="Aurelia Logo" style="width: 44px; height: 44px; margin: 0 auto 6px auto; display: block;" />
+          <img src="${printLogoSrc}" alt="Aurelia Logo" style="width: 44px; height: 44px; margin: 0 auto 6px auto; display: block;" />
           <h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 3px; font-family: 'Cormorant Garamond', Georgia, serif; color: #14213D;">AURELIA</h2>
           <div style="width: 40px; height: 2px; background: #FCA311; margin: 4px auto;"></div>
           <p style="margin: 2px 0 4px 0; font-size: 10px; font-weight: 600; letter-spacing: 2px; color: #555; text-transform: uppercase;">Hotel &amp; Restaurant</p>
@@ -8867,10 +8869,13 @@ $(document).ready(function () {
 
       let avatarPath = tpl.avatar;
       if (!avatarPath || (typeof avatarPath === 'string' && avatarPath.includes('badge-fo-sample'))) {
-        avatarPath = 'images/' + defaultAvatarFile;
+        avatarPath = 'img/' + defaultAvatarFile;
       }
       if (typeof avatarPath === 'string' && avatarPath.startsWith('employees/')) {
-        avatarPath = avatarPath.replace('employees/', 'images/');
+        avatarPath = avatarPath.replace('employees/', 'img/');
+      }
+      if (typeof avatarPath === 'string' && avatarPath.startsWith('images/')) {
+        avatarPath = avatarPath.replace(/^images\//, 'img/');
       }
       const imgSrc = (avatarPath.startsWith('data:') || avatarPath.startsWith('http'))
         ? avatarPath
@@ -8879,7 +8884,7 @@ $(document).ready(function () {
       const avatarHtml = `
         <img src="${imgSrc}" alt="${escapeHtml(tpl.empName)}"
           class="w-9 h-9 rounded-xl object-cover object-top shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0"
-          onerror="this.onerror=null; this.src='${assetPrefix}images/${defaultAvatarFile}';">
+          onerror="this.onerror=null; this.src='${assetPrefix}img/${defaultAvatarFile}';">
       `;
 
       html += `
@@ -9166,7 +9171,7 @@ $(document).ready(function () {
         const isSubdir = window.location.pathname.includes('/human-resources/') ||
           window.location.pathname.includes('/department/') ||
           window.location.pathname.includes('/billing-management/');
-        const pfx = isSubdir ? '../assets/images/' : 'assets/images/';
+        const pfx = isSubdir ? '../assets/img/' : 'assets/img/';
         const femaleNames = [
           'tanvi', 'priya', 'priyanka', 'ananya', 'neha', 'sunita', 'meenakshi',
           'aarti', 'pooja', 'deepa', 'simran', 'shanti', 'lakshmi', 'rekha',

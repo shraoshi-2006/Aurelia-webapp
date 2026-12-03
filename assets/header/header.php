@@ -212,9 +212,9 @@ if (!function_exists('aurelia_render_top_header')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
-    <link rel="icon" type="image/svg+xml" href="<?php echo $basePath; ?>assets/aurelia-mark.svg">
-    <link rel="icon" type="image/png" href="<?php echo $basePath; ?>assets/logo.png">
-    <link rel="apple-touch-icon" href="<?php echo $basePath; ?>assets/aurelia-mark.svg">
+    <link rel="icon" type="image/svg+xml" href="<?php echo $basePath; ?>assets/img/aurelia-mark.svg">
+    <link rel="icon" type="image/png" href="<?php echo $basePath; ?>assets/img/logo.png">
+    <link rel="apple-touch-icon" href="<?php echo $basePath; ?>assets/img/aurelia-mark.svg">
     <meta name="description"
       content="Aurelia Hotel Financial & Billing System - Modern SaaS Dashboard for Front Desk POS and Revenue Operations">
 
@@ -353,7 +353,7 @@ if (!function_exists('aurelia_render_top_header')) {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <!-- html2canvas for Pine Labs high fidelity receipt rendering -->
-    <script src="<?php echo $basePath; ?>assets/html2canvas.min.js"></script>
+    <script src="<?php echo $basePath; ?>assets/js/html2canvas.min.js"></script>
     <script>
       if (typeof html2canvas === 'undefined') {
         document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>');
@@ -361,7 +361,7 @@ if (!function_exists('aurelia_render_top_header')) {
     </script>
 
     <!-- SweetAlert2 Modal Engine -->
-    <script src="<?php echo $basePath; ?>assets/sweetalert2.all.min.js"></script>
+    <script src="<?php echo $basePath; ?>assets/js/sweetalert2.all.min.js"></script>
     <script>
       if (typeof Swal === 'undefined') {
         document.write('<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"><\/script>');
@@ -2073,7 +2073,7 @@ if (!function_exists('aurelia_render_top_header')) {
       .auth-bg-pattern {
         position: absolute;
         inset: 0;
-        background-image: url('assets/auth-bg-pattern.jpg');
+        background-image: url('<?php echo $basePath; ?>assets/img/auth-bg-pattern.jpg');
         background-repeat: repeat;
         background-position: center;
         background-size: 500px 500px;
@@ -3178,7 +3178,7 @@ if (!function_exists('aurelia_render_top_header')) {
       .auth-bg-pattern {
         position: absolute;
         inset: 0;
-        background-image: url('<?php echo $basePath; ?>assets/auth-bg-pattern.jpg');
+        background-image: url('<?php echo $basePath; ?>assets/img/auth-bg-pattern.jpg');
         background-repeat: repeat;
         background-position: center;
         background-size: 500px 500px;
@@ -3203,7 +3203,7 @@ if (!function_exists('aurelia_render_top_header')) {
 
       <!-- Geometric Low-Poly Pattern Background (0.5 opacity) -->
       <div class="auth-bg-pattern absolute inset-0 pointer-events-none z-0"
-        style="background-image: url('assets/auth-bg-pattern.jpg'); background-repeat: repeat; background-position: center; background-size: 500px 500px; opacity: 0.5;">
+        style="background-image: url('<?php echo $basePath; ?>assets/img/auth-bg-pattern.jpg'); background-repeat: repeat; background-position: center; background-size: 500px 500px; opacity: 0.5;">
       </div>
 
       <!-- Unified Authentication Card (Light Theme with Reel-style Curved Shape Animation) -->
@@ -3219,7 +3219,7 @@ if (!function_exists('aurelia_render_top_header')) {
           <div class="flex items-center space-x-2.5">
             <div
               class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-xs flex items-center justify-center p-1.5">
-              <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
+              <img src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
             </div>
             <div>
               <span class="text-sm sm:text-base font-bold text-[#14213D] tracking-[0.2em] uppercase leading-none block"
@@ -3704,7 +3704,7 @@ if (!function_exists('aurelia_render_top_header')) {
         </button>
 
         <div class="flex items-center space-x-2 cursor-pointer" onclick="window.location.href='<?php echo $basePath; ?>index.php#dashboard'">
-          <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-8 h-8 rounded-full shadow-xs object-contain">
+          <img src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem" class="w-8 h-8 rounded-full shadow-xs object-contain">
           <div class="flex flex-col">
             <span class="text-sm font-bold text-white tracking-[0.2em] uppercase leading-none"
               style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
@@ -3739,7 +3739,7 @@ if (!function_exists('aurelia_render_top_header')) {
       <!-- Top Header (Logo + [X] Close Button) -->
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center space-x-3">
-          <img src="<?php echo $basePath; ?>assets/aurelia-mark.svg" alt="Aurelia Emblem" class="w-9 h-9 rounded-full shadow-xs object-contain">
+          <img src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem" class="w-9 h-9 rounded-full shadow-xs object-contain">
           <div class="flex flex-col">
             <span class="text-base font-bold text-white tracking-[0.2em] uppercase leading-none"
               style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>

@@ -258,8 +258,8 @@ $extraHeadCss = <<<'CSS'
       min-width: 0.58em;
     }
 CSS;
-require_once dirname(__DIR__) . '/header.php';
-require_once dirname(__DIR__) . '/sidebar.php';
+require_once dirname(__DIR__) . '/assets/header/header.php';
+require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 ?>
 
 
@@ -439,4 +439,4 @@ require_once dirname(__DIR__) . '/sidebar.php';
 
 </div>
 
-<?php require_once dirname(__DIR__) . '/footer.php'; ?>
+<?php require_once dirname(__DIR__) . '/assets/footer/footer.php'; ?>

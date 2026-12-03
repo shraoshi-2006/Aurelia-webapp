@@ -609,7 +609,7 @@ let isLeaveReportPrinting = false;
             <!-- Hotel Letterhead Header -->
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px;">
               <div style="display: flex; align-items: center; gap: 14px;">
-                <img src="../assets/aurelia-mark.svg" alt="Aurelia Emblem" style="width: 48px; height: 48px; border-radius: 50%; object-fit: contain;">
+                <img src="../assets/img/aurelia-mark.svg" alt="Aurelia Emblem" style="width: 48px; height: 48px; border-radius: 50%; object-fit: contain;">
                 <div>
                   <h1 style="margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase; color: #14213D; font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA LUXURY HOTEL & RESTAURANT</h1>
                   <p style="margin: 2px 0 0 0; font-size: 10px; color: #64748b; font-weight: 500;">5-Star Heritage Wing, Financial District, New Delhi - 110001 | Reg: HR-2026-LEAVE-POLICY</p>
@@ -849,8 +849,8 @@ let isLeaveReportPrinting = false;
     });
   </script>
 HTML;
-require_once dirname(__DIR__) . '/header.php';
-require_once dirname(__DIR__) . '/sidebar.php';
+require_once dirname(__DIR__) . '/assets/header/header.php';
+require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 ?>
 
 
@@ -1039,7 +1039,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               </td>
               <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/images/avatar-female.png" alt="Shraoshi Basak"
+                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak"
                     class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
                     <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">Shraoshi Basak</div>
@@ -1087,7 +1087,7 @@ require_once dirname(__DIR__) . '/sidebar.php';
               </td>
               <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/images/avatar-male.png" alt="Piyush Barua"
+                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua"
                     class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
                     <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">Piyush Barua</div>
@@ -1139,4 +1139,4 @@ require_once dirname(__DIR__) . '/sidebar.php';
   </section>
 </div>
 
-<?php require_once dirname(__DIR__) . '/footer.php'; ?>
+<?php require_once dirname(__DIR__) . '/assets/footer/footer.php'; ?>

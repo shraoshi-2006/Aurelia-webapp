@@ -495,7 +495,7 @@ let isHolidayPrinting = false;
           <div style="background: #ffffff; color: #0f172a; padding: 24px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px;">
               <div style="display: flex; align-items: center; gap: 14px;">
-                <img src="../assets/aurelia-mark.svg" alt="Aurelia Emblem" style="width: 48px; height: 48px; border-radius: 50%; object-fit: contain;">
+                <img src="../assets/img/aurelia-mark.svg" alt="Aurelia Emblem" style="width: 48px; height: 48px; border-radius: 50%; object-fit: contain;">
                 <div>
                   <h1 style="margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase; color: #14213D; font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA LUXURY HOTEL & RESTAURANT</h1>
                   <p style="margin: 2px 0 0 0; font-size: 10px; color: #64748b; font-weight: 500;">5-Star Heritage Wing, Financial District, New Delhi - 110001 | Official Holiday Calendar 2026</p>
@@ -797,8 +797,8 @@ let isHolidayPrinting = false;
     window.performHolidayDownload = performHolidayDownload;
   </script>
 HTML;
-require_once dirname(__DIR__) . '/header.php';
-require_once dirname(__DIR__) . '/sidebar.php';
+require_once dirname(__DIR__) . '/assets/header/header.php';
+require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 ?>
 
 
@@ -952,4 +952,4 @@ require_once dirname(__DIR__) . '/sidebar.php';
 
 </div>
 
-<?php require_once dirname(__DIR__) . '/footer.php'; ?>
+<?php require_once dirname(__DIR__) . '/assets/footer/footer.php'; ?>

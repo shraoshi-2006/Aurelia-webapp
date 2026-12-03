@@ -3,9 +3,10 @@ $pageTitle = 'Aurelia | Hotel & Restaurant Financial Management';
 $basePath = '';
 $activeNav = 'dashboard';
 $headerSubtitle = 'From Front Desk to Ledger — One Unified Hospitality Suite';
-require_once __DIR__ . '/header.php';
-require_once __DIR__ . '/sidebar.php';
+require_once __DIR__ . '/assets/header/header.php';
+require_once __DIR__ . '/assets/sidebar/sidebar.php';
 ?>
+
 
 
       <!-- SUB-ACTION BAR: Date Filter Pill & Widgets Action Buttons -->
@@ -996,4 +997,4 @@ require_once __DIR__ . '/sidebar.php';
 
       </div>
       
-<?php require_once __DIR__ . '/footer.php'; ?>
+<?php require_once __DIR__ . '/assets/footer/footer.php'; ?>
