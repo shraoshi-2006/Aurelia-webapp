@@ -901,7 +901,7 @@ if (!function_exists('aurelia_render_top_header')) {
         background: #1E212D !important;
         color: #FFFFFF !important;
         font-weight: 700 !important;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        box-shadow: none !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
       }
 
@@ -1162,7 +1162,7 @@ if (!function_exists('aurelia_render_top_header')) {
       #app-sidebar.is-collapsed .Aurelia-nav-item.aurelia-pinned-pill:hover {
         background: #1E212D !important;
         color: #FFFFFF !important;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.35) !important;
+        box-shadow: none !important;
         border: 1px solid rgba(255, 255, 255, 0.15) !important;
       }
 
