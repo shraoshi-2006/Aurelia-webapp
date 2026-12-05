@@ -894,7 +894,31 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <span id="holiday-next-remaining" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">23 Days Remaining</span>
       </div>
     </div>
-
+    <!-- Add New Holiday Form (MySQL Connected) -->
+    <form id="form-add-holiday" class="Aurelia-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Holiday Name *</label>
+        <input type="text" id="input-holiday-name" name="name" required class="Aurelia-input w-full text-xs py-2 px-3" placeholder="e.g. Poila Boishakh">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Date *</label>
+        <input type="date" id="input-holiday-date" name="holiday_date" required class="Aurelia-input w-full text-xs py-2 px-3">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Type</label>
+        <select id="input-holiday-type" name="type" class="Aurelia-input w-full text-xs py-2 px-3 font-semibold">
+          <option value="Gazetted Holiday">Gazetted Holiday</option>
+          <option value="Floating Holiday">Floating Holiday</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Policy / Notes</label>
+        <input type="text" id="input-holiday-desc" name="description" class="Aurelia-input w-full text-xs py-2 px-3" placeholder="Compensatory pay policy...">
+      </div>
+      <div>
+        <button type="submit" class="btn-Aurelia-primary w-full text-xs py-2 px-4 font-bold">+ Add Holiday</button>
+      </div>
+    </form>
     <!-- Filter Dropdown & Search -->
     <div class="flex flex-col gap-3">
       <div class="relative w-full sm:w-64">
