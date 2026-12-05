@@ -1,0 +1,124 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/config/db.php';
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+try {
+  $pdo = aurelia_get_db();
+
+  // 1. FETCH ALL DEPARTMENTS (GET)
+  if ($method === 'GET') {
+    $stmt = $pdo->query(
+      'SELECT id, emp_code, name, role, department, station, shift, status, leave_reason, phone, email, created_at
+   FROM staff
+   ORDER BY id DESC'
+    );
+    aurelia_json_response(200, [
+      'success' => true,
+      'data' => $stmt->fetchAll(),
+    ]);
+  }
+
+  // 2. CREATE OR DELETE (POST)
+  if ($method === 'POST') {
+    $action = trim((string)($_POST['action'] ?? 'create'));
+
+    // 2a. DELETE BY INT ID
+    if ($action === 'delete') {
+      $id = (int)($_POST['id'] ?? 0);
+      if ($id <= 0) {
+        aurelia_json_response(400, ['success' => false, 'message' => 'Valid staff ID is required.']);
+      }
+      $stmt = $pdo->prepare('DELETE FROM staff WHERE id = :id');
+      $stmt->execute([':id' => $id]);
+      aurelia_json_response(200, ['success' => true, 'message' => 'Staff member deleted.']);
+    }
+
+    // 2b. INSERT NEW DEPARTMENT (Prepared SQL INSERT)
+    
+     if ($action === 'update') {
+      $id          = (int)($_POST['id'] ?? 0);
+      $status      = trim((string)($_POST['status'] ?? 'On Duty'));
+      $leaveReason = trim((string)($_POST['leave_reason'] ?? ''));
+
+      if ($id <= 0) {
+        aurelia_json_response(400, ['success' => false, 'message' => 'Valid staff ID is required.']);
+      }
+      $stmt = $pdo->prepare(
+        'UPDATE staff SET status = :status, leave_reason = :leave_reason WHERE id = :id'
+      );
+      $stmt->execute([
+        ':status'       => $status !== '' ? $status : 'On Duty',
+        ':leave_reason' => ($status === 'On Leave' && $leaveReason !== '') ? $leaveReason : null,
+        ':id'           => $id,
+      ]);
+      aurelia_json_response(200, ['success' => true, 'message' => 'Staff status updated.']);
+    }
+     // 2c. INSERT NEW STAFF (Prepared SQL INSERT)
+    $empCode     = strtoupper(trim((string)($_POST['emp_code'] ?? '')));
+    $name        = trim((string)($_POST['name'] ?? ''));
+    $role        = trim((string)($_POST['role'] ?? ''));
+    $department  = trim((string)($_POST['department'] ?? ''));
+    $station     = trim((string)($_POST['station'] ?? ''));
+    $shift       = trim((string)($_POST['shift'] ?? ''));
+    $status      = trim((string)($_POST['status'] ?? 'On Duty'));
+    $leaveReason = trim((string)($_POST['leave_reason'] ?? ''));
+    $phone       = trim((string)($_POST['phone'] ?? ''));
+    $email       = trim((string)($_POST['email'] ?? ''));
+
+    if ($name === '' || $role === '' || $department === '') {
+      aurelia_json_response(422, ['success' => false, 'message' => 'Name, role, and department are required.']);
+    }
+    if ($empCode === '') {
+      $empCode = 'AUR-EMP-' . date('Y') . '-' . random_int(100, 999);
+    }
+    if ($status === '') $status = 'On Duty';
+
+    $stmt = $pdo->prepare(
+      'INSERT INTO staff (emp_code, name, role, department, station, shift, status, leave_reason, phone, email)
+       VALUES (:emp_code, :name, :role, :department, :station, :shift, :status, :leave_reason, :phone, :email)'
+    );
+    $stmt->execute([
+      ':emp_code'     => $empCode,
+      ':name'         => $name,
+      ':role'         => $role,
+      ':department'   => $department,
+      ':station'      => $station !== '' ? $station : null,
+      ':shift'        => $shift !== '' ? $shift : null,
+      ':status'       => $status,
+      ':leave_reason' => ($status === 'On Leave' && $leaveReason !== '') ? $leaveReason : null,
+      ':phone'        => $phone !== '' ? $phone : null,
+      ':email'        => $email !== '' ? $email : null,
+    ]);
+
+    $newId = (int)$pdo->lastInsertId();
+    aurelia_json_response(201, [
+      'success' => true,
+      'message' => 'Staff member onboarded successfully.',
+      'data' => [
+        'id'           => $newId,
+        'emp_code'     => $empCode,
+        'name'         => $name,
+        'role'         => $role,
+        'department'   => $department,
+        'station'      => $station,
+        'shift'        => $shift,
+        'status'       => $status,
+        'leave_reason' => $leaveReason !== '' ? $leaveReason : null,
+        'phone'        => $phone,
+        'email'        => $email,
+      ],
+    ]);
+  }
+
+  aurelia_json_response(405, ['success' => false, 'message' => 'Method not allowed.']);
+} catch (PDOException $e) {
+  if ((string)$e->getCode() === '23000') {
+    aurelia_json_response(409, ['success' => false, 'message' => 'Employee code or record already exists.']);
+  }
+  aurelia_json_response(500, ['success' => false, 'message' => 'Database error occurred.']);
+} catch (Throwable $e) {
+  aurelia_json_response(500, ['success' => false, 'message' => $e->getMessage()]);
+}

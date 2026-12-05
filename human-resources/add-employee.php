@@ -389,14 +389,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Full Legal Name <span class="text-rose-500">*</span>
             </label>
-            <input type="text" id="add-emp-name" required class="Aurelia-input w-full font-medium"
+            <input type="text" id="add-emp-name" name="name" required class="Aurelia-input w-full font-medium"
               placeholder="e.g. Vikramaditya Roy">
           </div>
           <div>
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Employee ID <span class="text-xs text-slate-400">(Auto Generated)</span>
             </label>
-            <input type="text" id="add-emp-id" readonly
+            <input type="text" id="add-emp-id" name="emp_code" readonly
               class="Aurelia-input w-full font-mono bg-slate-50 dark:bg-slate-900/50 text-slate-500"
               value="AUR-EMP-2026-049">
           </div>
@@ -405,14 +405,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Email Address <span class="text-rose-500">*</span>
             </label>
-            <input type="email" id="add-emp-email" required class="Aurelia-input w-full font-medium"
+            <input type="email" id="add-emp-email" name="email" required class="Aurelia-input w-full font-medium"
               placeholder="e.g. vikram.roy@aureliahotel.com">
           </div>
           <div>
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Mobile Phone Number <span class="text-rose-500">*</span>
             </label>
-            <input type="tel" id="add-emp-phone" required class="Aurelia-input w-full font-medium"
+            <input type="tel" id="add-emp-phone" name="phone" required class="Aurelia-input w-full font-medium"
               placeholder="e.g. 9845011223" inputmode="numeric" pattern="[0-9]*" maxlength="10" data-numeric-only="digits" data-max-digits="10">
           </div>
 
@@ -515,7 +515,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Department <span class="text-rose-500">*</span>
               </label>
-              <select id="add-emp-dept" class="Aurelia-input w-full font-semibold">
+              <select id="add-emp-dept" class="Aurelia-input w-full font-semibold" name="department">
                 <option value="Front Office">Front Office</option>
                 <option value="Culinary & Kitchen">Culinary & Kitchen</option>
                 <option value="Food & Beverage">Food & Beverage</option>
@@ -529,7 +529,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Job Designation / Title <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="add-emp-role" required class="Aurelia-input w-full font-medium"
+              <input type="text" id="add-emp-role" name="role"  required class="Aurelia-input w-full font-medium"
                 placeholder="e.g. Guest Relations Executive, Sous Chef">
             </div>
 
@@ -537,14 +537,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Assigned Station / Location <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="add-emp-station" required class="Aurelia-input w-full font-medium"
+              <input type="text" id="add-emp-station" name="station" required class="Aurelia-input w-full font-medium"
                 placeholder="e.g. Front Desk Station 2, Main Kitchen Prep Bay">
             </div>
             <div>
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Shift Timing <span class="text-rose-500">*</span>
               </label>
-              <select id="add-emp-shift" class="Aurelia-input w-full font-semibold">
+              <select id="add-emp-shift" name="shift" class="Aurelia-input w-full font-semibold">
                 <option value="07:00 - 15:30 (Morning)">Morning Shift (07:00 - 15:30)</option>
                 <option value="11:00 - 19:30 (Day)">Day Shift (11:00 - 19:30)</option>
                 <option value="15:30 - 00:00 (Evening)">Evening Shift (15:30 - 00:00)</option>
@@ -594,7 +594,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Initial Duty Status
               </label>
-              <select id="add-emp-status" class="Aurelia-input w-full font-semibold">
+              <select id="add-emp-status" name="status" class="Aurelia-input w-full font-semibold">
                 <option value="On Duty">● On Duty (Immediate Active)</option>
                 <option value="On Leave">● On Leave (Scheduled start)</option>
               </select>
