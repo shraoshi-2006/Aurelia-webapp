@@ -2703,8 +2703,8 @@ $(document).ready(function () {
       employees: renderEmployeesSection,
       'add-employee': renderAddEmployeeSection,
       holidays: renderHolidaysSection,
-      'all-departments': renderDepartmentsGrid,
-      'all-department': renderDepartmentsGrid
+      'all-departments': () => loadDepartmentsFromApi(),
+      'all-department': () => loadDepartmentsFromApi()
     };
     if (sectionRenderers[target]) sectionRenderers[target]();
     renderSidebarBadges();
@@ -3041,16 +3041,18 @@ $(document).ready(function () {
     }
   ];
 
-  let hotelDepartments = defaultDepartments;
+  let hotelDepartments = window.location.pathname.includes('all_department') ? [] : defaultDepartments;
   try {
-    if (!localStorage.getItem('aurelia_departments_two_v2')) {
-      localStorage.setItem('aurelia_departments', JSON.stringify(defaultDepartments));
-      localStorage.setItem('aurelia_departments_two_v2', 'true');
-    } else {
-      hotelDepartments = JSON.parse(localStorage.getItem('aurelia_departments')) || defaultDepartments;
+    if (!window.location.pathname.includes('all_department')) {
+      if (!localStorage.getItem('aurelia_departments_two_v2')) {
+        localStorage.setItem('aurelia_departments', JSON.stringify(defaultDepartments));
+        localStorage.setItem('aurelia_departments_two_v2', 'true');
+      } else {
+        hotelDepartments = JSON.parse(localStorage.getItem('aurelia_departments')) || defaultDepartments;
+      }
     }
   } catch (e) {
-    hotelDepartments = defaultDepartments;
+    hotelDepartments = window.location.pathname.includes('all_department') ? [] : defaultDepartments;
   }
 
   function getDepartmentLiveStaffCount(dept, staffList) {
@@ -3078,13 +3080,49 @@ $(document).ready(function () {
     localStorage.setItem('aurelia_departments', JSON.stringify(hotelDepartments));
   }
 
+  function mapDbDepartment(row) {
+    return {
+      id: parseInt(row.id, 10) || 0,
+      code: row.code || '',
+      name: row.name || '',
+      head: row.head_name || 'Assigned Supervisor',
+      staffCount: parseInt(row.staff_count, 10) || 0,
+      location: row.location || 'Main Complex',
+      shift: row.shift || 'Morning & Evening (2 Shifts)',
+      desc: row.description || 'Operational hotel division.',
+      status: row.status || 'Active',
+      fromDb: true
+    };
+  }
+
+  function loadDepartmentsFromApi(filterText = '') {
+    const apiUrl = window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('api/departments.php')
+      : 'api/departments.php';
+
+    $.ajax({
+      url: apiUrl,
+      method: 'GET',
+      dataType: 'json',
+      success: function (res) {
+        if (res && res.success && Array.isArray(res.data)) {
+          hotelDepartments = res.data.map(mapDbDepartment);
+          renderDepartmentsGrid(filterText);
+        }
+      },
+      error: function () {
+        renderDepartmentsGrid(filterText);
+      }
+    });
+  }
+
   function renderDepartmentsGrid(filterText = '') {
     const $grid = $('#modal-dept-grid');
     if (!$grid.length) return;
 
     const liveStaff = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
     hotelDepartments.forEach(d => {
-      if (['DEPT-FO', 'DEPT-KIT', 'DEPT-FNB', 'DEPT-HK', 'DEPT-ENG', 'DEPT-SEC'].includes(d.code)) {
+      if (!d.fromDb && ['DEPT-FO', 'DEPT-KIT', 'DEPT-FNB', 'DEPT-HK', 'DEPT-ENG', 'DEPT-SEC'].includes(d.code)) {
         d.staffCount = getDepartmentLiveStaffCount(d, liveStaff);
       }
     });
@@ -3120,7 +3158,7 @@ $(document).ready(function () {
     filtered.forEach(dept => {
       if (isTable) {
         html += `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800/80 last:border-b-0 group" data-code="${escapeHtml(dept.code)}" data-id="${escapeHtml(dept.code)}">
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800/80 last:border-b-0 group" data-code="${escapeHtml(dept.code)}" data-id="${escapeHtml(dept.id)}">
             <td class="py-2.5 sm:py-3 px-3">
               <div class="flex items-center space-x-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white text-[11px] font-black shadow-2xs flex-shrink-0">
@@ -3183,7 +3221,7 @@ $(document).ready(function () {
                   </svg>
                   <span>Staff</span>
                 </a>
-                <button type="button" class="btn-delete-dept p-1 rounded-md text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" data-code="${dept.code}" data-name="${dept.name}" title="Delete Department">
+                <button type="button" class="btn-delete-dept p-1 rounded-md text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" data-code="${escapeHtml(dept.code)}" data-name="${escapeHtml(dept.name)}" data-id="${escapeHtml(dept.id)}" title="Delete Department">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                   </svg>
@@ -3241,27 +3279,46 @@ $(document).ready(function () {
   $(document).on('click', '.btn-delete-dept', function (e) {
     e.preventDefault();
     e.stopPropagation();
+    const id = parseInt($(this).data('id'), 10) || 0;
     const code = $(this).data('code');
     const name = $(this).data('name');
-    if (confirm(`Are you sure you want to delete the department "${name}" (${code})?`)) {
-      hotelDepartments = hotelDepartments.filter(d => d.code !== code);
-      saveDepartments();
-      renderDepartmentsGrid($('#modal-dept-search').val());
-      if (typeof window.AureliaNotifications !== 'undefined') {
-        window.AureliaNotifications.push({
-          title: 'Department Removed',
-          description: `Department "${name}" (${code}) was removed from operations.`,
-          category: 'System',
-          module: 'Departments',
-          recordId: code,
-          actionLabel: 'View Departments',
-          actionUrl: 'department/all_department.php',
-          important: true,
-          dedupeKey: `dept-del-${code}`
-        });
+    if (!confirm(`Are you sure you want to delete the department "${name}" (${code})?`)) return;
+
+    const apiUrl = window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('api/departments.php')
+      : 'api/departments.php';
+
+    $.ajax({
+      url: apiUrl,
+      method: 'POST',
+      data: { action: 'delete', id: id },
+      dataType: 'json',
+      success: function (res) {
+        if (res && res.success) {
+          if (typeof window.AureliaNotifications !== 'undefined') {
+            window.AureliaNotifications.push({
+              title: 'Department Removed',
+              description: `Department "${name}" (${code}) was removed from operations.`,
+              category: 'System',
+              module: 'Departments',
+              recordId: code,
+              actionLabel: 'View Departments',
+              actionUrl: 'department/all_department.php',
+              important: true,
+              dedupeKey: `dept-del-${code}`
+            });
+          }
+          showToast(`Department "${name}" removed.`, 'info');
+          loadDepartmentsFromApi($('#modal-dept-search').val());
+        } else {
+          showToast((res && res.message) || 'Failed to delete department.', 'error');
+        }
+      },
+      error: function (xhr) {
+        const msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Server error while deleting.';
+        showToast(msg, 'error');
       }
-      showToast(`Department "${name}" removed.`, 'info');
-    }
+    });
   });
 
   // Toggle Department Dropdown in Sidebar
@@ -3370,55 +3427,66 @@ $(document).ready(function () {
   $('#form-add-department').on('submit', function (e) {
     e.preventDefault();
 
+    const $form = $(this);
+    const $btn = $form.find('button[type="submit"]');
     const name = $('#input-dept-name').val().trim();
     const code = ($('#input-dept-code').val().trim() || ('DEPT-' + name.slice(0, 3).toUpperCase())).toUpperCase();
-    const location = $('#input-dept-location').val().trim() || 'Main Complex';
     const head = $('#input-dept-head').val().trim() || 'Assigned Supervisor';
-    const staffCount = parseInt($('#input-dept-quota').val()) || 5;
-    const shift = $('#select-dept-shift').val();
-    const desc = $('#input-dept-desc').val().trim() || 'Operational hotel division.';
 
     if (!name) {
       showToast('Department name is required.', 'error');
       return;
     }
 
-    const newDept = {
-      id: code,
-      name,
-      code,
-      head,
-      staffCount,
-      location,
-      shift,
-      desc
-    };
+    const apiUrl = window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('api/departments.php')
+      : 'api/departments.php';
 
-    hotelDepartments.unshift(newDept);
-    saveDepartments();
+    $btn.prop('disabled', true).text('Saving...');
+    $.ajax({
+      url: apiUrl,
+      method: 'POST',
+      data: $form.serialize(),
+      dataType: 'json',
+      success: function (res) {
+        if (res && res.success) {
+          if (typeof window.AureliaNotifications !== 'undefined') {
+            window.AureliaNotifications.push({
+              title: 'Department Created',
+              description: `New department "${name}" (${code}) headed by ${head}.`,
+              category: 'System',
+              module: 'Departments',
+              recordId: code,
+              actionLabel: 'View Departments',
+              actionUrl: 'department/all_department.php',
+              important: false,
+              dedupeKey: `dept-add-${code}`
+            });
+          }
 
-    if (typeof window.AureliaNotifications !== 'undefined') {
-      window.AureliaNotifications.push({
-        title: 'Department Created',
-        description: `New department "${name}" (${code}) headed by ${head}.`,
-        category: 'System',
-        module: 'Departments',
-        recordId: code,
-        actionLabel: 'View Departments',
-        actionUrl: 'department/all_department.php',
-        important: false,
-        dedupeKey: `dept-add-${code}`
-      });
-    }
+          $form[0].reset();
+          showToast(`Department "${name}" saved to MySQL!`, 'success');
 
-    // Reset Form
-    this.reset();
-    showToast(`Department "${name}" successfully created!`, 'success');
-
-    const targetUrl = window.AureliaNotifications ? window.AureliaNotifications.resolveUrl('department/all_department.php') : 'department/all_department.php';
-    setTimeout(() => {
-      window.location.href = targetUrl;
-    }, 500);
+          const targetUrl = window.AureliaNotifications
+            ? window.AureliaNotifications.resolveUrl('department/all_department.php')
+            : 'department/all_department.php';
+          setTimeout(() => {
+            window.location.href = targetUrl;
+          }, 500);
+        } else {
+          showToast((res && res.message) || 'Failed to save department.', 'error');
+        }
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message)
+          ? xhr.responseJSON.message
+          : 'Server error while saving department.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $btn.prop('disabled', false).text('Save Department');
+      }
+    });
   });
 
   $(window).on('hashchange', function () {
@@ -10490,7 +10558,7 @@ $(document).ready(function () {
       switchBillingSubtab('history');
     }
     if (isAllDeptPage) {
-      renderDepartmentsGrid();
+      loadDepartmentsFromApi();
     }
     if (isNotificationPage && typeof window.renderNotificationCentre === 'function') {
       window.renderNotificationCentre();
@@ -12396,14 +12464,14 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
                   ${escapeNotifHtml(n.title)}
                 </h4>
                 ${isUnread
-                  ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311] uppercase tracking-wide">Unread</span>'
-                  : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Read</span>'}
+        ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311] uppercase tracking-wide">Unread</span>'
+        : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Read</span>'}
                 ${isImp
-                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCA311] text-black shadow-2xs ${isCrit && isUnread ? 'animate-pulse' : ''}">
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCA311] text-black shadow-2xs ${isCrit && isUnread ? 'animate-pulse' : ''}">
                       <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                       Important
                     </span>`
-                  : ''}
+        : ''}
               </div>
 
               <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">

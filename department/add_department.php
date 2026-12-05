@@ -359,7 +359,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
             Department Name <span class="text-rose-500">*</span>
           </label>
-          <input type="text" id="input-dept-name" required class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
+          <input type="text" id="input-dept-name" name="name" required class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
             placeholder="e.g. Spa & Wellness Center">
         </div>
 
@@ -368,14 +368,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Department Code <span class="text-rose-500">*</span>
             </label>
-            <input type="text" id="input-dept-code" required class="Aurelia-input w-full text-xs font-semibold py-2 px-3 uppercase"
+            <input type="text" id="input-dept-code" name="code" required class="Aurelia-input w-full text-xs font-semibold py-2 px-3 uppercase"
               placeholder="e.g. DEPT-SPA">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Floor / Station Location
             </label>
-            <input type="text" id="input-dept-location" class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
+            <input type="text" id="input-dept-location" name="location" class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
               placeholder="e.g. 4th Floor Wing B">
           </div>
         </div>
@@ -385,14 +385,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Head of Department
             </label>
-            <input type="text" id="input-dept-head" class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
+            <input type="text" id="input-dept-head" name="head_name" class="Aurelia-input w-full text-xs font-semibold py-2 px-3"
               placeholder="e.g. Ananya Sen">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
               Staff Quota
             </label>
-            <input type="number" id="input-dept-quota" min="1" max="100" value="6" class="Aurelia-input w-full text-xs font-semibold py-2 px-3" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits">
+            <input type="number" id="input-dept-quota" name="staff_count" min="1" max="100" value="6" class="Aurelia-input w-full text-xs font-semibold py-2 px-3" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits">
           </div>
         </div>
 
@@ -400,7 +400,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
             Shift Schedule
           </label>
-          <select id="select-dept-shift" class="Aurelia-input w-full text-xs font-semibold py-2 px-3">
+          <select id="select-dept-shift" name="shift" class="Aurelia-input w-full text-xs font-semibold py-2 px-3">
             <option value="24/7 Continuous (3 Shifts)">24/7 Continuous (3 Shifts)</option>
             <option value="Morning & Evening (2 Shifts)" selected>Morning & Evening (2 Shifts)</option>
             <option value="General Daytime (9:00 AM - 6:00 PM)">General Daytime (9:00 AM - 6:00 PM)</option>
@@ -412,7 +412,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
             Department Scope / Description
           </label>
-          <textarea id="input-dept-desc" rows="2" class="Aurelia-input w-full text-xs font-medium py-2 px-3 resize-none"
+          <textarea id="input-dept-desc" name="description" rows="2" class="Aurelia-input w-full text-xs font-medium py-2 px-3 resize-none"
             placeholder="Operational scope, service responsibilities, and hotel workflow integration..."></textarea>
         </div>
 
