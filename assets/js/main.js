@@ -2699,9 +2699,9 @@ $(document).ready(function () {
       customers: renderCustomersSection,
       analytics: renderAnalyticsSection,
       notifications: () => { if (typeof renderNotificationCentre === 'function') renderNotificationCentre(); },
-      'hr-documents': renderHrDocumentsSection,
+      'hr-documents': loadhrdocumentsFromApi,
       employees: loadStaffFromApi,
-      'add-employee': renderAddEmployeeSection,
+      'add-employee': loadStaffFromApi,
       holidays: loadHolidaysFromApi,
       'all-departments': () => loadDepartmentsFromApi(),
       'all-department': () => loadDepartmentsFromApi()
@@ -8846,16 +8846,41 @@ $(document).ready(function () {
   // 10. HR DOCUMENT TEMPLATES STANDALONE PAGE CONTROLLER
   // =========================================================================
   let HR_TEMPLATES = [];
-  try {
-    let storedHrTpls = localStorage.getItem('aurelia_hr_templates_v10');
-    if (storedHrTpls) {
-      HR_TEMPLATES = JSON.parse(storedHrTpls);
-    } else {
-      HR_TEMPLATES = [...DEFAULT_HR_TEMPLATES];
-      localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(HR_TEMPLATES));
-    }
-  } catch (err) {
-    HR_TEMPLATES = [...DEFAULT_HR_TEMPLATES];
+
+  function getHrDocsApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('api/hr-document.php')
+      : 'api/hr-document.php';
+  }
+
+  function loadhrdocumentsFromApi() {
+    $.ajax({
+      url: getHrDocsApiUrl(),
+      method: 'GET',
+      dataType: 'json',
+      success: function (res) {
+        if (res && res.success && Array.isArray(res.data)) {
+          HR_TEMPLATES = res.data.map(r => ({
+            id: Number(r.id),
+            docCode: r.doc_code || '',
+            empId: r.emp_code || '',
+            empName: r.emp_name || '',
+            avatar: r.avatar || null,
+            initials: r.initials || '',
+            department: r.department || '',
+            deptCode: r.dept_code || '',
+            format: r.format || 'PDF',
+            isVerified: r.is_verified,
+            title: r.title || 'Official Document',
+            body: r.body || ''
+          }));
+        }
+        renderHrDocumentsSection();
+      },
+      error: function () {
+        renderHrDocumentsSection();
+      }
+    });
   }
 
   let currentHrDocCategory = 'all';
@@ -8918,9 +8943,9 @@ $(document).ready(function () {
     displayList.forEach(tpl => {
       const vStr = String(tpl.isVerified === undefined || tpl.isVerified === null ? '' : tpl.isVerified).toLowerCase().trim();
       let verifyBadge = '';
-      if (vStr === 'true' || vStr === 'verified') {
+      if (vStr === '1' || vStr === 'true' || vStr === 'verified') {
         verifyBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#15803d] text-white shadow-2xs">Verified</span>';
-      } else if (vStr === 'rejected' || vStr === 'reject') {
+      } else if (vStr === '2' || vStr === 'rejected' || vStr === 'reject') {
         verifyBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#b91c1c] text-white shadow-2xs">Rejected</span>';
       } else {
         verifyBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#d97706] text-white shadow-2xs">Pending</span>';
@@ -9031,13 +9056,13 @@ $(document).ready(function () {
 
   // Action: Preview Document (Eye Icon)
   $(document).on('click', '.btn-preview-hr-doc', function () {
-    const id = $(this).data('id');
+    const id = Number($(this).data('id'));
     const tpl = HR_TEMPLATES.find(t => t.id === id);
     if (!tpl) return;
 
     $('#preview-doc-title').text(`${tpl.empName} - ${tpl.title || 'Official Document'}`);
     const vStr = String(tpl.isVerified === undefined || tpl.isVerified === null ? '' : tpl.isVerified).toLowerCase().trim();
-    const statusLabel = (vStr === 'true' || vStr === 'verified') ? 'Verified' : (vStr === 'rejected' || vStr === 'reject' ? 'Rejected' : 'Pending');
+    const statusLabel = (vStr === '1' || vStr === 'true' || vStr === 'verified') ? 'Verified' : ((vStr === '2' || vStr === 'rejected' || vStr === 'reject') ? 'Rejected' : 'Pending');
     $('#preview-doc-meta').text(`${tpl.department} • ID: ${tpl.empId} • Format: ${tpl.format} • ${statusLabel}`);
     $('#preview-doc-ref').text(`REF: AUR/26/${tpl.empId}`);
     $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">Employee: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
@@ -9047,7 +9072,7 @@ $(document).ready(function () {
 
   // Action: Edit Employee Record (Pencil Icon)
   $(document).on('click', '.btn-edit-hr-doc', function () {
-    const id = $(this).data('id');
+    const id = Number($(this).data('id'));
     const tpl = HR_TEMPLATES.find(t => t.id === id);
     if (!tpl) return;
 
@@ -9058,28 +9083,51 @@ $(document).ready(function () {
       showToast('Employee name cannot be empty.', 'error');
       return;
     }
-    tpl.empName = trimmed;
-    try {
-      localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(HR_TEMPLATES));
-    } catch (e) { }
-    renderHrDocumentsSection();
-    showToast(`Updated record for ${tpl.empId}`, 'success');
+
+    $.ajax({
+      url: getHrDocsApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: { action: 'update', id: id, emp_name: trimmed },
+      success: function (res) {
+        if (res && res.success) {
+          loadhrdocumentsFromApi();
+          showToast(`Updated record for ${tpl.empId}`, 'success');
+        } else {
+          showToast((res && res.message) || 'Failed to update record.', 'error');
+        }
+      },
+      error: function () {
+        showToast('Error updating HR document.', 'error');
+      }
+    });
   });
 
   // Action: Delete Employee Record (Trash Icon)
   $(document).on('click', '.btn-delete-hr-doc', function () {
-    const id = $(this).data('id');
+    const id = Number($(this).data('id'));
     const idx = HR_TEMPLATES.findIndex(t => t.id === id);
     if (idx === -1) return;
 
     const item = HR_TEMPLATES[idx];
     if (confirm(`Are you sure you want to delete employee record ${item.empName} (${item.empId})?`)) {
-      HR_TEMPLATES.splice(idx, 1);
-      try {
-        localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(HR_TEMPLATES));
-      } catch (e) { }
-      renderHrDocumentsSection();
-      showToast(`Record ${item.empId} deleted successfully.`, 'info');
+      $.ajax({
+        url: getHrDocsApiUrl(),
+        method: 'POST',
+        dataType: 'json',
+        data: { action: 'delete', id: id },
+        success: function (res) {
+          if (res && res.success) {
+            loadhrdocumentsFromApi();
+            showToast(`Record ${item.empId} deleted successfully.`, 'info');
+          } else {
+            showToast((res && res.message) || 'Failed to delete record.', 'error');
+          }
+        },
+        error: function () {
+          showToast('Error deleting HR document.', 'error');
+        }
+      });
     }
   });
 
@@ -9137,44 +9185,41 @@ $(document).ready(function () {
       return;
     }
 
-    // Format: DE-26-DY01
-    const serialNum = String(HR_TEMPLATES.length + 1).padStart(2, '0');
-    const empId = `${deptCode}-26-DY${serialNum}`;
-    const newId = 'doc-custom-' + Date.now();
-
-    const nameParts = empName.split(' ');
-    const initials = nameParts.length > 1 ? (nameParts[0][0] + nameParts[1][0]).toUpperCase() : empName.substring(0, 2).toUpperCase();
-
-    const newDoc = {
-      id: newId,
-      empId: empId,
-      empName: empName,
-      avatar: selectedAvatarDataUrl || null,
-      initials: initials,
-      department: dept,
-      deptCode: deptCode,
-      format: fileFormat,
-      isVerified: isVerifiedVal,
-      title: `${dept} Official Document`,
-      body: `<div class="space-y-4"><p class="font-bold text-slate-900">${escapeHtml(empName)} (${escapeHtml(empId)})</p><p>Department: ${escapeHtml(dept)}</p><p class="text-xs text-slate-500">Uploaded File: ${escapeHtml(fileName)}</p></div>`
-    };
-
-    HR_TEMPLATES.unshift(newDoc);
-    try {
-      localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(HR_TEMPLATES));
-    } catch (e) {
-      console.warn('Failed to save HR templates to localStorage', e);
-    }
-
-    renderHrDocumentsSection();
-    showToast(`Employee ${empName} (${empId}) added successfully!`, 'success');
-    this.reset();
-    selectedAvatarDataUrl = null;
-    $('#hr-avatar-preview-box').html(`
-      <svg class="w-4 h-4 stroke-current stroke-[2.2] transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-      </svg>
-    `);
+    const formEl = this;
+    $.ajax({
+      url: getHrDocsApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: {
+        action: 'create',
+        emp_name: empName,
+        department: dept,
+        dept_code: deptCode,
+        format: fileFormat,
+        is_verified: isVerifiedVal,
+        title: `${dept} Official Document`,
+        body: `<div class="space-y-4"><p class="font-bold text-slate-900">${escapeHtml(empName)}</p><p>Department: ${escapeHtml(dept)}</p><p class="text-xs text-slate-500">Uploaded File: ${escapeHtml(fileName)}</p></div>`,
+        avatar: selectedAvatarDataUrl || ''
+      },
+      success: function (res) {
+        if (res && res.success) {
+          loadhrdocumentsFromApi();
+          showToast(`Employee ${empName} added successfully!`, 'success');
+          formEl.reset();
+          selectedAvatarDataUrl = null;
+          $('#hr-avatar-preview-box').html(`
+            <svg class="w-4 h-4 stroke-current stroke-[2.2] transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          `);
+        } else {
+          showToast((res && res.message) || 'Failed to save document.', 'error');
+        }
+      },
+      error: function () {
+        showToast('Error saving HR document to server.', 'error');
+      }
+    });
   });
 
   // 11. EMPLOYEES STANDALONE PAGE CONTROLLER
