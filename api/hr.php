@@ -8,7 +8,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 try {
   $pdo = aurelia_get_db();
 
-  // 1. FETCH ALL DEPARTMENTS (GET)
+  // 1. FETCH ALL staff (GET)
   if ($method === 'GET') {
     $stmt = $pdo->query(
       'SELECT id, emp_code, name, role, department, station, shift, status, leave_reason, phone, email, created_at
@@ -36,7 +36,7 @@ try {
       aurelia_json_response(200, ['success' => true, 'message' => 'Staff member deleted.']);
     }
 
-    // 2b. INSERT NEW DEPARTMENT (Prepared SQL INSERT)
+    // 2b. INSERT NEW staff member (Prepared SQL INSERT)
     
      if ($action === 'update') {
       $id          = (int)($_POST['id'] ?? 0);

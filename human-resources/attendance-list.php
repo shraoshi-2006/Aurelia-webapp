@@ -428,20 +428,36 @@ $pageModals = <<<'HTML'
         <button type="button" class="text-slate-400 hover:text-slate-600 btn-close-modal cursor-pointer"><svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
       </div>
       <form id="form-manual-punch" class="space-y-4 pt-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Employee</label>
-          <select class="Aurelia-input w-full text-xs font-medium">
-            <option>Shraoshi Basak (EMP-2026-01)</option>
-            <option>Piyush Barua (EMP-2026-02)</option>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Employee *</label>
+          <select id="att-emp-id" name="emp_id" required class="Aurelia-input w-full text-xs font-medium">
+            <option value="">Loading staff...</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-In Time</label><input type="time" class="Aurelia-input w-full text-xs font-mono" value="06:00"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-Out Time</label><input type="time" class="Aurelia-input w-full text-xs font-mono" value="14:00"></div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Attendance Date *</label>
+            <input type="date" id="att-date" name="att_date" required class="Aurelia-input w-full text-xs font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+            <select id="att-status" name="status" class="Aurelia-input w-full text-xs font-semibold">
+              <option value="Present">Present</option>
+              <option value="Late">Late</option>
+              <option value="Half Day">Half Day</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
         </div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Adjustment Reason</label><textarea class="Aurelia-input w-full text-xs" rows="2" placeholder="Biometric scan failure / duty outside..."></textarea></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-In Time</label><input type="time" id="att-check-in" name="check_in" class="Aurelia-input w-full text-xs font-mono" value="09:00"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-Out Time</label><input type="time" id="att-check-out" name="check_out" class="Aurelia-input w-full text-xs font-mono" value=""></div>
+        </div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Adjustment Reason / Notes</label><textarea id="att-notes" name="notes" class="Aurelia-input w-full text-xs" rows="2" placeholder="Biometric scan failure / duty outside..."></textarea></div>
         <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-100">
           <button type="button" class="btn-Aurelia-secondary text-xs py-2 px-4 btn-close-modal">Cancel</button>
-          <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-4">Log Punch</button>
+          <button type="submit" id="btn-submit-manual-punch" class="btn-Aurelia-primary text-xs py-2 px-4">Log Punch</button>
         </div>
       </form>
     </div>
@@ -593,39 +609,270 @@ let isRosterPrinting = false;
     window.printDutyRosterDirectly = printDutyRosterDirectly;
 
     $(document).ready(function() {
+      let attendanceRecords = [];
+      let totalStaffCount = 0;
+
+      function escHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatTime12(timeStr) {
+        if (!timeStr) return 'In Progress';
+        const parts = String(timeStr).split(':');
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1] || '0', 10);
+        if (isNaN(h) || isNaN(m)) return escHtml(timeStr);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+      }
+
+      function calcHoursHtml(inTime, outTime) {
+        if (!inTime || !outTime) {
+          return '<span class="text-xs text-slate-400 font-medium">—</span>';
+        }
+        const [ih, im] = inTime.split(':').map(n => parseInt(n, 10));
+        const [oh, om] = outTime.split(':').map(n => parseInt(n, 10));
+        let diffMins = (oh * 60 + om) - (ih * 60 + im);
+        if (diffMins < 0) diffMins += 24 * 60;
+        const hrs = Math.floor(diffMins / 60);
+        const mins = diffMins % 60;
+        return `
+          <span class="inline-flex items-center">
+            <span>${hrs}h</span>
+            <sup class="ml-1 -top-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 leading-none shadow-2xs select-none">${mins}<span class="text-[8.5px] font-bold ml-0.5 opacity-80">m</span></sup>
+          </span>
+        `;
+      }
+
+      function getShiftBucket(shiftStr) {
+        const s = String(shiftStr || '').toLowerCase();
+        if (s.includes('night')) return 'night';
+        if (s.includes('evening')) return 'evening';
+        return 'morning';
+      }
+
+      function getStatusBadge(status) {
+        if (status === 'Late') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Late</span>';
+        if (status === 'On Leave') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">On Leave</span>';
+        if (status === 'Absent') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Absent</span>';
+        if (status === 'Half Day') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Half Day</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Present</span>';
+      }
+
       function filterAttendanceTable() {
         const sh = $('#select-al-shift').val();
         const q = ($('#input-al-search').val() || '').toLowerCase().trim();
+        let visibleCount = 0;
         $('#page-al-tbody tr').each(function() {
           const rowShift = $(this).attr('data-shift');
           const matchesShift = (sh === 'all' || rowShift === sh);
           const matchesSearch = !q || $(this).text().toLowerCase().includes(q);
-          $(this).toggle(matchesShift && matchesSearch);
+          const show = matchesShift && matchesSearch;
+          $(this).toggle(show);
+          if (show) visibleCount++;
+        });
+        $('#al-showing-count').text(`Showing ${visibleCount} of ${attendanceRecords.length} Punch Records`);
+      }
+
+      function renderAttendanceRows() {
+        const $tbody = $('#page-al-tbody');
+        $tbody.empty();
+
+        const presentCount = attendanceRecords.filter(r => r.status === 'Present' || r.status === 'Late' || r.status === 'Half Day').length;
+        const lateCount = attendanceRecords.filter(r => r.status === 'Late').length;
+        const punctualCount = attendanceRecords.filter(r => r.status === 'Present').length;
+        const leaveCount = attendanceRecords.filter(r => r.status === 'On Leave' || r.status === 'Absent').length;
+        const denom = Math.max(totalStaffCount, attendanceRecords.length, 1);
+        const rate = attendanceRecords.length > 0 ? ((presentCount / denom) * 100).toFixed(1) : '0.0';
+
+        $('#al-stat-present').text(`${presentCount} / ${totalStaffCount || attendanceRecords.length} Staff`);
+        $('#al-stat-rate').text(`${rate}% Attendance Rate`);
+        $('#al-stat-punctual').text(`${punctualCount} Staff`);
+        $('#al-stat-late').text(`${lateCount} Staff`);
+        $('#al-stat-leave').text(`${leaveCount} Staff`);
+
+        if (attendanceRecords.length === 0) {
+          $('#page-al-empty').removeClass('hidden');
+          $('#al-showing-count').text('Showing 0 of 0 Punch Records');
+          return;
+        }
+        $('#page-al-empty').addClass('hidden');
+
+        attendanceRecords.forEach(r => {
+          const bucket = getShiftBucket(r.shift);
+          const isFemale = /shraoshi|tanvi|priya|ananya|neha|adaline|elena|sophia/i.test(r.emp_name || '');
+          const avatarFile = isFemale ? 'avatar-female.png' : 'avatar-male.png';
+          const outDisplay = r.check_out ? formatTime12(r.check_out) : 'In Progress';
+          const outClass = r.check_out ? 'text-slate-900 font-bold' : 'text-slate-500';
+
+          $tbody.append(`
+            <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}">
+              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escHtml(r.emp_code || r.emp_id)}</span></td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center space-x-3">
+                  <img src="../assets/img/${avatarFile}" alt="${escHtml(r.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <div>
+                    <div class="font-bold text-slate-900">${escHtml(r.emp_name)}</div>
+                    <div class="text-[11px] text-slate-400">${escHtml(r.role)} • ${escHtml(r.att_date)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escHtml(r.department)}</span></td>
+              <td class="py-3.5 px-4 font-medium text-slate-600">${escHtml(r.shift || 'Morning')}</td>
+              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
+              <td class="py-3.5 px-4 font-mono ${outClass}">${outDisplay}</td>
+              <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${calcHoursHtml(r.check_in, r.check_out)}</td>
+              <td class="py-3.5 px-4 text-center">${getStatusBadge(r.status)}</td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <button type="button" class="text-slate-400 hover:text-[#FCA311] p-1 btn-edit-punch" data-id="${escHtml(r.id)}" title="Adjust Punch">
+                  <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                  </svg>
+                </button>
+                <button type="button" class="text-rose-400 hover:text-rose-600 p-1 btn-delete-punch" data-id="${escHtml(r.id)}" title="Delete Record">
+                  <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `);
+        });
+
+        filterAttendanceTable();
+      }
+
+      function loadStaffDropdown() {
+        $.ajax({
+          url: '../api/hr.php',
+          method: 'GET',
+          dataType: 'json',
+          success: function(res) {
+            if (res && res.success && Array.isArray(res.data)) {
+              totalStaffCount = res.data.length;
+              const $sel = $('#att-emp-id');
+              $sel.empty();
+              if (res.data.length === 0) {
+                $sel.append('<option value="">No staff in DB — add employee first</option>');
+              } else {
+                res.data.forEach(s => {
+                  $sel.append(`<option value="${escHtml(s.id)}">${escHtml(s.name)} (${escHtml(s.emp_code || s.id)})</option>`);
+                });
+              }
+            }
+          }
         });
       }
 
+      function loadAttendanceFromApi() {
+        $.ajax({
+          url: '../api/attendance.php',
+          method: 'GET',
+          dataType: 'json',
+          success: function(res) {
+            if (res && res.success && Array.isArray(res.data)) {
+              attendanceRecords = res.data;
+              renderAttendanceRows();
+            }
+          }
+        });
+      }
+
+      loadStaffDropdown();
+      loadAttendanceFromApi();
+
       $('#select-al-shift').on('change', filterAttendanceTable);
       $('#input-al-search').on('input', filterAttendanceTable);
-      $('#btn-manual-punch, .btn-edit-punch').on('click', function() { $('#modal-manual-punch').removeClass('hidden'); });
+
+      $('#btn-manual-punch').on('click', function() {
+        $('#att-date').val(new Date().toISOString().slice(0, 10));
+        $('#att-status').val('Present');
+        $('#att-check-in').val('09:00');
+        $('#att-check-out').val('');
+        $('#att-notes').val('');
+        $('#modal-manual-punch').removeClass('hidden');
+      });
+
+      $(document).on('click', '.btn-edit-punch', function() {
+        const id = parseInt($(this).data('id'), 10);
+        const rec = attendanceRecords.find(r => parseInt(r.id, 10) === id);
+        if (rec) {
+          $('#att-emp-id').val(String(rec.emp_id));
+          $('#att-date').val(rec.att_date || new Date().toISOString().slice(0, 10));
+          $('#att-status').val(rec.status || 'Present');
+          $('#att-check-in').val(rec.check_in ? String(rec.check_in).slice(0, 5) : '');
+          $('#att-check-out').val(rec.check_out ? String(rec.check_out).slice(0, 5) : '');
+          $('#att-notes').val(rec.notes || '');
+        }
+        $('#modal-manual-punch').removeClass('hidden');
+      });
+
+      $(document).on('click', '.btn-delete-punch', function() {
+        const id = parseInt($(this).data('id'), 10) || 0;
+        if (!id || !confirm('Delete this attendance record from MySQL?')) return;
+        $.ajax({
+          url: '../api/attendance.php',
+          method: 'POST',
+          dataType: 'json',
+          data: { action: 'delete', id: id },
+          success: function(res) {
+            if (res && res.success) {
+              if (typeof showToast === 'function') showToast('Attendance record deleted.', 'info');
+              loadAttendanceFromApi();
+            }
+          }
+        });
+      });
+
       $('.btn-close-modal').on('click', function() { $('#modal-manual-punch').addClass('hidden'); });
+
       $('#form-manual-punch').on('submit', function(e) {
         e.preventDefault();
-        $('#modal-manual-punch').addClass('hidden');
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          const punchStaff = $('#form-manual-punch select, #form-manual-punch input').first().val() || 'Staff Member';
-          window.AureliaNotifications.push({
-            title: 'Attendance Punch Updated',
-            description: `Manual biometric attendance punch recorded (${punchStaff}).`,
-            category: 'System',
-            module: 'Attendance Management',
-            recordId: 'ATT-PUNCH',
-            actionLabel: 'View Attendance',
-            actionUrl: 'human-resources/attendance-list.php',
-            important: false,
-            dedupeKey: `att-punch-${Date.now()}`
-          });
-        }
-        if (typeof showToast === 'function') showToast('Biometric attendance punch updated successfully!', 'success');
+        const $form = $(this);
+        const $btn = $('#btn-submit-manual-punch');
+        $btn.prop('disabled', true).text('Saving...');
+
+        $.ajax({
+          url: '../api/attendance.php',
+          method: 'POST',
+          data: $form.serialize(),
+          dataType: 'json',
+          success: function(res) {
+            if (res && res.success) {
+              $('#modal-manual-punch').addClass('hidden');
+              if (typeof window.AureliaNotifications !== 'undefined') {
+                const punchStaff = $('#att-emp-id option:selected').text() || 'Staff Member';
+                window.AureliaNotifications.push({
+                  title: 'Attendance Punch Updated',
+                  description: `Attendance punch saved to MySQL (${punchStaff}).`,
+                  category: 'System',
+                  module: 'Attendance Management',
+                  recordId: 'ATT-PUNCH',
+                  actionLabel: 'View Attendance',
+                  actionUrl: 'human-resources/attendance-list.php',
+                  important: false,
+                  dedupeKey: `att-punch-${Date.now()}`
+                });
+              }
+              if (typeof showToast === 'function') showToast('Attendance punch saved to MySQL!', 'success');
+              loadAttendanceFromApi();
+            } else if (typeof showToast === 'function') {
+              showToast((res && res.message) || 'Failed to save attendance.', 'error');
+            }
+          },
+          error: function(xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Server error while saving attendance.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function() {
+            $btn.prop('disabled', false).text('Log Punch');
+          }
+        });
       });
     });
   </script>
@@ -764,63 +1011,15 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             </tr>
           </thead>
           <tbody id="page-al-tbody" class="divide-y divide-slate-100">
-            <tr class="hover:bg-slate-50" data-shift="morning">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span></td>
-              <td class="py-3.5 px-4">
-                <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div>
-                    <div class="font-bold text-slate-900">Shraoshi Basak</div>
-                    <div class="text-[11px] text-slate-400">Front Desk Supervisor</div>
-                  </div>
-                </div>
-              </td>
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
-              <td class="py-3.5 px-4 font-medium text-slate-600">Morning (07:00 - 15:30)</td>
-              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600">06:54 AM</td>
-              <td class="py-3.5 px-4 font-mono text-slate-500">In Progress</td>
-              <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                <span class="inline-flex items-center">
-                  <span>7h</span>
-                  <sup class="ml-1 -top-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 leading-none shadow-2xs select-none">15<span class="text-[8.5px] font-bold ml-0.5 opacity-80">m</span></sup>
-                </span>
-              </td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Present</span></td>
-              <td class="py-3.5 px-4 text-center"><button class="text-slate-400 hover:text-[#FCA311] p-1 btn-edit-punch" title="Adjust Punch"><svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                  </svg></button></td>
-            </tr>
-            <tr class="hover:bg-slate-50" data-shift="morning">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span></td>
-              <td class="py-3.5 px-4">
-                <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div>
-                    <div class="font-bold text-slate-900">Piyush Barua</div>
-                    <div class="text-[11px] text-slate-400">Senior Concierge</div>
-                  </div>
-                </div>
-              </td>
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
-              <td class="py-3.5 px-4 font-medium text-slate-600">Morning (08:00 - 16:30)</td>
-              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600">07:54 AM</td>
-              <td class="py-3.5 px-4 font-mono text-slate-900 font-bold">04:10 PM</td>
-              <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                <span class="inline-flex items-center">
-                  <span>8h</span>
-                  <sup class="ml-1 -top-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white leading-none shadow-xs select-none" title="Extra 16m overtime (Standard shift: 8h)">16<span class="text-[8.5px] font-bold ml-0.5 opacity-90">m</span></sup>
-                </span>
-              </td>
-              <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Present</span></td>
-              <td class="py-3.5 px-4 text-center"><button class="text-slate-400 hover:text-[#FCA311] p-1 btn-edit-punch" title="Adjust Punch"><svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                  </svg></button></td>
-            </tr>
+            <!-- Rendered dynamically from MySQL via ../api/attendance.php -->
           </tbody>
         </table>
       </div>
+      <div id="page-al-empty" class="p-8 text-center text-xs text-slate-400 hidden">
+        No attendance punches recorded yet. Click "Manual Clock-In" to log a punch.
+      </div>
       <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-        <span class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Punch Records</span>
+        <span id="al-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 0 of 0 Punch Records</span>
         <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
       </div>
     </div>

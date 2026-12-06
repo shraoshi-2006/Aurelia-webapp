@@ -8,7 +8,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 try {
   $pdo = aurelia_get_db();
 
-  // 1. FETCH ALL DEPARTMENTS (GET)
+  // 1. FETCH ALL departments (GET)
   if ($method === 'GET') {
     $stmt = $pdo->query(
       'SELECT id, code, name, head_name, location, staff_count, shift, description, status, created_at
