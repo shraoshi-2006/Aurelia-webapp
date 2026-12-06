@@ -2695,7 +2695,7 @@ $(document).ready(function () {
       'add-bill': initBillingSection,
       'billing-details': initBillingSection,
       menu: renderMenuSection,
-      orders: renderOrdersSection,
+      orders: loadOrdersFromApi,
       customers: renderCustomersSection,
       analytics: renderAnalyticsSection,
       notifications: () => { if (typeof renderNotificationCentre === 'function') renderNotificationCentre(); },
@@ -6215,6 +6215,18 @@ $(document).ready(function () {
         ord.status = 'Completed';
         ord.billNumber = billNumber;
         Storage.set(STORAGE_KEYS.ORDERS, orders);
+        $.ajax({
+          url: getOrdersApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'link_bill',
+            id: ord.dbId || 0,
+            order_number: ord.orderNumber || ord.id,
+            bill_number: billNumber,
+            status: 'Completed'
+          }
+        });
         if (window.AureliaNotifications) {
           window.AureliaNotifications.push({
             title: 'Order Completed & Billed',
@@ -7436,6 +7448,45 @@ $(document).ready(function () {
   // 7. ORDER & KITCHEN TICKET QUEUE
   // =========================================================================
 
+  function getOrdersApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('assets/api/ord.php')
+      : 'assets/api/ord.php';
+  }
+
+  function mapApiOrder(r) {
+    return {
+      dbId: parseInt(r.id, 10) || 0,
+      id: r.order_number || String(r.id || ''),
+      orderNumber: r.order_number || ('ORD-' + String(r.id || '').padStart(4, '0')),
+      customerName: r.customer_name || '',
+      customerPhone: r.customer_phone || '',
+      tableRoom: r.table_room || '',
+      status: r.status || 'Pending',
+      timestamp: r.order_timestamp || r.created_at || new Date().toISOString(),
+      notes: r.notes || '',
+      billNumber: r.bill_number || null,
+      items: Array.isArray(r.items) ? r.items : []
+    };
+  }
+
+  function loadOrdersFromApi() {
+    renderOrdersSection();
+    $.ajax({
+      url: getOrdersApiUrl(),
+      method: 'GET',
+      dataType: 'json',
+      success: function (res) {
+        if (res && res.success && Array.isArray(res.data)) {
+          const mapped = res.data.map(mapApiOrder);
+          Storage.set(STORAGE_KEYS.ORDERS, mapped);
+          renderOrdersSection();
+          renderSidebarBadges();
+        }
+      }
+    });
+  }
+
   function renderOrdersSection() {
     const rawOrders = Storage.get(STORAGE_KEYS.ORDERS) || [];
     const orders = [...rawOrders].sort((a, b) => {
@@ -7461,7 +7512,7 @@ $(document).ready(function () {
       const isBilled = !!ord.billNumber;
 
       $tbody.append(`
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(ord.id)}">
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(ord.id)}" data-db-id="${escapeHtml(ord.dbId || '')}">
           <td class="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
             ${escapeHtml(ord.orderNumber)}
           </td>
@@ -7481,7 +7532,7 @@ $(document).ready(function () {
             ${formatMoney(estTotal)}
           </td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <select class="order-status-inline-change py-1 px-2.5 text-xs font-semibold rounded-full cursor-pointer whitespace-nowrap" data-id="${ord.id}" data-status="${escapeHtml((ord.status || 'Pending').toLowerCase())}">
+            <select class="order-status-inline-change py-1 px-2.5 text-xs font-semibold rounded-full cursor-pointer whitespace-nowrap" data-id="${ord.id}" data-db-id="${escapeHtml(ord.dbId || '')}" data-status="${escapeHtml((ord.status || 'Pending').toLowerCase())}">
               <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
               <option value="Preparing" ${ord.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
               <option value="Served" ${ord.status === 'Served' ? 'selected' : ''}>Served</option>
@@ -7517,8 +7568,35 @@ $(document).ready(function () {
     const orders = Storage.get(STORAGE_KEYS.ORDERS);
     const ord = orders.find(o => o.id === id);
     if (ord) {
+      const prevStatus = ord.status;
       ord.status = newStatus;
       Storage.set(STORAGE_KEYS.ORDERS, orders);
+      $.ajax({
+        url: getOrdersApiUrl(),
+        method: 'POST',
+        dataType: 'json',
+        data: {
+          action: 'update_status',
+          id: ord.dbId || 0,
+          order_number: ord.orderNumber || ord.id,
+          status: newStatus
+        },
+        success: function (res) {
+          if (!res || !res.success) {
+            ord.status = prevStatus;
+            Storage.set(STORAGE_KEYS.ORDERS, orders);
+            renderOrdersSection();
+            showToast((res && res.message) || 'Failed to update order status in MySQL.', 'error');
+          }
+        },
+        error: function (xhr) {
+          ord.status = prevStatus;
+          Storage.set(STORAGE_KEYS.ORDERS, orders);
+          renderOrdersSection();
+          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error updating order status in MySQL.';
+          showToast(msg, 'error');
+        }
+      });
       if (window.AureliaNotifications) {
         const stLower = String(newStatus || '').toLowerCase();
         const titleMap = {
@@ -7655,52 +7733,62 @@ $(document).ready(function () {
     }
     if (hasError) return;
 
-    const orders = Storage.get(STORAGE_KEYS.ORDERS);
-    let nextNum = 83;
-    orders.forEach(o => {
-      const match = (o.orderNumber || '').match(/ORD-(\d+)/);
-      if (match && match[1]) {
-        const n = parseInt(match[1], 10);
-        if (n >= nextNum) nextNum = n + 1;
+    const $btn = $('#form-new-order button[type="submit"]');
+    const origBtnText = $btn.text() || 'Place Order';
+    const orderItemsSnapshot = JSON.parse(JSON.stringify(currentOrderItems));
+
+    $btn.prop('disabled', true).text('Saving...');
+    $.ajax({
+      url: getOrdersApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: {
+        action: 'create',
+        customer_name: customer,
+        customer_phone: phone,
+        table_room: tableRoom,
+        status: 'Pending',
+        notes: notes,
+        items: JSON.stringify(orderItemsSnapshot)
+      },
+      success: function (res) {
+        if (res && res.success && res.data) {
+          const savedOrder = mapApiOrder(res.data);
+          const orders = Storage.get(STORAGE_KEYS.ORDERS) || [];
+          orders.unshift(savedOrder);
+          Storage.set(STORAGE_KEYS.ORDERS, orders);
+
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'New Order Received',
+              description: `Order ${savedOrder.orderNumber} for ${customer} (${tableRoom}) saved & queued for kitchen.`,
+              category: 'Orders',
+              module: 'Order Management',
+              recordId: savedOrder.orderNumber,
+              actionLabel: 'View Order',
+              actionUrl: 'order.php',
+              important: false,
+              dedupeKey: `ord-new-${savedOrder.id}`
+            });
+          }
+
+          $('#modal-order').addClass('hidden');
+          showToast(`Order ${savedOrder.orderNumber} saved to MySQL & sent to kitchen queue.`, 'success');
+          loadOrdersFromApi();
+          renderSidebarBadges();
+          renderDashboard();
+        } else {
+          showToast((res && res.message) || 'Failed to save order.', 'error');
+        }
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Server error while saving order to MySQL.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $btn.prop('disabled', false).text(origBtnText);
       }
     });
-
-    const newOrder = {
-      id: 'ORD-' + String(nextNum).padStart(4, '0'),
-      orderNumber: 'ORD-' + String(nextNum).padStart(4, '0'),
-      customerName: customer,
-      customerPhone: phone,
-      tableRoom: tableRoom,
-      status: 'Pending',
-      timestamp: new Date().toISOString(),
-      notes: notes,
-      billNumber: null,
-      items: JSON.parse(JSON.stringify(currentOrderItems))
-    };
-
-    orders.unshift(newOrder);
-    Storage.set(STORAGE_KEYS.ORDERS, orders);
-
-    if (window.AureliaNotifications) {
-      window.AureliaNotifications.push({
-        title: 'New Order Received',
-        description: `Order ${newOrder.orderNumber} for ${customer} (${tableRoom}) queued for kitchen.`,
-        category: 'Orders',
-        module: 'Order Management',
-        recordId: newOrder.orderNumber,
-        actionLabel: 'View Order',
-        actionUrl: 'order.php',
-        important: false,
-        dedupeKey: `ord-new-${newOrder.id}`
-      });
-    }
-
-    $('#modal-order').addClass('hidden');
-    showToast(`Order ${newOrder.orderNumber} sent to kitchen queue.`, 'success');
-
-    renderOrdersSection();
-    renderSidebarBadges();
-    renderDashboard();
   });
 
   // View Ordered Items List Popup ("Click here to see")
@@ -10930,24 +11018,45 @@ $(document).ready(function () {
       // 2. Orders
       if (tbodyId === 'orders-tbody') {
         const ids = selectedTrs.map(extractRowId).filter(Boolean);
-        const orders = Storage.get(STORAGE_KEYS.ORDERS, []);
-        Storage.set(STORAGE_KEYS.ORDERS, orders.filter(o => !ids.includes(String(o.id))));
-        if (window.AureliaNotifications) {
-          window.AureliaNotifications.push({
-            title: 'Orders Cancelled / Removed',
-            description: `Deleted ${count} order${count > 1 ? 's' : ''} from POS queue.`,
-            category: 'Orders',
-            module: 'Order Management',
-            recordId: `${count} orders`,
-            actionLabel: 'View Orders',
-            actionUrl: 'order.php',
-            important: true,
-            critical: true
-          });
-        }
-        renderOrdersSection();
-        renderSidebarBadges();
-        showToast(`Deleted ${count} order${count > 1 ? 's' : ''} successfully.`, 'info');
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getOrdersApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (res && res.success) {
+              const orders = Storage.get(STORAGE_KEYS.ORDERS, []);
+              Storage.set(STORAGE_KEYS.ORDERS, orders.filter(o => !ids.includes(String(o.id))));
+              if (window.AureliaNotifications) {
+                window.AureliaNotifications.push({
+                  title: 'Orders Cancelled / Removed',
+                  description: `Deleted ${count} order${count > 1 ? 's' : ''} from POS queue.`,
+                  category: 'Orders',
+                  module: 'Order Management',
+                  recordId: `${count} orders`,
+                  actionLabel: 'View Orders',
+                  actionUrl: 'order.php',
+                  important: true,
+                  critical: true
+                });
+              }
+              loadOrdersFromApi();
+              renderSidebarBadges();
+              showToast(`Deleted ${count} order${count > 1 ? 's' : ''} from MySQL.`, 'info');
+            } else {
+              showToast((res && res.message) || 'Failed to delete selected orders.', 'error');
+            }
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected orders.';
+            showToast(msg, 'error');
+          }
+        });
         return;
       }
 
