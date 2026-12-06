@@ -3097,8 +3097,8 @@ $(document).ready(function () {
 
   function loadDepartmentsFromApi(filterText = '') {
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/departments.php')
-      : 'api/departments.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/departments.php')
+      : 'assets/api/departments.php';
 
     $.ajax({
       url: apiUrl,
@@ -3285,8 +3285,8 @@ $(document).ready(function () {
     if (!confirm(`Are you sure you want to delete the department "${name}" (${code})?`)) return;
 
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/departments.php')
-      : 'api/departments.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/departments.php')
+      : 'assets/api/departments.php';
 
     $.ajax({
       url: apiUrl,
@@ -3439,8 +3439,8 @@ $(document).ready(function () {
     }
 
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/departments.php')
-      : 'api/departments.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/departments.php')
+      : 'assets/api/departments.php';
 
     $btn.prop('disabled', true).text('Saving...');
     $.ajax({
@@ -8849,8 +8849,8 @@ $(document).ready(function () {
 
   function getHrDocsApiUrl() {
     return window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/hr-document.php')
-      : 'api/hr-document.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/hr-document.php')
+      : 'assets/api/hr-document.php';
   }
 
   function loadhrdocumentsFromApi() {
@@ -9227,8 +9227,8 @@ $(document).ready(function () {
   let currentStaffPageFilter = 'all';
   function loadStaffFromApi() {
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/hr.php')
-      : 'api/hr.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/hr.php')
+      : 'assets/api/hr.php';
     $.ajax({
       url: apiUrl,
       method: 'GET',
@@ -9464,8 +9464,8 @@ $(document).ready(function () {
     }
 
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/hr.php')
-      : 'api/hr.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/hr.php')
+      : 'assets/api/hr.php';
 
     $.ajax({
       url: apiUrl,
@@ -9623,8 +9623,8 @@ $(document).ready(function () {
   }
   function loadHolidaysFromApi() {
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/holidays.php')
-      : 'api/holidays.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/holidays.php')
+      : 'assets/api/holidays.php';
 
     $.ajax({
       url: apiUrl,
@@ -9661,8 +9661,8 @@ $(document).ready(function () {
     e.preventDefault();
     const $form = $(this);
     const apiUrl = window.AureliaNotifications
-      ? window.AureliaNotifications.resolveUrl('api/holidays.php')
-      : 'api/holidays.php';
+      ? window.AureliaNotifications.resolveUrl('assets/api/holidays.php')
+      : 'assets/api/holidays.php';
 
     $.ajax({
       url: apiUrl,

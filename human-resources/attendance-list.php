@@ -749,7 +749,7 @@ let isRosterPrinting = false;
 
       function loadStaffDropdown() {
         $.ajax({
-          url: '../api/hr.php',
+          url: '../assets/api/hr.php',
           method: 'GET',
           dataType: 'json',
           success: function(res) {
@@ -771,7 +771,7 @@ let isRosterPrinting = false;
 
       function loadAttendanceFromApi() {
         $.ajax({
-          url: '../api/attendance.php',
+          url: '../assets/api/attendance.php',
           method: 'GET',
           dataType: 'json',
           success: function(res) {
@@ -816,7 +816,7 @@ let isRosterPrinting = false;
         const id = parseInt($(this).data('id'), 10) || 0;
         if (!id || !confirm('Delete this attendance record from MySQL?')) return;
         $.ajax({
-          url: '../api/attendance.php',
+          url: '../assets/api/attendance.php',
           method: 'POST',
           dataType: 'json',
           data: { action: 'delete', id: id },
@@ -838,7 +838,7 @@ let isRosterPrinting = false;
         $btn.prop('disabled', true).text('Saving...');
 
         $.ajax({
-          url: '../api/attendance.php',
+          url: '../assets/api/attendance.php',
           method: 'POST',
           data: $form.serialize(),
           dataType: 'json',
@@ -1011,7 +1011,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             </tr>
           </thead>
           <tbody id="page-al-tbody" class="divide-y divide-slate-100">
-            <!-- Rendered dynamically from MySQL via ../api/attendance.php -->
+            <!-- Rendered dynamically from MySQL via ../assets/api/attendance.php -->
           </tbody>
         </table>
       </div>

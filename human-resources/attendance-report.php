@@ -837,7 +837,7 @@ $pageScripts = <<<'HTML'
       `);
 
       $.ajax({
-        url: '../api/attendance.php',
+        url: '../assets/api/attendance.php',
         method: 'GET',
         data: { mode: 'report', month: targetMonth },
         dataType: 'json',
