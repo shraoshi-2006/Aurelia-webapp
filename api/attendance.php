@@ -8,8 +8,71 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 try {
   $pdo = aurelia_get_db();
 
-  // 1. FETCH ATTENDANCE PUNCHES JOINED WITH STAFF (GET)
+  // 1. FETCH ATTENDANCE PUNCHES OR MONTHLY REPORT (GET)
   if ($method === 'GET') {
+    $mode = trim((string)($_GET['mode'] ?? 'list'));
+
+    if ($mode === 'report') {
+      $month = trim((string)($_GET['month'] ?? ''));
+      $dateJoinCond = '';
+      $params = [];
+      if ($month !== '' && $month !== 'all' && preg_match('/^\d{4}-\d{2}$/', $month)) {
+        $dateJoinCond = " AND DATE_FORMAT(a.att_date, '%Y-%m') = :month";
+        $params[':month'] = $month;
+      }
+
+      $sql = "
+        SELECT
+          s.id AS emp_id,
+          s.emp_code,
+          s.name AS emp_name,
+          s.role,
+          s.department,
+          s.shift,
+          COUNT(a.id) AS logged_days,
+          SUM(CASE WHEN a.status IN ('Present', 'Late', 'Half Day') THEN 1 ELSE 0 END) AS present_days,
+          SUM(CASE WHEN a.status = 'Late' THEN 1 ELSE 0 END) AS late_days,
+          SUM(CASE WHEN a.status = 'On Leave' THEN 1 ELSE 0 END) AS leave_days,
+          SUM(CASE WHEN a.status = 'Absent' THEN 1 ELSE 0 END) AS absent_days,
+          SUM(
+            CASE
+              WHEN a.check_in IS NOT NULL AND a.check_out IS NOT NULL THEN
+                CASE
+                  WHEN TIME_TO_SEC(a.check_out) >= TIME_TO_SEC(a.check_in)
+                    THEN TIMESTAMPDIFF(MINUTE, a.check_in, a.check_out)
+                  ELSE TIMESTAMPDIFF(MINUTE, a.check_in, a.check_out) + 1440
+                END
+              ELSE 0
+            END
+          ) AS total_minutes,
+          SUM(
+            CASE
+              WHEN a.check_in IS NOT NULL AND a.check_out IS NOT NULL THEN
+                GREATEST(0, (
+                  CASE
+                    WHEN TIME_TO_SEC(a.check_out) >= TIME_TO_SEC(a.check_in)
+                      THEN TIMESTAMPDIFF(MINUTE, a.check_in, a.check_out)
+                    ELSE TIMESTAMPDIFF(MINUTE, a.check_in, a.check_out) + 1440
+                  END
+                ) - 480)
+              ELSE 0
+            END
+          ) AS overtime_minutes
+        FROM staff s
+        LEFT JOIN attendance_records a
+          ON a.emp_id = s.id{$dateJoinCond}
+        GROUP BY s.id, s.emp_code, s.name, s.role, s.department, s.shift
+        ORDER BY s.id ASC
+      ";
+      $stmt = $pdo->prepare($sql);
+      $stmt->execute($params);
+      aurelia_json_response(200, [
+        'success' => true,
+        'month' => $month !== '' ? $month : 'all',
+        'data' => $stmt->fetchAll(),
+      ]);
+    }
+
     $stmt = $pdo->query(
       'SELECT a.id, a.emp_id, a.att_date, a.check_in, a.check_out, a.status, a.notes,
               s.emp_code, s.name AS emp_name, s.role, s.department, s.shift

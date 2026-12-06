@@ -434,29 +434,29 @@ $pageScripts = <<<'HTML'
           "Employee Name",
           "Designation",
           "Department",
-          "Scheduled Days",
+          "Work Days",
           "Present Days",
-          "Absent Days",
-          "Approved Leaves",
           "Late Days",
+          "Paid Leaves",
+          "Absences",
           "Overtime",
-          "Attendance Rate",
-          "Compliance Rating"
+          "Score %",
+          "Compliance"
         ];
 
         const rows = [];
-        $('#page-ar-tbody tr').each(function() {
+        $('#page-ar-tbody tr:visible').each(function() {
           const $cells = $(this).children('td:not(.bulk-cb-cell)');
-          if (!$cells.length) return;
+          if ($cells.length < 11) return;
           const empId = $cells.eq(0).text().trim();
           const name = $cells.eq(1).find('.font-bold').text().trim() || $cells.eq(1).text().trim();
           const role = $cells.eq(1).find('.text-\\[11px\\], [class*="text-[11px]"]').text().trim();
           const dept = $cells.eq(2).text().trim();
           const sched = $cells.eq(3).text().trim();
           const present = $cells.eq(4).text().trim();
-          const absent = $cells.eq(5).text().trim();
+          const late = $cells.eq(5).text().trim();
           const leaves = $cells.eq(6).text().trim();
-          const late = $cells.eq(7).text().trim();
+          const absent = $cells.eq(7).text().trim();
           const ot = $cells.eq(8).text().trim();
           const rate = $cells.eq(9).text().trim();
           const status = $cells.eq(10).text().trim();
@@ -468,9 +468,9 @@ $pageScripts = <<<'HTML'
             `"${dept.replace(/"/g, '""')}"`,
             `"${sched}"`,
             `"${present}"`,
-            `"${absent}"`,
-            `"${leaves}"`,
             `"${late}"`,
+            `"${leaves}"`,
+            `"${absent}"`,
             `"${ot}"`,
             `"${rate}"`,
             `"${status}"`
@@ -482,9 +482,10 @@ $pageScripts = <<<'HTML'
           return;
         }
 
+        const periodSlug = ($('#select-ar-period option:selected').text() || 'Report').trim().replace(/[^a-zA-Z0-9]+/g, '_');
         const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
         const encodedUri = encodeURI(csvContent);
-        const $link = $('<a>', { href: encodedUri, download: `Aurelia_Monthly_Attendance_Report_October_2026.csv` }).css('display', 'none').appendTo('body');
+        const $link = $('<a>', { href: encodedUri, download: `Aurelia_Attendance_Report_${periodSlug}.csv` }).css('display', 'none').appendTo('body');
       $link[0].click();
       $link.remove();
 
@@ -515,39 +516,70 @@ $pageScripts = <<<'HTML'
         }
 
         let rowsHtml = '';
-        $('#page-ar-tbody tr').each(function() {
+        let printCount = 0;
+        const deptStats = {};
+        $('#page-ar-tbody tr:visible').each(function() {
           const $cells = $(this).children('td:not(.bulk-cb-cell)');
-          if (!$cells.length) return;
+          if ($cells.length < 11) return;
+          printCount++;
           const empId = $cells.eq(0).text().trim();
           const name = $cells.eq(1).find('.font-bold').text().trim() || $cells.eq(1).text().trim();
           const role = $cells.eq(1).find('.text-\\[11px\\], [class*="text-[11px]"]').text().trim();
-          const dept = $cells.eq(2).text().trim();
+          const dept = $cells.eq(2).text().trim() || 'General';
           const sched = $cells.eq(3).text().trim();
           const present = $cells.eq(4).text().trim();
-          const absent = $cells.eq(5).text().trim();
+          const late = $cells.eq(5).text().trim();
           const leaves = $cells.eq(6).text().trim();
+          const absent = $cells.eq(7).text().trim();
           const ot = $cells.eq(8).text().trim();
           const rate = $cells.eq(9).text().trim();
           const status = $cells.eq(10).text().trim();
 
+          const rateNum = parseFloat(rate) || 0;
+          const otNum = parseFloat(ot) || 0;
+          if (!deptStats[dept]) deptStats[dept] = { sumRate: 0, count: 0, ot: 0 };
+          deptStats[dept].sumRate += rateNum;
+          deptStats[dept].count += 1;
+          deptStats[dept].ot += otNum;
+
           rowsHtml += `
             <tr style="border-bottom: 1px solid #e2e8f0;">
-              <td style="padding: 6px 8px; font-family: monospace; font-weight: bold; font-size: 11px;">${empId}</td>
+              <td style="padding: 6px 8px; font-family: monospace; font-weight: bold; font-size: 11px;">${escapeHtml(empId)}</td>
               <td style="padding: 6px 8px;">
-                <div style="font-weight: bold; font-size: 11px; color: #0f172a;">${name}</div>
-                <div style="font-size: 10px; color: #64748b;">${role}</div>
+                <div style="font-weight: bold; font-size: 11px; color: #0f172a;">${escapeHtml(name)}</div>
+                <div style="font-size: 10px; color: #64748b;">${escapeHtml(role)}</div>
               </td>
-              <td style="padding: 6px 8px; font-size: 11px; color: #334155;">${dept}</td>
-              <td style="padding: 6px 8px; text-align: center; font-weight: bold;">${sched}</td>
-              <td style="padding: 6px 8px; text-align: center; font-weight: bold; color: #047857;">${present}</td>
-              <td style="padding: 6px 8px; text-align: center; color: #64748b;">${absent}</td>
-              <td style="padding: 6px 8px; text-align: center; color: #0284c7;">${leaves}</td>
-              <td style="padding: 6px 8px; text-align: center; font-family: monospace; font-size: 10px;">${ot}</td>
-              <td style="padding: 6px 8px; text-align: center; font-weight: bold; color: #047857;">${rate}</td>
-              <td style="padding: 6px 8px; text-align: center; font-size: 10px; font-weight: bold;">${status}</td>
+              <td style="padding: 6px 8px; font-size: 11px; color: #334155;">${escapeHtml(dept)}</td>
+              <td style="padding: 6px 8px; text-align: center; font-weight: bold;">${escapeHtml(sched)}</td>
+              <td style="padding: 6px 8px; text-align: center; font-weight: bold; color: #047857;">${escapeHtml(present)}</td>
+              <td style="padding: 6px 8px; text-align: center; color: #64748b;">${escapeHtml(absent)} <span style="color:#d97706;">(${escapeHtml(late)}L)</span></td>
+              <td style="padding: 6px 8px; text-align: center; color: #0284c7;">${escapeHtml(leaves)}</td>
+              <td style="padding: 6px 8px; text-align: center; font-family: monospace; font-size: 10px;">${escapeHtml(ot)}</td>
+              <td style="padding: 6px 8px; text-align: center; font-weight: bold; color: #047857;">${escapeHtml(rate)}</td>
+              <td style="padding: 6px 8px; text-align: center; font-size: 10px; font-weight: bold;">${escapeHtml(status)}</td>
             </tr>
           `;
         });
+
+        const periodVal = ($('#select-ar-period').val() || 'all').toUpperCase();
+        const periodText = $('#select-ar-period option:selected').text().trim() || 'All Records';
+        const kpiAvg = $('#ar-stat-avg').text().trim() || '0.0%';
+        const kpiHours = $('#ar-stat-hours').text().trim() || '0.0 Hrs';
+        const kpiOt = $('#ar-stat-ot').text().trim() || '0.0 Hours';
+        const kpiPerfect = $('#ar-stat-perfect').text().trim() || '0 Staff';
+
+        const deptEntries = Object.entries(deptStats).slice(0, 4);
+        const deptBorders = ['#0f172a', '#b45309', '#0284c7', '#7c3aed'];
+        const deptStripHtml = deptEntries.length
+          ? deptEntries.map(([dName, dInfo], idx) => {
+              const avgD = dInfo.count ? (dInfo.sumRate / dInfo.count).toFixed(1) : '0.0';
+              return `
+                <div style="border: 1px solid #e2e8f0; border-left: 3px solid ${deptBorders[idx % deptBorders.length]}; padding: 5px 8px; border-radius: 4px; background: #f8fafc;">
+                  <strong>${escapeHtml(dName)}</strong><br>
+                  <span style="color: #15803d; font-weight: bold;">${avgD}% Rate</span> • ${dInfo.ot.toFixed(1)} OT
+                </div>`;
+            }).join('')
+          : '<div style="grid-column: 1 / -1; text-align:center; padding: 6px; color: #64748b; border: 1px dashed #cbd5e1; border-radius: 4px;">No departmental summary data for this period.</div>';
 
         const ledgerContent = `
           <div style="background: #ffffff; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; line-height: 1.4;">
@@ -559,8 +591,8 @@ $pageScripts = <<<'HTML'
                 <p style="font-size: 9px; color: #64748b; margin: 0;">Station Rd, City Center • Reg: HR-2026-HOSP-IND • hr@aureliahotel.com</p>
               </div>
               <div style="text-align: right;">
-                <div style="display: inline-block; background: #14213D; color: #FCA311; font-size: 10px; font-family: monospace; font-weight: bold; padding: 2px 8px; border-radius: 4px;">REF: AUR/ATTN-LEDGER/2026-10</div>
-                <p style="font-size: 10px; color: #64748b; margin: 4px 0 0 0;">Audit Cycle: October 2026</p>
+                <div style="display: inline-block; background: #14213D; color: #FCA311; font-size: 10px; font-family: monospace; font-weight: bold; padding: 2px 8px; border-radius: 4px;">REF: AUR/ATTN-LEDGER/${escapeHtml(periodVal)}</div>
+                <p style="font-size: 10px; color: #64748b; margin: 4px 0 0 0;">Audit Cycle: ${escapeHtml(periodText)}</p>
               </div>
             </div>
 
@@ -568,32 +600,17 @@ $pageScripts = <<<'HTML'
             <div style="margin-bottom: 12px; text-align: center;">
               <h2 style="font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #0f172a; margin: 0 0 4px 0;">Monthly Attendance & Labor Compliance Audit Ledger</h2>
               <div style="display: flex; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 12px; font-size: 10px; font-weight: 600;">
-                <span>Average Attendance: <strong style="color: #15803d;">99.3%</strong></span>
-                <span>Total Man-Hours: <strong style="color: #0284c7;">9,840.0 hrs</strong></span>
-                <span>Overtime Logged: <strong style="color: #b45309;">32.0 hrs</strong></span>
-                <span>Scheduled Days: <strong style="color: #14213D;">26 Days</strong></span>
-                <span>Active Headcount: <strong style="color: #475569;">2 Staff</strong></span>
+                <span>Average Attendance: <strong style="color: #15803d;">${escapeHtml(kpiAvg)}</strong></span>
+                <span>Total Man-Hours: <strong style="color: #0284c7;">${escapeHtml(kpiHours)}</strong></span>
+                <span>Overtime Logged: <strong style="color: #b45309;">${escapeHtml(kpiOt)}</strong></span>
+                <span>Perfect 100%: <strong style="color: #7c3aed;">${escapeHtml(kpiPerfect)}</strong></span>
+                <span>Staff Included: <strong style="color: #475569;">${printCount} Staff</strong></span>
               </div>
             </div>
 
             <!-- Departmental Summary Strip -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 10px;">
-              <div style="border: 1px solid #e2e8f0; border-left: 3px solid #0f172a; padding: 5px 8px; border-radius: 4px; background: #f8fafc;">
-                <strong>Executive Division</strong><br>
-                <span style="color: #15803d; font-weight: bold;">98.5% Rate</span> • 14.0 OT
-              </div>
-              <div style="border: 1px solid #e2e8f0; border-left: 3px solid #b45309; padding: 5px 8px; border-radius: 4px; background: #f8fafc;">
-                <strong>Culinary Division</strong><br>
-                <span style="color: #15803d; font-weight: bold;">96.2% Rate</span> • 22.5 OT
-              </div>
-              <div style="border: 1px solid #e2e8f0; border-left: 3px solid #0284c7; padding: 5px 8px; border-radius: 4px; background: #f8fafc;">
-                <strong>Front Office</strong><br>
-                <span style="color: #b45309; font-weight: bold;">91.4% Rate</span> • 6.0 OT
-              </div>
-              <div style="border: 1px solid #e2e8f0; border-left: 3px solid #7c3aed; padding: 5px 8px; border-radius: 4px; background: #f8fafc;">
-                <strong>Accounts & Audit</strong><br>
-                <span style="color: #15803d; font-weight: bold;">100.0% Rate</span> • 18.0 OT
-              </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; font-size: 10px;">
+              ${deptStripHtml}
             </div>
 
             <!-- Table -->
@@ -653,11 +670,207 @@ $pageScripts = <<<'HTML'
     }
     window.printAttendanceLedgerDirectly = printAttendanceLedgerDirectly;
 
-    $(document).ready(function() {
-      $('#input-ar-search').on('input', function() {
-        const q = $(this).val().toLowerCase();
-        $('#page-ar-tbody tr').each(function() { $(this).toggle($(this).text().toLowerCase().includes(q)); });
+    let arReportRows = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getDeptBadgeClass(dept) {
+      const d = (dept || '').toLowerCase();
+      if (d.includes('front')) return 'bg-blue-100 text-blue-800';
+      if (d.includes('culinary') || d.includes('f&b') || d.includes('kitchen')) return 'bg-amber-100 text-amber-800';
+      if (d.includes('housekeeping')) return 'bg-teal-100 text-teal-800';
+      if (d.includes('security')) return 'bg-rose-100 text-rose-800';
+      if (d.includes('account') || d.includes('hr') || d.includes('exec')) return 'bg-purple-100 text-purple-800';
+      return 'bg-slate-100 text-slate-700';
+    }
+
+    function getComplianceBadge(workDays, score, late) {
+      if (workDays <= 0) {
+        return { label: 'No Logs', cls: 'bg-slate-100 text-slate-500' };
+      }
+      if (score >= 100 && late === 0) {
+        return { label: 'Perfect 100%', cls: 'bg-purple-100 text-purple-800' };
+      }
+      if (score >= 92) {
+        return { label: 'Exemplary', cls: 'bg-emerald-100 text-emerald-800' };
+      }
+      if (score >= 75) {
+        return { label: 'On Track', cls: 'bg-amber-100 text-amber-800' };
+      }
+      return { label: 'Needs Review', cls: 'bg-rose-100 text-rose-800' };
+    }
+
+    function computeRowMetrics(row) {
+      const workDays = Number(row.logged_days) || 0;
+      const present = Number(row.present_days) || 0;
+      const late = Number(row.late_days) || 0;
+      const leaves = Number(row.leave_days) || 0;
+      const absent = Number(row.absent_days) || 0;
+      const totalMinutes = Number(row.total_minutes) || 0;
+      const otMinutes = Number(row.overtime_minutes) || 0;
+
+      const score = workDays > 0
+        ? Math.min(100, ((present + late * 0.8 + leaves) / workDays) * 100)
+        : 0;
+
+      return {
+        ...row,
+        workDays,
+        present,
+        late,
+        leaves,
+        absent,
+        totalHours: totalMinutes / 60,
+        otHours: otMinutes / 60,
+        score,
+        compliance: getComplianceBadge(workDays, score, late)
+      };
+    }
+
+    function updateArKpis(metricsList) {
+      const periodLabel = ($('#select-ar-period option:selected').text() || 'Selected Period').trim();
+      const totalStaff = metricsList.length;
+      const loggedStaff = metricsList.filter(m => m.workDays > 0);
+      const avgScore = loggedStaff.length
+        ? loggedStaff.reduce((acc, m) => acc + m.score, 0) / loggedStaff.length
+        : 0;
+      const totalHours = metricsList.reduce((acc, m) => acc + m.totalHours, 0);
+      const totalOt = metricsList.reduce((acc, m) => acc + m.otHours, 0);
+      const perfectCount = metricsList.filter(m => m.workDays > 0 && m.score >= 100 && m.late === 0).length;
+
+      $('#ar-stat-avg').text(avgScore.toFixed(1) + '%');
+      $('#ar-stat-avg-note').text(
+        !loggedStaff.length
+          ? 'No attendance punches logged'
+          : (avgScore >= 92 ? 'Exceeds 92% Benchmark' : 'Below 92% Benchmark')
+      );
+      $('#ar-stat-hours').text(totalHours.toFixed(1) + ' Hrs');
+      $('#ar-stat-period-note').text(periodLabel + ' Run');
+      $('#ar-stat-ot').text(totalOt.toFixed(1) + ' Hours');
+      $('#ar-stat-perfect').text(perfectCount + ' Staff');
+      $('#ar-showing-count').data('total', totalStaff);
+    }
+
+    function renderArTable(metricsList) {
+      const $tbody = $('#page-ar-tbody');
+      if (!metricsList.length) {
+        $tbody.html(`
+          <tr id="page-ar-empty">
+            <td colspan="11" class="py-10 px-4 text-center text-slate-400 font-semibold text-xs">
+              No active staff or attendance data found for this period.
+            </td>
+          </tr>
+        `);
+        updateShowingCount(0, 0);
+        return;
+      }
+
+      const html = metricsList.map(m => {
+        const name = m.emp_name || 'Unknown Staff';
+        const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || 'ST';
+        const dept = m.department || 'General';
+        const scoreCls = m.workDays <= 0
+          ? 'text-slate-400'
+          : (m.score >= 92 ? 'text-emerald-600' : (m.score >= 75 ? 'text-amber-600' : 'text-rose-600'));
+
+        return `
+          <tr class="ar-data-row hover:bg-slate-50" data-search="${escapeHtml((m.emp_code + ' ' + name + ' ' + (m.role || '') + ' ' + dept + ' ' + m.compliance.label).toLowerCase())}">
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtml(m.emp_code || ('EMP-' + m.emp_id))}</span></td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-left">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-[#14213D] text-[#FCA311] font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">${escapeHtml(initials)}</div>
+                <div>
+                  <div class="font-bold text-slate-900">${escapeHtml(name)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(m.role || 'Staff Member')}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-left"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${getDeptBadgeClass(dept)} whitespace-nowrap inline-flex items-center">${escapeHtml(dept)}</span></td>
+            <td class="py-3.5 px-4 text-center font-bold whitespace-nowrap">${m.workDays}</td>
+            <td class="py-3.5 px-4 text-center font-bold text-emerald-600 whitespace-nowrap">${m.present}</td>
+            <td class="py-3.5 px-4 text-center ${m.late > 0 ? 'text-amber-600 font-semibold' : 'text-slate-500'} whitespace-nowrap">${m.late}</td>
+            <td class="py-3.5 px-4 text-center text-sky-600 font-semibold whitespace-nowrap">${m.leaves}</td>
+            <td class="py-3.5 px-4 text-center ${m.absent > 0 ? 'text-rose-600 font-semibold' : 'text-slate-400'} whitespace-nowrap">${m.absent}</td>
+            <td class="py-3.5 px-4 text-center font-mono whitespace-nowrap">${m.otHours.toFixed(1)} hrs</td>
+            <td class="py-3.5 px-4 text-center font-bold ${scoreCls} whitespace-nowrap">${m.score.toFixed(1)}%</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${m.compliance.cls} whitespace-nowrap inline-flex items-center">${escapeHtml(m.compliance.label)}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      $tbody.html(html);
+      applyArSearchFilter();
+    }
+
+    function updateShowingCount(visibleCount, totalCount) {
+      $('#ar-showing-count').text(`Showing ${visibleCount} of ${totalCount} Staff Summaries`);
+    }
+
+    function applyArSearchFilter() {
+      const q = ($('#input-ar-search').val() || '').trim().toLowerCase();
+      const $rows = $('#page-ar-tbody tr.ar-data-row');
+      let visible = 0;
+      $rows.each(function() {
+        const hay = String($(this).attr('data-search') || $(this).text()).toLowerCase();
+        const show = !q || hay.includes(q);
+        $(this).toggle(show);
+        if (show) visible++;
       });
+      updateShowingCount(visible, $rows.length);
+    }
+
+    function loadAttendanceReport(month) {
+      const targetMonth = month || $('#select-ar-period').val() || 'all';
+      $('#page-ar-tbody').html(`
+        <tr>
+          <td colspan="11" class="py-8 px-4 text-center text-slate-400 font-semibold text-xs">
+            Loading live attendance report...
+          </td>
+        </tr>
+      `);
+
+      $.ajax({
+        url: '../api/attendance.php',
+        method: 'GET',
+        data: { mode: 'report', month: targetMonth },
+        dataType: 'json',
+        success: function(res) {
+          if (!res || !res.success) {
+            if (typeof showToast === 'function') showToast((res && res.error) || 'Failed to load attendance report.', 'error');
+            renderArTable([]);
+            updateArKpis([]);
+            return;
+          }
+          arReportRows = (Array.isArray(res.data) ? res.data : []).map(computeRowMetrics);
+          updateArKpis(arReportRows);
+          renderArTable(arReportRows);
+        },
+        error: function(xhr) {
+          let msg = 'Error loading attendance report from server.';
+          try {
+            const parsed = JSON.parse(xhr.responseText);
+            if (parsed && parsed.error) msg = parsed.error;
+          } catch (e) {}
+          if (typeof showToast === 'function') showToast(msg, 'error');
+          renderArTable([]);
+          updateArKpis([]);
+        }
+      });
+    }
+
+    $(document).ready(function() {
+      $('#input-ar-search').on('input', applyArSearchFilter);
+      $('#select-ar-period').on('change', function() {
+        loadAttendanceReport($(this).val());
+      });
+      loadAttendanceReport($('#select-ar-period').val());
     });
   </script>
 HTML;
@@ -733,22 +946,22 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Average Attendance</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">94.6%</div>
-        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Exceeds 92% Benchmark</span>
+        <div id="ar-stat-avg" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">0.0%</div>
+        <span id="ar-stat-avg-note" class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Loading report...</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Total Man-Hours</span>
-        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">9,840 Hrs</div>
-        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">October 2026 Run</span>
+        <div id="ar-stat-hours" class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">0.0 Hrs</div>
+        <span id="ar-stat-period-note" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Selected Period</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Overtime Logged</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">312 Hours</div>
+        <div id="ar-stat-ot" class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">0.0 Hours</div>
         <span class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">1.5x Premium Applicable</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-700 whitespace-nowrap truncate">Perfect Attendance</span>
-        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">1 Staff</div>
+        <div id="ar-stat-perfect" class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">0 Staff</div>
         <span class="text-[10px] sm:text-[11px] text-purple-600 font-semibold mt-1 whitespace-nowrap truncate">Eligible for Monthly Bonus</span>
       </div>
     </div>
@@ -757,11 +970,13 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
       <div class="flex items-center space-x-2">
         <span class="text-xs font-bold text-slate-500">Period:</span>
         <div class="relative inline-block">
-          <select class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
+          <select id="select-ar-period" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
             style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
-            <option>October 2026</option>
-            <option>September 2026</option>
-            <option>August 2026</option>
+            <option value="<?= htmlspecialchars(date('Y-m')) ?>" selected><?= htmlspecialchars(date('F Y')) ?></option>
+            <option value="all">All Records</option>
+            <?php for ($i = 1; $i <= 5; $i++): $ts = strtotime("-{$i} months"); ?>
+            <option value="<?= htmlspecialchars(date('Y-m', $ts)) ?>"><?= htmlspecialchars(date('F Y', $ts)) ?></option>
+            <?php endfor; ?>
           </select>
           <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
             <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
@@ -797,53 +1012,16 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             </tr>
           </thead>
           <tbody id="page-ar-tbody" class="divide-y divide-slate-100">
-            <tr class="hover:bg-slate-50">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span></td>
-              <td class="py-3.5 px-4 whitespace-nowrap text-left">
-                <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div>
-                    <div class="font-bold text-slate-900">Shraoshi Basak</div>
-                    <div class="text-[11px] text-slate-400">Front Desk Supervisor</div>
-                  </div>
-                </div>
+            <tr>
+              <td colspan="11" class="py-8 px-4 text-center text-slate-400 font-semibold text-xs">
+                Loading live attendance report...
               </td>
-              <td class="py-3.5 px-4 whitespace-nowrap text-left"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
-              <td class="py-3.5 px-4 text-center font-bold whitespace-nowrap">26</td>
-              <td class="py-3.5 px-4 text-center font-bold text-emerald-600 whitespace-nowrap">25</td>
-              <td class="py-3.5 px-4 text-center text-slate-500 whitespace-nowrap">0</td>
-              <td class="py-3.5 px-4 text-center text-sky-600 font-semibold whitespace-nowrap">1</td>
-              <td class="py-3.5 px-4 text-center text-slate-400 whitespace-nowrap">0</td>
-              <td class="py-3.5 px-4 text-center font-mono whitespace-nowrap">14.0 hrs</td>
-              <td class="py-3.5 px-4 text-center font-bold text-emerald-600 whitespace-nowrap">98.5%</td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap inline-flex items-center">Exemplary</span></td>
-            </tr>
-            <tr class="hover:bg-slate-50">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-02</span></td>
-              <td class="py-3.5 px-4 whitespace-nowrap text-left">
-                <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div>
-                    <div class="font-bold text-slate-900">Piyush Barua</div>
-                    <div class="text-[11px] text-slate-400">Senior Concierge</div>
-                  </div>
-                </div>
-              </td>
-              <td class="py-3.5 px-4 whitespace-nowrap text-left"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">Front Office</span></td>
-              <td class="py-3.5 px-4 text-center font-bold whitespace-nowrap">26</td>
-              <td class="py-3.5 px-4 text-center font-bold text-emerald-600 whitespace-nowrap">26</td>
-              <td class="py-3.5 px-4 text-center text-slate-500 whitespace-nowrap">0</td>
-              <td class="py-3.5 px-4 text-center text-sky-600 font-semibold whitespace-nowrap">0</td>
-              <td class="py-3.5 px-4 text-center text-slate-400 whitespace-nowrap">0</td>
-              <td class="py-3.5 px-4 text-center font-mono whitespace-nowrap">18.0 hrs</td>
-              <td class="py-3.5 px-4 text-center font-bold text-emerald-600 whitespace-nowrap">100.0%</td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 whitespace-nowrap inline-flex items-center">Perfect 100%</span></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-        <span class="whitespace-nowrap flex-shrink-0">Showing 2 of 2 Staff Summaries</span>
+        <span id="ar-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 0 of 0 Staff Summaries</span>
         <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
       </div>
     </div>
