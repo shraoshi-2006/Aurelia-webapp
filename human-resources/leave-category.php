@@ -540,15 +540,15 @@ $pageModals = <<<'HTML'
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg></button>
       </div>
-      <form id="form-add-category" class="space-y-4 pt-4">
+      <form id="form-add-leave-category" class="space-y-4 pt-4">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Category Code</label><input type="text"
-            class="Aurelia-input w-full text-xs font-mono" placeholder="e.g. LV-BER-07" required></div>
+            id="lc-cat-code" name="code" class="Aurelia-input w-full text-xs font-mono" placeholder="e.g. LV-BER-07" required></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Category Name</label><input type="text"
-            class="Aurelia-input w-full text-xs" placeholder="e.g. Bereavement Leave" required></div>
+            id="lc-cat-name" name="name" class="Aurelia-input w-full text-xs" placeholder="e.g. Bereavement Leave" required></div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Annual Quota (Days)</label><input
-              type="number" class="Aurelia-input w-full text-xs" placeholder="e.g. 5" required inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Consecutive Limit</label><input type="number"
+              id="lc-cat-quota" name="annual_quota" type="number" class="Aurelia-input w-full text-xs" placeholder="e.g. 5" required inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Consecutive Limit</label><input id="lc-cat-limit" name="consecutive_limit" type="number"
               class="Aurelia-input w-full text-xs" placeholder="e.g. 3" required inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
         </div>
         <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-100">
@@ -625,19 +625,19 @@ let isLeaveReportPrinting = false;
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
               <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #f8fafc;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #64748b;">Total Records</div>
-                <div style="font-size: 16px; font-weight: 900; color: #0f172a; margin-top: 2px;">${$('#emp-leave-records-tbody tr:visible').length || 2} Active</div>
+                <div style="font-size: 16px; font-weight: 900; color: #0f172a; margin-top: 2px;">${$('#lc-stat-total-records').text().trim() || ($('#page-emp-leave-tbody tr:visible').length + ' Active')}</div>
               </div>
               <div style="border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; background: #f0fdf4;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #15803d;">Staff On Duty</div>
-                <div style="font-size: 16px; font-weight: 900; color: #16a34a; margin-top: 2px;">1 Staff</div>
+                <div style="font-size: 16px; font-weight: 900; color: #16a34a; margin-top: 2px;">${$('#lc-stat-on-duty').text().trim() || '1 Staff'}</div>
               </div>
               <div style="border: 1px solid #fecdd3; border-radius: 10px; padding: 10px; background: #fff1f2;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #be123c;">Currently On Leave</div>
-                <div style="font-size: 16px; font-weight: 900; color: #e11d48; margin-top: 2px;">1 Staff</div>
+                <div style="font-size: 16px; font-weight: 900; color: #e11d48; margin-top: 2px;">${$('#lc-stat-on-leave').text().trim() || '1 Staff'}</div>
               </div>
               <div style="border: 1px solid #bae6fd; border-radius: 10px; padding: 10px; background: #f0f9ff;">
                 <div style="font-size: 9px; font-weight: bold; text-transform: uppercase; color: #0369a1;">Total Days Taken</div>
-                <div style="font-size: 16px; font-weight: 900; color: #0284c7; margin-top: 2px;">6 Days</div>
+                <div style="font-size: 16px; font-weight: 900; color: #0284c7; margin-top: 2px;">${$('#lc-stat-total-days').text().trim() || '6 Days'}</div>
               </div>
             </div>
 
@@ -700,6 +700,160 @@ let isLeaveReportPrinting = false;
     window.printLeaveCategoryReportDirectly = printLeaveCategoryReportDirectly;
 
     $(document).ready(function () {
+      function getLeaveCategoryApiUrl() {
+        return window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl('assets/api/leave_category(api).php')
+          : '../assets/api/leave_category(api).php';
+      }
+
+      function escapeHtmlLc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getLeaveCategoryPillClass(catName) {
+        const lower = String(catName || '').toLowerCase();
+        if (lower.includes('sick') || lower.includes('medical')) {
+          return 'bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200/60';
+        }
+        if (lower.includes('casual')) {
+          return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/60';
+        }
+        if (lower.includes('earned') || lower.includes('privilege')) {
+          return 'bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/60';
+        }
+        if (lower.includes('comp')) {
+          return 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/60';
+        }
+        return 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/60';
+      }
+
+      function renderLeaveCategoryData(res) {
+        if (!res || !res.success) return;
+        const records = Array.isArray(res.data) ? res.data : [];
+        const categories = Array.isArray(res.categories) ? res.categories : [];
+        const summary = res.summary || {};
+        const categoryCounts = summary.category_counts || {};
+
+        if (summary.total_records !== undefined) {
+          $('#lc-stat-total-records').text(summary.total_records + ' Active');
+        }
+        if (summary.staff_on_duty !== undefined) {
+          $('#lc-stat-on-duty').text(summary.staff_on_duty + ' Staff');
+        }
+        if (summary.on_leave_count !== undefined) {
+          $('#lc-stat-on-leave').text(summary.on_leave_count + ' Staff');
+        }
+        if (summary.on_leave_label) {
+          $('#lc-stat-on-leave-names').text(summary.on_leave_label);
+        }
+        if (summary.total_days !== undefined) {
+          $('#lc-stat-total-days').text(summary.total_days + ' Days');
+          const usedCats = summary.categories_used_count !== undefined ? summary.categories_used_count : categories.length;
+          $('#lc-stat-total-days-sub').text('Across ' + usedCats + ' Leave Categories');
+        }
+
+        const $catSelect = $('#select-emp-leave-category');
+        if ($catSelect.length && categories.length > 0) {
+          const prevVal = $catSelect.val() || 'all';
+          $catSelect.empty();
+          $catSelect.append(`<option value="all">All Categories (${records.length})</option>`);
+          categories.forEach(cat => {
+            const fullName = String(cat.name || '');
+            const cnt = categoryCounts[fullName] || 0;
+            const shortLabel = fullName.replace(/\s*\([^)]*\)\s*$/, '') || fullName;
+            $catSelect.append(`<option value="${escapeHtmlLc(fullName)}">${escapeHtmlLc(shortLabel)} (${cnt})</option>`);
+          });
+          $catSelect.append(`<option value="onleave">On Leave Now (${summary.on_leave_count || 0})</option>`);
+          if ($catSelect.find('option').filter((_, el) => el.value === prevVal).length) {
+            $catSelect.val(prevVal);
+          } else {
+            $catSelect.val('all');
+          }
+        }
+
+        const $tbody = $('#page-emp-leave-tbody');
+        $tbody.empty();
+
+        if (records.length === 0) {
+          $tbody.append(`
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400">No employee leave records found.</td>
+            </tr>
+          `);
+        } else {
+          records.forEach(rec => {
+            const st = String(rec.status || 'Pending').trim();
+            const isOnLeave = st.toLowerCase() === 'on leave' || st.toLowerCase() === 'onleave';
+            const isApproved = st.toLowerCase() === 'approved';
+            const statusDataAttr = isOnLeave ? ' data-status="onleave"' : '';
+            const durationClass = isOnLeave
+              ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200/60'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+            const statusClass = isOnLeave
+              ? 'bg-[#b91c1c] text-white'
+              : (isApproved ? 'bg-[#15803d] text-white' : 'bg-[#FCA311] text-black');
+            const avatarUrl = escapeHtmlLc(rec.avatar || '../assets/img/avatar-male.png');
+            const daysText = (Number(rec.duration_days) || 0) + ' ' + ((Number(rec.duration_days) || 0) === 1 ? 'Day' : 'Days');
+
+            $tbody.append(`
+              <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative"
+                  data-id="${escapeHtmlLc(rec.emp_code)}" data-db-id="${escapeHtmlLc(rec.id)}"
+                  data-category="${escapeHtmlLc(rec.category_name)}"${statusDataAttr}>
+                <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
+                  <span class="px-2 py-0.5 md:px-2.5 md:py-1 rounded text-xs md:text-sm font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtmlLc(rec.emp_code)}</span>
+                </td>
+                <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
+                  <div class="flex items-center space-x-3">
+                    <img src="${avatarUrl}" alt="${escapeHtmlLc(rec.emp_name)}"
+                      class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                    <div>
+                      <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">${escapeHtmlLc(rec.emp_name)}</div>
+                      <div class="text-[10px] md:text-xs text-slate-400">${escapeHtmlLc(rec.station || '-')}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
+                  <div class="font-semibold text-slate-900 dark:text-white text-xs md:text-sm">${escapeHtmlLc(rec.role || '-')}</div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] md:text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/60 dark:bg-sky-950/40 dark:text-sky-300">${escapeHtmlLc(rec.department || 'Front Office')}</span>
+                </td>
+                <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
+                  <div class="flex flex-col items-start gap-1">
+                    <span class="px-2 py-0.5 md:px-2.5 md:py-1 rounded-md text-xs md:text-sm font-bold ${getLeaveCategoryPillClass(rec.category_name)} inline-flex items-center">
+                      <span>${escapeHtmlLc(rec.category_name)}</span>
+                    </span>
+                    <span class="leave-reason-text text-[10px] md:text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">${escapeHtmlLc(rec.leave_reason || '')}</span>
+                  </div>
+                </td>
+                <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
+                  <span class="inline-block px-2 py-0.5 md:px-2.5 md:py-1 rounded-full text-xs md:text-sm font-semibold ${durationClass}">${escapeHtmlLc(daysText)}</span>
+                </td>
+                <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">
+                  <span class="px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full text-[10px] md:text-xs font-bold ${statusClass} shadow-2xs">${escapeHtmlLc(st)}</span>
+                </td>
+              </tr>
+            `);
+          });
+        }
+
+        filterEmpLeaveTable();
+      }
+
+      function loadLeaveCategoriesFromApi() {
+        return $.ajax({
+          url: getLeaveCategoryApiUrl(),
+          method: 'GET',
+          dataType: 'json',
+          success: function (res) {
+            renderLeaveCategoryData(res);
+          }
+        });
+      }
+
       $('.btn-lc-filter').on('click', function () {
         $('.btn-lc-filter').removeClass('active bg-[#14213D] text-white').addClass('text-slate-600');
         $(this).addClass('active bg-[#14213D] text-white').removeClass('text-slate-600');
@@ -712,23 +866,63 @@ let isLeaveReportPrinting = false;
         $('#page-lc-tbody tr').each(function () { $(this).toggle($(this).text().toLowerCase().includes(q)); });
       });
       $('#btn-add-leave-category').on('click', function () { $('#modal-add-category').removeClass('hidden'); });
-      $('.btn-close-modal').on('click', function () { $('#modal-add-category').addClass('hidden'); });
-      $('#form-add-category').on('submit', function (e) {
+      $('#modal-add-category .btn-close-modal').on('click', function () { $('#modal-add-category').addClass('hidden'); });
+      $('#form-add-leave-category').on('submit', function (e) {
         e.preventDefault();
-        $('#modal-add-category').addClass('hidden');
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          window.AureliaNotifications.push({
-            title: 'Leave Category Created',
-            description: 'A new hospitality leave policy category was added.',
-            category: 'Leave Requests',
-            module: 'Leave Categories',
-            recordId: 'LEAVE-CAT',
-            actionLabel: 'View Leave Categories',
-            actionUrl: 'human-resources/leave-category.php',
-            important: false
-          });
+        const code = ($('#lc-cat-code').val() || '').trim();
+        const name = ($('#lc-cat-name').val() || '').trim();
+        const annualQuota = parseInt($('#lc-cat-quota').val() || '10', 10) || 0;
+        const consecutiveLimit = parseInt($('#lc-cat-limit').val() || '5', 10) || 0;
+
+        if (!code || !name) {
+          if (typeof showToast === 'function') showToast('Please enter Category Code and Category Name.', 'error');
+          return;
         }
-        if (typeof showToast === 'function') showToast('Leave Category created successfully!', 'success');
+
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true);
+
+        $.ajax({
+          url: getLeaveCategoryApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'add_category',
+            code: code,
+            name: name,
+            annual_quota: annualQuota,
+            consecutive_limit: consecutiveLimit
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to save leave category.', 'error');
+              return;
+            }
+            $('#modal-add-category').addClass('hidden');
+            $('#form-add-leave-category')[0].reset();
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Leave Category Created',
+                description: `Leave category "${name}" (${code}) saved with ${annualQuota} days quota.`,
+                category: 'Leave Requests',
+                module: 'Leave Categories',
+                recordId: code,
+                actionLabel: 'View Leave Categories',
+                actionUrl: 'human-resources/leave-category.php',
+                important: false
+              });
+            }
+            loadLeaveCategoriesFromApi();
+            if (typeof showToast === 'function') showToast(`Leave Category "${name}" saved to MySQL!`, 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving leave category to MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
+        });
       });
 
       // Employee Leave Records Dropdown Category Filter & Search
@@ -773,6 +967,7 @@ let isLeaveReportPrinting = false;
 
       $('#select-emp-leave-category').on('change', filterEmpLeaveTable);
       $('#input-emp-leave-search').on('input', filterEmpLeaveTable);
+      loadLeaveCategoriesFromApi();
 
       function csvEscape(val) {
         const str = String(val == null ? '' : val).replace(/\s+/g, ' ').trim();
@@ -932,6 +1127,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total
           Leave Records</span>
         <div
+          id="lc-stat-total-records"
           class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">2
           Active</div>
         <span
@@ -957,11 +1153,12 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           On
           Leave</span>
         <div
+          id="lc-stat-on-leave"
           class="text-sm sm:text-2xl font-black text-rose-600 dark:text-rose-400 mt-1 whitespace-nowrap truncate">
           1 Staff</div>
         <span
           class="text-[10px] sm:text-[11px] text-rose-600 font-semibold mt-1 flex items-center gap-1.5 whitespace-nowrap truncate"><span
-            class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span><span>Shraoshi Basak (Front
+            class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span><span id="lc-stat-on-leave-names">Shraoshi Basak (Front
             Desk)</span></span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
@@ -970,9 +1167,10 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           Days
           Taken</span>
         <div
+          id="lc-stat-total-days"
           class="text-sm sm:text-2xl font-black text-sky-600 dark:text-sky-400 mt-1 whitespace-nowrap truncate">6
           Days</div>
-        <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Across
+        <span id="lc-stat-total-days-sub" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Across
           2 Leave Categories</span>
       </div>
     </div>
