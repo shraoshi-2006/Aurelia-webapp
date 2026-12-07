@@ -10,7 +10,7 @@ function aurelia_format_customer_row(array $row): array
 {
     return [
         'id' => (int) $row['id'],
-        'customer_id' => (string) $row['customer_id'],
+        'customer_id' => (string) ($row['customer_code']??$row['customer_id'] ?? ''),
         'name' => (string) $row['name'],
         'phone' => (string) $row['phone'],
         'email' => (string) ($row['email'] ?? ''),
@@ -18,7 +18,7 @@ function aurelia_format_customer_row(array $row): array
         'visits' => (int) ($row['visits'] ?? 0),
         'total_spend' => (float) ($row['total_spend'] ?? 0),
         'created_at' => (string) ($row['created_at'] ?? ''),
-        'updated_at' => (string) ($row['updated_at'] ?? ''),
+        
     ];
 }
 
@@ -39,7 +39,7 @@ function aurelia_clean_phone(string $phone): string
  */
 function aurelia_next_customer_code(PDO $pdo): string
 {
-    $codes = $pdo->query('SELECT customer_id FROM customers')->fetchAll(PDO::FETCH_COLUMN);
+    $codes = $pdo->query('SELECT customer_code FROM customers')->fetchAll(PDO::FETCH_COLUMN);
     $maxNum = 0;
 
     foreach ($codes as $code) {
@@ -65,16 +65,15 @@ function aurelia_ensure_customers_schema(PDO $pdo): void
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS customers (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            customer_id VARCHAR(32) NOT NULL,
+            customer_code VARCHAR(32) NOT NULL,
             name VARCHAR(150) NOT NULL,
             phone VARCHAR(20) NOT NULL,
             email VARCHAR(150) NULL DEFAULT '',
             address VARCHAR(255) NULL DEFAULT '',
             visits INT UNSIGNED NOT NULL DEFAULT 0,
             total_spend DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_customer_code (customer_id),
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_customer_code (customer_code),
             KEY idx_customer_phone (phone)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
@@ -86,13 +85,13 @@ function aurelia_ensure_customers_schema(PDO $pdo): void
         ];
 
         $insertStmt = $pdo->prepare('
-            INSERT IGNORE INTO customers (customer_id, name, phone, email, address, visits, total_spend)
-            VALUES (:customer_id, :name, :phone, :email, :address, :visits, :total_spend)
+            INSERT IGNORE INTO customers (customer_code, name, phone, email, address, visits, total_spend)
+            VALUES (:customer_code, :name, :phone, :email, :address, :visits, :total_spend)
         ');
 
         foreach ($seedGuests as [$code, $name, $phone, $email, $address, $visits, $totalSpend]) {
             $insertStmt->execute([
-                ':customer_id' => $code,
+                ':customer_code' => $code,
                 ':name' => $name,
                 ':phone' => $phone,
                 ':email' => $email,
@@ -169,8 +168,8 @@ function aurelia_find_customer_db_id(PDO $pdo, int $dbId, string $customerCode =
     }
 
     if ($customerCode !== '') {
-        $stmt = $pdo->prepare('SELECT id FROM customers WHERE customer_id = :customer_id LIMIT 1');
-        $stmt->execute([':customer_id' => $customerCode]);
+        $stmt = $pdo->prepare('SELECT id FROM customers WHERE customer_code = :customer_code LIMIT 1');
+        $stmt->execute([':customer_code' => $customerCode]);
         $found = (int) $stmt->fetchColumn();
         if ($found > 0) {
             return $found;
@@ -200,9 +199,9 @@ try {
         if ($search !== '') {
             $like = '%' . $search . '%';
             $stmt = $pdo->prepare('
-                SELECT id, customer_id, name, phone, email, address, visits, total_spend, created_at, updated_at
+                SELECT id, customer_code, name, phone, email, address, visits, total_spend, created_at
                 FROM customers
-                WHERE customer_id LIKE :q1 OR name LIKE :q2 OR phone LIKE :q3 OR email LIKE :q4
+                WHERE customer_code LIKE :q1 OR name LIKE :q2 OR phone LIKE :q3 OR email LIKE :q4
                 ORDER BY id ASC
             ');
             $stmt->execute([
@@ -213,7 +212,7 @@ try {
             ]);
         } else {
             $stmt = $pdo->query('
-                SELECT id, customer_id, name, phone, email, address, visits, total_spend, created_at, updated_at
+                SELECT id, customer_code, name, phone, email, address, visits, total_spend, created_at
                 FROM customers
                 ORDER BY id ASC
             ');
@@ -264,11 +263,11 @@ try {
         }
 
         $stmt = $pdo->prepare('
-            INSERT INTO customers (customer_id, name, phone, email, address, visits, total_spend)
-            VALUES (:customer_id, :name, :phone, :email, :address, :visits, :total_spend)
+            INSERT INTO customers (customer_code, name, phone, email, address, visits, total_spend)
+            VALUES (:customer_code, :name, :phone, :email, :address, :visits, :total_spend)
         ');
         $stmt->execute([
-            ':customer_id' => $customerCode,
+            ':customer_code' => $customerCode,
             ':name' => $name,
             ':phone' => $phone,
             ':email' => $email,
@@ -279,7 +278,7 @@ try {
 
         $newId = (int) $pdo->lastInsertId();
         $fetchStmt = $pdo->prepare('
-            SELECT id, customer_id, name, phone, email, address, visits, total_spend, created_at, updated_at
+            SELECT id, customer_code, name, phone, email, address, visits, total_spend, created_at
             FROM customers
             WHERE id = :id
         ');
@@ -347,7 +346,7 @@ try {
         ]);
 
         $fetchStmt = $pdo->prepare('
-            SELECT id, customer_id, name, phone, email, address, visits, total_spend, created_at, updated_at
+            SELECT id, customer_code, name, phone, email, address, visits, total_spend, created_at
             FROM customers
             WHERE id = :id
         ');
@@ -389,7 +388,7 @@ try {
         ]);
 
         $fetchStmt = $pdo->prepare('
-            SELECT id, customer_id, name, phone, email, address, visits, total_spend, created_at, updated_at
+            SELECT id, customer_code, name, phone, email, address, visits, total_spend, created_at
             FROM customers
             WHERE id = :id
         ');
@@ -446,7 +445,7 @@ try {
         if ($customerCodes !== []) {
             $codeList = array_values($customerCodes);
             $placeholders = implode(', ', array_fill(0, count($codeList), '?'));
-            $delStmt = $pdo->prepare("DELETE FROM customers WHERE customer_id IN ({$placeholders})");
+            $delStmt = $pdo->prepare("DELETE FROM customers WHERE customer_code IN ({$placeholders})");
             $delStmt->execute($codeList);
             $deletedCount += $delStmt->rowCount();
         }
