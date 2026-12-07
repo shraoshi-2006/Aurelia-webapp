@@ -2697,7 +2697,7 @@ $(document).ready(function () {
       menu: loadMenuFromApi,
       orders: loadOrdersFromApi,
       customers: loadCustomersFromApi,
-      analytics: () => { renderAnalyticsSection(); loadBillsFromApi(); },
+      analytics: renderAnalyticsSection,
       notifications: () => { if (typeof renderNotificationCentre === 'function') renderNotificationCentre(); },
       'hr-documents': loadhrdocumentsFromApi,
       employees: loadStaffFromApi,
@@ -3717,6 +3717,12 @@ $(document).ready(function () {
 
     renderMoneyFlowChart();
     renderDashboard();
+    if (typeof _activeAnalyticsRange !== 'undefined') {
+      _activeAnalyticsRange = { from: fromStr, to: toStr };
+    }
+    if ($('#section-analytics').length && !$('#section-analytics').hasClass('hidden') && typeof updateReportSummary === 'function') {
+      updateReportSummary(fromStr, toStr);
+    }
     showToast(`Dashboard updated for ${displayLabel}.`, 'info');
   }
 
@@ -7886,6 +7892,7 @@ $(document).ready(function () {
     loadMenuFromApi();
     loadCustomersFromApi();
     loadBillsFromApi();
+    loadAnalyticsFromApi('2026-01-01', getTodayDateStr());
     $.ajax({
       url: getOrdersApiUrl(),
       method: 'GET',
@@ -8711,15 +8718,35 @@ $(document).ready(function () {
   // 9. REVENUE ANALYTICS & GLOBAL SEARCH
   // =========================================================================
 
-  function renderAnalyticsSection() {
-    const fromDate = $('#analytics-date-from').val() || '2026-10-01';
-    const toDate = getTodayDateStr();
-    $('#analytics-date-to').val(toDate);
-    updateReportSummary(fromDate, toDate);
+  let _analyticsApiSeq = 0;
+  let _activeAnalyticsRange = null;
+
+  function getAnalyticsApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('assets/api/analytics(api).php')
+      : 'assets/api/analytics(api).php';
   }
 
-  function updateReportSummary(fromDate, toDate) {
-    const bills = Storage.get(STORAGE_KEYS.BILLS);
+  function mapApiAnalyticsReport(resData) {
+    const rawItems = Array.isArray(resData && resData.top_items) ? resData.top_items : [];
+    return {
+      totalTax: Number((resData && resData.total_tax) || 0),
+      totalDiscounts: Number((resData && resData.total_discounts) || 0),
+      avgBill: Number((resData && resData.avg_bill) || 0),
+      netRevenue: Number((resData && resData.net_revenue) || 0),
+      grossTotal: Number((resData && resData.gross_total) || 0),
+      billCount: parseInt((resData && resData.bill_count) || 0, 10) || 0,
+      topItems: rawItems.map(it => ({
+        name: String((it && it.name) || ''),
+        category: String((it && it.category) || 'Main Course'),
+        qty: parseInt((it && it.qty) || 0, 10) || 0,
+        revenue: Number((it && it.revenue) || 0)
+      }))
+    };
+  }
+
+  function computeLocalAnalyticsSummary(fromDate, toDate) {
+    const bills = Storage.get(STORAGE_KEYS.BILLS) || [];
     let filteredBills = bills;
 
     if (fromDate && toDate) {
@@ -8735,12 +8762,6 @@ $(document).ready(function () {
     const avgBill = filteredBills.length > 0 ? (grossTotal / filteredBills.length) : 0;
     const netRevenue = Math.max(0, grossTotal - totalTax);
 
-    animateNumber('#report-tax-collected', totalTax, { duration: 1000, decimals: 2, prefix: '₹' });
-    animateNumber('#report-discounts-given', totalDiscounts, { duration: 1000, decimals: 2, prefix: '₹' });
-    animateNumber('#report-avg-bill', avgBill, { duration: 1000, decimals: 2, prefix: '₹' });
-    animateNumber('#report-net-revenue', netRevenue, { duration: 1100, decimals: 2, prefix: '₹' });
-
-    // Top 5 Items
     const itemMap = {};
     filteredBills.forEach(b => {
       (b.items || []).forEach(item => {
@@ -8758,10 +8779,30 @@ $(document).ready(function () {
       });
     });
 
-    const sortedItems = Object.values(itemMap).sort((a, b) => b.qty - a.qty).slice(0, 5);
+    const topItems = Object.values(itemMap).sort((a, b) => b.qty - a.qty).slice(0, 5);
+    return { totalTax, totalDiscounts, avgBill, netRevenue, grossTotal, billCount: filteredBills.length, topItems };
+  }
+
+  function renderAnalyticsReportData(summary) {
+    if (!summary) return;
+    if ($('#report-tax-collected').length) {
+      animateNumber('#report-tax-collected', summary.totalTax, { duration: 1000, decimals: 2, prefix: '₹' });
+    }
+    if ($('#report-discounts-given').length) {
+      animateNumber('#report-discounts-given', summary.totalDiscounts, { duration: 1000, decimals: 2, prefix: '₹' });
+    }
+    if ($('#report-avg-bill').length) {
+      animateNumber('#report-avg-bill', summary.avgBill, { duration: 1000, decimals: 2, prefix: '₹' });
+    }
+    if ($('#report-net-revenue').length) {
+      animateNumber('#report-net-revenue', summary.netRevenue, { duration: 1100, decimals: 2, prefix: '₹' });
+    }
+
     const $tbody = $('#top-selling-items-tbody');
+    if (!$tbody.length) return;
     $tbody.empty();
 
+    const sortedItems = Array.isArray(summary.topItems) ? summary.topItems : [];
     if (sortedItems.length === 0) {
       $tbody.append(`<tr><td colspan="5" class="py-4 text-center text-slate-400">No sales recorded for this period.</td></tr>`);
     } else {
@@ -8779,12 +8820,53 @@ $(document).ready(function () {
     }
   }
 
+  function loadAnalyticsFromApi(fromDate, toDate) {
+    const seq = ++_analyticsApiSeq;
+    return $.ajax({
+      url: getAnalyticsApiUrl(),
+      method: 'GET',
+      dataType: 'json',
+      data: {
+        from: fromDate || '',
+        to: toDate || ''
+      },
+      success: function (res) {
+        if (seq !== _analyticsApiSeq) return;
+        if (res && res.success && res.data) {
+          const mapped = mapApiAnalyticsReport(res.data);
+          window.__aureliaAnalyticsSummary = mapped;
+          if ($('#section-analytics').length && !$('#section-analytics').hasClass('hidden')) {
+            renderAnalyticsReportData(mapped);
+          }
+        }
+      }
+    });
+  }
+
+  function renderAnalyticsSection() {
+    const fromDate = (_activeAnalyticsRange && _activeAnalyticsRange.from)
+      || $('#analytics-date-from').val()
+      || $('#input-global-date-from').val()
+      || '2026-10-01';
+    const toDate = (_activeAnalyticsRange && _activeAnalyticsRange.to)
+      || getTodayDateStr();
+    $('#analytics-date-to').val(toDate);
+    updateReportSummary(fromDate, toDate);
+  }
+
+  function updateReportSummary(fromDate, toDate) {
+    const summary = computeLocalAnalyticsSummary(fromDate, toDate);
+    renderAnalyticsReportData(summary);
+    loadAnalyticsFromApi(fromDate, toDate);
+  }
+
   $('#analytics-date-from').on('change', function () {
     $('.analytics-preset-btn').removeClass('active bg-[#14213D] text-white').addClass('text-slate-600 hover:text-slate-900');
     const fromDate = $('#analytics-date-from').val();
     const toDate = getTodayDateStr();
     $('#analytics-date-to').val(toDate);
     if (fromDate) {
+      _activeAnalyticsRange = { from: fromDate, to: toDate };
       updateReportSummary(fromDate, toDate);
     }
   });
@@ -8821,8 +8903,9 @@ $(document).ready(function () {
       fromStr = '2026-01-01';
     }
 
-    $('#analytics-date-from').val(fromStr);
-    $('#analytics-date-to').val(toStr);
+    _activeAnalyticsRange = { from: fromStr, to: toStr };
+    $('#analytics-date-from, #input-global-date-from').val(fromStr);
+    $('#analytics-date-to, #input-global-date-to').val(toStr);
     updateReportSummary(fromStr, toStr);
   });
 
