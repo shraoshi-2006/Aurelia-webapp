@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/config/db.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-$ALLOWED_STATUSES = ['Pending', 'Preparing', 'Served', 'Completed', 'Cancelled'];
+$ALLOWED_STATUSES = ['Pending', 'Confirmed', 'Preparing', 'Ready', 'Served', 'Completed', 'Cancelled'];
 
 /**
  * Decode JSON items list safely and compute normalized items + estimated total.
@@ -48,15 +48,20 @@ function aurelia_parse_order_items($rawItems): array
 
 /**
  * Format database row consistently for frontend consumption.
+ *
+ * @param array<string,mixed> $row
+ * @param array<int,array<string,mixed>> $items
  */
-function aurelia_format_order_row(array $row): array
+function aurelia_format_order_row(array $row, array $items = []): array
 {
-  $decoded = json_decode((string)($row['items_json'] ?? '[]'), true);
-  if (!is_array($decoded)) $decoded = [];
-
-  $ts = trim((string)($row['order_timestamp'] ?? ($row['created_at'] ?? '')));
+  $ts = trim((string)($row['order_timestamp'] ?? ''));
   if ($ts !== '' && strpos($ts, ' ') !== false && strpos($ts, 'T') === false) {
     $ts = str_replace(' ', 'T', $ts);
+  }
+
+  $estTotal = 0.0;
+  foreach ($items as $it) {
+    $estTotal += ((float)($it['price'] ?? 0)) * ((int)($it['qty'] ?? 1));
   }
 
   return [
@@ -69,77 +74,53 @@ function aurelia_format_order_row(array $row): array
     'order_timestamp' => $ts,
     'notes'           => (string)($row['notes'] ?? ''),
     'bill_number'     => ($row['bill_number'] !== null && $row['bill_number'] !== '') ? (string)$row['bill_number'] : null,
-    'items'           => $decoded,
-    'est_total'       => (float)($row['est_total'] ?? 0),
+    'items'           => $items,
+    'est_total'       => round($estTotal, 2),
   ];
 }
 
 try {
   $pdo = aurelia_get_db();
 
-  // Ensure orders table exists (auto-seed baseline orders only on initial table creation)
-  $tableCheck = $pdo->query("SHOW TABLES LIKE 'orders'");
-  $hadOrdersTable = $tableCheck && $tableCheck->fetchColumn() !== false;
-
-  $pdo->exec(
-    "CREATE TABLE IF NOT EXISTS orders (
-      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-      order_number VARCHAR(32) NOT NULL UNIQUE,
-      customer_name VARCHAR(150) NOT NULL,
-      customer_phone VARCHAR(20) NULL,
-      table_room VARCHAR(64) NOT NULL,
-      status VARCHAR(32) NOT NULL DEFAULT 'Pending',
-      order_timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      notes TEXT NULL,
-      bill_number VARCHAR(32) NULL,
-      items_json LONGTEXT NOT NULL,
-      est_total DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-  );
-
-  if (!$hadOrdersTable) {
-    $seedOrders = [
-      [
-        'ORD-0089', 'Shraoshi Basak', '9874563210', 'Table 2', 'Pending', '2026-10-27 11:20:00',
-        'Serve starters first, medium spice level', null,
-        json_encode([
-          ['id' => 'item-7',  'name' => 'Paneer Tikka Angara', 'price' => 240, 'qty' => 2],
-          ['id' => 'item-13', 'name' => 'Garlic Naan',         'price' => 75,  'qty' => 3],
-          ['id' => 'item-25', 'name' => 'Fresh Lime Soda',     'price' => 100, 'qty' => 2],
-        ], JSON_UNESCAPED_UNICODE),
-        905.00
-      ],
-      [
-        'ORD-0088', 'Piyush Barua', '7894561230', 'Suite 402', 'Completed', '2026-10-27 11:05:00',
-        'Extra raita on the side for room service', 'INV-2026-0141',
-        json_encode([
-          ['id' => 'item-18', 'name' => 'Mutton Gosht Biryani', 'price' => 23.50, 'qty' => 1],
-          ['id' => 'item-9',  'name' => 'Hara Bhara Kabab',     'price' => 11.50, 'qty' => 1],
-          ['id' => 'item-24', 'name' => 'Masala Chai Pot',      'price' => 3.50,  'qty' => 2],
-        ], JSON_UNESCAPED_UNICODE),
-        42.00
-      ],
-    ];
-    $seedStmt = $pdo->prepare(
-      'INSERT IGNORE INTO orders (order_number, customer_name, customer_phone, table_room, status, order_timestamp, notes, bill_number, items_json, est_total)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    );
-    foreach ($seedOrders as $row) {
-      $seedStmt->execute($row);
-    }
-  }
-
-  // 1. FETCH ALL ORDERS (GET)
+  // 1. FETCH ALL ORDERS WITH RELATIONAL order_items (GET)
   if ($method === 'GET') {
     $stmt = $pdo->query(
-      'SELECT id, order_number, customer_name, customer_phone, table_room, status,
-              order_timestamp, notes, bill_number, items_json, est_total, created_at
+      'SELECT id, order_number, customer_name, customer_phone, table_room,
+              status, order_timestamp, notes, bill_number
        FROM orders
        ORDER BY id DESC'
     );
-    $rows = array_map('aurelia_format_order_row', $stmt->fetchAll());
+    $orderRows = $stmt->fetchAll();
+
+    $itemsByOrderId = [];
+    if (!empty($orderRows)) {
+      $itemStmt = $pdo->query(
+        'SELECT oi.id, oi.order_id, oi.menu_item_id, oi.item_name, oi.price, oi.qty,
+                mi.item_code
+         FROM order_items oi
+         LEFT JOIN menu_items mi ON oi.menu_item_id = mi.id
+         ORDER BY oi.id ASC'
+      );
+      foreach ($itemStmt->fetchAll() as $ir) {
+        $oid = (int)($ir['order_id'] ?? 0);
+        if ($oid <= 0) continue;
+        $codeOrId = !empty($ir['item_code'])
+          ? (string)$ir['item_code']
+          : (!empty($ir['menu_item_id']) ? (string)$ir['menu_item_id'] : ('oi-' . (int)$ir['id']));
+        $itemsByOrderId[$oid][] = [
+          'id'    => $codeOrId,
+          'name'  => (string)($ir['item_name'] ?? ''),
+          'price' => round((float)($ir['price'] ?? 0), 2),
+          'qty'   => max(1, (int)($ir['qty'] ?? 1)),
+        ];
+      }
+    }
+
+    $rows = array_map(static function (array $row) use ($itemsByOrderId): array {
+      $oid = (int)($row['id'] ?? 0);
+      return aurelia_format_order_row($row, $itemsByOrderId[$oid] ?? []);
+    }, $orderRows);
+
     aurelia_json_response(200, [
       'success' => true,
       'data'    => $rows,
@@ -267,26 +248,62 @@ try {
     }
 
     $orderTimestamp = date('Y-m-d H:i:s');
-    $itemsJson = json_encode($parsed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-    $stmt = $pdo->prepare(
-      'INSERT INTO orders (order_number, customer_name, customer_phone, table_room, status, order_timestamp, notes, bill_number, items_json, est_total)
-       VALUES (:order_number, :customer_name, :customer_phone, :table_room, :status, :order_timestamp, :notes, :bill_number, :items_json, :est_total)'
-    );
-    $stmt->execute([
-      ':order_number'    => $orderNumber,
-      ':customer_name'   => $customerName,
-      ':customer_phone'  => $customerPhone !== '' ? $customerPhone : null,
-      ':table_room'      => $tableRoom,
-      ':status'          => $status,
-      ':order_timestamp' => $orderTimestamp,
-      ':notes'           => $notes !== '' ? $notes : null,
-      ':bill_number'     => null,
-      ':items_json'      => $itemsJson,
-      ':est_total'       => $parsed['est_total'],
-    ]);
+    $pdo->beginTransaction();
+    try {
+      $stmt = $pdo->prepare(
+        'INSERT INTO orders (order_number, customer_name, customer_phone, table_room, status, order_timestamp, notes, bill_number)
+         VALUES (:order_number, :customer_name, :customer_phone, :table_room, :status, :order_timestamp, :notes, :bill_number)'
+      );
+      $stmt->execute([
+        ':order_number'    => $orderNumber,
+        ':customer_name'   => $customerName,
+        ':customer_phone'  => $customerPhone !== '' ? $customerPhone : null,
+        ':table_room'      => $tableRoom,
+        ':status'          => $status,
+        ':order_timestamp' => $orderTimestamp,
+        ':notes'           => $notes !== '' ? $notes : null,
+        ':bill_number'     => null,
+      ]);
 
-    $newId = (int)$pdo->lastInsertId();
+      $newId = (int)$pdo->lastInsertId();
+
+      $findMenuStmt = $pdo->prepare(
+        'SELECT id FROM menu_items WHERE item_code = :code OR id = :mid OR LOWER(name) = LOWER(:name) LIMIT 1'
+      );
+      $insertItemStmt = $pdo->prepare(
+        'INSERT INTO order_items (order_id, menu_item_id, item_name, price, qty)
+         VALUES (:order_id, :menu_item_id, :item_name, :price, :qty)'
+      );
+
+      foreach ($parsed['items'] as $it) {
+        $rawItemId = (string)($it['id'] ?? '');
+        $numericMid = ctype_digit($rawItemId) ? (int)$rawItemId : 0;
+        $findMenuStmt->execute([
+          ':code' => $rawItemId,
+          ':mid'  => $numericMid,
+          ':name' => (string)$it['name'],
+        ]);
+        $matchedMid = $findMenuStmt->fetchColumn();
+        $menuItemId = ($matchedMid !== false && (int)$matchedMid > 0) ? (int)$matchedMid : null;
+
+        $insertItemStmt->execute([
+          ':order_id'     => $newId,
+          ':menu_item_id' => $menuItemId,
+          ':item_name'    => (string)$it['name'],
+          ':price'        => (float)$it['price'],
+          ':qty'          => (int)$it['qty'],
+        ]);
+      }
+
+      $pdo->commit();
+    } catch (Throwable $txErr) {
+      if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+      }
+      throw $txErr;
+    }
+
     aurelia_json_response(201, [
       'success' => true,
       'message' => "Order $orderNumber saved to MySQL.",
