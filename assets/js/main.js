@@ -2696,7 +2696,7 @@ $(document).ready(function () {
       'billing-details': initBillingSection,
       menu: loadMenuFromApi,
       orders: loadOrdersFromApi,
-      customers: renderCustomersSection,
+      customers: loadCustomersFromApi,
       analytics: renderAnalyticsSection,
       notifications: () => { if (typeof renderNotificationCentre === 'function') renderNotificationCentre(); },
       'hr-documents': loadhrdocumentsFromApi,
@@ -5372,6 +5372,7 @@ $(document).ready(function () {
 
     initNewBillForm();
     loadMenuFromApi();
+    loadCustomersFromApi();
     renderBillingHistory();
     consumePendingOrderForBilling();
     consumeResumeDraftBill();
@@ -5542,10 +5543,15 @@ $(document).ready(function () {
   function populateCustomerDropdown() {
     const customers = (Storage.get(STORAGE_KEYS.CUSTOMERS) || []).slice();
     const $select = $('#select-customer-dropdown');
+    if (!$select.length) return;
+    const prevVal = $select.val();
     $select.find('option:not(:first)').remove();
     customers.forEach(c => {
-      $select.append(`<option value="${c.id}" data-name="${escapeHtml(c.name)}" data-phone="${escapeHtml(c.phone)}" data-email="${escapeHtml(c.email || '')}" data-addr="${escapeHtml(c.address || '')}">${escapeHtml(c.name)} (${c.phone})</option>`);
+      $select.append(`<option value="${escapeHtml(c.id)}" data-name="${escapeHtml(c.name)}" data-phone="${escapeHtml(c.phone)}" data-email="${escapeHtml(c.email || '')}" data-addr="${escapeHtml(c.address || '')}">${escapeHtml(c.name)} (${escapeHtml(c.phone)})</option>`);
     });
+    if (prevVal && $select.find('option').filter((_, el) => el.value === String(prevVal)).length) {
+      $select.val(prevVal);
+    }
   }
 
   function populateMenuItemPicker() {
@@ -6075,6 +6081,7 @@ $(document).ready(function () {
     let customerEmail = '';
     let customerAddress = '';
     let customerId = null;
+    let isNewWalkinCustomer = false;
     let shouldSendEmail = true;
 
     if (customerType === 'existing') {
@@ -6141,12 +6148,13 @@ $(document).ready(function () {
           phone: customerPhone,
           email: customerEmail,
           address: 'Walk-in Guest',
-          visits: 1,
+          visits: 0,
           totalSpend: 0
         };
         customers.unshift(newCust);
         Storage.set(STORAGE_KEYS.CUSTOMERS, customers);
         customerId = newCust.id;
+        isNewWalkinCustomer = true;
         populateCustomerDropdown();
         if (window.AureliaNotifications) {
           window.AureliaNotifications.push({
@@ -6205,11 +6213,52 @@ $(document).ready(function () {
     // Update customer spend
     if (customerId) {
       const customers = ensureCustomerIds(Storage.get(STORAGE_KEYS.CUSTOMERS)).normalized;
-      const c = customers.find(x => x.id === customerId);
+      const c = customers.find(x => String(x.id) === String(customerId));
       if (c) {
         c.visits = (c.visits || 0) + 1;
         c.totalSpend = (c.totalSpend || 0) + totals.grandTotal;
         Storage.set(STORAGE_KEYS.CUSTOMERS, customers);
+
+        const localMatchId = c.id;
+        const apiData = isNewWalkinCustomer
+          ? {
+              action: 'create',
+              name: c.name,
+              phone: c.phone,
+              email: c.email || '',
+              address: c.address || 'Walk-in Guest',
+              visits: c.visits,
+              total_spend: c.totalSpend
+            }
+          : {
+              action: 'record_visit',
+              db_id: c.dbId || 0,
+              customer_id: c.customerId || '',
+              phone: c.phone || '',
+              visits_delta: 1,
+              spend_delta: totals.grandTotal
+            };
+
+        $.ajax({
+          url: getCustomersApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: apiData,
+          success: function (res) {
+            if (res && res.success && res.data) {
+              const savedCust = mapApiCustomer(res.data);
+              const latest = Storage.get(STORAGE_KEYS.CUSTOMERS) || [];
+              const idx = latest.findIndex(x => String(x.id) === String(localMatchId) || (savedCust.dbId && x.dbId === savedCust.dbId));
+              if (idx !== -1) {
+                latest[idx] = savedCust;
+              } else {
+                latest.push(savedCust);
+              }
+              Storage.set(STORAGE_KEYS.CUSTOMERS, latest);
+              syncCustomerViews();
+            }
+          }
+        });
       }
     }
 
@@ -7639,6 +7688,7 @@ $(document).ready(function () {
   function loadOrdersFromApi() {
     renderOrdersSection();
     loadMenuFromApi();
+    loadCustomersFromApi();
     $.ajax({
       url: getOrdersApiUrl(),
       method: 'GET',
@@ -8090,6 +8140,63 @@ $(document).ready(function () {
   // 8. CUSTOMER REGISTRY & LOYALTY
   // =========================================================================
 
+  let _customersApiInFlight = null;
+
+  function getCustomersApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('assets/api/customer(api).php')
+      : 'assets/api/customer(api).php';
+  }
+
+  function mapApiCustomer(r) {
+    const dbId = r && r.id !== undefined ? parseInt(r.id, 10) : 0;
+    const customerCode = String((r && (r.customer_id || r.customerId)) || (dbId > 0 ? formatCustomerCode(dbId) : ''));
+    return {
+      dbId: dbId > 0 ? dbId : null,
+      id: customerCode || (dbId > 0 ? ('cust-' + dbId) : ''),
+      customerId: customerCode,
+      name: String((r && r.name) || ''),
+      phone: String((r && r.phone) || ''),
+      email: String((r && r.email) || ''),
+      address: String((r && r.address) || ''),
+      visits: parseInt((r && r.visits) || 0, 10) || 0,
+      totalSpend: Number((r && (r.total_spend !== undefined ? r.total_spend : r.totalSpend)) || 0)
+    };
+  }
+
+  function syncCustomerViews() {
+    renderCustomersSection();
+    populateCustomerDropdown();
+    renderSidebarBadges();
+  }
+
+  function loadCustomersFromApi(forceRefresh = false) {
+    renderCustomersSection();
+    if (_customersApiInFlight && !forceRefresh) return _customersApiInFlight;
+
+    _customersApiInFlight = new Promise((resolve) => {
+      $.ajax({
+        url: getCustomersApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          _customersApiInFlight = null;
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.CUSTOMERS, res.data.map(mapApiCustomer));
+            syncCustomerViews();
+          }
+          resolve(res);
+        },
+        error: function () {
+          _customersApiInFlight = null;
+          resolve(null);
+        }
+      });
+    });
+
+    return _customersApiInFlight;
+  }
+
   function renderCustomersSection() {
     const rawCustomers = Storage.get(STORAGE_KEYS.CUSTOMERS);
     const { normalized: customers, changed } = ensureCustomerIds(rawCustomers);
@@ -8118,7 +8225,7 @@ $(document).ready(function () {
     } else {
       filtered.forEach(c => {
         $tbody.append(`
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(c.id)}">
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(c.id)}" data-db-id="${escapeHtml(c.dbId || '')}">
             <td class="py-2.5 px-3 font-mono whitespace-nowrap">
               <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtml(c.customerId)}</span>
             </td>
@@ -8131,20 +8238,20 @@ $(document).ready(function () {
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <div class="flex items-center justify-end space-x-1 whitespace-nowrap">
                 <!-- View / Eye -->
-                <button type="button" class="btn-view-customer-profile p-2 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" data-id="${c.id}" title="View profile" aria-label="View profile">
+                <button type="button" class="btn-view-customer-profile p-2 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" data-id="${escapeHtml(c.id)}" title="View profile" aria-label="View profile">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </button>
                 <!-- Edit / Pencil -->
-                <button type="button" class="btn-edit-customer p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" data-id="${c.id}" title="Edit customer details" aria-label="Edit customer details">
+                <button type="button" class="btn-edit-customer p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" data-id="${escapeHtml(c.id)}" title="Edit customer details" aria-label="Edit customer details">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                   </svg>
                 </button>
                 <!-- Delete / Trash (Red) -->
-                <button type="button" class="btn-delete-customer p-2 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer" data-id="${c.id}" title="Delete customer" aria-label="Delete customer">
+                <button type="button" class="btn-delete-customer p-2 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer" data-id="${escapeHtml(c.id)}" title="Delete customer" aria-label="Delete customer">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                   </svg>
@@ -8172,7 +8279,7 @@ $(document).ready(function () {
   // Customer Edit Modal Handlers
   function openEditCustomerModal(id) {
     if (!id) return;
-    const c = Storage.get(STORAGE_KEYS.CUSTOMERS).find(x => x.id === id);
+    const c = (Storage.get(STORAGE_KEYS.CUSTOMERS) || []).find(x => String(x.id) === String(id));
     if (!c) return;
     $('#modal-view-customer').addClass('hidden');
     $('#form-customer')[0].reset();
@@ -8223,92 +8330,140 @@ $(document).ready(function () {
     }
     if (hasError) return;
 
+    const $submitBtn = $(this).find('button[type="submit"]');
+    $submitBtn.prop('disabled', true);
+
     const customers = ensureCustomerIds(Storage.get(STORAGE_KEYS.CUSTOMERS)).normalized;
+    const existingCust = editId ? customers.find(x => String(x.id) === String(editId)) : null;
 
-    if (editId) {
-      const idx = customers.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        customers[idx].name = name;
-        customers[idx].phone = phone;
-        customers[idx].email = email;
-        customers[idx].address = addr;
-        Storage.set(STORAGE_KEYS.CUSTOMERS, customers);
-        if (window.AureliaNotifications) {
-          window.AureliaNotifications.push({
-            title: 'Customer Information Updated',
-            description: `Updated guest profile details for ${name} (${customers[idx].customerId || editId}).`,
-            category: 'Customers',
-            module: 'Customer Management',
-            recordId: customers[idx].customerId || editId,
-            actionLabel: 'View Customer',
-            actionUrl: 'customer.php',
-            important: false,
-            dedupeKey: `cust-edit-${editId}-${phone}-${email}`
-          });
+    const payload = editId
+      ? {
+          action: 'update',
+          db_id: existingCust && existingCust.dbId ? existingCust.dbId : 0,
+          customer_id: (existingCust && existingCust.customerId) || editId,
+          name,
+          phone,
+          email,
+          address: addr
         }
-        showToast(`Guest "${name}" updated successfully.`, 'success');
-      }
-    } else {
-      const newCust = {
-        id: 'cust-' + Date.now(),
-        customerId: getNextCustomerId(customers),
-        name,
-        phone,
-        email,
-        address: addr,
-        visits: 0,
-        totalSpend: 0
-      };
-      customers.unshift(newCust);
-      Storage.set(STORAGE_KEYS.CUSTOMERS, customers);
-      if (window.AureliaNotifications) {
-        window.AureliaNotifications.push({
-          title: 'New Customer Added',
-          description: `${name} (${newCust.customerId}) added to Guest Registry.`,
-          category: 'Customers',
-          module: 'Customer Management',
-          recordId: newCust.customerId,
-          actionLabel: 'View Customer',
-          actionUrl: 'customer.php',
-          important: false,
-          dedupeKey: `cust-add-${newCust.id}`
-        });
-      }
-      showToast(`Guest "${name}" added to registry.`, 'success');
-    }
+      : {
+          action: 'create',
+          name,
+          phone,
+          email,
+          address: addr
+        };
 
-    $('#modal-customer').addClass('hidden');
-    renderCustomersSection();
-    populateCustomerDropdown();
-    renderSidebarBadges();
+    $.ajax({
+      url: getCustomersApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: payload,
+      success: function (res) {
+        if (!res || !res.success || !res.data) {
+          showToast((res && res.message) || 'Failed to save customer.', 'error');
+          return;
+        }
+
+        const savedCust = mapApiCustomer(res.data);
+        const latest = ensureCustomerIds(Storage.get(STORAGE_KEYS.CUSTOMERS)).normalized;
+        if (editId) {
+          const idx = latest.findIndex(x => String(x.id) === String(editId) || (savedCust.dbId && x.dbId === savedCust.dbId));
+          if (idx !== -1) {
+            latest[idx] = savedCust;
+          } else {
+            latest.push(savedCust);
+          }
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'Customer Information Updated',
+              description: `Updated guest profile details for ${savedCust.name} (${savedCust.customerId || editId}).`,
+              category: 'Customers',
+              module: 'Customer Management',
+              recordId: savedCust.customerId || editId,
+              actionLabel: 'View Customer',
+              actionUrl: 'customer.php',
+              important: false,
+              dedupeKey: `cust-edit-${editId}-${savedCust.phone}-${savedCust.email}`
+            });
+          }
+          showToast(`Guest "${savedCust.name}" updated in MySQL.`, 'success');
+        } else {
+          latest.push(savedCust);
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'New Customer Added',
+              description: `${savedCust.name} (${savedCust.customerId}) added to Guest Registry.`,
+              category: 'Customers',
+              module: 'Customer Management',
+              recordId: savedCust.customerId,
+              actionLabel: 'View Customer',
+              actionUrl: 'customer.php',
+              important: false,
+              dedupeKey: `cust-add-${savedCust.id}`
+            });
+          }
+          showToast(`Guest "${savedCust.name}" added to MySQL registry.`, 'success');
+        }
+
+        Storage.set(STORAGE_KEYS.CUSTOMERS, latest);
+        $('#modal-customer').addClass('hidden');
+        syncCustomerViews();
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving customer to MySQL.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $submitBtn.prop('disabled', false);
+      }
+    });
   });
 
   $(document).on('click', '.btn-delete-customer', function () {
     const id = $(this).data('id');
     const customers = ensureCustomerIds(Storage.get(STORAGE_KEYS.CUSTOMERS)).normalized;
-    const c = customers.find(x => x.id === id);
+    const c = customers.find(x => String(x.id) === String(id));
     if (!c) return;
 
     openConfirmDeleteModal(`Remove "${c.name}" from guest directory?`, function () {
-      const updated = customers.filter(x => x.id !== id);
-      Storage.set(STORAGE_KEYS.CUSTOMERS, updated);
-      if (window.AureliaNotifications) {
-        window.AureliaNotifications.push({
-          title: 'Customer Record Removed',
-          description: `Guest ${c.name} (${c.customerId || c.id}) removed from Guest Registry.`,
-          category: 'Customers',
-          module: 'Customer Management',
-          recordId: c.customerId || c.id,
-          actionLabel: 'View Customers',
-          actionUrl: 'customer.php',
-          important: true,
-          dedupeKey: `cust-del-${c.id}`
-        });
-      }
-      showToast(`Guest record removed.`, 'info');
-      renderCustomersSection();
-      populateCustomerDropdown();
-      renderSidebarBadges();
+      $.ajax({
+        url: getCustomersApiUrl(),
+        method: 'POST',
+        dataType: 'json',
+        data: {
+          action: 'delete',
+          db_id: c.dbId || 0,
+          customer_id: c.customerId || c.id
+        },
+        success: function (res) {
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Failed to delete customer record.', 'error');
+            return;
+          }
+          const latest = Storage.get(STORAGE_KEYS.CUSTOMERS) || [];
+          Storage.set(STORAGE_KEYS.CUSTOMERS, latest.filter(x => String(x.id) !== String(id)));
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'Customer Record Removed',
+              description: `Guest ${c.name} (${c.customerId || c.id}) removed from Guest Registry.`,
+              category: 'Customers',
+              module: 'Customer Management',
+              recordId: c.customerId || c.id,
+              actionLabel: 'View Customers',
+              actionUrl: 'customer.php',
+              important: true,
+              dedupeKey: `cust-del-${c.id}`
+            });
+          }
+          showToast('Guest record removed from MySQL.', 'info');
+          syncCustomerViews();
+        },
+        error: function (xhr) {
+          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting customer from MySQL.';
+          showToast(msg, 'error');
+        }
+      });
     });
   });
 
@@ -8318,7 +8473,7 @@ $(document).ready(function () {
     const id = $(this).data('id');
     currentViewingCustomerId = id;
     const customers = ensureCustomerIds(Storage.get(STORAGE_KEYS.CUSTOMERS)).normalized;
-    const c = customers.find(x => x.id === id);
+    const c = customers.find(x => String(x.id) === String(id));
     if (!c) return;
 
     const bills = Storage.get(STORAGE_KEYS.BILLS, DEFAULT_BILLS);
@@ -11246,24 +11401,44 @@ $(document).ready(function () {
       // 3. Customers / Guests
       if (tbodyId === 'customers-tbody') {
         const ids = selectedTrs.map(extractRowId).filter(Boolean);
-        const customers = Storage.get(STORAGE_KEYS.CUSTOMERS, []);
-        Storage.set(STORAGE_KEYS.CUSTOMERS, customers.filter(c => !ids.includes(String(c.id))));
-        if (window.AureliaNotifications) {
-          window.AureliaNotifications.push({
-            title: 'Customer Records Removed',
-            description: `Removed ${count} guest record${count > 1 ? 's' : ''} from Customer Registry.`,
-            category: 'Customers',
-            module: 'Customer Management',
-            recordId: `${count} guests`,
-            actionLabel: 'View Customers',
-            actionUrl: 'customer.php',
-            important: true
-          });
-        }
-        renderCustomersSection();
-        populateCustomerDropdown();
-        renderSidebarBadges();
-        showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} successfully.`, 'info');
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getCustomersApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || 'Failed to delete selected guest records.', 'error');
+              return;
+            }
+            const customers = Storage.get(STORAGE_KEYS.CUSTOMERS, []);
+            Storage.set(STORAGE_KEYS.CUSTOMERS, customers.filter(c => !ids.includes(String(c.id))));
+            if (window.AureliaNotifications) {
+              window.AureliaNotifications.push({
+                title: 'Customer Records Removed',
+                description: `Removed ${count} guest record${count > 1 ? 's' : ''} from Customer Registry.`,
+                category: 'Customers',
+                module: 'Customer Management',
+                recordId: `${count} guests`,
+                actionLabel: 'View Customers',
+                actionUrl: 'customer.php',
+                important: true
+              });
+            }
+            loadCustomersFromApi(true);
+            syncCustomerViews();
+            showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} from MySQL.`, 'info');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected guest records.';
+            showToast(msg, 'error');
+          }
+        });
         return;
       }
 
