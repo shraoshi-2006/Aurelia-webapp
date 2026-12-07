@@ -387,19 +387,21 @@ $pageModals = <<<'HTML'
 <div id="modal-add-grade" class="fixed inset-0 bg-[#14213D]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="Aurelia-card w-full max-w-md p-6 shadow-2xl relative">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-        <h3 class="text-base font-bold text-slate-900">Add Salary Grade</h3>
+        <h3 id="modal-add-grade-title" class="text-base font-bold text-slate-900">Add Salary Grade</h3>
         <button type="button" class="text-slate-400 hover:text-slate-600 btn-close-modal cursor-pointer"><svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
       </div>
       <form id="form-add-grade" class="space-y-4 pt-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Grade Code</label><input type="text" class="Aurelia-input w-full text-xs font-mono" placeholder="e.g. GRD-SPL-G" required></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Band Title</label><input type="text" class="Aurelia-input w-full text-xs" placeholder="e.g. Specialist / Sommelier" required></div>
+        <input type="hidden" id="sg-edit-id" value="">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Grade Code</label><input id="sg-grade-code" name="grade_code" type="text" class="Aurelia-input w-full text-xs font-mono" placeholder="e.g. GRD-SPL-G" required></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Band Title</label><input id="sg-band-title" name="title" type="text" class="Aurelia-input w-full text-xs" placeholder="e.g. Specialist / Sommelier" required></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Role Scope</label><input id="sg-scope" name="scope" type="text" class="Aurelia-input w-full text-xs" placeholder="e.g. Executive Chefs, Managers"></div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Min Basic (₹)</label><input type="text" class="Aurelia-input w-full text-xs" placeholder="50000" required inputmode="decimal" data-numeric-only="amount"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Max Basic (₹)</label><input type="text" class="Aurelia-input w-full text-xs" placeholder="70000" required inputmode="decimal" data-numeric-only="amount"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Min Basic (₹)</label><input id="sg-min-basic" name="min_basic" type="text" class="Aurelia-input w-full text-xs" placeholder="50000" required inputmode="decimal" data-numeric-only="amount"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Max Basic (₹)</label><input id="sg-max-basic" name="max_basic" type="text" class="Aurelia-input w-full text-xs" placeholder="70000" required inputmode="decimal" data-numeric-only="amount"></div>
         </div>
         <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-100">
           <button type="button" class="btn-Aurelia-secondary text-xs py-2 px-4 btn-close-modal">Cancel</button>
-          <button type="submit" class="btn-Aurelia-primary text-xs py-2 px-4">Create Grade</button>
+          <button type="submit" id="btn-sg-submit" class="btn-Aurelia-primary text-xs py-2 px-4">Create Grade</button>
         </div>
       </form>
     </div>
@@ -408,27 +410,179 @@ HTML;
 $pageScripts = <<<'HTML'
 <script>
 $(document).ready(function() {
-      $('#btn-add-grade').on('click', function() { $('#modal-add-grade').removeClass('hidden'); });
-      $('.btn-close-modal').on('click', function() { $('#modal-add-grade').addClass('hidden'); });
-      $('#form-add-grade').on('submit', function(e) {
-        e.preventDefault();
-        $('#modal-add-grade').addClass('hidden');
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          const gradeName = $('#form-add-grade input').first().val() || 'New Grade';
-          window.AureliaNotifications.push({
-            title: 'Salary Grade Created',
-            description: `Compensation band "${gradeName}" added to HR payroll grades.`,
-            category: 'System',
-            module: 'Payroll Management',
-            recordId: 'SAL-GRADE',
-            actionLabel: 'View Salary Grades',
-            actionUrl: 'human-resources/salary-grade.php',
-            important: false,
-            dedupeKey: `sal-grade-${gradeName}-${Date.now()}`
+      let currentGrades = [];
+
+      function getPayrollApiUrl() {
+        return window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl('assets/api/payroll.php')
+          : '../assets/api/payroll.php';
+      }
+
+      function escapeHtmlSg(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatInrWhole(n) {
+        return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      }
+
+      function renderSalaryGradesData(res) {
+        if (!res || !res.success) return;
+        const grades = Array.isArray(res.grades) ? res.grades : (Array.isArray(res.data) ? res.data : []);
+        const summary = res.grade_summary || {};
+        currentGrades = grades;
+
+        if (summary.total_grades !== undefined) {
+          $('#sg-stat-total-bands').text(`${summary.total_grades} Active Grades`);
+        }
+        if (summary.highest_max_basic !== undefined) {
+          $('#sg-stat-highest-val').text(`${formatInrWhole(summary.highest_max_basic)} / mo`);
+        }
+        if (summary.highest_label) {
+          $('#sg-stat-highest-label').text(summary.highest_label);
+        }
+        if (summary.entry_gross !== undefined) {
+          $('#sg-stat-entry-val').text(`${formatInrWhole(summary.entry_gross)} / mo`);
+        }
+        if (summary.assigned_count !== undefined && summary.total_staff !== undefined) {
+          $('#sg-stat-assigned-val').text(`${summary.assigned_count} / ${summary.total_staff} (${summary.assigned_pct || 0}%)`);
+        }
+
+        const $tbody = $('#page-sg-tbody');
+        $tbody.empty();
+
+        if (grades.length === 0) {
+          $tbody.append(`<tr><td colspan="8" class="py-8 text-center text-slate-400">No salary grades configured yet.</td></tr>`);
+        } else {
+          grades.forEach(g => {
+            const staffCnt = Number(g.staff_count) || 0;
+            $tbody.append(`
+              <tr class="hover:bg-slate-50" data-id="${escapeHtmlSg(g.id)}" data-code="${escapeHtmlSg(g.grade_code)}">
+                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${escapeHtmlSg(g.grade_code)}</td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-slate-900">${escapeHtmlSg(g.title)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtmlSg(g.scope || '-')}</div>
+                </td>
+                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${formatInrWhole(g.min_basic)} - ${formatInrWhole(g.max_basic)}</td>
+                <td class="py-3.5 px-4 text-slate-600">${Math.round(Number(g.hra_pct) || 0)}% (${formatInrWhole(g.hra_amt)})</td>
+                <td class="py-3.5 px-4 text-slate-600">${formatInrWhole(g.special_allowance)}</td>
+                <td class="py-3.5 px-4 font-bold text-emerald-600 font-mono">${formatInrWhole(g.gross_min)} - ${formatInrWhole(g.gross_max)}</td>
+                <td class="py-3.5 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800">${staffCnt} Staff</span></td>
+                <td class="py-3.5 px-4 text-center"><button type="button" class="btn-Aurelia-secondary text-[11px] py-1 px-2.5 btn-edit-grade cursor-pointer" data-id="${escapeHtmlSg(g.id)}">Edit Band</button></td>
+              </tr>
+            `);
           });
         }
-        if (typeof showToast === 'function') showToast('New salary grade created successfully!', 'success');
+
+        $('#sg-showing-count').text(`Showing ${grades.length} of ${grades.length} Compensation Bands`);
+      }
+
+      function loadSalaryGradesFromApi() {
+        return $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'GET',
+          dataType: 'json',
+          data: { mode: 'grade' },
+          success: function (res) {
+            renderSalaryGradesData(res);
+          }
+        });
+      }
+
+      $('#btn-add-grade').on('click', function() {
+        $('#form-add-grade')[0].reset();
+        $('#sg-edit-id').val('');
+        $('#sg-grade-code').prop('readonly', false);
+        $('#modal-add-grade-title').text('Add Salary Grade');
+        $('#btn-sg-submit').text('Create Grade');
+        $('#modal-add-grade').removeClass('hidden');
       });
+
+      $(document).on('click', '.btn-edit-grade', function() {
+        const id = parseInt($(this).attr('data-id') || '0', 10);
+        const g = currentGrades.find(item => Number(item.id) === id);
+        if (!g) return;
+        $('#sg-edit-id').val(g.id);
+        $('#sg-grade-code').val(g.grade_code);
+        $('#sg-band-title').val(g.title);
+        $('#sg-scope').val(g.scope || '');
+        $('#sg-min-basic').val(Math.round(Number(g.min_basic) || 0));
+        $('#sg-max-basic').val(Math.round(Number(g.max_basic) || 0));
+        $('#modal-add-grade-title').text('Edit Salary Grade');
+        $('#btn-sg-submit').text('Update Grade');
+        $('#modal-add-grade').removeClass('hidden');
+      });
+
+      $('#modal-add-grade .btn-close-modal').on('click', function() { $('#modal-add-grade').addClass('hidden'); });
+
+      $('#form-add-grade').on('submit', function(e) {
+        e.preventDefault();
+        const editId = parseInt($('#sg-edit-id').val() || '0', 10) || 0;
+        const gradeCode = ($('#sg-grade-code').val() || '').trim().toUpperCase();
+        const title = ($('#sg-band-title').val() || '').trim();
+        const scope = ($('#sg-scope').val() || '').trim() || 'Hospitality Operations';
+        const minBasic = parseFloat(String($('#sg-min-basic').val() || '').replace(/,/g, '')) || 0;
+        const maxBasic = parseFloat(String($('#sg-max-basic').val() || '').replace(/,/g, '')) || minBasic;
+
+        if (!gradeCode || !title || maxBasic <= 0) {
+          if (typeof showToast === 'function') showToast('Please enter Grade Code, Band Title, and valid Basic Pay.', 'error');
+          return;
+        }
+
+        const $btn = $('#btn-sg-submit');
+        $btn.prop('disabled', true);
+
+        $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: editId > 0 ? 'update_grade' : 'add_grade',
+            id: editId,
+            grade_code: gradeCode,
+            title: title,
+            scope: scope,
+            min_basic: minBasic,
+            max_basic: maxBasic
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to save salary grade.', 'error');
+              return;
+            }
+            $('#modal-add-grade').addClass('hidden');
+            renderSalaryGradesData(res);
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: editId > 0 ? 'Salary Grade Updated' : 'Salary Grade Created',
+                description: `Compensation band "${gradeCode}" saved to MySQL HR payroll grades.`,
+                category: 'System',
+                module: 'Payroll Management',
+                recordId: gradeCode,
+                actionLabel: 'View Salary Grades',
+                actionUrl: 'human-resources/salary-grade.php',
+                important: false,
+                dedupeKey: `sal-grade-${gradeCode}-${Date.now()}`
+              });
+            }
+            if (typeof showToast === 'function') showToast(res.message || 'Salary grade saved to MySQL!', 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving salary grade to MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
+        });
+      });
+
+      loadSalaryGradesFromApi();
     });
   </script>
 HTML;
@@ -498,22 +652,22 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Salary Bands</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">6 Active Grades</div>
+        <div id="sg-stat-total-bands" class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">6 Active Grades</div>
         <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Executive to Support</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Highest Band (A)</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹1,40,000 / mo</div>
-        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Executive Leadership</span>
+        <div id="sg-stat-highest-val" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹1,40,000 / mo</div>
+        <span id="sg-stat-highest-label" class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Executive Leadership</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Entry Band (F)</span>
-        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹24,000 / mo</div>
+        <div id="sg-stat-entry-val" class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹27,900 / mo</div>
         <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Apprentice & Trainee</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-purple-700 whitespace-nowrap truncate">Staff Assigned</span>
-        <div class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">2 / 2 (100%)</div>
+        <div id="sg-stat-assigned-val" class="text-sm sm:text-2xl font-black text-purple-600 mt-1 whitespace-nowrap truncate">2 / 2 (100%)</div>
         <span class="text-[10px] sm:text-[11px] text-purple-600 font-semibold mt-1 whitespace-nowrap truncate">Fully Structured</span>
       </div>
     </div>
@@ -616,7 +770,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         </table>
       </div>
       <div class="px-2.5 py-2 sm:p-3.5 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2 text-[8.5px] sm:text-xs text-slate-400">
-        <span class="whitespace-nowrap flex-shrink-0">Showing 6 of 6 Compensation Bands</span>
+        <span id="sg-showing-count" class="whitespace-nowrap flex-shrink-0">Showing 6 of 6 Compensation Bands</span>
         <span class="whitespace-nowrap flex-shrink-0 text-right">Aurelia Hospitality Labor Standards 2026</span>
       </div>
     </div>

@@ -823,9 +823,9 @@ $pageScripts = <<<'HTML'
           pdf.setFontSize(8.5);
           pdf.setTextColor(15, 23, 42);
           pdf.text('Payout Cycle: Oct 2026', 18, 43);
-          pdf.text('Net Disbursable: INR 21,87,328', 65, 43);
-          pdf.text('Disbursed: INR 18,45,100', 125, 43);
-          pdf.text('Pending: 3,42,228', 165, 43);
+          pdf.text('Net Disbursable: ' + ($('#ds-stat-total-net').text().trim() || 'INR 78,180').replace('₹', 'INR '), 65, 43);
+          pdf.text('Disbursed: ' + ($('#ds-stat-disbursed-net').text().trim() || 'INR 43,240').replace('₹', 'INR '), 125, 43);
+          pdf.text('Pending: ' + ($('#ds-stat-pending-net').text().trim() || 'INR 34,940').replace('₹', ''), 165, 43);
 
           const tableHeaders = [['Batch Ref', 'Beneficiary', 'Bank & Account', 'IFSC Code', 'Gross', 'Net Payout (INR)', 'Status']];
           const tableData = [];
@@ -891,16 +891,35 @@ $pageScripts = <<<'HTML'
     window.performNeftDownload = performNeftDownload;
 
     $(document).ready(function() {
+      function getPayrollApiUrl() {
+        return window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl('assets/api/payroll.php')
+          : '../assets/api/payroll.php';
+      }
+
+      function escapeHtmlDs(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatInrDs(n) {
+        return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      }
+
       function updateDisburseTableFilter() {
         const st = $('#select-ds-status').val();
         const q = ($('#input-ds-search').val() || '').toLowerCase().trim();
         let visibleCount = 0;
-        const totalCount = $('#page-ds-tbody tr').length;
+        const totalCount = $('#page-ds-tbody tr[data-status]').length || $('#page-ds-tbody tr').length;
 
         $('#page-ds-tbody tr').each(function () {
           const $row = $(this);
-          const rowStatus = $row.data('status');
-          const matchesStatus = (st === 'all' || rowStatus === st);
+          const rowStatus = $row.attr('data-status') || $row.data('status');
+          const matchesStatus = (!rowStatus && st === 'all') || (st === 'all' || rowStatus === st);
           const matchesSearch = !q || $row.text().toLowerCase().includes(q);
 
           if (matchesStatus && matchesSearch) {
@@ -912,44 +931,176 @@ $pageScripts = <<<'HTML'
         });
 
         $('#ds-showing-count').text(`Showing ${visibleCount} of ${totalCount} Disbursement Records`);
-        const disbursedCount = $('#page-ds-tbody tr[data-status="disbursed"]').length;
-        const pendingCount = $('#page-ds-tbody tr[data-status="pending"]').length;
+      }
+
+      function renderDisburseData(res) {
+        if (!res || !res.success) return;
+        const salaries = Array.isArray(res.salaries) ? res.salaries : (Array.isArray(res.data) ? res.data : []);
+        const summary = res.disburse_summary || {};
+
+        if (summary.cycle_month) $('#ds-stat-cycle').text(summary.cycle_month);
+        if (summary.batch_ref) $('#ds-stat-batch-ref').text(`Batch Ref ${summary.batch_ref}`);
+        if (summary.total_net !== undefined) $('#ds-stat-total-net').text(formatInrDs(summary.total_net));
+        if (summary.disbursed_total !== undefined) $('#ds-stat-disbursed-net').text(formatInrDs(summary.disbursed_total));
+        if (summary.pending_total !== undefined) $('#ds-stat-pending-net').text(formatInrDs(summary.pending_total));
+
+        const totalCount = salaries.length;
+        const disbursedCount = summary.disbursed_count !== undefined ? summary.disbursed_count : salaries.filter(s => s.disburse_status === 'disbursed').length;
+        const pendingCount = summary.pending_count !== undefined ? summary.pending_count : salaries.filter(s => s.disburse_status !== 'disbursed').length;
+
         $('#ds-stat-total-staff').text(`${totalCount} Total Staff`);
         $('#ds-stat-processed-staff').text(`${disbursedCount} Staff Processed`);
         $('#ds-stat-pending-staff').text(`${pendingCount} Staff in Queue`);
         $('#select-ds-status option[value="all"]').text(`All Records (${totalCount})`);
         $('#select-ds-status option[value="disbursed"]').text(`Disbursed (${disbursedCount})`);
         $('#select-ds-status option[value="pending"]').text(`Pending Queue (${pendingCount})`);
+
+        const $tbody = $('#page-ds-tbody');
+        $tbody.empty();
+
+        if (salaries.length === 0) {
+          $tbody.append(`<tr><td colspan="9" class="py-8 text-center text-slate-400">No disbursement records found.</td></tr>`);
+        } else {
+          salaries.forEach(s => {
+            const isDisbursed = String(s.disburse_status || '').toLowerCase() === 'disbursed';
+            const statusAttr = isDisbursed ? 'disbursed' : 'pending';
+            const netClass = isDisbursed ? 'text-emerald-600' : 'text-amber-600';
+            const dateClass = isDisbursed ? 'text-slate-600' : 'text-slate-400';
+            const statusPill = isDisbursed
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Disbursed</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending Auth</span>';
+            const actionHtml = isDisbursed
+              ? `<a href="pay-slip.php?emp=${escapeHtmlDs(s.emp_code)}" class="text-[#FCA311] hover:underline font-bold text-[11px]">View Advice</a>`
+              : `<button type="button" class="btn-Aurelia-primary text-[10px] py-1 px-2 btn-auth-single cursor-pointer" data-emp-code="${escapeHtmlDs(s.emp_code)}" data-id="${escapeHtmlDs(s.id)}">Authorize</button>`;
+
+            $tbody.append(`
+              <tr class="hover:bg-slate-50" data-status="${statusAttr}" data-emp-code="${escapeHtmlDs(s.emp_code)}" data-id="${escapeHtmlDs(s.id)}">
+                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${escapeHtmlDs(s.batch_ref || ('PAY-2610-' + s.id))}</td>
+                <td class="py-3.5 px-4">
+                  <div class="flex items-center space-x-3">
+                    <img src="${escapeHtmlDs(s.avatar || '../assets/img/avatar-male.png')}" alt="${escapeHtmlDs(s.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                    <div>
+                      <div class="font-bold text-slate-900">${escapeHtmlDs(s.emp_name)}</div>
+                      <div class="text-[11px] text-slate-400 font-mono font-semibold">${escapeHtmlDs(s.emp_code)} (${escapeHtmlDs(s.department || 'Front Office')})</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 font-medium text-slate-900">${escapeHtmlDs(s.bank_display || '-')}</td>
+                <td class="py-3.5 px-4 font-mono text-slate-500">${escapeHtmlDs(s.ifsc_code || 'HDFC0000240')}</td>
+                <td class="py-3.5 px-4 font-mono whitespace-nowrap text-center">
+                  <div class="font-bold text-slate-900 ds-gross-val">${formatInrDs(s.gross_pay)}</div>
+                  <div class="text-[10.5px] text-rose-500 font-semibold mt-0.5 tracking-tight ds-deduct-val">-${formatInrDs(s.deductions)}</div>
+                </td>
+                <td class="py-3.5 px-4 font-mono font-bold ${netClass} text-sm">${formatInrDs(s.net_pay)}</td>
+                <td class="py-3.5 px-4 ${dateClass} font-mono">${escapeHtmlDs(isDisbursed ? (s.transfer_date || 'Processed') : 'Queued')}</td>
+                <td class="py-3.5 px-4 text-center">${statusPill}</td>
+                <td class="py-3.5 px-4 text-center">${actionHtml}</td>
+              </tr>
+            `);
+          });
+        }
+
+        updateDisburseTableFilter();
+      }
+
+      function loadDisburseFromApi() {
+        return $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'GET',
+          dataType: 'json',
+          data: { mode: 'disburse' },
+          success: function (res) {
+            renderDisburseData(res);
+          }
+        });
       }
 
       $('#select-ds-status').on('change', updateDisburseTableFilter);
       $('#input-ds-search').on('input', updateDisburseTableFilter);
 
-      $('#btn-disburse-batch, .btn-auth-single').on('click', function() {
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          window.AureliaNotifications.push({
-            title: 'Payroll Batch Authorized',
-            description: 'NEFT salary disbursement batch authorized and queued for settlement.',
-            category: 'Billing & Payments',
-            module: 'Payroll Disbursement',
-            recordId: 'DISB-2610',
-            actionLabel: 'View Payroll',
-            actionUrl: 'human-resources/disburse-salary-update.php',
-            important: true
-          });
-        }
-        if (typeof showToast === 'function') showToast('Batch payout authorized! NEFT settlement triggered.', 'success');
-        const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-        $('#page-ds-tbody tr[data-status="pending"]').each(function() {
-          const $tr = $(this);
-          $tr.find('span.rounded-full').removeClass('bg-amber-100 text-amber-800').addClass('bg-emerald-100 text-emerald-800').text('Disbursed');
-          $tr.find('td:nth-child(7)').removeClass('text-amber-600').addClass('text-emerald-600 font-bold');
-          $tr.find('td:nth-child(8)').text(todayStr).removeClass('text-slate-400').addClass('text-slate-600');
-          $tr.find('td:nth-child(10)').html('<span class="text-emerald-600 font-bold text-[11px]">Authorized</span>');
-          $tr.attr('data-status', 'disbursed');
+      $('#btn-disburse-batch').on('click', function() {
+        const $btn = $(this);
+        $btn.prop('disabled', true);
+        $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: { action: 'disburse_batch' },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to authorize payroll batch.', 'error');
+              return;
+            }
+            renderDisburseData(res);
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Payroll Batch Authorized',
+                description: 'NEFT salary disbursement batch authorized in MySQL for settlement.',
+                category: 'Billing & Payments',
+                module: 'Payroll Disbursement',
+                recordId: 'DISB-2610',
+                actionLabel: 'View Payroll',
+                actionUrl: 'human-resources/disburse-salary-update.php',
+                important: true
+              });
+            }
+            if (typeof showToast === 'function') showToast(res.message || 'Batch payout authorized in MySQL!', 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error authorizing batch payout.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
         });
-        updateDisburseTableFilter();
       });
+
+      $(document).on('click', '.btn-auth-single', function() {
+        const $btn = $(this);
+        const empCode = $btn.attr('data-emp-code') || '';
+        const dbId = parseInt($btn.attr('data-id') || '0', 10) || 0;
+        $btn.prop('disabled', true);
+        $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'authorize_single',
+            emp_code: empCode,
+            id: dbId
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to authorize payout.', 'error');
+              return;
+            }
+            renderDisburseData(res);
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Employee Salary Disbursed',
+                description: `Salary payout authorized in MySQL for ${empCode}.`,
+                category: 'Billing & Payments',
+                module: 'Payroll Disbursement',
+                recordId: empCode,
+                actionLabel: 'View Pay Slip',
+                actionUrl: `human-resources/pay-slip.php?emp=${encodeURIComponent(empCode)}`,
+                important: false
+              });
+            }
+            if (typeof showToast === 'function') showToast(res.message || 'Payout authorized in MySQL!', 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error authorizing salary payout.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
+        });
+      });
+
+      loadDisburseFromApi();
     });
   </script>
 HTML;
@@ -1025,22 +1176,22 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Current Payout Cycle</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">October 2026</div>
-        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Batch Ref #DISB-2610</span>
+        <div id="ds-stat-cycle" class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">October 2026</div>
+        <span id="ds-stat-batch-ref" class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Batch Ref #DISB-2610</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Total Net Disbursable</span>
-        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹21,87,328</div>
+        <div id="ds-stat-total-net" class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹78,180</div>
         <span id="ds-stat-total-staff" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">2 Total Staff</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Disbursed Successfully</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹18,45,100</div>
+        <div id="ds-stat-disbursed-net" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">₹43,240</div>
         <span id="ds-stat-processed-staff" class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">1 Staff Processed</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 whitespace-nowrap truncate">Pending Authorization</span>
-        <div class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">₹3,42,228</div>
+        <div id="ds-stat-pending-net" class="text-sm sm:text-2xl font-black text-amber-600 mt-1 whitespace-nowrap truncate">₹34,940</div>
         <span id="ds-stat-pending-staff" class="text-[10px] sm:text-[11px] text-amber-600 font-semibold mt-1 whitespace-nowrap truncate">1 Staff in Queue</span>
       </div>
     </div>

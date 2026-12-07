@@ -436,14 +436,27 @@ $pageModals = <<<'HTML'
         <button type="button" class="text-slate-400 hover:text-slate-600 btn-close-modal cursor-pointer"><svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
       </div>
       <form id="form-config-salary" class="space-y-4 pt-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Employee</label><input type="text" class="Aurelia-input w-full text-xs font-bold" value="Shraoshi Basak (EMP-2026-01)" readonly></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Basic Salary (₹)</label><input type="text" class="Aurelia-input w-full text-xs" value="110000" inputmode="decimal" data-numeric-only="amount"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">HRA Allowance (₹)</label><input type="text" class="Aurelia-input w-full text-xs" value="44000" inputmode="decimal" data-numeric-only="amount"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Employee</label>
+            <select id="ms-config-emp" name="emp_code" class="Aurelia-input w-full text-xs font-bold">
+              <option value="EMP-2026-01">Shraoshi Basak (EMP-2026-01)</option>
+              <option value="EMP-2026-02">Piyush Barua (EMP-2026-02)</option>
+            </select>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Salary Grade</label>
+            <select id="ms-config-grade" name="grade_code" class="Aurelia-input w-full text-xs font-mono font-bold">
+              <option value="GRD-SUP-C">GRD-SUP-C</option>
+              <option value="GRD-OPS-D">GRD-OPS-D</option>
+            </select>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Special Allowance (₹)</label><input type="text" class="Aurelia-input w-full text-xs" value="25000" inputmode="decimal" data-numeric-only="amount"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">EPF Deduction (12%)</label><input type="text" class="Aurelia-input w-full text-xs" value="13200" inputmode="decimal" data-numeric-only="amount"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Basic Salary (₹)</label><input id="ms-config-basic" name="basic_pay" type="text" class="Aurelia-input w-full text-xs" value="48000" inputmode="decimal" data-numeric-only="amount"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">HRA Allowance (₹)</label><input id="ms-config-hra" name="hra_allowance" type="text" class="Aurelia-input w-full text-xs" value="0" inputmode="decimal" data-numeric-only="amount"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Special Allowance (₹)</label><input id="ms-config-special" name="special_allowance" type="text" class="Aurelia-input w-full text-xs" value="1000" inputmode="decimal" data-numeric-only="amount"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">EPF Deduction (₹)</label><input id="ms-config-deduct" name="deductions" type="text" class="Aurelia-input w-full text-xs" value="5760" inputmode="decimal" data-numeric-only="amount"></div>
         </div>
         <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-100">
           <button type="button" class="btn-Aurelia-secondary text-xs py-2 px-4 btn-close-modal">Cancel</button>
@@ -535,16 +548,48 @@ $pageScripts = <<<'HTML'
     window.exportManageSalaryCSV = exportManageSalaryCSV;
 
     $(document).ready(function() {
+      let currentSalaries = [];
+
+      function getPayrollApiUrl() {
+        return window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl('assets/api/payroll.php')
+          : '../assets/api/payroll.php';
+      }
+
+      function escapeHtmlMs(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatInrMs(n) {
+        return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      }
+
+      function syncSalaryModalInputs(empCode) {
+        const s = currentSalaries.find(item => String(item.emp_code).toUpperCase() === String(empCode || '').toUpperCase()) || currentSalaries[0];
+        if (!s) return;
+        $('#ms-config-emp').val(s.emp_code);
+        $('#ms-config-grade').val(s.grade_code);
+        $('#ms-config-basic').val(Math.round(Number(s.basic_pay) || 0));
+        $('#ms-config-hra').val(Math.round(Number(s.hra_allowance) || 0));
+        $('#ms-config-special').val(Math.round(Number(s.special_allowance) || 0));
+        $('#ms-config-deduct').val(Math.round(Number(s.deductions) || 0));
+      }
+
       function updateSalaryTableFilter() {
         const dept = $('#select-ms-dept').val();
         const q = ($('#input-ms-search').val() || '').toLowerCase().trim();
         let visibleCount = 0;
-        const totalCount = $('#page-ms-tbody tr').length;
+        const totalCount = $('#page-ms-tbody tr[data-emp-code]').length || $('#page-ms-tbody tr').length;
 
         $('#page-ms-tbody tr').each(function () {
           const $row = $(this);
           const rowDept = $row.data('dept');
-          const matchesDept = (dept === 'all' || rowDept === dept);
+          const matchesDept = (!rowDept && dept === 'all') || (dept === 'all' || rowDept === dept);
           const matchesSearch = !q || $row.text().toLowerCase().includes(q);
 
           if (matchesDept && matchesSearch) {
@@ -558,30 +603,199 @@ $pageScripts = <<<'HTML'
         $('#ms-showing-count').text(`Showing ${visibleCount} of ${totalCount} Payroll Configurations`);
       }
 
-      $('#select-ms-dept').on('change', updateSalaryTableFilter);
-      $('#input-ms-search').on('input', updateSalaryTableFilter);
+      function renderManageSalaryData(res) {
+        if (!res || !res.success) return;
+        const salaries = Array.isArray(res.salaries) ? res.salaries : (Array.isArray(res.data) ? res.data : []);
+        const grades = Array.isArray(res.grades) ? res.grades : [];
+        const summary = res.manage_summary || {};
+        currentSalaries = salaries;
 
-      $('#btn-config-salary, .btn-edit-ms').on('click', function() { $('#modal-config-salary').removeClass('hidden'); });
-      $('.btn-close-modal').on('click', function() { $('#modal-config-salary').addClass('hidden'); });
-      $('#form-config-salary').on('submit', function(e) {
-        e.preventDefault();
-        $('#modal-config-salary').addClass('hidden');
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          const staffLabel = $('#form-config-salary select, #form-config-salary input').first().val() || 'Employee';
-          window.AureliaNotifications.push({
-            title: 'Salary Structure Updated',
-            description: `Payroll compensation configuration updated (${staffLabel}).`,
-            category: 'System',
-            module: 'Payroll Management',
-            recordId: 'SAL-CFG',
-            actionLabel: 'View Salary Setup',
-            actionUrl: 'human-resources/manage-salary.php',
-            important: false,
-            dedupeKey: `sal-cfg-${Date.now()}`
+        if (summary.total_gross !== undefined) $('#ms-stat-gross').text(formatInrMs(summary.total_gross));
+        if (summary.staff_count !== undefined) $('#ms-stat-staff-count').text(`${summary.staff_count} Active Staff`);
+        if (summary.total_deductions !== undefined) $('#ms-stat-deductions').text(formatInrMs(summary.total_deductions));
+        if (summary.total_net !== undefined) $('#ms-stat-net').text(formatInrMs(summary.total_net));
+
+        const deptCounts = summary.dept_counts || {};
+        if (deptCounts.all !== undefined) {
+          $('#select-ms-dept option[value="all"]').text(`All Departments (${deptCounts.all})`);
+          $('#select-ms-dept option[value="exec"]').text(`Executive (${deptCounts.exec || 0})`);
+          $('#select-ms-dept option[value="culinary"]').text(`Culinary (${deptCounts.culinary || 0})`);
+          $('#select-ms-dept option[value="front"]').text(`Front Office (${deptCounts.front || 0})`);
+          $('#select-ms-dept option[value="fnb"]').text(`F&B Dining (${deptCounts.fnb || 0})`);
+          $('#select-ms-dept option[value="hk"]').text(`Housekeeping (${deptCounts.hk || 0})`);
+        }
+
+        const $empSelect = $('#ms-config-emp');
+        if ($empSelect.length && salaries.length > 0) {
+          const prevEmp = $empSelect.val();
+          $empSelect.empty();
+          salaries.forEach(s => {
+            $empSelect.append(`<option value="${escapeHtmlMs(s.emp_code)}">${escapeHtmlMs(s.emp_name)} (${escapeHtmlMs(s.emp_code)})</option>`);
+          });
+          if (prevEmp && salaries.some(s => s.emp_code === prevEmp)) {
+            $empSelect.val(prevEmp);
+          }
+        }
+
+        const $gradeSelect = $('#ms-config-grade');
+        if ($gradeSelect.length && grades.length > 0) {
+          const prevGrade = $gradeSelect.val();
+          $gradeSelect.empty();
+          grades.forEach(g => {
+            $gradeSelect.append(`<option value="${escapeHtmlMs(g.grade_code)}">${escapeHtmlMs(g.grade_code)}</option>`);
+          });
+          if (prevGrade && grades.some(g => g.grade_code === prevGrade)) {
+            $gradeSelect.val(prevGrade);
+          }
+        }
+        syncSalaryModalInputs($('#ms-config-emp').val());
+
+        const $tbody = $('#page-ms-tbody');
+        $tbody.empty();
+
+        if (salaries.length === 0) {
+          $tbody.append(`<tr><td colspan="9" class="py-8 text-center text-slate-400">No staff payroll configurations found.</td></tr>`);
+        } else {
+          salaries.forEach(s => {
+            const isC = String(s.grade_code || '').includes('C') || String(s.grade_code || '').includes('A') || String(s.grade_code || '').includes('B');
+            const gradePillClass = isC ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800';
+            $tbody.append(`
+              <tr class="hover:bg-slate-50" data-dept="${escapeHtmlMs(s.dept_key || 'front')}" data-emp-code="${escapeHtmlMs(s.emp_code)}">
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtmlMs(s.emp_code)}</span>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap text-left">
+                  <div class="flex items-center space-x-3">
+                    <img src="${escapeHtmlMs(s.avatar || '../assets/img/avatar-male.png')}" alt="${escapeHtmlMs(s.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                    <div>
+                      <div class="font-bold text-slate-900">${escapeHtmlMs(s.emp_name)}</div>
+                      <div class="text-[11px] text-slate-400">${escapeHtmlMs(s.role || '-')}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap text-center"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${gradePillClass} whitespace-nowrap inline-flex items-center">${escapeHtmlMs(s.grade_code)}</span></td>
+                <td class="py-3.5 px-4 font-mono font-medium whitespace-nowrap text-center">${formatInrMs(s.basic_pay)}</td>
+                <td class="py-3.5 px-4 font-mono text-slate-600 whitespace-nowrap text-center">${formatInrMs(s.allowances)}</td>
+                <td class="py-3.5 px-4 font-mono whitespace-nowrap text-center">
+                  <div class="font-bold text-slate-900 ms-gross-val">${formatInrMs(s.gross_pay)}</div>
+                  <div class="text-[10.5px] text-rose-500 font-semibold mt-0.5 tracking-tight ms-deduct-val">-${formatInrMs(s.deductions)}</div>
+                </td>
+                <td class="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm whitespace-nowrap text-center">${formatInrMs(s.net_pay)}</td>
+                <td class="py-3.5 px-4 font-mono text-slate-500 whitespace-nowrap text-left">${escapeHtmlMs(s.bank_short || s.bank_display || '-')}</td>
+                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center justify-center gap-1.5">
+                    <a href="pay-slip.php?emp=${escapeHtmlMs(s.emp_code)}" class="btn-Aurelia-secondary btn-action-icon text-slate-600 hover:text-[#14213D]" title="View Pay Slip" aria-label="View Pay Slip">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </a>
+                    <button type="button" class="btn-Aurelia-secondary btn-action-icon text-slate-600 hover:text-[#14213D] btn-edit-ms cursor-pointer" data-emp-code="${escapeHtmlMs(s.emp_code)}" title="Edit Salary Configuration" aria-label="Edit Salary Configuration">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `);
           });
         }
-        if (typeof showToast === 'function') showToast('Staff salary structure updated successfully!', 'success');
+
+        updateSalaryTableFilter();
+      }
+
+      function loadManageSalaryFromApi() {
+        return $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'GET',
+          dataType: 'json',
+          data: { mode: 'manage' },
+          success: function (res) {
+            renderManageSalaryData(res);
+          }
+        });
+      }
+
+      $('#select-ms-dept').on('change', updateSalaryTableFilter);
+      $('#input-ms-search').on('input', updateSalaryTableFilter);
+      $('#ms-config-emp').on('change', function () {
+        syncSalaryModalInputs($(this).val());
       });
+
+      $('#btn-config-salary').on('click', function() {
+        syncSalaryModalInputs($('#ms-config-emp').val());
+        $('#modal-config-salary').removeClass('hidden');
+      });
+      $(document).on('click', '.btn-edit-ms', function() {
+        const empCode = $(this).attr('data-emp-code') || $(this).closest('tr').attr('data-emp-code');
+        syncSalaryModalInputs(empCode);
+        $('#modal-config-salary').removeClass('hidden');
+      });
+      $('#modal-config-salary .btn-close-modal').on('click', function() { $('#modal-config-salary').addClass('hidden'); });
+
+      $('#form-config-salary').on('submit', function(e) {
+        e.preventDefault();
+        const empCode = $('#ms-config-emp').val();
+        const gradeCode = $('#ms-config-grade').val();
+        const basicPay = parseFloat(String($('#ms-config-basic').val() || '0').replace(/,/g, '')) || 0;
+        const hraAllowance = parseFloat(String($('#ms-config-hra').val() || '0').replace(/,/g, '')) || 0;
+        const specialAllowance = parseFloat(String($('#ms-config-special').val() || '0').replace(/,/g, '')) || 0;
+        const deductions = parseFloat(String($('#ms-config-deduct').val() || '0').replace(/,/g, '')) || 0;
+
+        if (!empCode) {
+          if (typeof showToast === 'function') showToast('Please select an employee.', 'error');
+          return;
+        }
+
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true);
+
+        $.ajax({
+          url: getPayrollApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'configure_salary',
+            emp_code: empCode,
+            grade_code: gradeCode,
+            basic_pay: basicPay,
+            hra_allowance: hraAllowance,
+            special_allowance: specialAllowance,
+            deductions: deductions
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to save salary structure.', 'error');
+              return;
+            }
+            $('#modal-config-salary').addClass('hidden');
+            renderManageSalaryData(res);
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Salary Structure Updated',
+                description: `Payroll compensation configuration saved in MySQL (${empCode}).`,
+                category: 'System',
+                module: 'Payroll Management',
+                recordId: empCode,
+                actionLabel: 'View Salary Setup',
+                actionUrl: 'human-resources/manage-salary.php',
+                important: false,
+                dedupeKey: `sal-cfg-${empCode}-${Date.now()}`
+              });
+            }
+            if (typeof showToast === 'function') showToast(res.message || 'Salary configuration saved to MySQL!', 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving salary configuration to MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
+        });
+      });
+
+      loadManageSalaryFromApi();
     });
   </script>
 HTML;
@@ -657,22 +871,22 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Monthly Payroll</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">₹24,85,600</div>
+        <div id="ms-stat-gross" class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">₹88,500</div>
         <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Gross Monthly Liability</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Staff On Payroll</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">2 Active Staff</div>
+        <div id="ms-stat-staff-count" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">2 Active Staff</div>
         <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">100% Verified Records</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-rose-700 whitespace-nowrap truncate">Total Deductions</span>
-        <div class="text-sm sm:text-2xl font-black text-rose-600 mt-1 whitespace-nowrap truncate">₹2,98,272</div>
+        <div id="ms-stat-deductions" class="text-sm sm:text-2xl font-black text-rose-600 mt-1 whitespace-nowrap truncate">₹10,320</div>
         <span class="text-[10px] sm:text-[11px] text-rose-600 font-semibold mt-1 whitespace-nowrap truncate">EPF + ESIC + Tax Withheld</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Net Monthly Disbursable</span>
-        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹21,87,328</div>
+        <div id="ms-stat-net" class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">₹78,180</div>
         <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Direct Bank Payout</span>
       </div>
     </div>

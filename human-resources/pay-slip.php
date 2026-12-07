@@ -506,8 +506,41 @@ const staffSlips = {
       }
     };
 
+    function getPayrollApiUrl() {
+      return window.AureliaNotifications
+        ? window.AureliaNotifications.resolveUrl('assets/api/payroll.php')
+        : '../assets/api/payroll.php';
+    }
+
+    function escapeHtmlPs(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatInrDecPs(n) {
+      const val = Number(n) || 0;
+      return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    let staffSlipsList = [];
+    function resolveSlipRecord(key) {
+      if (!staffSlipsList.length) {
+        return staffSlips[key] || staffSlips['shraoshi'];
+      }
+      const clean = String(key || '').toLowerCase().trim();
+      const matched = staffSlipsList.find(s =>
+        s.id.toLowerCase() === clean ||
+        s.name.toLowerCase().includes(clean)
+      );
+      return matched || staffSlipsList[0];
+    }
+
     function updatePaySlipUI(key) {
-      const data = staffSlips[key] || staffSlips['shraoshi'];
+      const data = resolveSlipRecord(key);
       if (!data) return;
 
       $('#slip-name').text(data.name);
@@ -911,11 +944,61 @@ const staffSlips = {
     window.performPaySlipPdfDownload = performPaySlipPdfDownload;
 
     $(document).ready(function() {
+      function renderPaySlipsFromApi(res) {
+        if (!res || !res.success) return;
+        const salaries = Array.isArray(res.salaries) ? res.salaries : (Array.isArray(res.data) ? res.data : []);
+        const summary = res.payslip_summary || {};
+
+        if (summary.slips_generated !== undefined && summary.total_staff !== undefined) {
+          const pct = summary.total_staff > 0 ? Math.round((summary.slips_generated / summary.total_staff) * 100) : 0;
+          $('#ps-stat-generated').text(`${summary.slips_generated} / ${summary.total_staff} (${pct}%)`);
+        }
+        if (summary.dispatched_count !== undefined) {
+          $('#ps-stat-dispatched').text(`${summary.dispatched_count} Dispatched`);
+        }
+
+        staffSlipsList = salaries.map(s => ({
+          id: s.emp_code,
+          name: s.emp_name,
+          role: s.role || '-',
+          dept: s.department || 'Front Office',
+          bank: s.bank_display || '-',
+          ifsc: s.ifsc_code || 'HDFC0000240',
+          uan: s.uan_no || '-',
+          days: `${s.days_worked || 31} / ${s.total_days || 31} Days`,
+          basic: formatInrDecPs(s.basic_pay),
+          medical: formatInrDecPs(s.allowances),
+          gross: formatInrDecPs(s.gross_pay),
+          epf: '-' + formatInrDecPs(s.deductions),
+          words: s.amount_words || 'Rupees Zero Only',
+          net: formatInrDecPs(s.net_pay),
+          cycle: s.cycle_month || 'October 2026'
+        }));
+
+        const $empSelect = $('#select-slip-employee');
+        if ($empSelect.length && staffSlipsList.length > 0) {
+          const prevVal = $empSelect.val();
+          $empSelect.empty();
+          staffSlipsList.forEach(s => {
+            $empSelect.append(`<option value="${escapeHtmlPs(s.id)}">${escapeHtmlPs(s.id)} - ${escapeHtmlPs(s.name)} (${escapeHtmlPs(s.role)})</option>`);
+          });
+
+          const urlEmp = new URLSearchParams(window.location.search).get('emp');
+          const matchedFromUrl = urlEmp ? resolveSlipRecord(urlEmp) : null;
+          const matchedPrev = prevVal ? resolveSlipRecord(prevVal) : null;
+          const chosen = matchedFromUrl || matchedPrev || staffSlipsList[0];
+          if (chosen) {
+            $empSelect.val(chosen.id);
+            updatePaySlipUI(chosen.id);
+          }
+        }
+      }
+
       // Event handler for employee dropdown
       $('#select-slip-employee').on('change', function() {
         const key = $(this).val();
         updatePaySlipUI(key);
-        const data = staffSlips[key];
+        const data = resolveSlipRecord(key);
         if (data && typeof showToast === 'function') {
           showToast('Loaded pay slip for ' + data.name, 'info');
         }
@@ -941,14 +1024,13 @@ const staffSlips = {
         $('#slip-month').text('Month: ' + cycle);
       });
 
-      // Check URL parameters (e.g. ?emp=priya or ?emp=AUR-0102)
+      // Render baseline fallback immediately, then hydrate from MySQL payroll.php
       const urlParams = new URLSearchParams(window.location.search);
       const empParam = urlParams.get('emp');
       if (empParam) {
         const cleanParam = empParam.toLowerCase().trim();
         for (const [key, data] of Object.entries(staffSlips)) {
           if (key === cleanParam || data.id.toLowerCase() === cleanParam || data.name.toLowerCase().includes(cleanParam)) {
-            $('#select-slip-employee').val(key);
             updatePaySlipUI(key);
             break;
           }
@@ -956,6 +1038,16 @@ const staffSlips = {
       } else {
         updatePaySlipUI('shraoshi');
       }
+
+      $.ajax({
+        url: getPayrollApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        data: { mode: 'payslip' },
+        success: function (res) {
+          renderPaySlipsFromApi(res);
+        }
+      });
     });
   </script>
 HTML;
@@ -1031,12 +1123,12 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Slips Generated</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">2 / 2 (100%)</div>
+        <div id="ps-stat-generated" class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">2 / 2 (100%)</div>
         <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">October 2026 Run</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Delivered to Staff</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">2 Dispatched</div>
+        <div id="ps-stat-dispatched" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">1 Dispatched</div>
         <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">Portal & Official Email</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
