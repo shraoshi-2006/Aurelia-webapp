@@ -2694,7 +2694,7 @@ $(document).ready(function () {
       billing: initBillingSection,
       'add-bill': initBillingSection,
       'billing-details': initBillingSection,
-      menu: renderMenuSection,
+      menu: loadMenuFromApi,
       orders: loadOrdersFromApi,
       customers: renderCustomersSection,
       analytics: renderAnalyticsSection,
@@ -5371,6 +5371,7 @@ $(document).ready(function () {
     }
 
     initNewBillForm();
+    loadMenuFromApi();
     renderBillingHistory();
     consumePendingOrderForBilling();
     consumeResumeDraftBill();
@@ -5548,12 +5549,17 @@ $(document).ready(function () {
   }
 
   function populateMenuItemPicker() {
-    const menu = Storage.get(STORAGE_KEYS.MENU);
+    const menu = Storage.get(STORAGE_KEYS.MENU) || [];
     const $select = $('#select-menu-item-picker');
+    if (!$select.length) return;
+    const prevVal = $select.val();
     $select.find('option:not(:first)').remove();
     menu.filter(m => m.available).forEach(item => {
-      $select.append(`<option value="${item.id}" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-cat="${escapeHtml(item.category)}">${escapeHtml(item.name)} (${formatMoney(item.price)})</option>`);
+      $select.append(`<option value="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-cat="${escapeHtml(item.category)}">${escapeHtml(item.name)} (${formatMoney(item.price)})</option>`);
     });
+    if (prevVal && $select.find('option').filter((_, el) => el.value === String(prevVal)).length) {
+      $select.val(prevVal);
+    }
   }
 
   // Customer Radio Switch
@@ -7042,6 +7048,84 @@ $(document).ready(function () {
     });
   }
 
+  let _menuApiInFlight = null;
+
+  function getMenuApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('assets/api/menu(api).php')
+      : 'assets/api/menu(api).php';
+  }
+
+  function mapApiMenuItem(r) {
+    const dbId = r && r.id !== undefined ? parseInt(r.id, 10) : 0;
+    const itemCode = String((r && (r.item_code || r.id)) || '');
+    return {
+      dbId: dbId > 0 ? dbId : null,
+      id: itemCode,
+      name: String((r && r.name) || ''),
+      category: String((r && r.category) || ''),
+      price: Number((r && r.price) || 0),
+      available: r && r.available !== undefined
+        ? (r.available === true || r.available === 1 || r.available === '1' || r.available === 'true')
+        : true,
+      description: String((r && r.description) || '')
+    };
+  }
+
+  function refreshOrderMenuDropdown() {
+    const $select = $('#order-select-item');
+    if (!$select.length) return;
+    const prevVal = $select.val();
+    const menu = Storage.get(STORAGE_KEYS.MENU) || [];
+    $select.find('option:not(:first)').remove();
+    menu.filter(m => m.available).forEach(item => {
+      $select.append(`<option value="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name)}" data-price="${item.price}">${escapeHtml(item.name)} (${formatMoney(item.price)})</option>`);
+    });
+    if (prevVal && $select.find('option').filter((_, el) => el.value === String(prevVal)).length) {
+      $select.val(prevVal);
+    }
+  }
+
+  function syncMenuViews() {
+    renderMenuSection();
+    if (typeof renderCategoryTags === 'function') renderCategoryTags();
+    populateMenuItemPicker();
+    refreshOrderMenuDropdown();
+    renderSidebarBadges();
+  }
+
+  function loadMenuFromApi(forceRefresh = false) {
+    renderMenuSection();
+    if (_menuApiInFlight && !forceRefresh) return _menuApiInFlight;
+
+    _menuApiInFlight = new Promise((resolve) => {
+      $.ajax({
+        url: getMenuApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          _menuApiInFlight = null;
+          if (res && res.success) {
+            if (Array.isArray(res.data)) {
+              Storage.set(STORAGE_KEYS.MENU, res.data.map(mapApiMenuItem));
+            }
+            if (Array.isArray(res.categories) && res.categories.length > 0) {
+              Storage.set(STORAGE_KEYS.CATEGORIES, res.categories);
+            }
+            syncMenuViews();
+          }
+          resolve(res);
+        },
+        error: function () {
+          _menuApiInFlight = null;
+          resolve(null);
+        }
+      });
+    });
+
+    return _menuApiInFlight;
+  }
+
   function renderMenuSection() {
     renderMenuCategoryPills();
     syncMenuDietButtons();
@@ -7179,7 +7263,7 @@ $(document).ready(function () {
         : `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-[3px] border border-emerald-600 bg-white dark:bg-slate-900 flex-shrink-0" title="Vegetarian" aria-label="Vegetarian"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span></span>`;
 
       $tbody.append(`
-        <tr class="group hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(item.id)}">
+        <tr class="group hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(item.id)}" data-db-id="${escapeHtml(item.dbId || '')}">
           <td class="py-3 px-4 ${!isAvail ? 'opacity-65' : ''}">
             <div class="flex items-center gap-3 min-w-[220px]">
               <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br ${meta.tileTheme} border flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 group-hover:shadow transition-all duration-200">
@@ -7300,93 +7384,149 @@ $(document).ready(function () {
     }
     if (hasError) return;
 
-    const menu = Storage.get(STORAGE_KEYS.MENU);
-    if (editId) {
-      const item = menu.find(m => m.id === editId);
-      if (item) {
-        const wasAvailable = !!item.available;
-        item.name = name;
-        item.category = category;
-        item.price = price;
-        item.description = desc;
-        item.available = isAvail;
-        if (window.AureliaNotifications) {
-          const availChanged = wasAvailable !== isAvail;
-          window.AureliaNotifications.push({
-            title: availChanged ? 'Menu Availability Changed' : 'Menu Item Updated',
-            description: availChanged
-              ? `"${name}" marked as ${isAvail ? 'Available' : 'Unavailable'}.`
-              : `"${name}" (${category}, ${formatMoney(price)}) updated in menu catalog.`,
-            category: 'Menu',
-            module: 'Menu Management',
-            recordId: item.id,
-            actionLabel: 'View Menu',
-            actionUrl: 'menu.php',
-            important: availChanged && !isAvail,
-            dedupeKey: `menu-edit-${item.id}-${isAvail}-${price}`
-          });
-        }
-        showToast(`Item "${name}" updated.`, 'success');
-      }
-    } else {
-      const newMenuItem = {
-        id: 'item-' + Date.now(),
-        name,
-        category,
-        price,
-        description: desc,
-        available: isAvail
-      };
-      menu.push(newMenuItem);
-      if (window.AureliaNotifications) {
-        window.AureliaNotifications.push({
-          title: 'New Menu Item Added',
-          description: `"${name}" (${category}, ${formatMoney(price)}) added to hotel menu.`,
-          category: 'Menu',
-          module: 'Menu Management',
-          recordId: newMenuItem.id,
-          actionLabel: 'View Menu',
-          actionUrl: 'menu.php',
-          important: false,
-          dedupeKey: `menu-add-${newMenuItem.id}`
-        });
-      }
-      showToast(`Item "${name}" added to menu.`, 'success');
-    }
+    const $submitBtn = $(this).find('button[type="submit"]');
+    $submitBtn.prop('disabled', true);
 
-    Storage.set(STORAGE_KEYS.MENU, menu);
-    $('#modal-menu-item').addClass('hidden');
-    renderMenuItemsGrid();
-    populateMenuItemPicker();
-    renderSidebarBadges();
+    const menu = Storage.get(STORAGE_KEYS.MENU) || [];
+    const existingItem = editId ? menu.find(m => m.id === editId) : null;
+    const wasAvailable = existingItem ? !!existingItem.available : true;
+
+    const payload = editId
+      ? {
+          action: 'update',
+          id: existingItem && existingItem.dbId ? existingItem.dbId : editId,
+          item_code: editId,
+          name,
+          category,
+          price,
+          available: isAvail ? 1 : 0,
+          description: desc
+        }
+      : {
+          action: 'create',
+          name,
+          category,
+          price,
+          available: isAvail ? 1 : 0,
+          description: desc
+        };
+
+    $.ajax({
+      url: getMenuApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: payload,
+      success: function (res) {
+        if (!res || !res.success || !res.data) {
+          showToast((res && res.message) || 'Failed to save menu item.', 'error');
+          return;
+        }
+
+        const savedItem = mapApiMenuItem(res.data);
+        const latestMenu = Storage.get(STORAGE_KEYS.MENU) || [];
+        if (editId) {
+          const idx = latestMenu.findIndex(m => m.id === editId || (savedItem.dbId && m.dbId === savedItem.dbId));
+          if (idx !== -1) {
+            latestMenu[idx] = savedItem;
+          } else {
+            latestMenu.push(savedItem);
+          }
+          if (window.AureliaNotifications) {
+            const availChanged = wasAvailable !== savedItem.available;
+            window.AureliaNotifications.push({
+              title: availChanged ? 'Menu Availability Changed' : 'Menu Item Updated',
+              description: availChanged
+                ? `"${savedItem.name}" marked as ${savedItem.available ? 'Available' : 'Unavailable'}.`
+                : `"${savedItem.name}" (${savedItem.category}, ${formatMoney(savedItem.price)}) updated in menu catalog.`,
+              category: 'Menu',
+              module: 'Menu Management',
+              recordId: savedItem.id,
+              actionLabel: 'View Menu',
+              actionUrl: 'menu.php',
+              important: availChanged && !savedItem.available,
+              dedupeKey: `menu-edit-${savedItem.id}-${savedItem.available}-${savedItem.price}`
+            });
+          }
+          showToast(`Item "${savedItem.name}" updated in MySQL.`, 'success');
+        } else {
+          latestMenu.push(savedItem);
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'New Menu Item Added',
+              description: `"${savedItem.name}" (${savedItem.category}, ${formatMoney(savedItem.price)}) added to hotel menu.`,
+              category: 'Menu',
+              module: 'Menu Management',
+              recordId: savedItem.id,
+              actionLabel: 'View Menu',
+              actionUrl: 'menu.php',
+              important: false,
+              dedupeKey: `menu-add-${savedItem.id}`
+            });
+          }
+          showToast(`Item "${savedItem.name}" added to MySQL menu.`, 'success');
+        }
+
+        Storage.set(STORAGE_KEYS.MENU, latestMenu);
+        if (Array.isArray(res.categories) && res.categories.length > 0) {
+          Storage.set(STORAGE_KEYS.CATEGORIES, res.categories);
+        }
+        $('#modal-menu-item').addClass('hidden');
+        syncMenuViews();
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving menu item to MySQL.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $submitBtn.prop('disabled', false);
+      }
+    });
   });
 
   $(document).on('click', '.btn-delete-menu-item', function () {
     const id = $(this).data('id');
-    const menu = Storage.get(STORAGE_KEYS.MENU);
+    const menu = Storage.get(STORAGE_KEYS.MENU) || [];
     const item = menu.find(m => m.id === id);
     if (!item) return;
 
     openConfirmDeleteModal(`Remove "${item.name}" from hotel menu?`, function () {
-      const updated = menu.filter(m => m.id !== id);
-      Storage.set(STORAGE_KEYS.MENU, updated);
-      if (window.AureliaNotifications) {
-        window.AureliaNotifications.push({
-          title: 'Menu Item Removed',
-          description: `"${item.name}" (${item.category || 'Menu'}) removed from hotel menu.`,
-          category: 'Menu',
-          module: 'Menu Management',
-          recordId: item.id,
-          actionLabel: 'View Menu',
-          actionUrl: 'menu.php',
-          important: false,
-          dedupeKey: `menu-del-${item.id}`
-        });
-      }
-      showToast(`Item "${item.name}" deleted.`, 'info');
-      renderMenuItemsGrid();
-      populateMenuItemPicker();
-      renderSidebarBadges();
+      $.ajax({
+        url: getMenuApiUrl(),
+        method: 'POST',
+        dataType: 'json',
+        data: {
+          action: 'delete',
+          id: item.dbId || item.id,
+          item_code: item.id
+        },
+        success: function (res) {
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Failed to delete menu item.', 'error');
+            return;
+          }
+          const latestMenu = Storage.get(STORAGE_KEYS.MENU) || [];
+          Storage.set(STORAGE_KEYS.MENU, latestMenu.filter(m => m.id !== id));
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'Menu Item Removed',
+              description: `"${item.name}" (${item.category || 'Menu'}) removed from hotel menu.`,
+              category: 'Menu',
+              module: 'Menu Management',
+              recordId: item.id,
+              actionLabel: 'View Menu',
+              actionUrl: 'menu.php',
+              important: false,
+              dedupeKey: `menu-del-${item.id}`
+            });
+          }
+          showToast(`Item "${item.name}" deleted from MySQL.`, 'info');
+          syncMenuViews();
+        },
+        error: function (xhr) {
+          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting menu item from MySQL.';
+          showToast(msg, 'error');
+        }
+      });
     });
   });
 
@@ -7416,32 +7556,58 @@ $(document).ready(function () {
       $('#err-category-name').removeClass('hidden');
       return;
     }
-    const categories = Storage.get(STORAGE_KEYS.CATEGORIES);
-    if (categories.includes(newCat)) {
+    const categories = Storage.get(STORAGE_KEYS.CATEGORIES) || [];
+    if (categories.some(c => String(c).toLowerCase() === newCat.toLowerCase())) {
       showToast('Category already exists.', 'error');
       return;
     }
 
-    categories.push(newCat);
-    Storage.set(STORAGE_KEYS.CATEGORIES, categories);
-    if (typeof window.AureliaNotifications !== 'undefined') {
-      window.AureliaNotifications.push({
-        title: 'Menu Category Created',
-        description: `New menu category "${newCat}" added to restaurant catalog.`,
-        category: 'Menu',
-        module: 'Menu Management',
-        recordId: newCat,
-        actionLabel: 'View Menu',
-        actionUrl: 'menu.php',
-        important: false,
-        dedupeKey: `menu-cat-${newCat.toLowerCase()}`
-      });
-    }
-    $('#input-new-category').val('');
-    $('#err-category-name').addClass('hidden');
-    renderCategoryTags();
-    renderMenuCategoryPills();
-    showToast(`Category "${newCat}" created.`, 'success');
+    const $submitBtn = $(this).find('button[type="submit"]');
+    $submitBtn.prop('disabled', true);
+
+    $.ajax({
+      url: getMenuApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: {
+        action: 'add_category',
+        name: newCat
+      },
+      success: function (res) {
+        if (!res || !res.success) {
+          showToast((res && res.message) || 'Failed to create category.', 'error');
+          return;
+        }
+        const updatedCats = Array.isArray(res.categories) && res.categories.length > 0
+          ? res.categories
+          : [...categories, newCat];
+        Storage.set(STORAGE_KEYS.CATEGORIES, updatedCats);
+        if (typeof window.AureliaNotifications !== 'undefined') {
+          window.AureliaNotifications.push({
+            title: 'Menu Category Created',
+            description: `New menu category "${newCat}" added to restaurant catalog.`,
+            category: 'Menu',
+            module: 'Menu Management',
+            recordId: newCat,
+            actionLabel: 'View Menu',
+            actionUrl: 'menu.php',
+            important: false,
+            dedupeKey: `menu-cat-${newCat.toLowerCase()}`
+          });
+        }
+        $('#input-new-category').val('');
+        $('#err-category-name').addClass('hidden');
+        syncMenuViews();
+        showToast(`Category "${newCat}" created in MySQL.`, 'success');
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error creating category in MySQL.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $submitBtn.prop('disabled', false);
+      }
+    });
   });
 
   // =========================================================================
@@ -7472,6 +7638,7 @@ $(document).ready(function () {
 
   function loadOrdersFromApi() {
     renderOrdersSection();
+    loadMenuFromApi();
     $.ajax({
       url: getOrdersApiUrl(),
       method: 'GET',
@@ -7640,12 +7807,8 @@ $(document).ready(function () {
     renderNewOrderItemsTable();
     $('.text-rose-600').addClass('hidden');
 
-    const menu = Storage.get(STORAGE_KEYS.MENU);
-    const $select = $('#order-select-item');
-    $select.find('option:not(:first)').remove();
-    menu.filter(m => m.available).forEach(item => {
-      $select.append(`<option value="${item.id}" data-name="${escapeHtml(item.name)}" data-price="${item.price}">${escapeHtml(item.name)} (${formatMoney(item.price)})</option>`);
-    });
+    refreshOrderMenuDropdown();
+    loadMenuFromApi(true);
 
     $('#modal-order').removeClass('hidden');
   });
@@ -10994,24 +11157,44 @@ $(document).ready(function () {
       // 1. Menu Items
       if (tbodyId === 'menu-items-tbody') {
         const ids = selectedTrs.map(extractRowId).filter(Boolean);
-        const menu = Storage.get(STORAGE_KEYS.MENU, []);
-        Storage.set(STORAGE_KEYS.MENU, menu.filter(m => !ids.includes(String(m.id))));
-        if (window.AureliaNotifications) {
-          window.AureliaNotifications.push({
-            title: 'Menu Items Removed',
-            description: `Deleted ${count} menu item${count > 1 ? 's' : ''} from catalog.`,
-            category: 'Menu',
-            module: 'Menu Management',
-            recordId: `${count} items`,
-            actionLabel: 'View Menu',
-            actionUrl: 'menu.php',
-            important: false
-          });
-        }
-        renderMenuItemsGrid();
-        populateMenuItemPicker();
-        renderSidebarBadges();
-        showToast(`Deleted ${count} menu item${count > 1 ? 's' : ''} successfully.`, 'info');
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getMenuApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || 'Failed to delete selected menu items.', 'error');
+              return;
+            }
+            const menu = Storage.get(STORAGE_KEYS.MENU, []);
+            Storage.set(STORAGE_KEYS.MENU, menu.filter(m => !ids.includes(String(m.id))));
+            if (window.AureliaNotifications) {
+              window.AureliaNotifications.push({
+                title: 'Menu Items Removed',
+                description: `Deleted ${count} menu item${count > 1 ? 's' : ''} from catalog.`,
+                category: 'Menu',
+                module: 'Menu Management',
+                recordId: `${count} items`,
+                actionLabel: 'View Menu',
+                actionUrl: 'menu.php',
+                important: false
+              });
+            }
+            loadMenuFromApi(true);
+            syncMenuViews();
+            showToast(`Deleted ${count} menu item${count > 1 ? 's' : ''} from MySQL.`, 'info');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected menu items.';
+            showToast(msg, 'error');
+          }
+        });
         return;
       }
 
