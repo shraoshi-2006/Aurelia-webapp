@@ -2689,7 +2689,7 @@ $(document).ready(function () {
     closeSidebar();
 
     const sectionRenderers = {
-      dashboard: renderDashboard,
+      dashboard: () => { renderDashboard(); loadBillsFromApi(); },
       settings: renderSettingsSection,
       billing: initBillingSection,
       'add-bill': initBillingSection,
@@ -2697,7 +2697,7 @@ $(document).ready(function () {
       menu: loadMenuFromApi,
       orders: loadOrdersFromApi,
       customers: loadCustomersFromApi,
-      analytics: renderAnalyticsSection,
+      analytics: () => { renderAnalyticsSection(); loadBillsFromApi(); },
       notifications: () => { if (typeof renderNotificationCentre === 'function') renderNotificationCentre(); },
       'hr-documents': loadhrdocumentsFromApi,
       employees: loadStaffFromApi,
@@ -4669,6 +4669,7 @@ $(document).ready(function () {
     $('#modal-billings-sort').val('newest');
     $('#modal-total-billings').removeClass('hidden').css('display', 'flex');
     renderModalBillingsList(true);
+    loadBillsFromApi();
   }
 
   function closeTotalBillingsModal() {
@@ -4818,7 +4819,7 @@ $(document).ready(function () {
         const rowAmtId = `modal-bill-amt-${b.id || idx}`;
 
         $tbody.append(`
-          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800/80">
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800/80" data-id="${escapeHtml(b.id)}" data-db-id="${escapeHtml(b.dbId || '')}">
             <td class="py-3 px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
               <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[#14213D] dark:text-[#FCA311] font-bold text-[11px]">
                 ${escapeHtml(b.billNumber)}
@@ -5363,6 +5364,87 @@ $(document).ready(function () {
   // 5. BILLING & POS MANAGEMENT ENGINE
   // =========================================================================
 
+  let _billsApiInFlight = null;
+
+  function getBillingApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('assets/api/billing.php')
+      : 'assets/api/billing.php';
+  }
+
+  function mapApiBill(r) {
+    const dbId = r && r.id !== undefined ? parseInt(r.id, 10) : 0;
+    const billNumber = String((r && (r.bill_number || r.billNumber)) || '');
+    const billCode = String((r && (r.bill_code || billNumber)) || (dbId > 0 ? ('bill-' + dbId) : ''));
+    return {
+      dbId: dbId > 0 ? dbId : null,
+      id: billCode,
+      billNumber: billNumber,
+      date: String((r && (r.bill_date || r.date)) || new Date().toISOString()),
+      customerName: String((r && (r.customer_name || r.customerName)) || ''),
+      customerPhone: String((r && (r.customer_phone || r.customerPhone)) || ''),
+      customerEmail: String((r && (r.customer_email || r.customerEmail)) || ''),
+      customerAddress: String((r && (r.customer_address || r.customerAddress)) || ''),
+      tableRoom: String((r && (r.table_room || r.tableRoom)) || ''),
+      paymentMethod: String((r && (r.payment_method || r.paymentMethod)) || 'UPI'),
+      status: String((r && r.status) || 'Paid'),
+      emailSent: !!(r && (r.email_sent === true || r.email_sent === 1 || r.email_sent === '1' || r.emailSent)),
+      linkedOrderId: (r && (r.linked_order_id || r.linkedOrderId)) || null,
+      taxRate: Number((r && (r.tax_rate !== undefined ? r.tax_rate : r.taxRate)) ?? 5),
+      discountType: String((r && (r.discount_type || r.discountType)) || 'flat'),
+      discountVal: Number((r && (r.discount_val !== undefined ? r.discount_val : r.discountVal)) || 0),
+      discountAmount: Number((r && (r.discount_amount !== undefined ? r.discount_amount : r.discountAmount)) || 0),
+      subtotal: Number((r && r.subtotal) || 0),
+      taxAmount: Number((r && (r.tax_amount !== undefined ? r.tax_amount : r.taxAmount)) || 0),
+      grandTotal: Number((r && (r.grand_total !== undefined ? r.grand_total : r.grandTotal)) || 0),
+      items: Array.isArray(r && r.items) ? r.items : []
+    };
+  }
+
+  function syncBillingViews() {
+    renderBillingHistory();
+    if ($('#form-create-bill').length && !$('#form-create-bill').data('draft-id') && (!Array.isArray(currentBillItems) || currentBillItems.length === 0)) {
+      const nextBillNum = generateNextBillNumber();
+      $('#input-bill-number').val(nextBillNum);
+      $('#bill-number-display').text(nextBillNum);
+    }
+    if ($('#modal-total-billings').length && !$('#modal-total-billings').hasClass('hidden') && typeof renderModalBillingsList === 'function') {
+      renderModalBillingsList(false);
+    }
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (typeof renderAnalyticsSection === 'function' && $('#section-analytics').length && !$('#section-analytics').hasClass('hidden')) {
+      renderAnalyticsSection();
+    }
+    renderSidebarBadges();
+  }
+
+  function loadBillsFromApi(forceRefresh = false) {
+    renderBillingHistory();
+    if (_billsApiInFlight && !forceRefresh) return _billsApiInFlight;
+
+    _billsApiInFlight = new Promise((resolve) => {
+      $.ajax({
+        url: getBillingApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          _billsApiInFlight = null;
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.BILLS, res.data.map(mapApiBill));
+            syncBillingViews();
+          }
+          resolve(res);
+        },
+        error: function () {
+          _billsApiInFlight = null;
+          resolve(null);
+        }
+      });
+    });
+
+    return _billsApiInFlight;
+  }
+
   function initBillingSection() {
     const todayStr = getTodayDateStr();
     const $historyToInput = $('#filter-history-date-to');
@@ -5373,6 +5455,7 @@ $(document).ready(function () {
     initNewBillForm();
     loadMenuFromApi();
     loadCustomersFromApi();
+    loadBillsFromApi();
     renderBillingHistory();
     consumePendingOrderForBilling();
     consumeResumeDraftBill();
@@ -6027,38 +6110,81 @@ $(document).ready(function () {
     };
 
     const bills = Storage.get(STORAGE_KEYS.BILLS, []);
-    if (existingDraftId) {
-      const idx = bills.findIndex(b => b.id === existingDraftId);
-      if (idx !== -1) {
-        bills[idx] = draftBill;
-      } else {
-        bills.unshift(draftBill);
+    const existingDraftObj = existingDraftId ? bills.find(b => String(b.id) === String(existingDraftId)) : null;
+
+    const $draftBtn = $(this);
+    $draftBtn.prop('disabled', true);
+
+    $.ajax({
+      url: getBillingApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: {
+        action: existingDraftObj && existingDraftObj.dbId ? 'update' : 'save_draft',
+        db_id: existingDraftObj && existingDraftObj.dbId ? existingDraftObj.dbId : 0,
+        draft_id: existingDraftId || '',
+        bill_code: draftId,
+        bill_number: billNumber,
+        bill_date: draftBill.date,
+        customer_name: customerName,
+        customer_phone: draftBill.customerPhone,
+        customer_email: customerEmail || '',
+        customer_address: draftBill.customerAddress || '',
+        table_room: tableRoom,
+        payment_method: paymentMethod,
+        status: 'Draft',
+        email_sent: 0,
+        linked_order_id: linkedOrderId || '',
+        tax_rate: totals.taxRate,
+        discount_type: currentDiscountType,
+        discount_val: draftBill.discountVal,
+        discount_amount: totals.discountAmount,
+        subtotal: totals.subtotal,
+        tax_amount: totals.taxAmount,
+        grand_total: totals.grandTotal,
+        items: JSON.stringify(draftBill.items)
+      },
+      success: function (res) {
+        if (!res || !res.success || !res.data) {
+          showToast((res && res.message) || 'Failed to save draft invoice.', 'error');
+          return;
+        }
+        const savedDraft = mapApiBill(res.data);
+        const latestBills = Storage.get(STORAGE_KEYS.BILLS, []);
+        const idx = latestBills.findIndex(b => (existingDraftId && String(b.id) === String(existingDraftId)) || (savedDraft.dbId && b.dbId === savedDraft.dbId));
+        if (idx !== -1) {
+          latestBills[idx] = savedDraft;
+        } else {
+          latestBills.unshift(savedDraft);
+        }
+        Storage.set(STORAGE_KEYS.BILLS, latestBills);
+
+        if (window.AureliaNotifications) {
+          window.AureliaNotifications.push({
+            title: 'Payment Pending (Draft Bill)',
+            description: `Invoice ${savedDraft.billNumber} (${formatMoney(savedDraft.grandTotal)}) saved as Draft for ${savedDraft.customerName}.`,
+            category: 'Billing & Payments',
+            module: 'Billing & Payments',
+            recordId: savedDraft.billNumber,
+            actionLabel: 'View Bill',
+            actionUrl: `billing-management/billing-details.php?bill=${encodeURIComponent(savedDraft.id)}`,
+            important: true,
+            dedupeKey: `bill-draft-${savedDraft.id}`
+          });
+        }
+
+        clearBillForm();
+        syncBillingViews();
+        showToast(`Invoice ${savedDraft.billNumber} saved as Draft in MySQL. View anytime in Billing Details.`, 'success');
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving draft invoice to MySQL.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $draftBtn.prop('disabled', false);
       }
-    } else {
-      bills.unshift(draftBill);
-    }
-    Storage.set(STORAGE_KEYS.BILLS, bills);
-
-    if (window.AureliaNotifications) {
-      window.AureliaNotifications.push({
-        title: 'Payment Pending (Draft Bill)',
-        description: `Invoice ${billNumber} (${formatMoney(totals.grandTotal)}) saved as Draft for ${customerName}.`,
-        category: 'Billing & Payments',
-        module: 'Billing & Payments',
-        recordId: billNumber,
-        actionLabel: 'View Bill',
-        actionUrl: `billing-management/billing-details.php?bill=${encodeURIComponent(draftBill.id)}`,
-        important: true,
-        dedupeKey: `bill-draft-${draftBill.id}`
-      });
-    }
-
-    clearBillForm();
-    renderBillingHistory();
-    renderDashboard();
-    renderSidebarBadges();
-
-    showToast(`Invoice ${billNumber} saved as Draft. View anytime in Billing Details.`, 'success');
+    });
   });
 
   // Unlink Order
@@ -6202,13 +6328,63 @@ $(document).ready(function () {
     };
 
     const existingDraftId = $('#form-create-bill').data('draft-id');
-    const bills = Storage.get(STORAGE_KEYS.BILLS);
+    const bills = Storage.get(STORAGE_KEYS.BILLS) || [];
+    const existingDraftObj = existingDraftId ? bills.find(b => String(b.id) === String(existingDraftId)) : null;
     if (existingDraftId) {
       const draftIdx = bills.findIndex(b => b.id === existingDraftId);
       if (draftIdx !== -1) bills.splice(draftIdx, 1);
     }
     bills.unshift(newBill);
     Storage.set(STORAGE_KEYS.BILLS, bills);
+
+    $.ajax({
+      url: getBillingApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: {
+        action: existingDraftObj && existingDraftObj.dbId ? 'update' : 'create',
+        db_id: existingDraftObj && existingDraftObj.dbId ? existingDraftObj.dbId : 0,
+        draft_id: existingDraftId || '',
+        bill_code: newBill.id,
+        bill_number: billNumber,
+        bill_date: newBill.date,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_email: customerEmail,
+        customer_address: customerAddress || '',
+        table_room: tableRoom,
+        payment_method: paymentMethod,
+        status: 'Paid',
+        email_sent: shouldSendEmail ? 1 : 0,
+        linked_order_id: linkedOrderId || '',
+        tax_rate: totals.taxRate,
+        discount_type: currentDiscountType,
+        discount_val: newBill.discountVal,
+        discount_amount: totals.discountAmount,
+        subtotal: totals.subtotal,
+        tax_amount: totals.taxAmount,
+        grand_total: totals.grandTotal,
+        items: JSON.stringify(newBill.items)
+      },
+      success: function (res) {
+        if (res && res.success && res.data) {
+          const savedBill = mapApiBill(res.data);
+          const latestBills = Storage.get(STORAGE_KEYS.BILLS, []);
+          const idx = latestBills.findIndex(b => String(b.id) === String(newBill.id) || (existingDraftId && String(b.id) === String(existingDraftId)) || (savedBill.dbId && b.dbId === savedBill.dbId));
+          if (idx !== -1) {
+            latestBills[idx] = savedBill;
+          } else {
+            latestBills.unshift(savedBill);
+          }
+          Storage.set(STORAGE_KEYS.BILLS, latestBills);
+          syncBillingViews();
+        }
+      },
+      error: function (xhr) {
+        const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Warning: Invoice created locally, but failed to sync to MySQL.';
+        showToast(msg, 'error');
+      }
+    });
 
     // Update customer spend
     if (customerId) {
@@ -6400,7 +6576,7 @@ $(document).ready(function () {
     } else {
       filtered.forEach(b => {
         $tbody.append(`
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(b.id)}">
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(b.id)}" data-db-id="${escapeHtml(b.dbId || '')}">
             <td class="py-2.5 px-3 font-mono font-bold text-[#14213D] whitespace-nowrap">${escapeHtml(b.billNumber)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">
               <div class="inline-flex flex-col text-left whitespace-nowrap">
@@ -6603,30 +6779,50 @@ $(document).ready(function () {
 
   $(document).on('click', '.btn-delete-bill', function () {
     const id = $(this).data('id');
-    const bills = Storage.get(STORAGE_KEYS.BILLS);
-    const bill = bills.find(b => b.id === id);
+    const bills = Storage.get(STORAGE_KEYS.BILLS) || [];
+    const bill = bills.find(b => String(b.id) === String(id));
     if (!bill) return;
 
     openConfirmDeleteModal(`Permanently delete invoice "${bill.billNumber}"?`, function () {
-      const updated = bills.filter(b => b.id !== id);
-      Storage.set(STORAGE_KEYS.BILLS, updated);
-      if (window.AureliaNotifications) {
-        window.AureliaNotifications.push({
-          title: 'Bill Cancelled / Removed',
-          description: `Invoice ${bill.billNumber} (${formatMoney(bill.grandTotal || 0)}) for ${bill.customerName || 'Guest'} was deleted.`,
-          category: 'Billing & Payments',
-          module: 'Billing & Payments',
-          recordId: bill.billNumber,
-          actionLabel: 'View Billing',
-          actionUrl: 'billing-management/billing-details.php',
-          important: true,
-          critical: true,
-          dedupeKey: `bill-del-${bill.id}`
-        });
-      }
-      showToast(`Invoice ${bill.billNumber} removed.`, 'info');
-      renderBillingHistory();
-      renderDashboard();
+      $.ajax({
+        url: getBillingApiUrl(),
+        method: 'POST',
+        dataType: 'json',
+        data: {
+          action: 'delete',
+          db_id: bill.dbId || 0,
+          bill_code: bill.id,
+          bill_number: bill.billNumber || ''
+        },
+        success: function (res) {
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Failed to delete invoice.', 'error');
+            return;
+          }
+          const latest = Storage.get(STORAGE_KEYS.BILLS) || [];
+          Storage.set(STORAGE_KEYS.BILLS, latest.filter(b => String(b.id) !== String(id)));
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'Bill Cancelled / Removed',
+              description: `Invoice ${bill.billNumber} (${formatMoney(bill.grandTotal || 0)}) for ${bill.customerName || 'Guest'} was deleted.`,
+              category: 'Billing & Payments',
+              module: 'Billing & Payments',
+              recordId: bill.billNumber,
+              actionLabel: 'View Billing',
+              actionUrl: 'billing-management/billing-details.php',
+              important: true,
+              critical: true,
+              dedupeKey: `bill-del-${bill.id}`
+            });
+          }
+          showToast(`Invoice ${bill.billNumber} removed from MySQL.`, 'info');
+          syncBillingViews();
+        },
+        error: function (xhr) {
+          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting invoice from MySQL.';
+          showToast(msg, 'error');
+        }
+      });
     });
   });
 
@@ -7689,6 +7885,7 @@ $(document).ready(function () {
     renderOrdersSection();
     loadMenuFromApi();
     loadCustomersFromApi();
+    loadBillsFromApi();
     $.ajax({
       url: getOrdersApiUrl(),
       method: 'GET',
@@ -8172,6 +8369,7 @@ $(document).ready(function () {
 
   function loadCustomersFromApi(forceRefresh = false) {
     renderCustomersSection();
+    loadBillsFromApi();
     if (_customersApiInFlight && !forceRefresh) return _customersApiInFlight;
 
     _customersApiInFlight = new Promise((resolve) => {
@@ -11445,25 +11643,46 @@ $(document).ready(function () {
       // 4. Billing Details & Billings Modal
       if (tbodyId === 'billing-history-tbody' || tbodyId === 'modal-billings-tbody') {
         const ids = selectedTrs.map(extractRowId).filter(Boolean);
-        const bills = Storage.get(STORAGE_KEYS.BILLS, []);
-        Storage.set(STORAGE_KEYS.BILLS, bills.filter(b => !ids.includes(String(b.id))));
-        if (window.AureliaNotifications) {
-          window.AureliaNotifications.push({
-            title: 'Bills Cancelled / Removed',
-            description: `Deleted ${count} billing invoice${count > 1 ? 's' : ''} from ledger.`,
-            category: 'Billing & Payments',
-            module: 'Billing & Payments',
-            recordId: `${count} bills`,
-            actionLabel: 'View Billing',
-            actionUrl: 'billing-management/billing-details.php',
-            important: true,
-            critical: true
-          });
-        }
-        if (typeof renderBillingHistory === 'function') renderBillingHistory();
-        if (typeof renderDashboard === 'function') renderDashboard();
-        if (tbodyId === 'modal-billings-tbody' && typeof renderBillingsModal === 'function') renderBillingsModal();
-        showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} successfully.`, 'info');
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getBillingApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || 'Failed to delete selected billing records.', 'error');
+              return;
+            }
+            const bills = Storage.get(STORAGE_KEYS.BILLS, []);
+            Storage.set(STORAGE_KEYS.BILLS, bills.filter(b => !ids.includes(String(b.id))));
+            if (window.AureliaNotifications) {
+              window.AureliaNotifications.push({
+                title: 'Bills Cancelled / Removed',
+                description: `Deleted ${count} billing invoice${count > 1 ? 's' : ''} from ledger.`,
+                category: 'Billing & Payments',
+                module: 'Billing & Payments',
+                recordId: `${count} bills`,
+                actionLabel: 'View Billing',
+                actionUrl: 'billing-management/billing-details.php',
+                important: true,
+                critical: true
+              });
+            }
+            loadBillsFromApi(true);
+            syncBillingViews();
+            if (tbodyId === 'modal-billings-tbody' && typeof renderModalBillingsList === 'function') renderModalBillingsList(false);
+            showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} from MySQL.`, 'info');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected billing records.';
+            showToast(msg, 'error');
+          }
+        });
         return;
       }
 
