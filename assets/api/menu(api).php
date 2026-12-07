@@ -33,12 +33,11 @@ function aurelia_format_menu_row(array $row): array
         'id' => (int) $row['id'],
         'item_code' => (string) $row['item_code'],
         'name' => (string) $row['name'],
+        'category_id' => isset($row['category_id']) && $row['category_id'] !== null ? (int) $row['category_id'] : null,
         'category' => (string) $row['category'],
         'price' => (float) $row['price'],
         'available' => ((int) $row['available']) === 1,
         'description' => (string) ($row['description'] ?? ''),
-        'created_at' => (string) ($row['created_at'] ?? ''),
-        'updated_at' => (string) ($row['updated_at'] ?? ''),
     ];
 }
 
@@ -71,7 +70,7 @@ function aurelia_fetch_menu_items(PDO $pdo, ?string $category = null, ?int $avai
         $params[':available'] = $availableOnly;
     }
 
-    $sql = 'SELECT id, item_code, name, category, price, available, description, created_at, updated_at FROM menu_items';
+    $sql = 'SELECT id, item_code, name, category_id, category, price, available, description FROM menu_items';
     if ($where !== []) {
         $sql .= ' WHERE ' . implode(' AND ', $where);
     }
@@ -148,8 +147,8 @@ function aurelia_ensure_menu_schema(PDO $pdo): void
             price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
             available TINYINT(1) NOT NULL DEFAULT 1,
             description TEXT NULL,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             UNIQUE KEY uq_menu_item_code (item_code)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
@@ -312,13 +311,19 @@ try {
 
         $pdo->prepare('INSERT IGNORE INTO menu_categories (name) VALUES (:name)')->execute([':name' => $category]);
 
+        $catStmt = $pdo->prepare('SELECT id FROM menu_categories WHERE name = :name LIMIT 1');
+        $catStmt->execute([':name' => $category]);
+        $catId = $catStmt->fetchColumn();
+        $categoryId = $catId !== false ? (int) $catId : null;
+
         $stmt = $pdo->prepare('
-            INSERT INTO menu_items (item_code, name, category, price, available, description)
-            VALUES (:item_code, :name, :category, :price, :available, :description)
+            INSERT INTO menu_items (item_code, name, category_id, category, price, available, description)
+            VALUES (:item_code, :name, :category_id, :category, :price, :available, :description)
         ');
         $stmt->execute([
             ':item_code' => $itemCode,
             ':name' => $name,
+            ':category_id' => $categoryId,
             ':category' => $category,
             ':price' => $price,
             ':available' => $available,
@@ -326,7 +331,7 @@ try {
         ]);
 
         $newId = (int) $pdo->lastInsertId();
-        $fetchStmt = $pdo->prepare('SELECT id, item_code, name, category, price, available, description, created_at, updated_at FROM menu_items WHERE id = :id');
+        $fetchStmt = $pdo->prepare('SELECT id, item_code, name, category_id, category, price, available, description FROM menu_items WHERE id = :id');
         $fetchStmt->execute([':id' => $newId]);
         $createdRow = $fetchStmt->fetch();
 
@@ -387,9 +392,15 @@ try {
 
         $pdo->prepare('INSERT IGNORE INTO menu_categories (name) VALUES (:name)')->execute([':name' => $category]);
 
+        $catStmt = $pdo->prepare('SELECT id FROM menu_categories WHERE name = :name LIMIT 1');
+        $catStmt->execute([':name' => $category]);
+        $catId = $catStmt->fetchColumn();
+        $categoryId = $catId !== false ? (int) $catId : null;
+
         $updStmt = $pdo->prepare('
             UPDATE menu_items
             SET name = :name,
+                category_id = :category_id,
                 category = :category,
                 price = :price,
                 available = :available,
@@ -398,6 +409,7 @@ try {
         ');
         $updStmt->execute([
             ':name' => $name,
+            ':category_id' => $categoryId,
             ':category' => $category,
             ':price' => $price,
             ':available' => $available,
@@ -405,7 +417,7 @@ try {
             ':id' => $existingId,
         ]);
 
-        $fetchStmt = $pdo->prepare('SELECT id, item_code, name, category, price, available, description, created_at, updated_at FROM menu_items WHERE id = :id');
+        $fetchStmt = $pdo->prepare('SELECT id, item_code, name, category_id, category, price, available, description FROM menu_items WHERE id = :id');
         $fetchStmt->execute([':id' => $existingId]);
         $updatedRow = $fetchStmt->fetch();
 

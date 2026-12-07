@@ -4,28 +4,25 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/config/db.php';
 
 /**
- * Normalize boolean-like values to 0 or 1.
+ * Normalize an ISO-8601 or date string to MySQL DATETIME (Y-m-d H:i:s).
  */
-function aurelia_bill_bool_flag($value, int $default = 0): int
+function aurelia_normalize_sql_datetime(string $raw): string
 {
-    if ($value === null || $value === '') {
-        return $default;
+    $trimmed = trim($raw);
+    if ($trimmed === '') {
+        return date('Y-m-d H:i:s');
     }
-    if (is_bool($value)) {
-        return $value ? 1 : 0;
+    $ts = strtotime($trimmed);
+    if ($ts === false) {
+        return date('Y-m-d H:i:s');
     }
-    $normalized = strtolower(trim((string) $value));
-    if (in_array($normalized, ['1', 'true', 'yes', 'on'], true)) {
-        return 1;
-    }
-    if (in_array($normalized, ['0', 'false', 'no', 'off'], true)) {
-        return 0;
-    }
-    return $default;
+    return date('Y-m-d H:i:s', $ts);
 }
 
 /**
  * Decode JSON items array or return validated normalized array of line items.
+ *
+ * @return array<int,array{name:string,category:string,price:float,qty:int,subtotal:float}>
  */
 function aurelia_decode_bill_items($rawItems): array
 {
@@ -42,7 +39,7 @@ function aurelia_decode_bill_items($rawItems): array
         if (!is_array($item)) {
             continue;
         }
-        $name = trim((string) ($item['name'] ?? ''));
+        $name = trim((string) ($item['name'] ?? ($item['item_name'] ?? '')));
         if ($name === '') {
             continue;
         }
@@ -52,43 +49,54 @@ function aurelia_decode_bill_items($rawItems): array
             ? round((float) $item['subtotal'], 2)
             : round($price * $qty, 2);
 
-        $entry = [
+        $normalized[] = [
             'name' => $name,
-            'category' => trim((string) ($item['category'] ?? 'Dining')),
+            'category' => trim((string) ($item['category'] ?? 'Dining')) ?: 'Dining',
             'price' => $price,
             'qty' => $qty,
             'subtotal' => $subtotal,
         ];
-        if (!empty($item['id'])) {
-            $entry['id'] = (string) $item['id'];
-        }
-        $normalized[] = $entry;
     }
 
     return $normalized;
 }
 
 /**
- * Convert a database row from billing into the frontend JSON shape.
+ * Format a database row from bills + its relational bill_items into the frontend JSON shape.
+ *
+ * @param array<string,mixed> $row
+ * @param array<int,array<string,mixed>> $items
+ * @return array<string,mixed>
  */
-function aurelia_format_bill_row(array $row): array
+function aurelia_format_bill_row(array $row, array $items = []): array
 {
+    $id = (int) ($row['id'] ?? 0);
+    $billDate = trim((string) ($row['bill_date'] ?? ''));
+    if ($billDate !== '' && strpos($billDate, ' ') !== false && strpos($billDate, 'T') === false) {
+        $billDate = str_replace(' ', 'T', $billDate);
+    }
+
+    $linkedOrderDisplay = null;
+    if (!empty($row['linked_order_number'])) {
+        $linkedOrderDisplay = (string) $row['linked_order_number'];
+    } elseif (!empty($row['linked_order_id'])) {
+        $linkedOrderDisplay = (string) $row['linked_order_id'];
+    }
+
     return [
-        'id' => (int) $row['id'],
-        'bill_code' => (string) $row['bill_code'],
-        'bill_number' => (string) $row['bill_number'],
-        'bill_date' => (string) $row['bill_date'],
-        'customer_name' => (string) $row['customer_name'],
+        'id' => $id,
+        'bill_code' => 'bill-' . $id,
+        'bill_number' => (string) ($row['bill_number'] ?? ''),
+        'bill_date' => $billDate,
+        'customer_name' => (string) ($row['customer_name'] ?? ''),
         'customer_phone' => (string) ($row['customer_phone'] ?? ''),
         'customer_email' => (string) ($row['customer_email'] ?? ''),
         'customer_address' => (string) ($row['customer_address'] ?? ''),
         'table_room' => (string) ($row['table_room'] ?? ''),
-        'payment_method' => (string) ($row['payment_method'] ?? 'UPI'),
+        'payment_method' => (string) ($row['payment_method'] ?? 'Cash'),
         'status' => (string) ($row['status'] ?? 'Paid'),
-        'email_sent' => ((int) ($row['email_sent'] ?? 0)) === 1,
-        'linked_order_id' => $row['linked_order_id'] !== null && $row['linked_order_id'] !== ''
-            ? (string) $row['linked_order_id']
-            : null,
+        'email_sent' => false,
+        'linked_order_id' => $linkedOrderDisplay,
         'tax_rate' => (float) ($row['tax_rate'] ?? 5),
         'discount_type' => (string) ($row['discount_type'] ?? 'flat'),
         'discount_val' => (float) ($row['discount_val'] ?? 0),
@@ -96,18 +104,16 @@ function aurelia_format_bill_row(array $row): array
         'subtotal' => (float) ($row['subtotal'] ?? 0),
         'tax_amount' => (float) ($row['tax_amount'] ?? 0),
         'grand_total' => (float) ($row['grand_total'] ?? 0),
-        'items' => aurelia_decode_bill_items($row['items_json'] ?? '[]'),
-        'created_at' => (string) ($row['created_at'] ?? ''),
-        'updated_at' => (string) ($row['updated_at'] ?? ''),
+        'items' => $items,
     ];
 }
 
 /**
- * Generate the next unique INV-2026-XXXX invoice number.
+ * Generate the next unique INV-2026-XXXX invoice number from bills.
  */
 function aurelia_next_bill_number(PDO $pdo): string
 {
-    $stmt = $pdo->query('SELECT bill_number FROM billing');
+    $stmt = $pdo->query('SELECT bill_number FROM bills');
     $numbers = $stmt->fetchAll(PDO::FETCH_COLUMN);
     $maxSeq = 142;
 
@@ -120,139 +126,93 @@ function aurelia_next_bill_number(PDO $pdo): string
         }
     }
 
-    return 'INV-2026-' . str_pad((string) ($maxSeq + 1), 4, '0', STR_PAD_LEFT);
+    return 'INV-' . date('Y') . '-' . str_pad((string) ($maxSeq + 1), 4, '0', STR_PAD_LEFT);
 }
 
 /**
- * Ensure the billing table exists and seed baseline invoices only on initial creation.
+ * Resolve an incoming order identifier (e.g. ORD-0088 or numeric id) to orders.id.
  */
-function aurelia_ensure_billing_schema(PDO $pdo): void
+function aurelia_resolve_order_db_id(PDO $pdo, string $rawLinked): ?int
 {
-    $tableExists = (bool) $pdo->query("SHOW TABLES LIKE 'billing'")->fetchColumn();
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS billing (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            bill_code VARCHAR(48) NOT NULL,
-            bill_number VARCHAR(32) NOT NULL,
-            bill_date VARCHAR(40) NOT NULL,
-            customer_name VARCHAR(150) NOT NULL,
-            customer_phone VARCHAR(30) NULL DEFAULT '',
-            customer_email VARCHAR(150) NULL DEFAULT '',
-            customer_address VARCHAR(255) NULL DEFAULT '',
-            table_room VARCHAR(100) NULL DEFAULT '',
-            payment_method VARCHAR(40) NOT NULL DEFAULT 'UPI',
-            status VARCHAR(30) NOT NULL DEFAULT 'Paid',
-            email_sent TINYINT(1) NOT NULL DEFAULT 0,
-            linked_order_id VARCHAR(64) NULL DEFAULT NULL,
-            tax_rate DECIMAL(6,2) NOT NULL DEFAULT 5.00,
-            discount_type VARCHAR(20) NOT NULL DEFAULT 'flat',
-            discount_val DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            discount_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            subtotal DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            tax_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            grand_total DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            items_json LONGTEXT NOT NULL,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_billing_code (bill_code),
-            UNIQUE KEY uq_billing_number (bill_number)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
-
-    if (!$tableExists) {
-        $seedBills = [
-            [
-                'bill_code' => 'bill-142',
-                'bill_number' => 'INV-2026-0142',
-                'bill_date' => '2026-10-27T10:10:00',
-                'customer_name' => 'Shraoshi Basak',
-                'customer_phone' => '9874563210',
-                'customer_email' => 'shraoshibasak.9090@gmail.com',
-                'customer_address' => 'Koramangala 4th Block, Bengaluru',
-                'table_room' => 'Presidential Suite 501',
-                'payment_method' => 'UPI',
-                'status' => 'Paid',
-                'email_sent' => 0,
-                'linked_order_id' => null,
-                'tax_rate' => 5.00,
-                'discount_type' => 'flat',
-                'discount_val' => 0.00,
-                'discount_amount' => 0.00,
-                'subtotal' => 34000.00,
-                'tax_amount' => 1700.00,
-                'grand_total' => 35700.00,
-                'items_json' => json_encode([
-                    ['name' => 'Presidential Suite Luxury Stay (2 Nights)', 'category' => 'Room Service', 'price' => 15000.00, 'qty' => 2, 'subtotal' => 30000.00],
-                    ['name' => 'In-Suite Candlelight Dining Experience', 'category' => 'Main Course', 'price' => 4000.00, 'qty' => 1, 'subtotal' => 4000.00],
-                ], JSON_UNESCAPED_UNICODE),
-            ],
-            [
-                'bill_code' => 'bill-141',
-                'bill_number' => 'INV-2026-0141',
-                'bill_date' => '2026-10-27T09:15:00',
-                'customer_name' => 'Piyush Barua',
-                'customer_phone' => '7894561230',
-                'customer_email' => 'piyushbarua9@gmail.com',
-                'customer_address' => 'Indiranagar 100ft Road, Bengaluru',
-                'table_room' => 'Deluxe Room 204',
-                'payment_method' => 'Card',
-                'status' => 'Paid',
-                'email_sent' => 0,
-                'linked_order_id' => 'ORD-0088',
-                'tax_rate' => 5.00,
-                'discount_type' => 'flat',
-                'discount_val' => 0.00,
-                'discount_amount' => 0.00,
-                'subtotal' => 27095.24,
-                'tax_amount' => 1354.76,
-                'grand_total' => 28450.00,
-                'items_json' => json_encode([
-                    ['name' => 'Deluxe Garden View Room (3 Nights)', 'category' => 'Room Service', 'price' => 7500.00, 'qty' => 3, 'subtotal' => 22500.00],
-                    ['name' => 'Aurelia Ayurvedic Spa Therapy & Hydro', 'category' => 'Beverages', 'price' => 4595.24, 'qty' => 1, 'subtotal' => 4595.24],
-                ], JSON_UNESCAPED_UNICODE),
-            ],
-        ];
-
-        $insertStmt = $pdo->prepare('
-            INSERT IGNORE INTO billing (
-                bill_code, bill_number, bill_date, customer_name, customer_phone,
-                customer_email, customer_address, table_room, payment_method, status,
-                email_sent, linked_order_id, tax_rate, discount_type, discount_val,
-                discount_amount, subtotal, tax_amount, grand_total, items_json
-            ) VALUES (
-                :bill_code, :bill_number, :bill_date, :customer_name, :customer_phone,
-                :customer_email, :customer_address, :table_room, :payment_method, :status,
-                :email_sent, :linked_order_id, :tax_rate, :discount_type, :discount_val,
-                :discount_amount, :subtotal, :tax_amount, :grand_total, :items_json
-            )
-        ');
-
-        foreach ($seedBills as $seed) {
-            $insertStmt->execute([
-                ':bill_code' => $seed['bill_code'],
-                ':bill_number' => $seed['bill_number'],
-                ':bill_date' => $seed['bill_date'],
-                ':customer_name' => $seed['customer_name'],
-                ':customer_phone' => $seed['customer_phone'],
-                ':customer_email' => $seed['customer_email'],
-                ':customer_address' => $seed['customer_address'],
-                ':table_room' => $seed['table_room'],
-                ':payment_method' => $seed['payment_method'],
-                ':status' => $seed['status'],
-                ':email_sent' => $seed['email_sent'],
-                ':linked_order_id' => $seed['linked_order_id'],
-                ':tax_rate' => $seed['tax_rate'],
-                ':discount_type' => $seed['discount_type'],
-                ':discount_val' => $seed['discount_val'],
-                ':discount_amount' => $seed['discount_amount'],
-                ':subtotal' => $seed['subtotal'],
-                ':tax_amount' => $seed['tax_amount'],
-                ':grand_total' => $seed['grand_total'],
-                ':items_json' => $seed['items_json'],
-            ]);
-        }
+    $trimmed = trim($rawLinked);
+    if ($trimmed === '') {
+        return null;
     }
+
+    $numeric = ctype_digit($trimmed) ? (int) $trimmed : 0;
+    $stmt = $pdo->prepare('SELECT id FROM orders WHERE order_number = :ord_num OR id = :oid LIMIT 1');
+    $stmt->execute([
+        ':ord_num' => $trimmed,
+        ':oid' => $numeric,
+    ]);
+    $found = $stmt->fetchColumn();
+    return ($found !== false && (int) $found > 0) ? (int) $found : null;
+}
+
+/**
+ * Fetch relational bill_items grouped by bill_id.
+ *
+ * @param array<int,int> $billIds
+ * @return array<int,array<int,array<string,mixed>>>
+ */
+function aurelia_fetch_items_for_bills(PDO $pdo, array $billIds): array
+{
+    $cleanIds = array_values(array_unique(array_filter(array_map('intval', $billIds), static fn(int $v): bool => $v > 0)));
+    if ($cleanIds === []) {
+        return [];
+    }
+
+    $placeholders = implode(', ', array_fill(0, count($cleanIds), '?'));
+    $stmt = $pdo->prepare(
+        "SELECT id, bill_id, item_name, category, price, qty, subtotal
+         FROM bill_items
+         WHERE bill_id IN ({$placeholders})
+         ORDER BY id ASC"
+    );
+    $stmt->execute($cleanIds);
+
+    $grouped = [];
+    foreach ($stmt->fetchAll() as $ir) {
+        $bid = (int) ($ir['bill_id'] ?? 0);
+        if ($bid <= 0) {
+            continue;
+        }
+        $grouped[$bid][] = [
+            'name' => (string) ($ir['item_name'] ?? ''),
+            'category' => (string) ($ir['category'] ?? 'Dining'),
+            'price' => round((float) ($ir['price'] ?? 0), 2),
+            'qty' => max(1, (int) ($ir['qty'] ?? 1)),
+            'subtotal' => round((float) ($ir['subtotal'] ?? 0), 2),
+        ];
+    }
+
+    return $grouped;
+}
+
+/**
+ * Fetch a single formatted bill by numeric ID.
+ */
+function aurelia_fetch_single_bill(PDO $pdo, int $billId): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT b.id, b.bill_number, b.bill_date, b.customer_name, b.customer_phone,
+                b.customer_email, b.customer_address, b.table_room, b.payment_method,
+                b.status, b.linked_order_id, o.order_number AS linked_order_number,
+                b.tax_rate, b.discount_type, b.discount_val, b.discount_amount,
+                b.subtotal, b.tax_amount, b.grand_total
+         FROM bills b
+         LEFT JOIN orders o ON b.linked_order_id = o.id
+         WHERE b.id = :id
+         LIMIT 1'
+    );
+    $stmt->execute([':id' => $billId]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        return null;
+    }
+
+    $itemsByBill = aurelia_fetch_items_for_bills($pdo, [$billId]);
+    return aurelia_format_bill_row($row, $itemsByBill[$billId] ?? []);
 }
 
 /**
@@ -306,12 +266,12 @@ function aurelia_read_bill_payload(): array
 }
 
 /**
- * Locate existing billing record DB ID by numeric id, bill_code, or bill_number.
+ * Locate existing bills DB ID by numeric id, synthesized bill-X code, or bill_number.
  */
 function aurelia_find_bill_db_id(PDO $pdo, int $dbId, string $billCode = '', string $billNumber = ''): int
 {
     if ($dbId > 0) {
-        $stmt = $pdo->prepare('SELECT id FROM billing WHERE id = :id LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id FROM bills WHERE id = :id LIMIT 1');
         $stmt->execute([':id' => $dbId]);
         $found = (int) $stmt->fetchColumn();
         if ($found > 0) {
@@ -319,17 +279,20 @@ function aurelia_find_bill_db_id(PDO $pdo, int $dbId, string $billCode = '', str
         }
     }
 
-    if ($billCode !== '') {
-        $stmt = $pdo->prepare('SELECT id FROM billing WHERE bill_code = :bill_code LIMIT 1');
-        $stmt->execute([':bill_code' => $billCode]);
-        $found = (int) $stmt->fetchColumn();
-        if ($found > 0) {
-            return $found;
+    if ($billCode !== '' && preg_match('/^bill-(\d+)$/i', $billCode, $m)) {
+        $parsedId = (int) $m[1];
+        if ($parsedId > 0) {
+            $stmt = $pdo->prepare('SELECT id FROM bills WHERE id = :id LIMIT 1');
+            $stmt->execute([':id' => $parsedId]);
+            $found = (int) $stmt->fetchColumn();
+            if ($found > 0) {
+                return $found;
+            }
         }
     }
 
     if ($billNumber !== '') {
-        $stmt = $pdo->prepare('SELECT id FROM billing WHERE bill_number = :bill_number LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id FROM bills WHERE bill_number = :bill_number LIMIT 1');
         $stmt->execute([':bill_number' => $billNumber]);
         $found = (int) $stmt->fetchColumn();
         if ($found > 0) {
@@ -342,10 +305,9 @@ function aurelia_find_bill_db_id(PDO $pdo, int $dbId, string $billCode = '', str
 
 try {
     $pdo = aurelia_get_db();
-    aurelia_ensure_billing_schema($pdo);
-
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
+    // 1. FETCH ALL BILLS WITH RELATIONAL bill_items (GET)
     if ($method === 'GET') {
         $where = [];
         $params = [];
@@ -353,7 +315,7 @@ try {
         $search = isset($_GET['search']) ? trim((string) $_GET['search']) : '';
         if ($search !== '') {
             $like = '%' . $search . '%';
-            $where[] = '(bill_number LIKE :q1 OR customer_name LIKE :q2 OR customer_phone LIKE :q3 OR status LIKE :q4)';
+            $where[] = '(b.bill_number LIKE :q1 OR b.customer_name LIKE :q2 OR b.customer_phone LIKE :q3 OR b.status LIKE :q4)';
             $params[':q1'] = $like;
             $params[':q2'] = $like;
             $params[':q3'] = $like;
@@ -362,29 +324,43 @@ try {
 
         $payment = isset($_GET['payment']) ? trim((string) $_GET['payment']) : '';
         if ($payment !== '') {
-            $where[] = 'payment_method = :payment';
+            $where[] = 'b.payment_method = :payment';
             $params[':payment'] = $payment;
         }
 
         $status = isset($_GET['status']) ? trim((string) $_GET['status']) : '';
         if ($status !== '') {
-            $where[] = 'status = :status';
+            $where[] = 'b.status = :status';
             $params[':status'] = $status;
         }
 
-        $sql = 'SELECT * FROM billing';
+        $sql = 'SELECT b.id, b.bill_number, b.bill_date, b.customer_name, b.customer_phone,
+                       b.customer_email, b.customer_address, b.table_room, b.payment_method,
+                       b.status, b.linked_order_id, o.order_number AS linked_order_number,
+                       b.tax_rate, b.discount_type, b.discount_val, b.discount_amount,
+                       b.subtotal, b.tax_amount, b.grand_total
+                FROM bills b
+                LEFT JOIN orders o ON b.linked_order_id = o.id';
         if ($where !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
-        $sql .= ' ORDER BY bill_date DESC, id DESC';
+        $sql .= ' ORDER BY b.bill_date DESC, b.id DESC';
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
-        $rows = $stmt->fetchAll();
+        $billRows = $stmt->fetchAll();
+
+        $billIds = array_map(static fn(array $r): int => (int) ($r['id'] ?? 0), $billRows);
+        $itemsByBill = aurelia_fetch_items_for_bills($pdo, $billIds);
+
+        $formatted = array_map(static function (array $row) use ($itemsByBill): array {
+            $bid = (int) ($row['id'] ?? 0);
+            return aurelia_format_bill_row($row, $itemsByBill[$bid] ?? []);
+        }, $billRows);
 
         aurelia_json_response(200, [
             'success' => true,
-            'data' => array_map('aurelia_format_bill_row', $rows),
+            'data' => $formatted,
         ]);
     }
 
@@ -398,25 +374,34 @@ try {
     $input = aurelia_read_bill_payload();
     $action = strtolower(trim((string) ($input['action'] ?? 'create')));
 
+    // 2. CREATE / SAVE DRAFT / UPDATE BILL & BILL ITEMS
     if (in_array($action, ['create', 'save_draft', 'update'], true)) {
         $dbId = (int) ($input['db_id'] ?? (is_numeric($input['id'] ?? null) ? $input['id'] : 0));
         $billCode = trim((string) ($input['bill_code'] ?? (!is_numeric($input['id'] ?? null) ? ($input['id'] ?? '') : '')));
         $draftId = trim((string) ($input['draft_id'] ?? ''));
         $billNumber = trim((string) ($input['bill_number'] ?? ($input['billNumber'] ?? '')));
-        $billDate = trim((string) ($input['bill_date'] ?? ($input['date'] ?? date('c'))));
+        $billDateSql = aurelia_normalize_sql_datetime((string) ($input['bill_date'] ?? ($input['date'] ?? '')));
         $customerName = trim((string) ($input['customer_name'] ?? ($input['customerName'] ?? '')));
         $customerPhone = trim((string) ($input['customer_phone'] ?? ($input['customerPhone'] ?? '')));
         $customerEmail = trim((string) ($input['customer_email'] ?? ($input['customerEmail'] ?? '')));
         $customerAddress = trim((string) ($input['customer_address'] ?? ($input['customerAddress'] ?? '')));
         $tableRoom = trim((string) ($input['table_room'] ?? ($input['tableRoom'] ?? 'Counter 01')));
-        $paymentMethod = trim((string) ($input['payment_method'] ?? ($input['paymentMethod'] ?? 'UPI')));
+        if ($tableRoom === '') {
+            $tableRoom = 'Counter 01';
+        }
+        $paymentMethod = trim((string) ($input['payment_method'] ?? ($input['paymentMethod'] ?? 'Cash')));
+        if ($paymentMethod === '') {
+            $paymentMethod = 'Cash';
+        }
         $status = trim((string) ($input['status'] ?? ($action === 'save_draft' ? 'Draft' : 'Paid')));
-        $emailSent = aurelia_bill_bool_flag($input['email_sent'] ?? ($input['emailSent'] ?? 0), 0);
+        if ($status === '') {
+            $status = $action === 'save_draft' ? 'Draft' : 'Paid';
+        }
         $linkedOrderRaw = trim((string) ($input['linked_order_id'] ?? ($input['linkedOrderId'] ?? '')));
-        $linkedOrderId = $linkedOrderRaw !== '' ? $linkedOrderRaw : null;
+        $linkedOrderId = aurelia_resolve_order_db_id($pdo, $linkedOrderRaw);
 
         $taxRate = round((float) ($input['tax_rate'] ?? ($input['taxRate'] ?? 5)), 2);
-        $discountType = trim((string) ($input['discount_type'] ?? ($input['discountType'] ?? 'flat')));
+        $discountType = trim((string) ($input['discount_type'] ?? ($input['discountType'] ?? 'flat'))) ?: 'flat';
         $discountVal = round((float) ($input['discount_val'] ?? ($input['discountVal'] ?? 0)), 2);
         $discountAmount = round((float) ($input['discount_amount'] ?? ($input['discountAmount'] ?? 0)), 2);
         $subtotal = round((float) ($input['subtotal'] ?? 0), 2);
@@ -457,78 +442,89 @@ try {
         $existingId = aurelia_find_bill_db_id($pdo, $dbId, $lookupCode, $action === 'update' ? $billNumber : '');
 
         if ($existingId > 0) {
-            if ($billCode === '') {
-                $curStmt = $pdo->prepare('SELECT bill_code, bill_number FROM billing WHERE id = :id');
+            if ($billNumber === '') {
+                $curStmt = $pdo->prepare('SELECT bill_number FROM bills WHERE id = :id LIMIT 1');
                 $curStmt->execute([':id' => $existingId]);
-                $cur = $curStmt->fetch();
-                $billCode = $cur ? (string) $cur['bill_code'] : ('bill-' . $existingId);
-                if ($billNumber === '' && $cur) {
-                    $billNumber = (string) $cur['bill_number'];
-                }
+                $billNumber = (string) ($curStmt->fetchColumn() ?: '');
             }
             if ($billNumber === '') {
                 $billNumber = aurelia_next_bill_number($pdo);
             }
-            if (strcasecmp($status, 'Draft') !== 0 && stripos($billCode, 'bill-draft-') === 0) {
-                $billCode = 'bill-' . time();
+
+            $pdo->beginTransaction();
+            try {
+                $updStmt = $pdo->prepare('
+                    UPDATE bills
+                    SET bill_number = :bill_number,
+                        bill_date = :bill_date,
+                        customer_name = :customer_name,
+                        customer_phone = :customer_phone,
+                        customer_email = :customer_email,
+                        customer_address = :customer_address,
+                        table_room = :table_room,
+                        payment_method = :payment_method,
+                        status = :status,
+                        linked_order_id = :linked_order_id,
+                        tax_rate = :tax_rate,
+                        discount_type = :discount_type,
+                        discount_val = :discount_val,
+                        discount_amount = :discount_amount,
+                        subtotal = :subtotal,
+                        tax_amount = :tax_amount,
+                        grand_total = :grand_total
+                    WHERE id = :id
+                ');
+                $updStmt->execute([
+                    ':bill_number' => $billNumber,
+                    ':bill_date' => $billDateSql,
+                    ':customer_name' => $customerName,
+                    ':customer_phone' => $customerPhone !== '' ? $customerPhone : null,
+                    ':customer_email' => $customerEmail !== '' ? $customerEmail : null,
+                    ':customer_address' => $customerAddress !== '' ? $customerAddress : null,
+                    ':table_room' => $tableRoom,
+                    ':payment_method' => $paymentMethod,
+                    ':status' => $status,
+                    ':linked_order_id' => $linkedOrderId,
+                    ':tax_rate' => $taxRate,
+                    ':discount_type' => $discountType,
+                    ':discount_val' => $discountVal,
+                    ':discount_amount' => $discountAmount,
+                    ':subtotal' => $subtotal,
+                    ':tax_amount' => $taxAmount,
+                    ':grand_total' => $grandTotal,
+                    ':id' => $existingId,
+                ]);
+
+                $pdo->prepare('DELETE FROM bill_items WHERE bill_id = :bill_id')->execute([':bill_id' => $existingId]);
+                if ($items !== []) {
+                    $itemStmt = $pdo->prepare('
+                        INSERT INTO bill_items (bill_id, item_name, category, price, qty, subtotal)
+                        VALUES (:bill_id, :item_name, :category, :price, :qty, :subtotal)
+                    ');
+                    foreach ($items as $it) {
+                        $itemStmt->execute([
+                            ':bill_id' => $existingId,
+                            ':item_name' => $it['name'],
+                            ':category' => $it['category'],
+                            ':price' => $it['price'],
+                            ':qty' => $it['qty'],
+                            ':subtotal' => $it['subtotal'],
+                        ]);
+                    }
+                }
+
+                $pdo->commit();
+            } catch (Throwable $txErr) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $txErr;
             }
-
-            $updStmt = $pdo->prepare('
-                UPDATE billing
-                SET bill_code = :bill_code,
-                    bill_number = :bill_number,
-                    bill_date = :bill_date,
-                    customer_name = :customer_name,
-                    customer_phone = :customer_phone,
-                    customer_email = :customer_email,
-                    customer_address = :customer_address,
-                    table_room = :table_room,
-                    payment_method = :payment_method,
-                    status = :status,
-                    email_sent = :email_sent,
-                    linked_order_id = :linked_order_id,
-                    tax_rate = :tax_rate,
-                    discount_type = :discount_type,
-                    discount_val = :discount_val,
-                    discount_amount = :discount_amount,
-                    subtotal = :subtotal,
-                    tax_amount = :tax_amount,
-                    grand_total = :grand_total,
-                    items_json = :items_json
-                WHERE id = :id
-            ');
-            $updStmt->execute([
-                ':bill_code' => $billCode,
-                ':bill_number' => $billNumber,
-                ':bill_date' => $billDate,
-                ':customer_name' => $customerName,
-                ':customer_phone' => $customerPhone,
-                ':customer_email' => $customerEmail,
-                ':customer_address' => $customerAddress,
-                ':table_room' => $tableRoom,
-                ':payment_method' => $paymentMethod,
-                ':status' => $status,
-                ':email_sent' => $emailSent,
-                ':linked_order_id' => $linkedOrderId,
-                ':tax_rate' => $taxRate,
-                ':discount_type' => $discountType,
-                ':discount_val' => $discountVal,
-                ':discount_amount' => $discountAmount,
-                ':subtotal' => $subtotal,
-                ':tax_amount' => $taxAmount,
-                ':grand_total' => $grandTotal,
-                ':items_json' => json_encode($items, JSON_UNESCAPED_UNICODE),
-                ':id' => $existingId,
-            ]);
-
-            $fetchStmt = $pdo->prepare('SELECT * FROM billing WHERE id = :id');
-            $fetchStmt->execute([':id' => $existingId]);
-            $savedRow = $fetchStmt->fetch();
 
             aurelia_json_response(200, [
                 'success' => true,
                 'message' => 'Invoice updated successfully.',
-                'data' => $savedRow ? aurelia_format_bill_row($savedRow) : null,
+                'data' => aurelia_fetch_single_bill($pdo, $existingId),
             ]);
         }
 
@@ -542,66 +538,82 @@ try {
         if ($billNumber === '') {
             $billNumber = aurelia_next_bill_number($pdo);
         } else {
-            $dupStmt = $pdo->prepare('SELECT id FROM billing WHERE bill_number = :bill_number LIMIT 1');
+            $dupStmt = $pdo->prepare('SELECT id FROM bills WHERE bill_number = :bill_number LIMIT 1');
             $dupStmt->execute([':bill_number' => $billNumber]);
             if ((int) $dupStmt->fetchColumn() > 0) {
                 $billNumber = aurelia_next_bill_number($pdo);
             }
         }
 
-        if ($billCode === '') {
-            $prefix = strcasecmp($status, 'Draft') === 0 ? 'bill-draft-' : 'bill-';
-            $billCode = $prefix . time() . '-' . random_int(100, 999);
+        $pdo->beginTransaction();
+        try {
+            $insStmt = $pdo->prepare('
+                INSERT INTO bills (
+                    bill_number, bill_date, customer_name, customer_phone,
+                    customer_email, customer_address, table_room, payment_method, status,
+                    linked_order_id, tax_rate, discount_type, discount_val,
+                    discount_amount, subtotal, tax_amount, grand_total
+                ) VALUES (
+                    :bill_number, :bill_date, :customer_name, :customer_phone,
+                    :customer_email, :customer_address, :table_room, :payment_method, :status,
+                    :linked_order_id, :tax_rate, :discount_type, :discount_val,
+                    :discount_amount, :subtotal, :tax_amount, :grand_total
+                )
+            ');
+            $insStmt->execute([
+                ':bill_number' => $billNumber,
+                ':bill_date' => $billDateSql,
+                ':customer_name' => $customerName,
+                ':customer_phone' => $customerPhone !== '' ? $customerPhone : null,
+                ':customer_email' => $customerEmail !== '' ? $customerEmail : null,
+                ':customer_address' => $customerAddress !== '' ? $customerAddress : null,
+                ':table_room' => $tableRoom,
+                ':payment_method' => $paymentMethod,
+                ':status' => $status,
+                ':linked_order_id' => $linkedOrderId,
+                ':tax_rate' => $taxRate,
+                ':discount_type' => $discountType,
+                ':discount_val' => $discountVal,
+                ':discount_amount' => $discountAmount,
+                ':subtotal' => $subtotal,
+                ':tax_amount' => $taxAmount,
+                ':grand_total' => $grandTotal,
+            ]);
+
+            $newId = (int) $pdo->lastInsertId();
+            if ($items !== []) {
+                $itemStmt = $pdo->prepare('
+                    INSERT INTO bill_items (bill_id, item_name, category, price, qty, subtotal)
+                    VALUES (:bill_id, :item_name, :category, :price, :qty, :subtotal)
+                ');
+                foreach ($items as $it) {
+                    $itemStmt->execute([
+                        ':bill_id' => $newId,
+                        ':item_name' => $it['name'],
+                        ':category' => $it['category'],
+                        ':price' => $it['price'],
+                        ':qty' => $it['qty'],
+                        ':subtotal' => $it['subtotal'],
+                    ]);
+                }
+            }
+
+            $pdo->commit();
+        } catch (Throwable $txErr) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $txErr;
         }
-
-        $insStmt = $pdo->prepare('
-            INSERT INTO billing (
-                bill_code, bill_number, bill_date, customer_name, customer_phone,
-                customer_email, customer_address, table_room, payment_method, status,
-                email_sent, linked_order_id, tax_rate, discount_type, discount_val,
-                discount_amount, subtotal, tax_amount, grand_total, items_json
-            ) VALUES (
-                :bill_code, :bill_number, :bill_date, :customer_name, :customer_phone,
-                :customer_email, :customer_address, :table_room, :payment_method, :status,
-                :email_sent, :linked_order_id, :tax_rate, :discount_type, :discount_val,
-                :discount_amount, :subtotal, :tax_amount, :grand_total, :items_json
-            )
-        ');
-        $insStmt->execute([
-            ':bill_code' => $billCode,
-            ':bill_number' => $billNumber,
-            ':bill_date' => $billDate,
-            ':customer_name' => $customerName,
-            ':customer_phone' => $customerPhone,
-            ':customer_email' => $customerEmail,
-            ':customer_address' => $customerAddress,
-            ':table_room' => $tableRoom,
-            ':payment_method' => $paymentMethod,
-            ':status' => $status,
-            ':email_sent' => $emailSent,
-            ':linked_order_id' => $linkedOrderId,
-            ':tax_rate' => $taxRate,
-            ':discount_type' => $discountType,
-            ':discount_val' => $discountVal,
-            ':discount_amount' => $discountAmount,
-            ':subtotal' => $subtotal,
-            ':tax_amount' => $taxAmount,
-            ':grand_total' => $grandTotal,
-            ':items_json' => json_encode($items, JSON_UNESCAPED_UNICODE),
-        ]);
-
-        $newId = (int) $pdo->lastInsertId();
-        $fetchStmt = $pdo->prepare('SELECT * FROM billing WHERE id = :id');
-        $fetchStmt->execute([':id' => $newId]);
-        $createdRow = $fetchStmt->fetch();
 
         aurelia_json_response(201, [
             'success' => true,
             'message' => strcasecmp($status, 'Draft') === 0 ? 'Draft invoice saved successfully.' : 'Invoice saved successfully.',
-            'data' => $createdRow ? aurelia_format_bill_row($createdRow) : null,
+            'data' => aurelia_fetch_single_bill($pdo, $newId),
         ]);
     }
 
+    // 3. DELETE ONE OR MULTIPLE BILLS (bill_items cascade automatically)
     if ($action === 'delete') {
         $rawList = array_merge(
             aurelia_parse_bill_ids($input['db_ids'] ?? null),
@@ -617,19 +629,21 @@ try {
         }
 
         $numericIds = [];
-        $stringKeys = [];
+        $billNumbers = [];
         foreach ($rawList as $token) {
             if (ctype_digit($token) && (int) $token > 0) {
                 $numericIds[(int) $token] = (int) $token;
+            } elseif (preg_match('/^bill-(\d+)$/i', $token, $m) && (int) $m[1] > 0) {
+                $numericIds[(int) $m[1]] = (int) $m[1];
             } elseif ($token !== '') {
-                $stringKeys[$token] = $token;
+                $billNumbers[$token] = $token;
             }
         }
 
-        if ($numericIds === [] && $stringKeys === []) {
+        if ($numericIds === [] && $billNumbers === []) {
             aurelia_json_response(422, [
                 'success' => false,
-                'message' => 'At least one invoice id, bill_code, or bill_number is required to delete.',
+                'message' => 'At least one invoice id or bill_number is required to delete.',
             ]);
         }
 
@@ -638,16 +652,16 @@ try {
         if ($numericIds !== []) {
             $idList = array_values($numericIds);
             $placeholders = implode(', ', array_fill(0, count($idList), '?'));
-            $delStmt = $pdo->prepare("DELETE FROM billing WHERE id IN ({$placeholders})");
+            $delStmt = $pdo->prepare("DELETE FROM bills WHERE id IN ({$placeholders})");
             $delStmt->execute($idList);
             $deletedCount += $delStmt->rowCount();
         }
 
-        if ($stringKeys !== []) {
-            $keyList = array_values($stringKeys);
-            $placeholders = implode(', ', array_fill(0, count($keyList), '?'));
-            $delStmt = $pdo->prepare("DELETE FROM billing WHERE bill_code IN ({$placeholders}) OR bill_number IN ({$placeholders})");
-            $delStmt->execute(array_merge($keyList, $keyList));
+        if ($billNumbers !== []) {
+            $numList = array_values($billNumbers);
+            $placeholders = implode(', ', array_fill(0, count($numList), '?'));
+            $delStmt = $pdo->prepare("DELETE FROM bills WHERE bill_number IN ({$placeholders})");
+            $delStmt->execute($numList);
             $deletedCount += $delStmt->rowCount();
         }
 
@@ -673,17 +687,17 @@ try {
     if ($e->getCode() === '23000') {
         aurelia_json_response(409, [
             'success' => false,
-            'message' => 'Invoice number or bill code already exists.',
+            'message' => 'Invoice number already exists.',
         ]);
     }
 
     aurelia_json_response(500, [
         'success' => false,
-        'message' => 'Database error while processing billing request.',
+        'message' => 'Database error: ' . $e->getMessage(),
     ]);
 } catch (Throwable $e) {
     aurelia_json_response(500, [
         'success' => false,
-        'message' => 'Unexpected server error while processing billing request.',
+        'message' => $e->getMessage(),
     ]);
 }
