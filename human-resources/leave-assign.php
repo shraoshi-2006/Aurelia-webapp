@@ -554,14 +554,19 @@ $pageModals = <<<'HTML'
         <button type="button" class="text-slate-400 hover:text-slate-600 btn-close-modal cursor-pointer"><svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
       </div>
       <form id="form-adjust-quota" class="space-y-4 pt-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">Employee</label><input type="text" class="Aurelia-input w-full text-xs font-bold" value="Shraoshi Basak (EMP-2026-01)" readonly></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Casual Leave Quota</label><input type="number" class="Aurelia-input w-full text-xs" value="12" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Sick Leave Quota</label><input type="number" class="Aurelia-input w-full text-xs" value="8" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Employee</label>
+          <select id="la-adjust-emp" name="emp_code" class="Aurelia-input w-full text-xs font-bold">
+            <option value="EMP-2026-01">Shraoshi Basak (EMP-2026-01)</option>
+            <option value="EMP-2026-02">Piyush Barua (EMP-2026-02)</option>
+          </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Earned Leave Quota</label><input type="number" class="Aurelia-input w-full text-xs" value="15" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Comp Off Balance</label><input type="number" class="Aurelia-input w-full text-xs" value="2" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Casual Leave Quota</label><input id="la-quota-cl" name="cl_quota" type="number" min="0" class="Aurelia-input w-full text-xs" value="12" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Sick Leave Quota</label><input id="la-quota-sl" name="sl_quota" type="number" min="0" class="Aurelia-input w-full text-xs" value="8" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Earned Leave Quota</label><input id="la-quota-el" name="el_quota" type="number" min="0" class="Aurelia-input w-full text-xs" value="15" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Comp Off Balance</label><input id="la-quota-co" name="co_days" type="number" min="0" class="Aurelia-input w-full text-xs" value="2" inputmode="numeric" pattern="[0-9]*" data-numeric-only="digits"></div>
         </div>
         <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-100">
           <button type="button" class="btn-Aurelia-secondary text-xs py-2 px-4 btn-close-modal">Cancel</button>
@@ -632,16 +637,43 @@ function exportLeaveAssignCSV(e) {
     window.exportLeaveAssignCSV = exportLeaveAssignCSV;
 
     $(document).ready(function() {
+      let currentAllocations = [];
+
+      function getLeaveApiUrl() {
+        return window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl('assets/api/leave.php')
+          : '../assets/api/leave.php';
+      }
+
+      function escapeHtmlLa(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function syncQuotaModalInputs(empCode) {
+        const match = currentAllocations.find(a => String(a.emp_code).toUpperCase() === String(empCode || '').toUpperCase()) || currentAllocations[0];
+        if (!match) return;
+        $('#la-adjust-emp').val(match.emp_code);
+        $('#la-quota-cl').val(match.cl_quota);
+        $('#la-quota-sl').val(match.sl_quota);
+        $('#la-quota-el').val(match.el_quota);
+        $('#la-quota-co').val(match.co_days);
+      }
+
       function updateLeaveTableFilter() {
         const dept = $('#select-la-dept').val();
         const q = ($('#input-la-search').val() || '').toLowerCase().trim();
         let visibleCount = 0;
-        const totalCount = $('#page-la-tbody tr').length;
+        const totalCount = $('#page-la-tbody tr[data-emp-code]').length || $('#page-la-tbody tr').length;
 
         $('#page-la-tbody tr').each(function () {
           const $row = $(this);
           const rowDept = $row.data('dept');
-          const matchesDept = (dept === 'all' || rowDept === dept);
+          const matchesDept = (!rowDept && dept === 'all') || (dept === 'all' || rowDept === dept);
           const matchesSearch = !q || $row.text().toLowerCase().includes(q);
 
           if (matchesDept && matchesSearch) {
@@ -655,71 +687,205 @@ function exportLeaveAssignCSV(e) {
         $('#la-showing-count').text(`Showing ${visibleCount} of ${totalCount} Staff Records`);
       }
 
-      $('#select-la-dept').on('change', updateLeaveTableFilter);
-      $('#input-la-search').on('input', updateLeaveTableFilter);
-      $('.btn-adjust-quota, #btn-assign-quota').on('click', function() { $('#modal-adjust-quota').removeClass('hidden'); });
-      $('.btn-close-modal').on('click', function() { $('#modal-adjust-quota').addClass('hidden'); });
-      $('#form-adjust-quota').on('submit', function(e) {
-        e.preventDefault();
-        $('#modal-adjust-quota').addClass('hidden');
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          window.AureliaNotifications.push({
-            title: 'Leave Quota Updated',
-            description: 'Staff annual leave balance and quota allocation updated in Leave Assign.',
-            category: 'Leave Requests',
-            module: 'Leave Management',
-            recordId: 'LEAVE-QUOTA',
-            actionLabel: 'View Leave Assign',
-            actionUrl: 'human-resources/leave-assign.php',
-            important: false
+      function renderLeaveAssignData(res) {
+        if (!res || !res.success) return;
+        const allocations = Array.isArray(res.allocations) ? res.allocations : (Array.isArray(res.data) ? res.data : []);
+        const summary = res.assign_summary || {};
+        currentAllocations = allocations;
+
+        if (summary.total_allocated !== undefined) {
+          $('#la-stat-total-allocated').text(Number(summary.total_allocated).toLocaleString('en-IN') + ' Days');
+        }
+        if (summary.staff_count !== undefined) {
+          $('#la-stat-staff-scope').text(`Across ${summary.staff_count} Hotel Staff`);
+        }
+        if (summary.total_utilized !== undefined) {
+          $('#la-stat-utilized').text(Number(summary.total_utilized).toLocaleString('en-IN') + ' Days');
+        }
+        if (summary.utilization_pct !== undefined) {
+          $('#la-stat-util-pct').text(summary.utilization_pct + '% Utilization YTD');
+        }
+        if (summary.total_balance !== undefined) {
+          $('#la-stat-balance').text(Number(summary.total_balance).toLocaleString('en-IN') + ' Days');
+        }
+        if (summary.on_leave_count !== undefined) {
+          $('#la-stat-on-leave').text(`${summary.on_leave_count} Staff`);
+        }
+        if (typeof window.formatAureliaOrdinalDate === 'function') {
+          $('#la-stat-today-date').text(`Today (${window.formatAureliaOrdinalDate(new Date())})`);
+        }
+
+        const deptCounts = summary.dept_counts || {};
+        if (deptCounts.all !== undefined) {
+          $('#select-la-dept option[value="all"]').text(`All Staff (${deptCounts.all})`);
+          $('#select-la-dept option[value="front"]').text(`Front Office (${deptCounts.front || 0})`);
+          $('#select-la-dept option[value="culinary"]').text(`Culinary (${deptCounts.culinary || 0})`);
+          $('#select-la-dept option[value="fnb"]').text(`F&B Dining (${deptCounts.fnb || 0})`);
+          $('#select-la-dept option[value="hk"]').text(`Housekeeping (${deptCounts.hk || 0})`);
+        }
+
+        const $empSelect = $('#la-adjust-emp');
+        if ($empSelect.length && allocations.length > 0) {
+          const prevEmp = $empSelect.val();
+          $empSelect.empty();
+          allocations.forEach(al => {
+            $empSelect.append(`<option value="${escapeHtmlLa(al.emp_code)}">${escapeHtmlLa(al.emp_name)} (${escapeHtmlLa(al.emp_code)})</option>`);
+          });
+          if (prevEmp && allocations.some(a => a.emp_code === prevEmp)) {
+            $empSelect.val(prevEmp);
+          }
+          syncQuotaModalInputs($empSelect.val());
+        }
+
+        const $tbody = $('#page-la-tbody');
+        $tbody.empty();
+
+        if (allocations.length === 0) {
+          $tbody.append(`<tr><td colspan="8" class="py-8 text-center text-slate-400">No leave allocation records found.</td></tr>`);
+        } else {
+          allocations.forEach((al, idx) => {
+            const empCode = String(al.emp_code || '');
+            const rowId = 'row-' + empCode.toLowerCase();
+            const isFirst = idx === 0;
+            const syncBadge = al.synced_note
+              ? ` <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 ml-1 shadow-2xs">${escapeHtmlLa(al.synced_note)}</span>`
+              : '';
+            const approvedTag = al.synced_note
+              ? `<div class="inline-flex items-center space-x-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1"><svg class="w-3 h-3 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span>Request Approved & Synced</span></div>`
+              : '';
+
+            $tbody.append(`
+              <tr class="hover:bg-slate-50 transition-colors cursor-pointer" data-dept="${escapeHtmlLa(al.dept_key || 'front')}" data-emp-code="${escapeHtmlLa(empCode)}" id="${escapeHtmlLa(rowId)}">
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtmlLa(empCode)}</span>
+                </td>
+                <td class="py-3.5 px-4"${isFirst ? ' id="name-cell-emp-01"' : ''}>
+                  <div class="flex items-center space-x-3">
+                    <img src="${escapeHtmlLa(al.avatar || '../assets/img/avatar-male.png')}" alt="${escapeHtmlLa(al.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                    <div${isFirst ? ' id="name-text-emp-01"' : ''}>
+                      <div class="font-bold text-slate-900">${escapeHtmlLa(al.emp_name)}</div>
+                      <div class="text-[11px] text-slate-400">${escapeHtmlLa(al.role || '-')}</div>
+                      ${approvedTag}
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escapeHtmlLa(al.department || 'Front Office')}</span></td>
+                <td class="py-3.5 px-4"${isFirst ? ' id="cl-cell-emp-01"' : ''}><span class="font-bold text-emerald-600">${Number(al.cl_used) || 0}</span> / ${Number(al.cl_quota) || 0} used${syncBadge}</td>
+                <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">${Number(al.sl_used) || 0}</span> / ${Number(al.sl_quota) || 0} used</td>
+                <td class="py-3.5 px-4"><span class="font-bold text-emerald-600">${Number(al.el_used) || 0}</span> / ${Number(al.el_quota) || 0} used</td>
+                <td class="py-3.5 px-4">${Number(al.co_days) || 0} Days</td>
+                <td class="py-3.5 px-4 font-bold text-sky-600 text-sm"${isFirst ? ' id="bal-cell-emp-01"' : ''}>${Number(al.total_balance) || 0} Days</td>
+              </tr>
+            `);
           });
         }
-        if (typeof showToast === 'function') showToast('Staff leave quota adjusted successfully!', 'success');
+
+        updateLeaveTableFilter();
+      }
+
+      function loadLeaveAssignFromApi() {
+        return $.ajax({
+          url: getLeaveApiUrl(),
+          method: 'GET',
+          dataType: 'json',
+          data: { mode: 'assign' },
+          success: function (res) {
+            renderLeaveAssignData(res);
+          }
+        });
+      }
+
+      $('#select-la-dept').on('change', updateLeaveTableFilter);
+      $('#input-la-search').on('input', updateLeaveTableFilter);
+      $('#la-adjust-emp').on('change', function () {
+        syncQuotaModalInputs($(this).val());
       });
 
-      // Sync staff leave stats dynamically with actual localStorage staff roster
-      try {
-        const storedStaff = JSON.parse(localStorage.getItem('aurelia_staff') || '[]');
-        if (Array.isArray(storedStaff) && storedStaff.length > 0) {
-          const total = storedStaff.length;
-          const onLeave = storedStaff.filter(s => s.status === 'On Leave').length;
-          $('#la-stat-staff-scope').text(`Across ${total} Hotel Staff`);
-          $('#la-stat-on-leave').text(`${onLeave} Staff`);
-          if (typeof window.formatAureliaOrdinalDate === 'function') {
-            $('#la-stat-today-date').text(`Today (${window.formatAureliaOrdinalDate(new Date())})`);
-          }
-          $('#select-la-dept option[value="all"]').text(`All Staff (${total})`);
-          $('#select-la-dept option[value="front"]').text(`Front Office (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('front')).length})`);
-          $('#select-la-dept option[value="culinary"]').text(`Culinary (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('culinary')).length})`);
-          $('#select-la-dept option[value="fnb"]').text(`F&B Dining (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('food')).length})`);
-          $('#select-la-dept option[value="hk"]').text(`Housekeeping (${storedStaff.filter(s => (s.department || '').toLowerCase().includes('housekeeping')).length})`);
-        }
-      } catch (e) { }
+      $(document).on('click', '#page-la-tbody tr[data-emp-code]', function (e) {
+        if ($(e.target).closest('button, a, input, select').length) return;
+        syncQuotaModalInputs($(this).attr('data-emp-code'));
+        $('#modal-adjust-quota').removeClass('hidden');
+      });
 
-      // Synchronize approved leave requests from Leave Request page
-      function checkLeaveSync() {
-        if (localStorage.getItem('aurelia_tanvi_leave_approved') === 'true') {
-          $('#cl-cell-emp-01').html('<span class="font-bold text-emerald-600 font-mono">5</span> / 12 used <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 ml-1 shadow-2xs">LR-089 Synced (+3)</span>');
-          $('#bal-cell-emp-01').html('<span class="font-bold text-sky-600 text-sm font-mono">19 Days</span>');
-          if (!$('#sync-badge-emp-01').length) {
-            $('#name-text-emp-01').append('<div id="sync-badge-emp-01" class="inline-flex items-center space-x-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1"><svg class="w-3 h-3 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg><span>Email Dispatched & Approved</span></div>');
-          }
+      $('.btn-adjust-quota, #btn-assign-quota').on('click', function() {
+        syncQuotaModalInputs($('#la-adjust-emp').val());
+        $('#modal-adjust-quota').removeClass('hidden');
+      });
+      $('#modal-adjust-quota .btn-close-modal').on('click', function() { $('#modal-adjust-quota').addClass('hidden'); });
+      $('#form-adjust-quota').on('submit', function(e) {
+        e.preventDefault();
+        const empCode = $('#la-adjust-emp').val();
+        const clQuota = parseInt($('#la-quota-cl').val() || '0', 10) || 0;
+        const slQuota = parseInt($('#la-quota-sl').val() || '0', 10) || 0;
+        const elQuota = parseInt($('#la-quota-el').val() || '0', 10) || 0;
+        const coDays = parseInt($('#la-quota-co').val() || '0', 10) || 0;
+
+        if (!empCode) {
+          if (typeof showToast === 'function') showToast('Please select an employee.', 'error');
+          return;
         }
-      }
-      checkLeaveSync();
+
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true);
+
+        $.ajax({
+          url: getLeaveApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'assign_quota',
+            emp_code: empCode,
+            cl_quota: clQuota,
+            sl_quota: slQuota,
+            el_quota: elQuota,
+            co_days: coDays
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to adjust leave quota.', 'error');
+              return;
+            }
+            $('#modal-adjust-quota').addClass('hidden');
+            renderLeaveAssignData(res);
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Leave Quota Updated',
+                description: `Annual leave quota updated in MySQL for ${empCode}.`,
+                category: 'Leave Requests',
+                module: 'Leave Management',
+                recordId: empCode,
+                actionLabel: 'View Leave Assign',
+                actionUrl: 'human-resources/leave-assign.php',
+                important: false
+              });
+            }
+            if (typeof showToast === 'function') showToast('Staff leave quota saved to MySQL!', 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error saving leave quota to MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
+        });
+      });
+
+      loadLeaveAssignFromApi();
 
       // Check if arriving from "View in Leave Assign" or hash
       const urlParams = new URLSearchParams(window.location.search);
       const targetEmp = urlParams.get('emp') || window.location.hash;
-      if (targetEmp && (targetEmp.includes('01') || targetEmp.includes('2026-01'))) {
+      if (targetEmp) {
         setTimeout(function() {
-          const $target = $('#row-emp-2026-01');
+          const cleanId = targetEmp.replace('#', '').toLowerCase();
+          const $target = $('#row-' + cleanId).length ? $('#row-' + cleanId) : $('#row-emp-2026-01');
           if ($target.length) {
             $('html, body').animate({ scrollTop: $target.offset().top - 120 }, 400);
             $target.addClass('row-highlight-pulse');
             setTimeout(() => $target.removeClass('row-highlight-pulse'), 3000);
           }
-        }, 300);
+        }, 450);
       }
     });
   </script>
@@ -796,17 +962,17 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Total Quota Allocated</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">1,344 Days</div>
+        <div id="la-stat-total-allocated" class="text-sm sm:text-2xl font-black text-slate-900 mt-1 whitespace-nowrap truncate">74 Days</div>
         <span id="la-stat-staff-scope" class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Across 2 Hotel Staff</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap truncate">Quota Utilized</span>
-        <div class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">432 Days</div>
-        <span class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">32.1% Utilization YTD</span>
+        <div id="la-stat-utilized" class="text-sm sm:text-2xl font-black text-emerald-600 mt-1 whitespace-nowrap truncate">15 Days</div>
+        <span id="la-stat-util-pct" class="text-[10px] sm:text-[11px] text-emerald-600 font-semibold mt-1 whitespace-nowrap truncate">20.3% Utilization YTD</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-sky-700 whitespace-nowrap truncate">Available Balance</span>
-        <div class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">912 Days</div>
+        <div id="la-stat-balance" class="text-sm sm:text-2xl font-black text-sky-600 mt-1 whitespace-nowrap truncate">59 Days</div>
         <span class="text-[10px] sm:text-[11px] text-sky-600 font-semibold mt-1 whitespace-nowrap truncate">Ready for Booking</span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">

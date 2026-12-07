@@ -644,17 +644,17 @@ $pageModals = <<<'HTML'
           </select>
         </div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Leave Category</label>
-          <select class="Aurelia-input w-full text-xs font-medium">
+          <select id="select-apply-type" class="Aurelia-input w-full text-xs font-medium">
             <option>Casual Leave (CL)</option>
-            <option>Sick Leave (SL)</option>
-            <option>Earned Leave (EL)</option>
+            <option>Sick / Medical Leave (SL)</option>
+            <option>Earned / Privilege Leave (EL)</option>
             <option>Compensatory Off (CO)</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Start Date</label><input type="date"
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Start Date</label><input id="input-apply-start" type="date"
               class="Aurelia-input w-full text-xs" value="<?php echo date('Y-m-d'); ?>"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">End Date</label><input type="date"
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">End Date</label><input id="input-apply-end" type="date"
               class="Aurelia-input w-full text-xs" value="<?php echo date('Y-m-d', strtotime('+2 days')); ?>"></div>
         </div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Reason / Notes</label><textarea
@@ -1017,45 +1017,212 @@ $(document).ready(function () {
         $('#' + target).addClass('hidden');
       });
 
-      // Clicking table row toggles the inside message drawer & marks as seen
-      $(document).on('click', '#row-LR-2026-089 td', function (e) {
+      // Clicking any leave request row toggles its inside message drawer & marks as seen
+      $(document).on('click', '#page-lr-tbody > tr[id^="row-"] td', function (e) {
         if ($(e.target).closest('button, a, input').length) return;
-        markLeaveNotifSeen('LR-2026-089');
-        $('#detail-LR-2026-089').toggleClass('hidden');
+        const reqCode = $(this).closest('tr').attr('data-id') || 'LR-2026-089';
+        markLeaveNotifSeen(reqCode);
+        $('#detail-' + reqCode).toggleClass('hidden');
       });
 
-      // Automatically trigger real-time simulated center popup for Shraoshi Basak ONLY ONCE
-      // If user has already seen, approved, or rejected the request, NO popup on refresh
-      setTimeout(function () {
-        const isSeen = localStorage.getItem('aurelia_leave_notif_seen_LR-2026-089') === 'true';
-        const isApproved = localStorage.getItem('aurelia_tanvi_leave_approved') === 'true' || localStorage.getItem('aurelia_approved_LR-2026-089') === 'true';
-        const isRejected = localStorage.getItem('aurelia_rejected_LR-2026-089') === 'true';
-        if (!isSeen && !isApproved && !isRejected) {
-          $('#modal-center-leave-notif').removeClass('hidden');
+      function getLeaveApiUrl() {
+        return window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl('assets/api/leave.php')
+          : '../assets/api/leave.php';
+      }
+
+      function escapeHtmlLr(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let currentAllocationsMap = {};
+      let currentApprovalContext = null;
+      let hasCheckedInitialPopup = false;
+
+      function renderLeaveRequestsData(res) {
+        if (!res || !res.success) return;
+        const requests = Array.isArray(res.requests) ? res.requests : (Array.isArray(res.data) ? res.data : []);
+        const summary = res.request_summary || {};
+        const employees = Array.isArray(res.employees) ? res.employees : [];
+        const categories = Array.isArray(res.categories) ? res.categories : [];
+        const allocations = Array.isArray(res.allocations) ? res.allocations : [];
+
+        currentAllocationsMap = {};
+        allocations.forEach(al => {
+          currentAllocationsMap[String(al.emp_code || '').toUpperCase()] = al;
+        });
+
+        if (summary.all !== undefined) {
+          $('#select-lr-status option[value="all"]').text(`All Requests (${summary.all})`);
+          $('#select-lr-status option[value="pending"]').text(`Pending Review (${summary.pending || 0})`);
+          $('#select-lr-status option[value="approved"]').text(`Approved (${summary.approved || 0})`);
+          $('#select-lr-status option[value="rejected"]').text(`Rejected (${summary.rejected || 0})`);
         }
-      }, 1200);
 
-      // Dismiss Notification
-      $(document).on('click', '.btn-dismiss-notif', function () {
-        const id = $(this).data('target');
-        $('#' + id).removeClass('animate-slide-in-notif').addClass('animate-slide-out-notif');
-        setTimeout(() => $('#' + id).remove(), 400);
-      });
-
-      // Locate Row from Notification
-      $(document).on('click', '.btn-view-row-notif', function () {
-        const rowId = $(this).data('row');
-        const $row = $('#row-' + rowId);
-        if ($row.length) {
-          $('html, body').animate({ scrollTop: $row.offset().top - 120 }, 400);
-          $row.addClass('row-highlight-pulse');
-          setTimeout(() => $row.removeClass('row-highlight-pulse'), 3000);
+        const $empSelect = $('#select-apply-emp');
+        if ($empSelect.length && employees.length > 0) {
+          const prevEmp = $empSelect.val();
+          $empSelect.empty();
+          employees.forEach(emp => {
+            $empSelect.append(`<option value="${escapeHtmlLr(emp.emp_code)}">${escapeHtmlLr(emp.name)} (${escapeHtmlLr(emp.emp_code)})</option>`);
+          });
+          if (prevEmp && employees.some(e => e.emp_code === prevEmp)) {
+            $empSelect.val(prevEmp);
+          }
         }
-      });
+
+        const $typeSelect = $('#select-apply-type');
+        if ($typeSelect.length && categories.length > 0) {
+          const prevType = $typeSelect.val();
+          $typeSelect.empty();
+          categories.forEach(cat => {
+            $typeSelect.append(`<option value="${escapeHtmlLr(cat.name)}">${escapeHtmlLr(cat.name)}</option>`);
+          });
+          if (prevType && categories.some(c => c.name === prevType)) {
+            $typeSelect.val(prevType);
+          }
+        }
+
+        const $tbody = $('#page-lr-tbody');
+        $tbody.empty();
+
+        if (requests.length === 0) {
+          $tbody.append(`<tr><td colspan="5" class="py-8 text-center text-slate-400">No leave requests found.</td></tr>`);
+        } else {
+          requests.forEach(req => {
+            const code = String(req.req_code || '');
+            const st = String(req.status || 'pending').toLowerCase();
+            const isPending = st === 'pending';
+            const isApproved = st === 'approved';
+            const isRejected = st === 'rejected';
+            const starIcon = isPending ? '<span class="text-[#FCA311] text-xs">★</span>' : '<span class="text-slate-300 text-xs">☆</span>';
+            const avatar = escapeHtmlLr(req.avatar || '../assets/img/avatar-male.png');
+            const days = Number(req.duration_days) || 1;
+            const daysText = `${days} ${days === 1 ? 'Day' : 'Days'}`;
+            const shortDates = escapeHtmlLr(String(req.date_range || '').replace(/\s+\d{4}$/, ''));
+            const empHash = 'row-' + String(req.emp_code || '').toLowerCase();
+
+            let statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>';
+            let actionCell = `
+              <div class="flex items-center justify-end space-x-1.5">
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap">${shortDates}</span>
+                <button class="btn-Aurelia-primary text-[10px] py-1 px-2.5 font-bold btn-approve-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Approve</button>
+                <button class="btn-Aurelia-secondary text-[10px] py-1 px-2 text-rose-600 btn-reject-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Reject</button>
+              </div>
+            `;
+
+            if (isApproved) {
+              statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#15803d] text-white shadow-2xs">Approved</span>';
+              actionCell = `
+                <div class="flex items-center justify-end space-x-1.5">
+                  <span class="inline-flex items-center space-x-1 text-emerald-600 font-semibold text-[11px]">
+                    <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    <span>Email Dispatched</span>
+                  </span>
+                  <a href="leave-assign.php?emp=${escapeHtmlLr(req.emp_code)}#${escapeHtmlLr(empHash)}" class="text-[10px] text-sky-600 hover:underline font-bold ml-1">View Sync &rarr;</a>
+                </div>
+              `;
+            } else if (isRejected) {
+              statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Rejected</span>';
+              actionCell = '<span class="text-rose-600 font-semibold text-[11px]">Declined</span>';
+            }
+
+            $tbody.append(`
+              <tr
+                class="hover:bg-amber-50/40 dark:hover:bg-slate-800/60 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
+                data-status="${escapeHtmlLr(st)}" id="row-${escapeHtmlLr(code)}" data-id="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}"
+                data-emp="${escapeHtmlLr(req.emp_code)}" data-name="${escapeHtmlLr(req.emp_name)}" data-role="${escapeHtmlLr(req.role || '')}"
+                data-email="${escapeHtmlLr(req.email || '')}" data-type="${escapeHtmlLr(req.leave_type)}" data-days="${escapeHtmlLr(days)}"
+                data-dates="${escapeHtmlLr(req.date_range || '')}" data-reason="${escapeHtmlLr(req.reason || '')}">
+                <td class="py-3 px-3 whitespace-nowrap text-left">
+                  <div class="flex items-center space-x-2">
+                    ${starIcon}
+                    <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtmlLr(req.emp_code)}</span>
+                  </div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap text-left">
+                  <div class="flex items-center space-x-2.5 min-w-0">
+                    <img src="${avatar}" alt="${escapeHtmlLr(req.emp_name)}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                    <div class="font-bold text-slate-900 dark:text-white text-xs truncate">${escapeHtmlLr(req.emp_name)}</div>
+                  </div>
+                </td>
+                <td class="py-3 px-3 text-left">
+                  <div class="flex items-center space-x-1.5 text-xs w-full min-w-0 overflow-hidden">
+                    <span class="font-bold text-slate-900 dark:text-white flex-shrink-0 whitespace-nowrap">${escapeHtmlLr(req.leave_type)} &bull; ${escapeHtmlLr(daysText)}</span>
+                    <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">&mdash;</span>
+                    <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">${escapeHtmlLr(req.reason || '')}${req.station ? ' &bull; ' + escapeHtmlLr(req.station) : ''}</span>
+                  </div>
+                </td>
+                <td class="py-3 px-2 text-center status-col whitespace-nowrap">${statusBadge}</td>
+                <td class="py-3 px-3 text-center whitespace-nowrap action-col">${actionCell}</td>
+              </tr>
+              <tr id="detail-${escapeHtmlLr(code)}"
+                class="hidden bg-gradient-to-r from-amber-50/70 via-white/90 to-amber-50/50 dark:from-slate-800/80 dark:via-slate-900/90 dark:to-slate-800/80 border-b border-amber-200/70 dark:border-slate-700/80 transition-all">
+                <td colspan="5" class="py-3 px-4 sm:px-6">
+                  <div class="inside-message-box rounded-2xl p-4 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all text-left">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
+                      <div class="flex items-center space-x-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs"></span>
+                        <span class="font-bold text-slate-900 dark:text-white text-xs tracking-wide">Inside Employee Message & Duty Handover</span>
+                        <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtmlLr(req.emp_code)}</span>
+                      </div>
+                      <div class="flex items-center space-x-2 text-[11px] text-slate-400">
+                        <span>Dates: ${escapeHtmlLr(req.date_range || '')}</span>
+                        <span>&bull;</span>
+                        <span class="font-mono text-slate-600 dark:text-slate-300">${escapeHtmlLr(req.email || '')}</span>
+                      </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic">
+                      <span class="font-semibold text-[#14213D] dark:text-[#FCA311] not-italic block mb-1">Employee Note:</span>
+                      "${escapeHtmlLr(req.handover_note || req.reason || '')}"
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1 gap-2 text-xs">
+                      <div class="flex items-center space-x-4 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div><span class="font-semibold text-slate-700 dark:text-slate-300">Leave Type:</span> ${escapeHtmlLr(req.leave_type)} &bull; ${escapeHtmlLr(daysText)}</div>
+                        <div><span class="font-semibold text-slate-700 dark:text-slate-300">Department:</span> ${escapeHtmlLr(req.department || 'Front Office')}</div>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        ${isPending ? `<button class="btn-Aurelia-primary text-xs py-1.5 px-3.5 font-bold btn-approve-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Approve & Dispatch Email</button><button class="btn-Aurelia-secondary text-xs py-1.5 px-3 text-rose-600 btn-reject-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Reject</button>` : ''}
+                        <button type="button" class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer" data-target="detail-${escapeHtmlLr(code)}">Close Message ▲</button>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            `);
+          });
+        }
+
+        filterLeaveRequests();
+
+        if (!hasCheckedInitialPopup) {
+          hasCheckedInitialPopup = true;
+          const featuredPending = requests.find(r => r.req_code === 'LR-2026-089' && r.status === 'pending');
+          const isSeen = featuredPending && localStorage.getItem('aurelia_leave_notif_seen_' + featuredPending.req_code) === 'true';
+          if (featuredPending && !isSeen) {
+            setTimeout(() => $('#modal-center-leave-notif').removeClass('hidden'), 900);
+          }
+        }
+      }
+
+      function loadLeaveRequestsFromApi() {
+        return $.ajax({
+          url: getLeaveApiUrl(),
+          method: 'GET',
+          dataType: 'json',
+          data: { mode: 'request' },
+          success: function (res) {
+            renderLeaveRequestsData(res);
+          }
+        });
+      }
 
       // 5. CURRENT APPROVAL CONTEXT
-      let currentApprovalContext = null;
-
       function openEmailApprovalModal(ctx) {
         currentApprovalContext = ctx;
         $('#mail-to-email').text(ctx.email);
@@ -1067,8 +1234,19 @@ $(document).ready(function () {
         $('#mail-dates').text(ctx.dates);
         $('#mail-days-deducted').text(ctx.days);
 
-        if (ctx.emp === 'EMP-2026-01') {
-          $('#modal-sync-info').text('Casual Leave: 2 \u2192 5 used (19 remaining in Leave Assign)');
+        const alloc = currentAllocationsMap[String(ctx.emp || '').toUpperCase()];
+        if (alloc) {
+          const tLower = String(ctx.type || '').toLowerCase();
+          const d = Number(ctx.days) || 0;
+          if (tLower.includes('comp')) {
+            $('#modal-sync-info').text(`Comp Off: ${alloc.co_days} \u2192 ${Math.max(0, alloc.co_days - d)} remaining in Leave Assign`);
+          } else {
+            let oldU = alloc.cl_used, q = alloc.cl_quota;
+            if (tLower.includes('sick') || tLower.includes('(sl)')) { oldU = alloc.sl_used; q = alloc.sl_quota; }
+            else if (tLower.includes('earned') || tLower.includes('(el)')) { oldU = alloc.el_used; q = alloc.el_quota; }
+            const newU = oldU + d;
+            $('#modal-sync-info').text(`${ctx.type}: ${oldU} \u2192 ${newU} used (${Math.max(0, q - newU)} remaining in Leave Assign)`);
+          }
         } else {
           $('#modal-sync-info').text(`${ctx.type}: balance deduction scheduled in Leave Assign`);
         }
@@ -1079,9 +1257,11 @@ $(document).ready(function () {
       // Click Approve on Row or Notification
       $(document).on('click', '.btn-approve-lr, .btn-quick-approve-notif', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         const $btn = $(this);
         let ctx = {
           id: $btn.data('id') || $btn.data('target') || 'LR-2026-089',
+          dbId: parseInt($btn.data('db-id') || '0', 10) || 0,
           emp: $btn.data('emp') || 'EMP-2026-01',
           name: $btn.data('name') || 'Shraoshi Basak',
           email: $btn.data('email') || 'shraoshibasak.9090@gmail.com',
@@ -1093,6 +1273,7 @@ $(document).ready(function () {
         const $row = $('#row-' + ctx.id);
         if ($row.length && !$btn.data('email')) {
           ctx.id = $row.data('id');
+          ctx.dbId = parseInt($row.attr('data-db-id') || '0', 10) || ctx.dbId;
           ctx.emp = $row.data('emp');
           ctx.name = $row.data('name');
           ctx.email = $row.data('email');
@@ -1104,154 +1285,198 @@ $(document).ready(function () {
         openEmailApprovalModal(ctx);
       });
 
-      // Clear any stored keys to maintain pure initial static state
-      ['LR-2026-089', 'LR-2026-088', 'LR-2026-087', 'LR-2026-086', 'LR-2026-085'].forEach(id => {
-        localStorage.removeItem('aurelia_approved_' + id);
-        localStorage.removeItem('aurelia_rejected_' + id);
-        localStorage.removeItem('aurelia_deleted_' + id);
-        localStorage.removeItem('aurelia_leave_status_' + id);
-      });
-      localStorage.removeItem('aurelia_tanvi_leave_approved');
-
-      // Confirm & Dispatch Email Button in Modal
+      // Confirm & Dispatch Email Button in Modal -> Persist Approval & Sync Balance to MySQL
       $('#btn-confirm-dispatch-email').on('click', function () {
         if (!currentApprovalContext) return;
         const ctx = currentApprovalContext;
         const $btn = $(this);
         $btn.prop('disabled', true);
-        $('#btn-dispatch-text').text('Verifying & Dispatching Email...');
+        $('#btn-dispatch-text').text('Saving Approval & Syncing MySQL...');
 
-        setTimeout(function () {
-          // Update in-memory row
-          const $row = $('#row-' + ctx.id);
-          if ($row.length) {
-            $row.attr('data-status', 'approved');
-            $row.find('.status-col').html('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#15803d] text-white shadow-2xs">Approved</span>');
-            $row.find('.action-col').html(`
-              <div class="flex items-center justify-end space-x-1.5">
-                <span class="inline-flex items-center space-x-1 text-emerald-600 font-semibold text-[11px]">
-                  <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                  <span>Email Dispatched</span>
-                </span>
-                <a href="leave-assign.php?emp=${ctx.emp}#row-emp-2026-01" class="text-[10px] text-sky-600 hover:underline font-bold ml-1">View Sync &rarr;</a>
-              </div>
-            `);
-            filterLeaveRequests();
+        $.ajax({
+          url: getLeaveApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'approve_request',
+            id: ctx.dbId || 0,
+            req_code: ctx.id
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to approve leave request.', 'error');
+              return;
+            }
+            markLeaveNotifSeen(ctx.id);
+            renderLeaveRequestsData(res);
+            $('.btn-quick-approve-notif[data-id="' + ctx.id + '"]').closest('.animate-slide-in-notif').remove();
+            $('#modal-email-approval').addClass('hidden');
+
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Leave Request Approved',
+                description: `${ctx.type} for ${ctx.name} (${ctx.emp}) approved & synced with Leave Assign.`,
+                category: 'Leave Requests',
+                module: 'Leave Management',
+                recordId: ctx.id,
+                actionLabel: 'View Request',
+                actionUrl: `human-resources/leave-request.php?highlight=${encodeURIComponent(ctx.id)}`,
+                important: false,
+                dedupeKey: `lr-approved-${ctx.id}`
+              });
+            }
+
+            if (typeof showToast === 'function') {
+              showToast(`\u2713 Approved ${ctx.id} in MySQL & synchronized with Leave Assign!`, 'success');
+            }
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error approving request in MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+            $('#btn-dispatch-text').text('Confirm & Dispatch Email');
           }
-
-          // Dismiss modal & notification
-          $('.btn-quick-approve-notif[data-id="' + ctx.id + '"]').closest('.animate-slide-in-notif').remove();
-          $('#modal-email-approval').addClass('hidden');
-          $btn.prop('disabled', false);
-          $('#btn-dispatch-text').text('Confirm & Dispatch Email');
-
-          if (typeof window.AureliaNotifications !== 'undefined') {
-            window.AureliaNotifications.push({
-              title: 'Leave Request Approved',
-              description: `${ctx.type} for ${ctx.name} (${ctx.emp}) approved & scheduled (${ctx.dates}).`,
-              category: 'Leave Requests',
-              module: 'Leave Management',
-              recordId: ctx.id,
-              actionLabel: 'View Request',
-              actionUrl: `human-resources/leave-request.php?highlight=${encodeURIComponent(ctx.id)}`,
-              important: false,
-              dedupeKey: `lr-approved-${ctx.id}`
-            });
-          }
-
-          if (typeof showToast === 'function') {
-            showToast(`\u2713 Approval Email dispatched to ${ctx.email} & synchronized with Leave Assign!`, 'success');
-          }
-        }, 700);
+        });
       });
 
-      // Reject Handler - In-memory only (purely static on page reloads)
+      // Reject Handler -> Persist Rejected Status to MySQL
       $(document).on('click', '.btn-reject-lr', function (e) {
         e.stopPropagation();
         const id = $(this).data('target');
+        const dbId = parseInt($(this).attr('data-db-id') || '0', 10) || 0;
         const $row = $('#row-' + id);
-        $row.attr('data-status', 'rejected');
-        $row.find('.status-col').html('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Rejected</span>');
-        $row.find('.action-col').html('<span class="text-rose-600 font-semibold text-[11px]">Declined</span>');
-        $('#detail-' + id).addClass('hidden');
-        filterLeaveRequests();
+        const empName = $row.data('name') || 'Staff Member';
 
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          const empName = $row.data('name') || 'Staff Member';
-          window.AureliaNotifications.push({
-            title: 'Leave Request Rejected',
-            description: `Leave application ${id} for ${empName} was declined.`,
-            category: 'Leave Requests',
-            module: 'Leave Management',
-            recordId: id,
-            actionLabel: 'View Request',
-            actionUrl: `human-resources/leave-request.php?highlight=${encodeURIComponent(id)}`,
-            important: true,
-            dedupeKey: `lr-rejected-${id}`
-          });
-        }
-
-        if (typeof showToast === 'function') showToast('Leave request declined and employee notified.', 'info');
+        $.ajax({
+          url: getLeaveApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'reject_request',
+            id: dbId,
+            req_code: id
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to reject leave request.', 'error');
+              return;
+            }
+            markLeaveNotifSeen(id);
+            renderLeaveRequestsData(res);
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'Leave Request Rejected',
+                description: `Leave application ${id} for ${empName} was declined.`,
+                category: 'Leave Requests',
+                module: 'Leave Management',
+                recordId: id,
+                actionLabel: 'View Request',
+                actionUrl: `human-resources/leave-request.php?highlight=${encodeURIComponent(id)}`,
+                important: true,
+                dedupeKey: `lr-rejected-${id}`
+              });
+            }
+            if (typeof showToast === 'function') showToast('Leave request declined and updated in MySQL.', 'info');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error updating leave request in MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          }
+        });
       });
 
-      // Submit Application On Behalf triggers new popup for the newly received request
+      // Submit Application On Behalf -> Persist to MySQL and display new request
       $('#form-apply-behalf').on('submit', function (e) {
         e.preventDefault();
-        $('#modal-apply-behalf').addClass('hidden');
-        if (typeof showToast === 'function') showToast('Leave application submitted for approval!', 'success');
-
-        const empName = $('#select-apply-emp option:selected').text().split('(')[0].trim() || 'Shraoshi Basak';
         const empCode = $('#select-apply-emp').val() || 'EMP-2026-01';
-        const reason = $('#input-apply-reason').val() || 'Operational conference attendance & training workshop.';
-        const newReqId = 'LR-2026-079';
-        if (typeof window.AureliaNotifications !== 'undefined') {
-          window.AureliaNotifications.push({
-            title: 'New Leave Request',
-            description: `${empName} (${empCode}) submitted a new leave request awaiting approval.`,
-            category: 'Leave Requests',
-            module: 'Leave Management',
-            recordId: newReqId,
-            actionLabel: 'View Request',
-            actionUrl: `human-resources/leave-request.php?highlight=${encodeURIComponent(newReqId)}`,
-            important: true,
-            critical: true,
-            dedupeKey: `lr-submit-${empCode}-${Date.now()}`
-          });
-        }
+        const leaveType = $('#select-apply-type').val() || 'Casual Leave (CL)';
+        const startDate = $('#input-apply-start').val() || '';
+        const endDate = $('#input-apply-end').val() || startDate;
+        const reason = ($('#input-apply-reason').val() || '').trim() || 'Operational conference attendance & personal leave.';
 
-        setTimeout(function () {
-          // Update popup card with the new request data
-          $('#center-notif-avatar').text('SB').css('background', 'linear-gradient(135deg, #14213D 0%, #0284c7 60%, #FCA311 100%)');
-          $('#center-notif-emp-id').text(empCode);
-          $('#center-notif-emp-name').text(empName);
-          $('#center-notif-station').text('Front Office Supervisor • Front Office');
-          $('#center-notif-type').text('Earned Leave (EL)');
-          $('#center-notif-duration').text('2 Days (15 Nov - 17 Nov)');
-          $('#center-notif-reason-short').text(`"${reason.substring(0, 36)}..."`);
-          $('#center-notif-email').text('adaline.l@aureliahotel.com');
-          $('#btn-center-locate-row').attr('data-row', newReqId);
-          $('#btn-toggle-reason-see-more').attr('data-row', newReqId);
+        const $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true);
 
-          $('#modal-center-leave-notif').removeClass('hidden');
-        }, 600);
+        $.ajax({
+          url: getLeaveApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'apply_leave',
+            emp_code: empCode,
+            leave_type: leaveType,
+            start_date: startDate,
+            end_date: endDate,
+            reason: reason
+          },
+          success: function (res) {
+            if (!res || !res.success || !res.data) {
+              if (typeof showToast === 'function') showToast((res && res.message) || 'Failed to submit leave request.', 'error');
+              return;
+            }
+            const created = res.data;
+            $('#modal-apply-behalf').addClass('hidden');
+            $('#form-apply-behalf')[0].reset();
+            renderLeaveRequestsData(res);
+            if (typeof showToast === 'function') showToast(`Leave application ${created.req_code} submitted to MySQL!`, 'success');
+
+            if (typeof window.AureliaNotifications !== 'undefined') {
+              window.AureliaNotifications.push({
+                title: 'New Leave Request',
+                description: `${created.emp_name} (${created.emp_code}) submitted a new ${created.leave_type} request.`,
+                category: 'Leave Requests',
+                module: 'Leave Management',
+                recordId: created.req_code,
+                actionLabel: 'View Request',
+                actionUrl: `human-resources/leave-request.php?highlight=${encodeURIComponent(created.req_code)}`,
+                important: true,
+                critical: true,
+                dedupeKey: `lr-submit-${created.req_code}`
+              });
+            }
+
+            const initials = String(created.emp_name || 'S').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+            $('#center-notif-avatar').text(initials || 'ST').css('background', 'linear-gradient(135deg, #14213D 0%, #0284c7 60%, #FCA311 100%)');
+            $('#center-notif-emp-id').text(created.emp_code);
+            $('#center-notif-emp-name').text(created.emp_name);
+            $('#center-notif-station').text(`${created.role || 'Staff'} • ${created.department || 'Front Office'}`);
+            $('#center-notif-type').text(created.leave_type);
+            $('#center-notif-duration').text(`${created.duration_days} Days (${created.date_range})`);
+            $('#center-notif-reason-short').text(`"${String(created.reason || '').substring(0, 48)}"`);
+            $('#center-notif-email').text(created.email || 'staff@aureliahotel.com');
+            $('#btn-center-locate-row').attr('data-row', created.req_code);
+            $('#btn-toggle-reason-see-more').attr('data-row', created.req_code);
+            $('#modal-center-leave-notif').removeClass('hidden');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error submitting leave request to MySQL.';
+            if (typeof showToast === 'function') showToast(msg, 'error');
+          },
+          complete: function () {
+            $btn.prop('disabled', false);
+          }
+        });
       });
 
-      // Highlight specific leave row if navigated via Notification Centre (?highlight=LR-...)
-      try {
-        const highlightParam = new URLSearchParams(window.location.search).get('highlight');
-        if (highlightParam) {
-          const $targetRow = $('#row-' + highlightParam);
-          const $targetDetail = $('#detail-' + highlightParam);
-          if ($targetDetail.length) $targetDetail.removeClass('hidden');
-          if ($targetRow.length) {
-            setTimeout(() => {
-              $('html, body').animate({ scrollTop: $targetRow.offset().top - 120 }, 450);
-              $targetRow.addClass('row-highlight-pulse');
-              setTimeout(() => $targetRow.removeClass('row-highlight-pulse'), 3500);
-            }, 300);
+      loadLeaveRequestsFromApi().done(function () {
+        try {
+          const highlightParam = new URLSearchParams(window.location.search).get('highlight');
+          if (highlightParam) {
+            const $targetRow = $('#row-' + highlightParam);
+            const $targetDetail = $('#detail-' + highlightParam);
+            if ($targetDetail.length) $targetDetail.removeClass('hidden');
+            if ($targetRow.length) {
+              setTimeout(() => {
+                $('html, body').animate({ scrollTop: $targetRow.offset().top - 120 }, 450);
+                $targetRow.addClass('row-highlight-pulse');
+                setTimeout(() => $targetRow.removeClass('row-highlight-pulse'), 3500);
+              }, 200);
+            }
           }
-        }
-      } catch (e) { }
+        } catch (e) { }
+      });
     });
   </script>
 HTML;

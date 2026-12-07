@@ -702,8 +702,8 @@ let isLeaveReportPrinting = false;
     $(document).ready(function () {
       function getLeaveCategoryApiUrl() {
         return window.AureliaNotifications
-          ? window.AureliaNotifications.resolveUrl('assets/api/leave_category(api).php')
-          : '../assets/api/leave_category(api).php';
+          ? window.AureliaNotifications.resolveUrl('assets/api/leave.php')
+          : '../assets/api/leave.php';
       }
 
       function escapeHtmlLc(str) {
