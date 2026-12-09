@@ -449,6 +449,69 @@
     }
   }
 
+  function getNotificationsApiUrl() {
+    return resolveAppUrl('assets/api/notifications.php');
+  }
+
+  function syncNotificationApi(payload) {
+    if (!global.jQuery || !payload) return;
+    global.jQuery.ajax({
+      url: getNotificationsApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      data: payload
+    }).fail(function (xhr) {
+      console.warn('[AureliaNotifications] API sync failed:', xhr && xhr.status);
+    });
+  }
+
+  function mapApiNotificationRow(row) {
+    let tsIso = new Date().toISOString();
+    if (row && row.created_at) {
+      const parsedDate = new Date(String(row.created_at).replace(' ', 'T'));
+      if (!Number.isNaN(parsedDate.getTime())) {
+        tsIso = parsedDate.toISOString();
+      }
+    }
+    const category = VALID_CATEGORIES.includes(row.category) ? row.category : 'System';
+    return {
+      id: String(row.notif_code || ('notif-' + row.id)),
+      title: String(row.title || '').trim(),
+      description: String(row.description || '').trim(),
+      category,
+      module: String(row.module || category).trim(),
+      recordId: row.record_id ? String(row.record_id) : '',
+      actionLabel: String(row.action_label || 'View Details').trim(),
+      actionUrl: String(row.action_url || 'index.php#dashboard').replace(/^\.\.\//, ''),
+      timestamp: tsIso,
+      read: Number(row.is_read) === 1 || row.is_read === true,
+      important: Number(row.is_important) === 1 || row.is_important === true,
+      critical: false,
+      dedupeKey: row.dedupe_key ? String(row.dedupe_key) : ''
+    };
+  }
+
+  function loadNotificationsFromApi() {
+    if (!global.jQuery) return;
+    global.jQuery.ajax({
+      url: getNotificationsApiUrl(),
+      method: 'GET',
+      dataType: 'json'
+    }).done(function (res) {
+      if (!res || !res.success || !Array.isArray(res.data)) return;
+      const mapped = res.data
+        .map(mapApiNotificationRow)
+        .filter(n => n && n.id && n.title);
+      try {
+        global.localStorage.setItem('aurelia_notif_seed_v4', 'true');
+        global.localStorage.setItem('aurelia_notif_cleared_by_user', mapped.length === 0 ? 'true' : 'false');
+      } catch (e) { }
+      writeStore(mapped);
+    }).fail(function (xhr) {
+      console.warn('[AureliaNotifications] Failed to load from API:', xhr && xhr.status);
+    });
+  }
+
   function push(payload) {
     if (!payload || !payload.title || !payload.description) return null;
     const { items } = readStore();
@@ -481,7 +544,25 @@
     };
 
     items.unshift(entry);
+    try {
+      global.localStorage.setItem('aurelia_notif_seed_v4', 'true');
+      global.localStorage.setItem('aurelia_notif_cleared_by_user', 'false');
+    } catch (e) { }
     writeStore(items);
+    syncNotificationApi({
+      action: 'create',
+      notif_code: entry.id,
+      title: entry.title,
+      description: entry.description,
+      category: entry.category,
+      module: entry.module,
+      record_id: entry.recordId,
+      action_label: entry.actionLabel,
+      action_url: entry.actionUrl,
+      is_important: entry.important ? 1 : 0,
+      is_read: entry.read ? 1 : 0,
+      dedupe_key: entry.dedupeKey
+    });
     return entry;
   }
 
@@ -490,7 +571,13 @@
     const target = items.find(n => n.id === id);
     if (!target) return false;
     target.read = Boolean(isRead);
-    return writeStore(items);
+    const saved = writeStore(items);
+    syncNotificationApi({
+      action: 'mark_read',
+      notif_code: id,
+      is_read: target.read ? 1 : 0
+    });
+    return saved;
   }
 
   function toggleImportant(id, forceVal) {
@@ -499,24 +586,43 @@
     if (!target) return false;
     target.important = (typeof forceVal === 'boolean') ? forceVal : !target.important;
     if (!target.important) target.critical = false;
-    return writeStore(items);
+    const saved = writeStore(items);
+    syncNotificationApi({
+      action: 'toggle_important',
+      notif_code: id,
+      is_important: target.important ? 1 : 0
+    });
+    return saved;
   }
 
   function remove(id) {
     const { items } = readStore();
     const filtered = items.filter(n => n.id !== id);
-    return writeStore(filtered);
+    const saved = writeStore(filtered);
+    syncNotificationApi({
+      action: 'delete',
+      notif_code: id
+    });
+    return saved;
   }
 
   function markAllRead() {
     const { items } = readStore();
     if (!items.length) return true;
     items.forEach(n => { n.read = true; });
-    return writeStore(items);
+    const saved = writeStore(items);
+    syncNotificationApi({ action: 'mark_all_read' });
+    return saved;
   }
 
   function clearAll() {
-    return writeStore([]);
+    try {
+      global.localStorage.setItem('aurelia_notif_seed_v4', 'true');
+      global.localStorage.setItem('aurelia_notif_cleared_by_user', 'true');
+    } catch (e) { }
+    const saved = writeStore([]);
+    syncNotificationApi({ action: 'clear_all' });
+    return saved;
   }
 
   function redirectToCenter() {
@@ -913,6 +1019,7 @@
     $(function () {
       $('#main-app-content, .overflow-y-auto').on('scroll', updateDropdownPosition);
       syncBadges();
+      loadNotificationsFromApi();
     });
     $(global).on('storage', function (e) {
       const ev = e.originalEvent || e;
@@ -940,6 +1047,7 @@
     STORAGE_KEY: NOTIF_STORAGE_KEY,
     CATEGORIES: VALID_CATEGORIES,
     getAll: readStore,
+    refreshFromApi: loadNotificationsFromApi,
     getUnreadCount,
     push,
     markRead,
@@ -10924,9 +11032,100 @@ $(document).ready(function () {
     return { ...DEFAULT_THEME };
   }
 
+  function getSettingsApiUrl() {
+    const p = (window.location && window.location.pathname) ? window.location.pathname : '';
+    const isSub = p.includes('/department') || p.includes('/human-resources') || p.includes('/billing-management');
+    return (isSub ? '../' : '') + 'assets/api/settings.php';
+  }
+
+  function syncSettingToApi(settingKey, settingValue) {
+    if (!window.jQuery || !settingKey) return;
+    window.jQuery.ajax({
+      url: getSettingsApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      contentType: 'application/json; charset=UTF-8',
+      data: JSON.stringify({
+        setting_key: String(settingKey),
+        setting_value: settingValue == null ? '' : String(settingValue)
+      })
+    }).fail(function (xhr) {
+      console.warn('[AureliaSettingsApi] Sync failed for ' + settingKey + ':', xhr && xhr.status);
+    });
+  }
+
+  function loadSettingsFromApi() {
+    if (!window.jQuery) return;
+    window.jQuery.ajax({
+      url: getSettingsApiUrl(),
+      method: 'GET',
+      dataType: 'json'
+    }).done(function (res) {
+      if (!res || !res.success || !res.map || typeof res.map !== 'object') return;
+      const map = res.map;
+
+      if (map.aurelia_theme_settings) {
+        try {
+          const parsedTheme = typeof map.aurelia_theme_settings === 'string'
+            ? JSON.parse(map.aurelia_theme_settings)
+            : map.aurelia_theme_settings;
+          if (parsedTheme && parsedTheme.sidebarBg && parsedTheme.cardBorder) {
+            const cleanTheme = {
+              sidebarBg: String(parsedTheme.sidebarBg).toUpperCase(),
+              cardBorder: String(parsedTheme.cardBorder).toUpperCase()
+            };
+            localStorage.setItem('aurelia_theme_settings', JSON.stringify(cleanTheme));
+            if (!isThemeDraftDirty) {
+              pendingThemeDraft = { ...cleanTheme };
+              applyThemeColors(cleanTheme.sidebarBg, cleanTheme.cardBorder);
+              updateThemeUI(cleanTheme);
+            }
+          }
+        } catch (e) { }
+      }
+
+      try {
+        if (typeof map.aurelia_custom_brand_name === 'string') {
+          const bName = map.aurelia_custom_brand_name.trim();
+          if (bName) {
+            localStorage.setItem('aurelia_custom_brand_name', bName);
+          } else {
+            localStorage.removeItem('aurelia_custom_brand_name');
+          }
+        }
+        if (map.aurelia_hotel_info) {
+          const hInfo = typeof map.aurelia_hotel_info === 'string'
+            ? map.aurelia_hotel_info
+            : JSON.stringify(map.aurelia_hotel_info);
+          localStorage.setItem('aurelia_hotel_info', hInfo);
+        }
+        if (typeof map.aurelia_custom_brand_logo_img === 'string') {
+          if (map.aurelia_custom_brand_logo_img.trim()) {
+            localStorage.setItem('aurelia_custom_brand_logo_img', map.aurelia_custom_brand_logo_img);
+          } else {
+            localStorage.removeItem('aurelia_custom_brand_logo_img');
+          }
+        }
+      } catch (e) { }
+
+      try {
+        window.dispatchEvent(new CustomEvent('aurelia:settings-loaded', { detail: map }));
+      } catch (evErr) { }
+    }).fail(function (xhr) {
+      console.warn('[AureliaSettingsApi] Failed to load settings from API:', xhr && xhr.status);
+    });
+  }
+
+  window.AureliaSettingsApi = {
+    sync: syncSettingToApi,
+    load: loadSettingsFromApi
+  };
+
   function saveTheme(theme) {
     try {
-      localStorage.setItem('aurelia_theme_settings', JSON.stringify(theme));
+      const jsonTheme = JSON.stringify(theme);
+      localStorage.setItem('aurelia_theme_settings', jsonTheme);
+      syncSettingToApi('aurelia_theme_settings', jsonTheme);
     } catch (e) {
       console.error('Error saving theme preferences:', e);
     }
@@ -11367,8 +11566,13 @@ $(document).ready(function () {
     });
   }
 
-  // Initialize theme on ready
+  // Initialize theme on ready & hydrate from MySQL
   initThemeSettings();
+  if (window.jQuery) {
+    window.jQuery(function () {
+      loadSettingsFromApi();
+    });
+  }
 
   renderSidebarBadges();
 
@@ -12563,6 +12767,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       posCounter: pos || 'Counter 01 - Executive Front Desk'
     };
     saveHotelInfo(newInfo);
+    if (window.AureliaSettingsApi) {
+      window.AureliaSettingsApi.sync(HOTEL_INFO_STORAGE_KEY, JSON.stringify(newInfo));
+    }
 
     // Sync hotel name across the branding engine (Card 1, sidebar, mobile header, page title)
     if (cleanHotelName) {
@@ -12570,6 +12777,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       try {
         localStorage.setItem(BRAND_STORAGE_KEY, finalBrandName);
       } catch (e) { }
+      if (window.AureliaSettingsApi) {
+        window.AureliaSettingsApi.sync(BRAND_STORAGE_KEY, finalBrandName);
+      }
       applyBrandName(finalBrandName, false);
     }
 
@@ -12605,6 +12815,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         localStorage.setItem(LOGO_IMG_STORAGE_KEY, dataUrl);
       } else {
         localStorage.removeItem(LOGO_IMG_STORAGE_KEY);
+      }
+      if (window.AureliaSettingsApi) {
+        window.AureliaSettingsApi.sync(LOGO_IMG_STORAGE_KEY, dataUrl || '');
       }
     } catch (e) {
       console.error('Error saving custom logo image:', e);
@@ -13043,12 +13256,18 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       try {
         localStorage.removeItem(BRAND_STORAGE_KEY);
       } catch (e) { }
+      if (window.AureliaSettingsApi) {
+        window.AureliaSettingsApi.sync(BRAND_STORAGE_KEY, DEFAULT_BRAND_NAME);
+      }
       applyBrandName(DEFAULT_BRAND_NAME, true);
     } else {
       const finalName = trimmedVal.toUpperCase();
       try {
         localStorage.setItem(BRAND_STORAGE_KEY, finalName);
       } catch (e) { }
+      if (window.AureliaSettingsApi) {
+        window.AureliaSettingsApi.sync(BRAND_STORAGE_KEY, finalName);
+      }
       applyBrandName(finalName, true);
     }
 
@@ -13126,6 +13345,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       try {
         localStorage.removeItem(BRAND_STORAGE_KEY);
       } catch (err) { }
+      if (window.AureliaSettingsApi) {
+        window.AureliaSettingsApi.sync(BRAND_STORAGE_KEY, DEFAULT_BRAND_NAME);
+      }
       saveCustomLogoImage(null);
       $('#input-brand-logo-file').val('');
       applyBrandName(DEFAULT_BRAND_NAME, true);
@@ -13269,7 +13491,10 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     }
   });
 
-  // Run setup immediately and on DOM events
+  // Sync UI after API hydration & run initial setup
+  $(window).on('aurelia:settings-loaded', function () {
+    setupBrandingUI();
+  });
   setupBrandingUI();
   $(setupBrandingUI);
 })();
