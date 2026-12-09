@@ -8,50 +8,62 @@
 (function ($) {
   'use strict';
 
-  // API Base URL configuration:
-  // - If running directly on backend server (port 3000): use window.location.origin
-  // - If running via Live Server (port 5500, etc.), Vite, or file:// protocol: route to http://localhost:3000
-  // - If deployed on InfinityFree / static hosting: return null for localStorage auth mode
-  function getApiBaseUrl() {
+  // Auth Backend Detection:
+  // - Port 3000 or VS Code Live Server (5500): Node server.js (/api/auth/*)
+  // - Pure static hosts (github.io, netlify, file://): localStorage mode
+  // - PHP hosts (InfinityFree gt.tc, Apache, PHP built-in server): assets/api/auth.php?action=*
+  function detectAuthBackend() {
     try {
       const loc = window.location;
-      if (!loc || !loc.href) return 'http://localhost:3000';
+      if (!loc || !loc.href) return { mode: 'node', baseUrl: 'http://localhost:3000' };
 
-      // 1. If currently served directly from node server.js on port 3000
       if (loc.port === '3000') {
-        return loc.origin;
+        return { mode: 'node', baseUrl: loc.origin };
       }
 
-      // 2. If running locally (VS Code Live Server on 5500, Vite, file:// protocol)
-      const isLocal = !loc.hostname || loc.hostname === 'localhost' || loc.hostname === '127.0.0.1' || loc.protocol === 'file:';
-      if (isLocal) {
-        const host = loc.hostname === '127.0.0.1' ? '127.0.0.1' : 'localhost';
-        return `http://${host}:3000`;
+      if (loc.protocol === 'file:') {
+        return { mode: 'local', baseUrl: null };
       }
 
-      // 3. Static host without Node.js backend (e.g. InfinityFree, GitHub Pages, Netlify)
-      const isStaticHost = loc.hostname && (
-        loc.hostname.includes('github.io') ||
-        loc.hostname.includes('netlify.app') ||
-        loc.hostname.includes('pages.dev') ||
-        loc.hostname.includes('surge.sh') ||
-        loc.hostname.includes('gt.tc') ||
-        loc.hostname.includes('rf.gd') ||
-        loc.hostname.includes('epizy.com') ||
-        loc.hostname.includes('infinityfreeapp.com') ||
-        loc.hostname.includes('000webhostapp.com')
+      const host = loc.hostname || '';
+      if (host === 'localhost' || host === '127.0.0.1') {
+        if (loc.port === '5500' || loc.port === '5501') {
+          return { mode: 'node', baseUrl: `http://${host}:3000` };
+        }
+        return { mode: 'php', baseUrl: null };
+      }
+
+      const isPureStaticHost = (
+        host.includes('github.io') ||
+        host.includes('netlify.app') ||
+        host.includes('pages.dev') ||
+        host.includes('surge.sh')
       );
-      if (isStaticHost) {
-        return null;
+      if (isPureStaticHost) {
+        return { mode: 'local', baseUrl: null };
       }
 
-      return loc.origin || null;
+      return { mode: 'php', baseUrl: null };
     } catch (e) {
-      return 'http://localhost:3000';
+      return { mode: 'local', baseUrl: null };
     }
   }
 
-  const API_BASE = getApiBaseUrl();
+  const AUTH_BACKEND = detectAuthBackend();
+  const API_BASE = AUTH_BACKEND.baseUrl;
+
+  function getAuthEndpoint(action) {
+    if (AUTH_BACKEND.mode === 'node' && AUTH_BACKEND.baseUrl) {
+      return `${AUTH_BACKEND.baseUrl}/api/auth/${action}`;
+    }
+    if (AUTH_BACKEND.mode === 'php') {
+      const path = (window.location && window.location.pathname) ? window.location.pathname : '';
+      const inSubdir = path.includes('/human-resources/') || path.includes('/department/') || path.includes('/billing-management/');
+      const prefix = inSubdir ? '../' : '';
+      return `${prefix}assets/api/auth.php?action=${encodeURIComponent(action)}`;
+    }
+    return null;
+  }
 
   const STORAGE_KEY_TOKEN = 'aurelia_auth_token';
   const STORAGE_KEY_USER = 'aurelia_auth_user';
@@ -192,7 +204,7 @@
    * Sync any local offline users from localStorage into SQLite auth.db
    */
   async function syncLocalUsersToDatabase() {
-    if (!API_BASE) return;
+    if (AUTH_BACKEND.mode !== 'node' || !API_BASE) return;
     try {
       const localUsers = getLocalUsers();
       for (const u of localUsers) {
@@ -585,20 +597,32 @@
     const token = AuthState.token;
     const cachedUserStr = localStorage.getItem(STORAGE_KEY_USER) || sessionStorage.getItem(STORAGE_KEY_USER);
 
-    if (API_BASE) {
+    const meUrl = getAuthEndpoint('me');
+    if (meUrl) {
       try {
         const headers = {};
         if (token) {
           headers.Authorization = `Bearer ${token}`;
         }
 
-        const response = await apiRequest('GET', `${API_BASE}/api/auth/me`, null, headers, true);
+        const response = await apiRequest('GET', meUrl, null, headers, true);
         if (response.ok && response.data && response.data.authenticated && response.data.user) {
           if (response.data.token) {
             AuthState.token = response.data.token;
             try { localStorage.setItem(STORAGE_KEY_TOKEN, response.data.token); } catch (e) { }
           }
           renderAuthenticatedState(response.data.user);
+          return;
+        }
+        if (AUTH_BACKEND.mode === 'php' && response.status === 401) {
+          try {
+            localStorage.removeItem(STORAGE_KEY_TOKEN);
+            localStorage.removeItem(STORAGE_KEY_USER);
+            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+            sessionStorage.removeItem(STORAGE_KEY_USER);
+          } catch (e) { }
+          AuthState.token = null;
+          renderUnauthenticatedState('login');
           return;
         }
       } catch (err) {
@@ -701,13 +725,15 @@
       return false;
     }
 
-    // In static mode (e.g. InfinityFree), authenticate immediately using localStorage
-    if (!API_BASE) {
+    const loginUrl = getAuthEndpoint('login');
+
+    // In static mode (e.g. file://, github.io), authenticate using localStorage
+    if (!loginUrl) {
       return loginLocally();
     }
 
     try {
-      const res = await apiRequest('POST', `${API_BASE}/api/auth/login`, { email, password, rememberMe }, {}, true);
+      const res = await apiRequest('POST', loginUrl, { email, password, rememberMe }, {}, true);
 
       if (res.ok) {
         const data = res.data;
@@ -733,22 +759,24 @@
         renderAuthenticatedState(user);
         return false;
       } else if (res.status === 404 || res.status === 405 || res.status >= 500) {
-        // Backend API route not found on this host (e.g. InfinityFree static host or proxy)
+        // Backend API route not found on this host (e.g. static proxy)
         console.warn(`[Auth API] Server returned ${res.status}. Falling back to local offline credentials.`);
         return loginLocally();
       } else {
         const data = res.data || {};
-        const localUsers = getLocalUsers();
-        const matched = localUsers.find(u =>
-          u.email && u.email.toLowerCase() === email.toLowerCase() &&
-          u.password === password
-        );
-        if (matched) {
-          console.warn('[Auth API] Server rejected credentials but valid local credentials found. Logging in locally.');
-          return loginLocally();
+        if (AUTH_BACKEND.mode !== 'php') {
+          const localUsers = getLocalUsers();
+          const matched = localUsers.find(u =>
+            u.email && u.email.toLowerCase() === email.toLowerCase() &&
+            u.password === password
+          );
+          if (matched) {
+            console.warn('[Auth API] Server rejected credentials but valid local credentials found. Logging in locally.');
+            return loginLocally();
+          }
         }
 
-        showAlert('alert-login', data.error || 'Invalid email address or password.');
+        showAlert('alert-login', data.error || data.message || 'Invalid email address or password.');
         setButtonLoading('btn-login-submit', false);
         return false;
       }
@@ -830,9 +858,10 @@
 
     let savedToDatabase = false;
 
-    if (API_BASE) {
+    const registerUrl = getAuthEndpoint('register');
+    if (registerUrl) {
       try {
-        const res = await apiRequest('POST', `${API_BASE}/api/auth/register`, {
+        const res = await apiRequest('POST', registerUrl, {
           name, username, email, password, role: newUser.role
         }, {}, false);
 
@@ -843,14 +872,14 @@
             newUser.id = data.user.id;
           }
         } else if (res.status === 404) {
-          console.warn('[Auth Server] Backend route 404 at ' + API_BASE + ', saving to local registry.');
+          console.warn('[Auth Server] Backend route 404 at ' + registerUrl + ', saving to local registry.');
         } else {
-          showAlert('alert-register', data.error || 'Failed to create account.');
+          showAlert('alert-register', data.error || data.message || 'Failed to create account.');
           setButtonLoading('btn-register-submit', false, 'Create Account');
           return false;
         }
       } catch (err) {
-        console.warn('[Auth Server] Backend API unreachable at ' + API_BASE + ':', err);
+        console.warn('[Auth Server] Backend API unreachable at ' + registerUrl + ':', err);
       }
     }
 
@@ -868,9 +897,10 @@
       avatar: null
     };
 
-    if (savedToDatabase && API_BASE) {
+    const autoLoginUrl = getAuthEndpoint('login');
+    if (savedToDatabase && autoLoginUrl) {
       try {
-        const loginRes = await apiRequest('POST', `${API_BASE}/api/auth/login`, {
+        const loginRes = await apiRequest('POST', autoLoginUrl, {
           email, password, rememberMe: true
         }, {}, true);
         if (loginRes.ok && loginRes.data) {
@@ -955,9 +985,10 @@
 
     setButtonLoading('btn-forgot-submit', true, 'Sending Instructions...');
 
-    if (API_BASE) {
+    const forgotUrl = getAuthEndpoint('forgot-password');
+    if (forgotUrl) {
       try {
-        await apiRequest('POST', `${API_BASE}/api/auth/forgot-password`, { email }, {}, true);
+        await apiRequest('POST', forgotUrl, { email }, {}, true);
       } catch (err) { }
     }
 
@@ -1010,9 +1041,10 @@
     hideLogoutConfirmation();
 
     const token = AuthState.token;
-    if (API_BASE && token && !token.startsWith('local-token-')) {
+    const logoutUrl = getAuthEndpoint('logout');
+    if (logoutUrl && token && !token.startsWith('local-token-')) {
       try {
-        await apiRequest('POST', `${API_BASE}/api/auth/logout`, null, {
+        await apiRequest('POST', logoutUrl, null, {
           Authorization: `Bearer ${token}`
         }, true);
       } catch (e) { }
