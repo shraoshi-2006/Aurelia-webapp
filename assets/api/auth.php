@@ -81,8 +81,8 @@ try {
       $nowSql  = date('Y-m-d H:i:s');
 
       $stmt = $pdo->prepare(
-        'INSERT INTO users (user_uid, name, username, email, password_hash, salt, role, created_at)
-         VALUES (:user_uid, :name, :username, :email, :password_hash, NULL, :role, :created_at)'
+        "INSERT INTO users (user_uid, name, username, email, password_hash, salt, role, created_at)
+         VALUES (:user_uid, :name, :username, :email, :password_hash, '', :role, :created_at)"
       );
       $stmt->execute([
         ':user_uid'      => $userUid,
@@ -212,13 +212,118 @@ try {
       aurelia_json_response(200, ['success' => true, 'message' => 'If an account exists with this email, recovery instructions have been sent.']);
     }
 
+    // 2e. GOOGLE OAUTH SIGN-IN / SIGN-UP (Server-verified via Google tokeninfo)
+    if ($action === 'google-login') {
+      aurelia_consume_rate_limit($pdo, 'google_login:' . $clientIp, 15, 900);
+
+      $accessToken = trim((string)($payload['access_token'] ?? ''));
+      if ($accessToken === '' || strlen($accessToken) > 2048 || !preg_match('/^[A-Za-z0-9\-_\.]+$/', $accessToken)) {
+        aurelia_json_response(400, ['success' => false, 'error' => 'Valid Google access token is required.']);
+      }
+
+      $expectedClientId = '776665880497-c5n59hlrbdeeaif48u5p3i36qflg5m25.apps.googleusercontent.com';
+      $fetchJson = static function (string $url, array $headers = []): ?array {
+        if (function_exists('curl_init')) {
+          $ch = curl_init($url);
+          curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => $headers,
+          ]);
+          $body = curl_exec($ch);
+          $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+          curl_close($ch);
+          if (is_string($body) && $code >= 200 && $code < 300) {
+            $decoded = json_decode($body, true);
+            return is_array($decoded) ? $decoded : null;
+          }
+          return null;
+        }
+        $ctx = stream_context_create([
+          'http' => ['timeout' => 8, 'header' => implode("\r\n", $headers)],
+          'ssl'  => ['verify_peer' => true, 'verify_peer_name' => true],
+        ]);
+        $body = @file_get_contents($url, false, $ctx);
+        if (is_string($body)) {
+          $decoded = json_decode($body, true);
+          return is_array($decoded) ? $decoded : null;
+        }
+        return null;
+      };
+
+      $tokenInfo = $fetchJson('https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=' . urlencode($accessToken));
+      if (!$tokenInfo) {
+        aurelia_json_response(503, ['success' => false, 'error' => 'Could not verify Google token from server. Please use email & password sign-in.']);
+      }
+
+      $aud = (string)($tokenInfo['aud'] ?? ($tokenInfo['azp'] ?? ''));
+      $emailVerified = filter_var($tokenInfo['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+      $email = strtolower(trim((string)($tokenInfo['email'] ?? '')));
+      if ($aud !== $expectedClientId || !$emailVerified || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        aurelia_json_response(401, ['success' => false, 'error' => 'Invalid or unverified Google account token.']);
+      }
+
+      $userInfo = $fetchJson('https://www.googleapis.com/oauth2/v3/userinfo', ['Authorization: Bearer ' . $accessToken]);
+      $name = trim((string)(($userInfo['name'] ?? '') ?: strstr($email, '@', true) ?: 'Staff Member'));
+      if (strlen($name) > 120) $name = substr($name, 0, 120);
+
+      $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, role FROM users WHERE LOWER(email) = :email LIMIT 1');
+      $stmt->execute([':email' => $email]);
+      $user = $stmt->fetch();
+
+      if (!$user) {
+        $userUid = 'usr-' . bin2hex(random_bytes(8));
+        $randomHash = password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT);
+        $role = 'Front Desk Supervisor';
+        $pdo->prepare(
+          "INSERT INTO users (user_uid, name, username, email, password_hash, salt, role, created_at)
+           VALUES (:user_uid, :name, NULL, :email, :password_hash, '', :role, :created_at)"
+        )->execute([
+          ':user_uid' => $userUid, ':name' => $name, ':email' => $email,
+          ':password_hash' => $randomHash, ':role' => $role, ':created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $user = ['id' => (int)$pdo->lastInsertId(), 'user_uid' => $userUid, 'name' => $name, 'username' => '', 'email' => $email, 'role' => $role];
+      }
+
+      $nowMs = (int)round(microtime(true) * 1000);
+      $userDbId = (int)$user['id'];
+      $pdo->prepare('DELETE FROM sessions WHERE expires_at < :now_ms')->execute([':now_ms' => $nowMs]);
+      $activeStmt = $pdo->prepare('SELECT id FROM sessions WHERE user_id = :uid ORDER BY id DESC');
+      $activeStmt->execute([':uid' => $userDbId]);
+      $activeIds = $activeStmt->fetchAll(PDO::FETCH_COLUMN);
+      if (count($activeIds) >= 5) {
+        $toPrune = array_slice($activeIds, 4);
+        $ph = implode(',', array_fill(0, count($toPrune), '?'));
+        $pdo->prepare("DELETE FROM sessions WHERE id IN ({$ph})")->execute(array_map('intval', $toPrune));
+      }
+
+      $newToken = bin2hex(random_bytes(32));
+      $durationSec = 30 * 24 * 60 * 60;
+      $pdo->prepare('INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (:token, :uid, :exp, :ca)')
+        ->execute([':token' => $newToken, ':uid' => $userDbId, ':exp' => $nowMs + ($durationSec * 1000), ':ca' => date('Y-m-d H:i:s')]);
+
+      setcookie('aurelia_session', $newToken, [
+        'expires' => time() + $durationSec, 'path' => '/', 'secure' => $isHttps, 'httponly' => true, 'samesite' => 'Lax',
+      ]);
+
+      aurelia_json_response(200, [
+        'success' => true,
+        'user' => [
+          'id' => (string)$user['user_uid'], 'db_id' => $userDbId,
+          'name' => (string)$user['name'], 'username' => (string)($user['username'] ?? ''),
+          'email' => (string)$user['email'], 'role' => (string)$user['role'],
+        ],
+      ]);
+    }
+
     aurelia_json_response(400, ['success' => false, 'error' => 'Unsupported action.']);
   }
 
   aurelia_json_response(405, ['success' => false, 'error' => 'Method not allowed.']);
 } catch (PDOException $e) {
-  if ((string)$e->getCode() === '23000') {
-    aurelia_json_response(409, ['success' => false, 'error' => 'An account with this email address already exists.']);
+  if ((string)$e->getCode() === '23000' && stripos($e->getMessage(), 'Duplicate') !== false) {
+    aurelia_json_response(409, ['success' => false, 'error' => 'An account with this email or username already exists.']);
   }
   aurelia_json_response(500, ['success' => false, 'error' => 'Database error occurred.']);
 } catch (Throwable $e) {

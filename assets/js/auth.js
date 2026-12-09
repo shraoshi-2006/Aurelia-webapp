@@ -626,142 +626,110 @@
   /**
    * Perform Login
    */
+  let isLoginInFlight = false;
+
   async function handleLogin(e) {
     if (e) {
       if (typeof e.preventDefault === 'function') e.preventDefault();
       if (typeof e.stopPropagation === 'function') e.stopPropagation();
     }
-    initDOM();
-    showAlert('alert-login', '');
-
-    const $emailInput = $('#login-email');
-    const $passwordInput = $('#login-password');
-    const $rememberMeInput = $('#login-remember');
-
-    const email = $.trim($emailInput.val() || '');
-    const password = $.trim($passwordInput.val() || '');
-    const rememberMe = Boolean($rememberMeInput.prop('checked'));
-
-    if (!email) {
-      showAlert('alert-login', 'Please enter your registered email address.');
-      $emailInput.trigger('focus');
-      return false;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      showAlert('alert-login', 'Please enter a valid email address.');
-      $emailInput.trigger('focus');
-      return false;
-    }
-
-    if (!password) {
-      showAlert('alert-login', 'Please enter your account password.');
-      $passwordInput.trigger('focus');
-      return false;
-    }
-
-    setButtonLoading('btn-login-submit', true);
-
-    function loginLocally() {
-      const localUsers = getLocalUsers();
-      const matchedUser = localUsers.find(u =>
-        u.email.toLowerCase() === email.toLowerCase() &&
-        u.password === password
-      );
-
-      if (matchedUser) {
-        const token = 'local-token-' + Date.now();
-        const safeUser = enrichUserProfile({
-          id: matchedUser.id || ('usr-' + Date.now()),
-          name: matchedUser.name,
-          username: matchedUser.username || '',
-          email: matchedUser.email,
-          role: matchedUser.role || 'Front Desk Supervisor',
-          phone: matchedUser.phone || '',
-          department: matchedUser.department || 'Front Office',
-          empId: matchedUser.empId || 'EMP-2026-01',
-          avatar: matchedUser.avatar || null
-        });
-
-        AuthState.token = token;
-        if (rememberMe) {
-          localStorage.setItem(STORAGE_KEY_TOKEN, token);
-          localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(safeUser));
-          sessionStorage.removeItem(STORAGE_KEY_TOKEN);
-          sessionStorage.removeItem(STORAGE_KEY_USER);
-        } else {
-          sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
-          sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(safeUser));
-          localStorage.removeItem(STORAGE_KEY_TOKEN);
-          localStorage.removeItem(STORAGE_KEY_USER);
-        }
-
-        setButtonLoading('btn-login-submit', false);
-        renderAuthenticatedState(safeUser);
-        return false;
-      }
-
-      showAlert('alert-login', 'Invalid email address or password.');
-      setButtonLoading('btn-login-submit', false);
-      return false;
-    }
-
-    const loginUrl = getAuthEndpoint('login');
-
-    if (!loginUrl) {
-      showAlert('alert-login', 'Authentication server is required to sign in.');
-      setButtonLoading('btn-login-submit', false);
-      return false;
-    }
-
+    if (isLoginInFlight) return false;
+    isLoginInFlight = true;
     try {
-      const res = await apiRequest('POST', loginUrl, { email, password, rememberMe }, {}, true);
+      initDOM();
+      showAlert('alert-login', '');
 
-      if (res.ok && res.data && res.data.user) {
-        const data = res.data;
-        const token = data.token || null;
-        const user = enrichUserProfile(data.user);
-        AuthState.token = token;
+      const $emailInput = $('#login-email');
+      const $passwordInput = $('#login-password');
+      const $rememberMeInput = $('#login-remember');
 
-        try {
-          if (rememberMe) {
-            if (token) localStorage.setItem(STORAGE_KEY_TOKEN, token);
-            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
-            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
-            sessionStorage.removeItem(STORAGE_KEY_USER);
-          } else {
-            if (token) sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
-            sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
-            localStorage.removeItem(STORAGE_KEY_TOKEN);
-            localStorage.removeItem(STORAGE_KEY_USER);
-          }
-        } catch (storageErr) { }
+      const email = $.trim($emailInput.val() || '');
+      const password = $.trim($passwordInput.val() || '');
+      const rememberMe = Boolean($rememberMeInput.prop('checked'));
 
-        setButtonLoading('btn-login-submit', false);
-        renderAuthenticatedState(user, { isInteractive: true });
+      if (!email) {
+        showAlert('alert-login', 'Please enter your registered email address.');
+        $emailInput.trigger('focus');
         return false;
-      } else {
-        const data = res.data || {};
-        showAlert('alert-login', data.error || data.message || 'Invalid email address or password.');
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showAlert('alert-login', 'Please enter a valid email address.');
+        $emailInput.trigger('focus');
+        return false;
+      }
+
+      if (!password) {
+        showAlert('alert-login', 'Please enter your account password.');
+        $passwordInput.trigger('focus');
+        return false;
+      }
+
+      setButtonLoading('btn-login-submit', true);
+
+      const loginUrl = getAuthEndpoint('login');
+      if (!loginUrl) {
+        showAlert('alert-login', 'Authentication server is required to sign in.');
         setButtonLoading('btn-login-submit', false);
         return false;
       }
-    } catch (netErr) {
-      showAlert('alert-login', 'Unable to reach authentication server. Please try again.');
-      setButtonLoading('btn-login-submit', false);
-      return false;
+
+      try {
+        const res = await apiRequest('POST', loginUrl, { email, password, rememberMe }, {}, true);
+
+        if (res.ok && res.data && res.data.user) {
+          const data = res.data;
+          const token = data.token || null;
+          const user = enrichUserProfile(data.user);
+          AuthState.token = token;
+
+          try {
+            if (rememberMe) {
+              if (token) localStorage.setItem(STORAGE_KEY_TOKEN, token);
+              localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+              sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+              sessionStorage.removeItem(STORAGE_KEY_USER);
+            } else {
+              if (token) sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
+              sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+              localStorage.removeItem(STORAGE_KEY_TOKEN);
+              localStorage.removeItem(STORAGE_KEY_USER);
+            }
+          } catch (storageErr) { }
+
+          setButtonLoading('btn-login-submit', false);
+          renderAuthenticatedState(user, { isInteractive: true });
+          return false;
+        } else {
+          const data = res.data || {};
+          showAlert('alert-login', data.error || data.message || 'Invalid email address or password.');
+          setButtonLoading('btn-login-submit', false);
+          return false;
+        }
+      } catch (netErr) {
+        showAlert('alert-login', 'Unable to reach authentication server. Please try again.');
+        setButtonLoading('btn-login-submit', false);
+        return false;
+      }
+    } finally {
+      isLoginInFlight = false;
     }
   }
 
   /**
    * Perform Registration & Auto-Sign-In
    */
+  let isRegisterInFlight = false;
+
   async function handleRegister(e) {
     if (e) {
       if (typeof e.preventDefault === 'function') e.preventDefault();
       if (typeof e.stopPropagation === 'function') e.stopPropagation();
     }
+    if (isRegisterInFlight) return false;
+    isRegisterInFlight = true;
+    try {
     initDOM();
     showAlert('alert-register', '');
 
@@ -900,6 +868,9 @@
     } catch (notifErr) { }
     renderAuthenticatedState(authenticatedUser, { isInteractive: true });
     return false;
+    } finally {
+      isRegisterInFlight = false;
+    }
   }
 
   /**
@@ -1298,7 +1269,7 @@
                 handleGoogleLoginSuccess(res.data, tokenResponse.access_token);
               } catch (err) {
                 console.error('[Google OAuth] Error fetching user profile:', err);
-                showAlert('alert-login', 'Failed to retrieve Google profile. Please try again.');
+                showAlert(getActiveAuthAlertId(), 'Failed to retrieve Google profile. Please try again.');
               }
             } else if (tokenResponse && tokenResponse.error) {
               console.warn('[Google OAuth] Token error:', tokenResponse.error);
@@ -1311,12 +1282,50 @@
     }
   }
 
-  function handleGoogleLoginSuccess() {
-    showAlert('alert-login', 'Google Sign-In requires server-side token verification. Please sign in with your registered email and password.');
+  function getActiveAuthAlertId() {
+    return $('#auth-card-register').hasClass('active') || $('#auth-card-register').is(':visible')
+      ? 'alert-register'
+      : 'alert-login';
+  }
+
+  async function handleGoogleLoginSuccess(_profile, accessToken) {
+    const alertId = getActiveAuthAlertId();
+    const googleUrl = getAuthEndpoint('google-login');
+    if (!googleUrl || !accessToken) {
+      showAlert(alertId, 'Unable to verify Google login with server.');
+      return;
+    }
+    try {
+      const res = await apiRequest('POST', googleUrl, { access_token: accessToken }, {}, true);
+      if (res.ok && res.data && res.data.user) {
+        const user = enrichUserProfile(res.data.user);
+        try {
+          localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+        } catch (e) { }
+        renderAuthenticatedState(user, { isInteractive: true });
+      } else {
+        const msg = (res.data && (res.data.error || res.data.message)) || 'Google sign-in failed.';
+        showAlert(alertId, msg);
+      }
+    } catch (err) {
+      showAlert(alertId, 'Unable to reach authentication server for Google sign-in.');
+    }
   }
 
   function triggerGoogleLogin() {
-    showAlert('alert-login', 'Please sign in with your registered email and password.');
+    const alertId = getActiveAuthAlertId();
+    if (!window.google?.accounts?.oauth2) {
+      showAlert(alertId, 'Connecting to Google Services... Please try again in a moment.');
+      return;
+    }
+    if (!googleTokenClient) {
+      initGoogleOAuth();
+    }
+    if (googleTokenClient) {
+      googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+    } else {
+      showAlert(alertId, 'Google Sign-In is still loading. Please try again.');
+    }
   }
 
   /**
