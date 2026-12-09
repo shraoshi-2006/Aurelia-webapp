@@ -617,12 +617,12 @@ $pageScripts = <<<'HTML'
 
         const deptCounts = summary.dept_counts || {};
         if (deptCounts.all !== undefined) {
-          $('#select-ms-dept option[value="all"]').text(`All Departments (${deptCounts.all})`);
-          $('#select-ms-dept option[value="exec"]').text(`Executive (${deptCounts.exec || 0})`);
-          $('#select-ms-dept option[value="culinary"]').text(`Culinary (${deptCounts.culinary || 0})`);
-          $('#select-ms-dept option[value="front"]').text(`Front Office (${deptCounts.front || 0})`);
-          $('#select-ms-dept option[value="fnb"]').text(`F&B Dining (${deptCounts.fnb || 0})`);
-          $('#select-ms-dept option[value="hk"]').text(`Housekeeping (${deptCounts.hk || 0})`);
+          $('#select-ms-dept option[value="all"]').text('All Departments');
+          $('#select-ms-dept option[value="exec"]').text('Executive');
+          $('#select-ms-dept option[value="culinary"]').text('Culinary');
+          $('#select-ms-dept option[value="front"]').text('Front Office');
+          $('#select-ms-dept option[value="fnb"]').text('F&B Dining');
+          $('#select-ms-dept option[value="hk"]').text('Housekeeping');
         }
 
         const $empSelect = $('#ms-config-emp');
@@ -847,7 +847,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 <div class="px-6 sm:px-8 pb-5 flex-1">
   <section id="section-manage-salary" class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Staff Salary Configurations & Setup</h2>
         <p class="text-xs text-slate-400">Individual employee salary setups, base pay, statutory deductions (PF, ESI, TDS) and net payouts</p>
@@ -897,7 +897,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <select id="select-ms-dept"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Departments (2)</option>
+          <option value="all" selected>All Departments</option>
           <option value="exec">Executive</option>
           <option value="culinary">Culinary</option>
           <option value="front">Front Office</option>

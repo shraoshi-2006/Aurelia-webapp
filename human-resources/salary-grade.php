@@ -634,7 +634,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 <div class="px-6 sm:px-8 pb-5 flex-1">
   <section id="section-salary-grade" class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Salary Grades & Compensation Bands</h2>
         <p class="text-xs text-slate-400">Define salary structures, basic pay scales, HRA allowances, and compensation limits</p>

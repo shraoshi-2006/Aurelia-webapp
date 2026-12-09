@@ -853,7 +853,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
   <!-- ============================================================= -->
   <section id="section-holidays" class="space-y-6">
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Hotel Holiday & Observance Calendar 2026</h2>
         <p class="text-xs text-slate-400">Official hotel holiday schedule, operational public holidays & compensatory leave guidelines</p>
@@ -925,9 +925,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <select id="select-holiday-filter" aria-label="Filter holidays by classification"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Holidays (14)</option>
-          <option value="gazetted">Gazetted (10)</option>
-          <option value="floating">Floating / Optional (4)</option>
+          <option value="all" selected>All Holidays</option>
+          <option value="gazetted">Gazetted</option>
+          <option value="floating">Floating / Optional</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
           <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">

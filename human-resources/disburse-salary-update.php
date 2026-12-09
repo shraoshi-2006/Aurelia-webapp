@@ -951,9 +951,9 @@ $pageScripts = <<<'HTML'
         $('#ds-stat-total-staff').text(`${totalCount} Total Staff`);
         $('#ds-stat-processed-staff').text(`${disbursedCount} Staff Processed`);
         $('#ds-stat-pending-staff').text(`${pendingCount} Staff in Queue`);
-        $('#select-ds-status option[value="all"]').text(`All Records (${totalCount})`);
-        $('#select-ds-status option[value="disbursed"]').text(`Disbursed (${disbursedCount})`);
-        $('#select-ds-status option[value="pending"]').text(`Pending Queue (${pendingCount})`);
+        $('#select-ds-status option[value="all"]').text('All Records');
+        $('#select-ds-status option[value="disbursed"]').text('Disbursed');
+        $('#select-ds-status option[value="pending"]').text('Pending Queue');
 
         const $tbody = $('#page-ds-tbody');
         $tbody.empty();
@@ -1152,7 +1152,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 <div class="px-6 sm:px-8 pb-5 flex-1">
   <section id="section-disburse-salary-update" class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Salary Disbursement & Payout Batches</h2>
         <p class="text-xs text-slate-400">Execute monthly salary payouts, track bank transfer batch statuses & authorization</p>
@@ -1202,9 +1202,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <select id="select-ds-status"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Records (2)</option>
-          <option value="disbursed">Disbursed (1)</option>
-          <option value="pending">Pending Queue (1)</option>
+          <option value="all" selected>All Records</option>
+          <option value="disbursed">Disbursed</option>
+          <option value="pending">Pending Queue</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
           <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">

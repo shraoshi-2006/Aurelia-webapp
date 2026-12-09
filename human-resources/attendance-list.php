@@ -925,7 +925,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 <div class="px-6 sm:px-8 pb-5 flex-1">
   <section id="section-attendance-list" class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Daily Attendance & Biometric Roster</h2>
         <p class="text-xs text-slate-400">Live check-in feeds, shift assignments, and punch logs for hotel operations</p>
@@ -975,7 +975,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <select id="select-al-shift"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Shifts (2)</option>
+          <option value="all" selected>All Shifts</option>
           <option value="morning">Morning (06:00 - 14:00)</option>
           <option value="evening">Evening (14:00 - 22:00)</option>
           <option value="night">Night Audit (22:00 - 06:00)</option>

@@ -10071,16 +10071,14 @@ $(document).ready(function () {
     $('#page-staff-stat-dutyrate').text(`${dutyPct}% Duty Rate`);
     $('#page-staff-stat-leave').text(`${onLeaveCount} Staff`);
     $('#page-staff-stat-leaverate').text(`${leavePct}% Approved Leave`);
-    $('#page-staff-btn-all-count').text(`All (${totalCount})`);
+    $('#page-staff-btn-all-count').text('All');
 
     $('#select-page-staff-dept option').each(function () {
       const val = $(this).val();
       if (val === 'all') {
-        const deptOpts = $('#select-page-staff-dept option[value!="all"]').length;
-        $(this).text(`All Departments (${activeDepts || deptOpts})`);
+        $(this).text('All Departments');
       } else {
-        const cnt = staffList.filter(s => s.department === val).length;
-        $(this).text(`${val} (${cnt})`);
+        $(this).text(String(val || ''));
       }
     });
 

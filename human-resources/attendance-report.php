@@ -922,7 +922,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 <div class="px-6 sm:px-8 pb-5 flex-1">
   <section id="section-attendance-report" class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Monthly Attendance & Labor Analytics</h2>
         <p class="text-xs text-slate-400">Aggregated monthly attendance summaries, overtime hours, and compliance logs</p>

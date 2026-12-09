@@ -1058,10 +1058,10 @@ $(document).ready(function () {
         });
 
         if (summary.all !== undefined) {
-          $('#select-lr-status option[value="all"]').text(`All Requests (${summary.all})`);
-          $('#select-lr-status option[value="pending"]').text(`Pending Review (${summary.pending || 0})`);
-          $('#select-lr-status option[value="approved"]').text(`Approved (${summary.approved || 0})`);
-          $('#select-lr-status option[value="rejected"]').text(`Rejected (${summary.rejected || 0})`);
+          $('#select-lr-status option[value="all"]').text('All Requests');
+          $('#select-lr-status option[value="pending"]').text('Pending Review');
+          $('#select-lr-status option[value="approved"]').text('Approved');
+          $('#select-lr-status option[value="rejected"]').text('Rejected');
         }
 
         const $empSelect = $('#select-apply-emp');
@@ -1529,7 +1529,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
   <section id="section-leave-request" class="space-y-6">
 
     <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Leave Requests & Approvals Queue</h2>
         <p class="text-xs text-slate-400">Review time-off applications, evaluate duty coverage, and authorize
@@ -1551,10 +1551,10 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
       <div class="flex items-center space-x-3 w-full md:w-auto">
         <select id="select-lr-status"
           class="Aurelia-input text-xs md:text-sm py-2 pl-4 pr-10 font-semibold cursor-pointer">
-          <option value="all" selected>All Requests (2)</option>
-          <option value="pending">Pending Review (1)</option>
-          <option value="approved">Approved (1)</option>
-          <option value="rejected">Rejected (0)</option>
+          <option value="all" selected>All Requests</option>
+          <option value="pending">Pending Review</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
         </select>
       </div>
 

@@ -493,7 +493,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center justify-between sm:justify-start gap-2.5">
           <button type="button" id="page-staff-btn-all-count" class="btn-staff-filter active py-1.5 px-3.5 rounded-full text-xs md:text-sm font-semibold bg-[#14213D] text-white shadow-xs cursor-pointer flex-shrink-0" data-filter="all">
-            All (2)
+            All
           </button>
           <!-- Responsive Add Employee Button (shown beside filter on mobile, hidden on desktop where it is in header) -->
           <button type="button" id="btn-page-add-employee" class="btn-page-add-employee-trigger btn-Aurelia-primary text-xs py-1.5 px-3 sm:hidden flex items-center space-x-1.5 shadow-sm rounded-full flex-shrink-0 font-bold">
@@ -505,13 +505,13 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         </div>
 
         <select id="select-page-staff-dept" class="Aurelia-input text-xs md:text-sm py-2 pl-3 pr-8 sm:pl-4 sm:pr-10 font-semibold cursor-pointer w-full sm:w-auto">
-          <option value="all">All Departments (1)</option>
-          <option value="Front Office">Front Office (2)</option>
-          <option value="Culinary & Kitchen">Culinary & Kitchen (0)</option>
-          <option value="Food & Beverage">Food & Beverage (0)</option>
-          <option value="Housekeeping">Housekeeping (0)</option>
-          <option value="Engineering & Maintenance">Engineering & Maintenance (0)</option>
-          <option value="Security & Operations">Security & Operations (0)</option>
+          <option value="all">All Departments</option>
+          <option value="Front Office">Front Office</option>
+          <option value="Culinary & Kitchen">Culinary & Kitchen</option>
+          <option value="Food & Beverage">Food & Beverage</option>
+          <option value="Housekeeping">Housekeeping</option>
+          <option value="Engineering & Maintenance">Engineering & Maintenance</option>
+          <option value="Security & Operations">Security & Operations</option>
         </select>
       </div>
 

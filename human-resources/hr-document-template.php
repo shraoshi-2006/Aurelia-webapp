@@ -916,7 +916,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
   <!-- ============================================================= -->
   <section id="section-hr-documents" class="space-y-6">
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">HR Document Templates & Contracts</h2>
         <p class="text-xs text-slate-400">Standardized official hotel agreements, employment contracts, code of conduct & policies</p>

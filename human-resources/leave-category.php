@@ -761,14 +761,13 @@ let isLeaveReportPrinting = false;
         if ($catSelect.length && categories.length > 0) {
           const prevVal = $catSelect.val() || 'all';
           $catSelect.empty();
-          $catSelect.append(`<option value="all">All Categories (${records.length})</option>`);
+          $catSelect.append('<option value="all">All Categories</option>');
           categories.forEach(cat => {
             const fullName = String(cat.name || '');
-            const cnt = categoryCounts[fullName] || 0;
             const shortLabel = fullName.replace(/\s*\([^)]*\)\s*$/, '') || fullName;
-            $catSelect.append(`<option value="${escapeHtmlLc(fullName)}">${escapeHtmlLc(shortLabel)} (${cnt})</option>`);
+            $catSelect.append(`<option value="${escapeHtmlLc(fullName)}">${escapeHtmlLc(shortLabel)}</option>`);
           });
-          $catSelect.append(`<option value="onleave">On Leave Now (${summary.on_leave_count || 0})</option>`);
+          $catSelect.append('<option value="onleave">On Leave Now</option>');
           if ($catSelect.find('option').filter((_, el) => el.value === prevVal).length) {
             $catSelect.val(prevVal);
           } else {
@@ -1094,7 +1093,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 
     <!-- TOP SECTION HEADER -->
     <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <span
@@ -1182,12 +1181,12 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <select id="select-emp-leave-category"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs md:text-sm py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Categories (2)</option>
-          <option value="Casual Leave (CL)">Casual Leave (1)</option>
-          <option value="Sick / Medical Leave (SL)">Sick Leave (1)</option>
-          <option value="Earned / Privilege Leave (EL)">Earned Leave (0)</option>
-          <option value="Compensatory Off (CO)">Comp Off (0)</option>
-          <option value="onleave">On Leave Now (1)</option>
+          <option value="all" selected>All Categories</option>
+          <option value="Casual Leave (CL)">Casual Leave</option>
+          <option value="Sick / Medical Leave (SL)">Sick Leave</option>
+          <option value="Earned / Privilege Leave (EL)">Earned Leave</option>
+          <option value="Compensatory Off (CO)">Comp Off</option>
+          <option value="onleave">On Leave Now</option>
         </select>
         <div
           class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">

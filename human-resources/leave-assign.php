@@ -717,11 +717,11 @@ function exportLeaveAssignCSV(e) {
 
         const deptCounts = summary.dept_counts || {};
         if (deptCounts.all !== undefined) {
-          $('#select-la-dept option[value="all"]').text(`All Staff (${deptCounts.all})`);
-          $('#select-la-dept option[value="front"]').text(`Front Office (${deptCounts.front || 0})`);
-          $('#select-la-dept option[value="culinary"]').text(`Culinary (${deptCounts.culinary || 0})`);
-          $('#select-la-dept option[value="fnb"]').text(`F&B Dining (${deptCounts.fnb || 0})`);
-          $('#select-la-dept option[value="hk"]').text(`Housekeeping (${deptCounts.hk || 0})`);
+          $('#select-la-dept option[value="all"]').text('All Staff');
+          $('#select-la-dept option[value="front"]').text('Front Office');
+          $('#select-la-dept option[value="culinary"]').text('Culinary');
+          $('#select-la-dept option[value="fnb"]').text('F&B Dining');
+          $('#select-la-dept option[value="hk"]').text('Housekeeping');
         }
 
         const $empSelect = $('#la-adjust-emp');
@@ -938,7 +938,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
 <div class="px-6 sm:px-8 pb-5 flex-1">
   <section id="section-leave-assign" class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-lg font-bold text-slate-900">Staff Leave Quota Allocation Matrix</h2>
         <p class="text-xs text-slate-400">Department-wise quota distribution and individual leave balance tracking</p>
@@ -988,11 +988,11 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <select id="select-la-dept"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
           class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Staff (2)</option>
-          <option value="front">Front Office (2)</option>
-          <option value="culinary">Culinary (0)</option>
-          <option value="fnb">F&B Dining (0)</option>
-          <option value="hk">Housekeeping (0)</option>
+          <option value="all" selected>All Staff</option>
+          <option value="front">Front Office</option>
+          <option value="culinary">Culinary</option>
+          <option value="fnb">F&B Dining</option>
+          <option value="hk">Housekeeping</option>
         </select>
         <div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500 dark:text-slate-400">
           <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">

@@ -337,7 +337,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
   <section id="section-add-employee" class="space-y-6">
     <!-- Page Header & Breadcrumb -->
     <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <div class="flex items-center space-x-2 text-xs text-slate-400 mb-1">
           <button type="button"
