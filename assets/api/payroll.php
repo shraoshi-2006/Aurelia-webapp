@@ -153,21 +153,76 @@ function aurelia_normalize_grade_bucket(string $gradeCode): string
     return $upper;
 }
 
+function aurelia_payroll_table_columns(PDO $pdo, string $table): array
+{
+    $stmt = $pdo->query("SHOW COLUMNS FROM `{$table}`");
+    $cols = [];
+    foreach ($stmt->fetchAll() as $col) {
+        $field = strtolower(trim((string) ($col['Field'] ?? '')));
+        if ($field !== '') {
+            $cols[$field] = true;
+        }
+    }
+    return $cols;
+}
+
+function aurelia_default_grade_meta(string $code): ?array
+{
+    $map = [
+        'GRD-EXEC-A' => ['Grade A - Executive Leadership', 'General Manager, Operations Director', 95000.0, 140000.0, 40.0, 25000.0],
+        'GRD-MGT-B'  => ['Grade B - Department Heads', 'Executive Chef, Front Desk Mgr, F&B Mgr', 65000.0, 85000.0, 40.0, 18000.0],
+        'GRD-SUP-C'  => ['Grade C - Supervisors & Duty Managers', 'Sous Chefs, Floor Captains, Duty In-charge', 45000.0, 60000.0, 35.0, 12000.0],
+        'GRD-OPS-D'  => ['Grade D - Senior Operations', 'Head Sommeliers, Line Chefs, Senior Reception', 32000.0, 42000.0, 35.0, 9500.0],
+        'GRD-SVC-E'  => ['Grade E - Guest Service Associates', 'Front Desk Associates, Waiters & Stewards', 24000.0, 30000.0, 30.0, 6000.0],
+        'GRD-ENT-F'  => ['Grade F - Entry & Apprentices', 'Kitchen Helpers, Housekeeping Attendants', 18000.0, 22000.0, 30.0, 4500.0],
+    ];
+    return $map[strtoupper(trim($code))] ?? null;
+}
+
 function aurelia_format_grade_row(array $row, int $staffCount = 0): array
 {
-    $minBasic = round((float) ($row['min_basic'] ?? 0), 2);
-    $maxBasic = round((float) ($row['max_basic'] ?? 0), 2);
-    $hraPct = round((float) ($row['hra_pct'] ?? 30), 2);
+    $id = (int) ($row['id'] ?? 0);
+    if (array_key_exists('grade_code', $row)) {
+        $gradeCode = (string) ($row['grade_code'] ?? '');
+        $title = (string) ($row['title'] ?? '');
+        $scope = (string) ($row['scope'] ?? '');
+        $minBasic = round((float) ($row['min_basic'] ?? 0), 2);
+        $maxBasic = round((float) ($row['max_basic'] ?? 0), 2);
+        $hraPct = round((float) ($row['hra_pct'] ?? 30), 2);
+        $special = round((float) ($row['special_allowance'] ?? 0), 2);
+    } else {
+        $rawGradeName = trim((string) ($row['grade_name'] ?? ''));
+        if (strpos($rawGradeName, '|') !== false) {
+            [$codePart, $titlePart] = explode('|', $rawGradeName, 2);
+            $gradeCode = strtoupper(trim($codePart));
+            $title = trim($titlePart);
+        } else {
+            $gradeCode = 'GRD-' . str_pad((string) max(1, $id), 2, '0', STR_PAD_LEFT);
+            $title = $rawGradeName;
+        }
+        $meta = aurelia_default_grade_meta($gradeCode);
+        if ($title === '' && $meta !== null) {
+            $title = $meta[0];
+        }
+        $scope = $meta !== null ? $meta[1] : 'Hospitality Operations';
+        $minBasic = round((float) ($row['base_salary'] ?? ($meta[2] ?? 0)), 2);
+        $dedVal = round((float) ($row['deductions'] ?? 0), 2);
+        $maxBasic = ($dedVal >= $minBasic && $dedVal > 0)
+            ? $dedVal
+            : round((float) ($meta[3] ?? round($minBasic * 1.35, 2)), 2);
+        $hraPct = $meta !== null ? (float) $meta[4] : 30.0;
+        $special = round((float) ($row['allowances'] ?? ($meta[5] ?? 0)), 2);
+    }
+
     $hraAmt = round($minBasic * ($hraPct / 100), 2);
-    $special = round((float) ($row['special_allowance'] ?? 0), 2);
     $grossMin = $minBasic + $hraAmt + $special;
     $grossMax = $maxBasic + $hraAmt + $special;
 
     return [
-        'id' => (int) ($row['id'] ?? 0),
-        'grade_code' => (string) ($row['grade_code'] ?? ''),
-        'title' => (string) ($row['title'] ?? ''),
-        'scope' => (string) ($row['scope'] ?? ''),
+        'id' => $id,
+        'grade_code' => $gradeCode,
+        'title' => $title,
+        'scope' => $scope,
         'min_basic' => $minBasic,
         'max_basic' => $maxBasic,
         'hra_pct' => $hraPct,
@@ -231,23 +286,27 @@ function aurelia_format_salary_row(array $row): array
 function aurelia_ensure_payroll_schema(PDO $pdo): void
 {
     $gradesExists = (bool) $pdo->query("SHOW TABLES LIKE 'salary_grades'")->fetchColumn();
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS salary_grades (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            grade_code VARCHAR(32) NOT NULL,
-            title VARCHAR(150) NOT NULL,
-            scope VARCHAR(255) NULL DEFAULT '',
-            min_basic DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            max_basic DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            hra_pct DECIMAL(5,2) NOT NULL DEFAULT 30.00,
-            special_allowance DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_grade_code (grade_code)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
-
     if (!$gradesExists) {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS salary_grades (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                grade_code VARCHAR(32) NOT NULL,
+                title VARCHAR(150) NOT NULL,
+                scope VARCHAR(255) NULL DEFAULT '',
+                min_basic DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+                max_basic DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+                hra_pct DECIMAL(5,2) NOT NULL DEFAULT 30.00,
+                special_allowance DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_grade_code (grade_code)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+    }
+
+    $gradesCount = (int) $pdo->query('SELECT COUNT(*) FROM salary_grades')->fetchColumn();
+    if ($gradesCount === 0) {
+        $gradeCols = aurelia_payroll_table_columns($pdo, 'salary_grades');
         $defaultGrades = [
             ['GRD-EXEC-A', 'Grade A - Executive Leadership', 'General Manager, Operations Director', 95000, 140000, 40, 25000],
             ['GRD-MGT-B', 'Grade B - Department Heads', 'Executive Chef, Front Desk Mgr, F&B Mgr', 65000, 85000, 40, 18000],
@@ -256,20 +315,35 @@ function aurelia_ensure_payroll_schema(PDO $pdo): void
             ['GRD-SVC-E', 'Grade E - Guest Service Associates', 'Front Desk Associates, Waiters & Stewards', 24000, 30000, 30, 6000],
             ['GRD-ENT-F', 'Grade F - Entry & Apprentices', 'Kitchen Helpers, Housekeeping Attendants', 18000, 22000, 30, 4500],
         ];
-        $gStmt = $pdo->prepare('
-            INSERT IGNORE INTO salary_grades (grade_code, title, scope, min_basic, max_basic, hra_pct, special_allowance)
-            VALUES (:code, :title, :scope, :min_basic, :max_basic, :hra_pct, :special)
-        ');
-        foreach ($defaultGrades as [$code, $title, $scope, $minB, $maxB, $hraP, $spec]) {
-            $gStmt->execute([
-                ':code' => $code,
-                ':title' => $title,
-                ':scope' => $scope,
-                ':min_basic' => $minB,
-                ':max_basic' => $maxB,
-                ':hra_pct' => $hraP,
-                ':special' => $spec,
-            ]);
+        if (isset($gradeCols['grade_code'], $gradeCols['title'], $gradeCols['min_basic'])) {
+            $gStmt = $pdo->prepare('
+                INSERT IGNORE INTO salary_grades (grade_code, title, scope, min_basic, max_basic, hra_pct, special_allowance)
+                VALUES (:code, :title, :scope, :min_basic, :max_basic, :hra_pct, :special)
+            ');
+            foreach ($defaultGrades as [$code, $title, $scope, $minB, $maxB, $hraP, $spec]) {
+                $gStmt->execute([
+                    ':code' => $code,
+                    ':title' => $title,
+                    ':scope' => $scope,
+                    ':min_basic' => $minB,
+                    ':max_basic' => $maxB,
+                    ':hra_pct' => $hraP,
+                    ':special' => $spec,
+                ]);
+            }
+        } else {
+            $gStmt = $pdo->prepare('
+                INSERT IGNORE INTO salary_grades (grade_name, base_salary, allowances, deductions)
+                VALUES (:grade_name, :base_salary, :allowances, :deductions)
+            ');
+            foreach ($defaultGrades as [$code, $title, , $minB, $maxB, , $spec]) {
+                $gStmt->execute([
+                    ':grade_name' => substr($code . ' | ' . $title, 0, 100),
+                    ':base_salary' => $minB,
+                    ':allowances' => $spec,
+                    ':deductions' => $maxB,
+                ]);
+            }
         }
     }
 
@@ -431,9 +505,10 @@ function aurelia_fetch_all_grades(PDO $pdo, array $salaries): array
     $rows = $stmt->fetchAll();
 
     return array_map(static function (array $row) use ($headcounts): array {
-        $code = strtoupper(trim((string) ($row['grade_code'] ?? '')));
-        $cnt = (int) ($headcounts[$code] ?? 0);
-        return aurelia_format_grade_row($row, $cnt);
+        $formatted = aurelia_format_grade_row($row, 0);
+        $code = strtoupper(trim((string) ($formatted['grade_code'] ?? '')));
+        $formatted['staff_count'] = (int) ($headcounts[$code] ?? 0);
+        return $formatted;
     }, $rows);
 }
 
@@ -593,48 +668,78 @@ try {
             ]);
         }
 
+        $gradeCols = aurelia_payroll_table_columns($pdo, 'salary_grades');
+        $hasFullCols = isset($gradeCols['grade_code'], $gradeCols['title'], $gradeCols['min_basic']);
+        $packedGradeName = substr($code . ' | ' . $title, 0, 100);
+
         if ($dbId > 0 || in_array($action, ['edit_grade', 'update_grade'], true)) {
             if ($dbId > 0) {
                 $findStmt = $pdo->prepare('SELECT id FROM salary_grades WHERE id = :id LIMIT 1');
                 $findStmt->execute([':id' => $dbId]);
-            } else {
+            } elseif ($hasFullCols) {
                 $findStmt = $pdo->prepare('SELECT id FROM salary_grades WHERE grade_code = :code LIMIT 1');
                 $findStmt->execute([':code' => $code]);
+            } else {
+                $findStmt = $pdo->prepare("SELECT id FROM salary_grades WHERE UPPER(grade_name) = UPPER(:gn) OR UPPER(grade_name) LIKE CONCAT(UPPER(:code), ' | %') LIMIT 1");
+                $findStmt->execute([':gn' => $packedGradeName, ':code' => $code]);
             }
             $existingId = (int) $findStmt->fetchColumn();
             if ($existingId <= 0) {
                 aurelia_json_response(404, ['success' => false, 'message' => 'Salary grade not found.']);
             }
 
-            $updStmt = $pdo->prepare('
-                UPDATE salary_grades
-                SET grade_code = :code,
-                    title = :title,
-                    scope = :scope,
-                    min_basic = :min_basic,
-                    max_basic = :max_basic,
-                    hra_pct = :hra_pct,
-                    special_allowance = :special
-                WHERE id = :id
-            ');
-            $updStmt->execute([
-                ':code' => $code,
-                ':title' => $title,
-                ':scope' => $scope,
-                ':min_basic' => $minBasic,
-                ':max_basic' => $maxBasic,
-                ':hra_pct' => $hraPct,
-                ':special' => $special,
-                ':id' => $existingId,
-            ]);
+            if ($hasFullCols) {
+                $updStmt = $pdo->prepare('
+                    UPDATE salary_grades
+                    SET grade_code = :code,
+                        title = :title,
+                        scope = :scope,
+                        min_basic = :min_basic,
+                        max_basic = :max_basic,
+                        hra_pct = :hra_pct,
+                        special_allowance = :special
+                    WHERE id = :id
+                ');
+                $updStmt->execute([
+                    ':code' => $code,
+                    ':title' => $title,
+                    ':scope' => $scope,
+                    ':min_basic' => $minBasic,
+                    ':max_basic' => $maxBasic,
+                    ':hra_pct' => $hraPct,
+                    ':special' => $special,
+                    ':id' => $existingId,
+                ]);
+            } else {
+                $updStmt = $pdo->prepare('
+                    UPDATE salary_grades
+                    SET grade_name = :grade_name,
+                        base_salary = :base_salary,
+                        allowances = :allowances,
+                        deductions = :deductions
+                    WHERE id = :id
+                ');
+                $updStmt->execute([
+                    ':grade_name' => $packedGradeName,
+                    ':base_salary' => $minBasic,
+                    ':allowances' => $special,
+                    ':deductions' => $maxBasic,
+                    ':id' => $existingId,
+                ]);
+            }
 
             $bundle = aurelia_build_payroll_bundle($pdo, 'grade');
             $bundle['message'] = "Salary grade {$code} updated in MySQL.";
             aurelia_json_response(200, $bundle);
         }
 
-        $dupStmt = $pdo->prepare('SELECT id FROM salary_grades WHERE UPPER(grade_code) = UPPER(:code) LIMIT 1');
-        $dupStmt->execute([':code' => $code]);
+        if ($hasFullCols) {
+            $dupStmt = $pdo->prepare('SELECT id FROM salary_grades WHERE UPPER(grade_code) = UPPER(:code) LIMIT 1');
+            $dupStmt->execute([':code' => $code]);
+        } else {
+            $dupStmt = $pdo->prepare("SELECT id FROM salary_grades WHERE UPPER(grade_name) = UPPER(:gn) OR UPPER(grade_name) LIKE CONCAT(UPPER(:code), ' | %') LIMIT 1");
+            $dupStmt->execute([':gn' => $packedGradeName, ':code' => $code]);
+        }
         if ((int) $dupStmt->fetchColumn() > 0) {
             aurelia_json_response(409, [
                 'success' => false,
@@ -642,19 +747,32 @@ try {
             ]);
         }
 
-        $insStmt = $pdo->prepare('
-            INSERT INTO salary_grades (grade_code, title, scope, min_basic, max_basic, hra_pct, special_allowance)
-            VALUES (:code, :title, :scope, :min_basic, :max_basic, :hra_pct, :special)
-        ');
-        $insStmt->execute([
-            ':code' => $code,
-            ':title' => $title,
-            ':scope' => $scope,
-            ':min_basic' => $minBasic,
-            ':max_basic' => $maxBasic,
-            ':hra_pct' => $hraPct,
-            ':special' => $special,
-        ]);
+        if ($hasFullCols) {
+            $insStmt = $pdo->prepare('
+                INSERT INTO salary_grades (grade_code, title, scope, min_basic, max_basic, hra_pct, special_allowance)
+                VALUES (:code, :title, :scope, :min_basic, :max_basic, :hra_pct, :special)
+            ');
+            $insStmt->execute([
+                ':code' => $code,
+                ':title' => $title,
+                ':scope' => $scope,
+                ':min_basic' => $minBasic,
+                ':max_basic' => $maxBasic,
+                ':hra_pct' => $hraPct,
+                ':special' => $special,
+            ]);
+        } else {
+            $insStmt = $pdo->prepare('
+                INSERT INTO salary_grades (grade_name, base_salary, allowances, deductions)
+                VALUES (:grade_name, :base_salary, :allowances, :deductions)
+            ');
+            $insStmt->execute([
+                ':grade_name' => $packedGradeName,
+                ':base_salary' => $minBasic,
+                ':allowances' => $special,
+                ':deductions' => $maxBasic,
+            ]);
+        }
 
         $bundle = aurelia_build_payroll_bundle($pdo, 'grade');
         $bundle['message'] = "Salary grade {$code} created in MySQL.";

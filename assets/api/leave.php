@@ -72,14 +72,62 @@ function aurelia_leave_bucket_key(string $leaveType): string
     return 'cl';
 }
 
+function aurelia_leave_table_columns(PDO $pdo, string $table): array
+{
+    $stmt = $pdo->query("SHOW COLUMNS FROM `{$table}`");
+    $cols = [];
+    foreach ($stmt->fetchAll() as $col) {
+        $field = strtolower(trim((string) ($col['Field'] ?? '')));
+        if ($field !== '') {
+            $cols[$field] = true;
+        }
+    }
+    return $cols;
+}
+
+function aurelia_derive_leave_category_code(string $name, int $id = 0): string
+{
+    if (preg_match('/\(([A-Za-z]{2,5})\)/', $name, $m)) {
+        return 'LV-' . strtoupper($m[1]) . '-' . str_pad((string) max(1, $id), 2, '0', STR_PAD_LEFT);
+    }
+    $alpha = strtoupper(substr((string) preg_replace('/[^A-Za-z]/', '', $name), 0, 2) ?: 'CT');
+    return 'LV-' . $alpha . '-' . str_pad((string) max(1, $id), 2, '0', STR_PAD_LEFT);
+}
+
+function aurelia_default_consecutive_limit(string $name): int
+{
+    $lower = strtolower($name);
+    if (strpos($lower, 'sick') !== false || strpos($lower, '(sl)') !== false) {
+        return 5;
+    }
+    if (strpos($lower, 'earned') !== false || strpos($lower, 'privilege') !== false || strpos($lower, '(el)') !== false) {
+        return 10;
+    }
+    if (strpos($lower, 'comp') !== false || strpos($lower, '(co)') !== false) {
+        return 2;
+    }
+    if (strpos($lower, 'casual') !== false || strpos($lower, '(cl)') !== false) {
+        return 3;
+    }
+    return 5;
+}
+
 function aurelia_format_leave_category_row(array $row): array
 {
+    $id = (int) ($row['id'] ?? 0);
+    $name = (string) ($row['name'] ?? '');
+    $code = trim((string) ($row['code'] ?? ''));
+    if ($code === '') {
+        $code = aurelia_derive_leave_category_code($name, $id);
+    }
+
     return [
-        'id' => (int) ($row['id'] ?? 0),
-        'code' => (string) ($row['code'] ?? ''),
-        'name' => (string) ($row['name'] ?? ''),
-        'annual_quota' => (int) ($row['annual_quota'] ?? 0),
-        'consecutive_limit' => (int) ($row['consecutive_limit'] ?? 0),
+        'id' => $id,
+        'code' => $code,
+        'name' => $name,
+        'annual_quota' => (int) ($row['annual_quota'] ?? ($row['annual_days'] ?? 12)),
+        'consecutive_limit' => (int) ($row['consecutive_limit'] ?? aurelia_default_consecutive_limit($name)),
+        'status' => (string) ($row['status'] ?? 'Active'),
         'created_at' => (string) ($row['created_at'] ?? ''),
     ];
 }
@@ -143,25 +191,64 @@ function aurelia_format_leave_allocation_row(array $row): array
 
 function aurelia_format_leave_request_row(array $row): array
 {
+    $id = (int) ($row['id'] ?? 0);
+    $empId = (int) ($row['emp_id'] ?? 0);
+    $empName = (string) ($row['emp_name'] ?? '');
+    $empCode = trim((string) ($row['emp_code'] ?? ($row['staff_emp_code'] ?? '')));
+    if ($empCode === '' && $empId > 0) {
+        $empCode = 'EMP-2026-' . str_pad((string) $empId, 2, '0', STR_PAD_LEFT);
+    }
+
+    $reqCode = trim((string) ($row['req_code'] ?? ''));
+    if ($reqCode === '') {
+        $reqCode = 'LR-' . date('Y') . '-' . str_pad((string) (87 + max(1, $id)), 3, '0', STR_PAD_LEFT);
+    }
+
+    $startDate = (string) ($row['start_date'] ?? '');
+    $endDate = (string) ($row['end_date'] ?? '');
+    $dateRange = trim((string) ($row['date_range'] ?? ''));
+    if ($dateRange === '' && $startDate !== '') {
+        $tsS = strtotime($startDate) ?: time();
+        $tsE = strtotime($endDate !== '' ? $endDate : $startDate) ?: $tsS;
+        $dateRange = date('d M', $tsS) . ' - ' . date('d M Y', $tsE);
+    }
+
+    $reason = (string) ($row['reason'] ?? '');
+    $handoverNote = (string) ($row['handover_note'] ?? '');
+    if ($handoverNote === '') {
+        $handoverNote = $reason;
+    }
+
+    $statusLower = strtolower(trim((string) ($row['status'] ?? 'pending')));
+    $emailDispatched = array_key_exists('email_dispatched', $row)
+        ? ((int) $row['email_dispatched']) === 1
+        : ($statusLower === 'approved');
+
+    $department = trim((string) ($row['department'] ?? ($row['staff_department'] ?? '')));
+    if ($department === '') {
+        $department = 'Front Office';
+    }
+
     return [
-        'id' => (int) ($row['id'] ?? 0),
-        'req_code' => (string) ($row['req_code'] ?? ''),
-        'emp_code' => (string) ($row['emp_code'] ?? ''),
-        'emp_name' => (string) ($row['emp_name'] ?? ''),
-        'role' => (string) ($row['role'] ?? ''),
-        'department' => (string) ($row['department'] ?? 'Front Office'),
-        'station' => (string) ($row['station'] ?? ''),
-        'email' => (string) ($row['email'] ?? ''),
-        'avatar' => (string) ($row['avatar'] ?? aurelia_leave_default_avatar((string) ($row['emp_name'] ?? ''), (string) ($row['emp_code'] ?? ''))),
+        'id' => $id,
+        'emp_id' => $empId,
+        'req_code' => $reqCode,
+        'emp_code' => $empCode,
+        'emp_name' => $empName,
+        'role' => (string) ($row['role'] ?? ($row['staff_role'] ?? '')),
+        'department' => $department,
+        'station' => (string) ($row['station'] ?? ($row['staff_station'] ?? '')),
+        'email' => (string) ($row['email'] ?? ($row['staff_email'] ?? '')),
+        'avatar' => (string) ($row['avatar'] ?? aurelia_leave_default_avatar($empName, $empCode)),
         'leave_type' => (string) ($row['leave_type'] ?? 'Casual Leave (CL)'),
-        'duration_days' => max(1, (int) ($row['duration_days'] ?? 1)),
-        'date_range' => (string) ($row['date_range'] ?? ''),
-        'start_date' => (string) ($row['start_date'] ?? ''),
-        'end_date' => (string) ($row['end_date'] ?? ''),
-        'reason' => (string) ($row['reason'] ?? ''),
-        'handover_note' => (string) ($row['handover_note'] ?? ''),
-        'status' => strtolower(trim((string) ($row['status'] ?? 'pending'))),
-        'email_dispatched' => ((int) ($row['email_dispatched'] ?? 0)) === 1,
+        'duration_days' => max(1, (int) ($row['duration_days'] ?? ($row['days'] ?? 1))),
+        'date_range' => $dateRange,
+        'start_date' => $startDate,
+        'end_date' => $endDate,
+        'reason' => $reason,
+        'handover_note' => $handoverNote,
+        'status' => $statusLower,
+        'email_dispatched' => $emailDispatched,
         'created_at' => (string) ($row['created_at'] ?? ''),
         'updated_at' => (string) ($row['updated_at'] ?? ''),
     ];
@@ -174,36 +261,53 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
 {
     // 1. leave_categories
     $categoriesExists = (bool) $pdo->query("SHOW TABLES LIKE 'leave_categories'")->fetchColumn();
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS leave_categories (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            code VARCHAR(32) NOT NULL,
-            name VARCHAR(120) NOT NULL,
-            annual_quota INT UNSIGNED NOT NULL DEFAULT 10,
-            consecutive_limit INT UNSIGNED NOT NULL DEFAULT 5,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_leave_cat_code (code),
-            UNIQUE KEY uq_leave_cat_name (name)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
     if (!$categoriesExists) {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS leave_categories (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                code VARCHAR(32) NOT NULL,
+                name VARCHAR(120) NOT NULL,
+                annual_quota INT UNSIGNED NOT NULL DEFAULT 10,
+                consecutive_limit INT UNSIGNED NOT NULL DEFAULT 5,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_leave_cat_code (code),
+                UNIQUE KEY uq_leave_cat_name (name)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+    }
+    $catCount = (int) $pdo->query('SELECT COUNT(*) FROM leave_categories')->fetchColumn();
+    if ($catCount === 0) {
+        $catCols = aurelia_leave_table_columns($pdo, 'leave_categories');
         $defaultCats = [
             ['LV-CL-01', 'Casual Leave (CL)', 12, 3],
             ['LV-SL-02', 'Sick / Medical Leave (SL)', 10, 5],
             ['LV-EL-03', 'Earned / Privilege Leave (EL)', 15, 10],
             ['LV-CO-04', 'Compensatory Off (CO)', 6, 2],
         ];
-        $stmt = $pdo->prepare('
-            INSERT IGNORE INTO leave_categories (code, name, annual_quota, consecutive_limit)
-            VALUES (:code, :name, :annual_quota, :consecutive_limit)
-        ');
-        foreach ($defaultCats as [$code, $name, $quota, $limit]) {
-            $stmt->execute([
-                ':code' => $code,
-                ':name' => $name,
-                ':annual_quota' => $quota,
-                ':consecutive_limit' => $limit,
-            ]);
+        if (isset($catCols['code'], $catCols['annual_quota'], $catCols['consecutive_limit'])) {
+            $stmt = $pdo->prepare('
+                INSERT IGNORE INTO leave_categories (code, name, annual_quota, consecutive_limit)
+                VALUES (:code, :name, :annual_quota, :consecutive_limit)
+            ');
+            foreach ($defaultCats as [$code, $name, $quota, $limit]) {
+                $stmt->execute([
+                    ':code' => $code,
+                    ':name' => $name,
+                    ':annual_quota' => $quota,
+                    ':consecutive_limit' => $limit,
+                ]);
+            }
+        } else {
+            $stmt = $pdo->prepare('
+                INSERT IGNORE INTO leave_categories (name, annual_days, status)
+                VALUES (:name, :annual_days, "Active")
+            ');
+            foreach ($defaultCats as [, $name, $quota]) {
+                $stmt->execute([
+                    ':name' => $name,
+                    ':annual_days' => $quota,
+                ]);
+            }
         }
     }
 
@@ -324,32 +428,36 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
 
     // 4. leave_requests (Leave Requests & Approvals Queue)
     $requestsExists = (bool) $pdo->query("SHOW TABLES LIKE 'leave_requests'")->fetchColumn();
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS leave_requests (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            req_code VARCHAR(32) NOT NULL,
-            emp_code VARCHAR(32) NOT NULL,
-            emp_name VARCHAR(150) NOT NULL,
-            role VARCHAR(120) NULL DEFAULT '',
-            department VARCHAR(120) NULL DEFAULT 'Front Office',
-            station VARCHAR(150) NULL DEFAULT '',
-            email VARCHAR(150) NULL DEFAULT '',
-            avatar VARCHAR(150) NULL DEFAULT '../assets/img/avatar-male.png',
-            leave_type VARCHAR(120) NOT NULL,
-            duration_days INT UNSIGNED NOT NULL DEFAULT 1,
-            date_range VARCHAR(80) NOT NULL DEFAULT '',
-            start_date VARCHAR(20) NULL DEFAULT '',
-            end_date VARCHAR(20) NULL DEFAULT '',
-            reason VARCHAR(255) NULL DEFAULT '',
-            handover_note TEXT NULL,
-            status VARCHAR(30) NOT NULL DEFAULT 'pending',
-            email_dispatched TINYINT(1) NOT NULL DEFAULT 0,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_leave_req_code (req_code)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
     if (!$requestsExists) {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS leave_requests (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                req_code VARCHAR(32) NOT NULL,
+                emp_code VARCHAR(32) NOT NULL,
+                emp_name VARCHAR(150) NOT NULL,
+                role VARCHAR(120) NULL DEFAULT '',
+                department VARCHAR(120) NULL DEFAULT 'Front Office',
+                station VARCHAR(150) NULL DEFAULT '',
+                email VARCHAR(150) NULL DEFAULT '',
+                avatar VARCHAR(150) NULL DEFAULT '../assets/img/avatar-male.png',
+                leave_type VARCHAR(120) NOT NULL,
+                duration_days INT UNSIGNED NOT NULL DEFAULT 1,
+                date_range VARCHAR(80) NOT NULL DEFAULT '',
+                start_date VARCHAR(20) NULL DEFAULT '',
+                end_date VARCHAR(20) NULL DEFAULT '',
+                reason VARCHAR(255) NULL DEFAULT '',
+                handover_note TEXT NULL,
+                status VARCHAR(30) NOT NULL DEFAULT 'pending',
+                email_dispatched TINYINT(1) NOT NULL DEFAULT 0,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_leave_req_code (req_code)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+    }
+    $reqCount = (int) $pdo->query('SELECT COUNT(*) FROM leave_requests')->fetchColumn();
+    if ($reqCount === 0) {
+        $reqCols = aurelia_leave_table_columns($pdo, 'leave_requests');
         $defaultRequests = [
             [
                 'LR-2026-089',
@@ -390,37 +498,70 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
                 1,
             ],
         ];
-        $reqStmt = $pdo->prepare('
-            INSERT IGNORE INTO leave_requests (
-                req_code, emp_code, emp_name, role, department, station, email, avatar,
-                leave_type, duration_days, date_range, start_date, end_date,
-                reason, handover_note, status, email_dispatched
-            ) VALUES (
-                :req_code, :emp_code, :emp_name, :role, :department, :station, :email, :avatar,
-                :leave_type, :duration_days, :date_range, :start_date, :end_date,
-                :reason, :handover_note, :status, :email_dispatched
-            )
-        ');
-        foreach ($defaultRequests as $seed) {
-            $reqStmt->execute([
-                ':req_code' => $seed[0],
-                ':emp_code' => $seed[1],
-                ':emp_name' => $seed[2],
-                ':role' => $seed[3],
-                ':department' => $seed[4],
-                ':station' => $seed[5],
-                ':email' => $seed[6],
-                ':avatar' => $seed[7],
-                ':leave_type' => $seed[8],
-                ':duration_days' => $seed[9],
-                ':date_range' => $seed[10],
-                ':start_date' => $seed[11],
-                ':end_date' => $seed[12],
-                ':reason' => $seed[13],
-                ':handover_note' => $seed[14],
-                ':status' => $seed[15],
-                ':email_dispatched' => $seed[16],
-            ]);
+        if (isset($reqCols['req_code'], $reqCols['emp_code'])) {
+            $reqStmt = $pdo->prepare('
+                INSERT IGNORE INTO leave_requests (
+                    req_code, emp_code, emp_name, role, department, station, email, avatar,
+                    leave_type, duration_days, date_range, start_date, end_date,
+                    reason, handover_note, status, email_dispatched
+                ) VALUES (
+                    :req_code, :emp_code, :emp_name, :role, :department, :station, :email, :avatar,
+                    :leave_type, :duration_days, :date_range, :start_date, :end_date,
+                    :reason, :handover_note, :status, :email_dispatched
+                )
+            ');
+            foreach ($defaultRequests as $seed) {
+                $reqStmt->execute([
+                    ':req_code' => $seed[0],
+                    ':emp_code' => $seed[1],
+                    ':emp_name' => $seed[2],
+                    ':role' => $seed[3],
+                    ':department' => $seed[4],
+                    ':station' => $seed[5],
+                    ':email' => $seed[6],
+                    ':avatar' => $seed[7],
+                    ':leave_type' => $seed[8],
+                    ':duration_days' => $seed[9],
+                    ':date_range' => $seed[10],
+                    ':start_date' => $seed[11],
+                    ':end_date' => $seed[12],
+                    ':reason' => $seed[13],
+                    ':handover_note' => $seed[14],
+                    ':status' => $seed[15],
+                    ':email_dispatched' => $seed[16],
+                ]);
+            }
+        } elseif ((bool) $pdo->query("SHOW TABLES LIKE 'staff'")->fetchColumn()) {
+            $staffLookup = $pdo->query('SELECT id, emp_code, name FROM staff ORDER BY id ASC')->fetchAll();
+            if ($staffLookup !== []) {
+                $fallbackStaffId = (int) $staffLookup[0]['id'];
+                $reqStmt = $pdo->prepare('
+                    INSERT INTO leave_requests (
+                        emp_id, emp_name, leave_type, start_date, end_date, days, reason, status
+                    ) VALUES (
+                        :emp_id, :emp_name, :leave_type, :start_date, :end_date, :days, :reason, :status
+                    )
+                ');
+                foreach (array_reverse($defaultRequests) as $seed) {
+                    $matchedId = $fallbackStaffId;
+                    foreach ($staffLookup as $sr) {
+                        if (strcasecmp((string) ($sr['emp_code'] ?? ''), $seed[1]) === 0 || strcasecmp((string) ($sr['name'] ?? ''), $seed[2]) === 0) {
+                            $matchedId = (int) $sr['id'];
+                            break;
+                        }
+                    }
+                    $reqStmt->execute([
+                        ':emp_id' => $matchedId,
+                        ':emp_name' => $seed[2],
+                        ':leave_type' => $seed[8],
+                        ':start_date' => $seed[11],
+                        ':end_date' => $seed[12],
+                        ':days' => $seed[9],
+                        ':reason' => $seed[14],
+                        ':status' => ucfirst($seed[15]),
+                    ]);
+                }
+            }
         }
     }
 }
@@ -466,7 +607,7 @@ function aurelia_sync_staff_allocations(PDO $pdo): array
 
 function aurelia_fetch_leave_categories(PDO $pdo): array
 {
-    $stmt = $pdo->query('SELECT id, code, name, annual_quota, consecutive_limit, created_at FROM leave_categories ORDER BY id ASC');
+    $stmt = $pdo->query('SELECT * FROM leave_categories ORDER BY id ASC');
     return array_map('aurelia_format_leave_category_row', $stmt->fetchAll());
 }
 
@@ -489,8 +630,38 @@ function aurelia_fetch_leave_allocations(PDO $pdo): array
 
 function aurelia_fetch_leave_requests(PDO $pdo): array
 {
-    $stmt = $pdo->query('SELECT * FROM leave_requests ORDER BY id DESC');
+    $reqCols = aurelia_leave_table_columns($pdo, 'leave_requests');
+    $hasStaff = (bool) $pdo->query("SHOW TABLES LIKE 'staff'")->fetchColumn();
+    if ($hasStaff && isset($reqCols['emp_id'])) {
+        $stmt = $pdo->query('
+            SELECT lr.*,
+                   s.emp_code AS staff_emp_code,
+                   s.role AS staff_role,
+                   s.department AS staff_department,
+                   s.station AS staff_station,
+                   s.email AS staff_email
+            FROM leave_requests lr
+            LEFT JOIN staff s ON lr.emp_id = s.id
+            ORDER BY lr.id DESC
+        ');
+    } else {
+        $stmt = $pdo->query('SELECT * FROM leave_requests ORDER BY id DESC');
+    }
     return array_map('aurelia_format_leave_request_row', $stmt->fetchAll());
+}
+
+function aurelia_find_leave_request_row(PDO $pdo, int $dbId, string $reqCode): ?array
+{
+    $all = aurelia_fetch_leave_requests($pdo);
+    foreach ($all as $row) {
+        if ($dbId > 0 && (int) ($row['id'] ?? 0) === $dbId) {
+            return $row;
+        }
+        if ($reqCode !== '' && strcasecmp((string) ($row['req_code'] ?? ''), $reqCode) === 0) {
+            return $row;
+        }
+    }
+    return null;
 }
 
 function aurelia_compute_category_summary(array $records, array $categories, array $staffRows, array $allocations): array
@@ -586,17 +757,22 @@ function aurelia_compute_request_summary(array $requests): array
 
 function aurelia_next_leave_req_code(PDO $pdo): string
 {
-    $codes = $pdo->query('SELECT req_code FROM leave_requests')->fetchAll(PDO::FETCH_COLUMN);
+    $reqCols = aurelia_leave_table_columns($pdo, 'leave_requests');
     $maxSeq = 89;
-    foreach ($codes as $code) {
-        if (preg_match('/LR-\d{4}-(\d+)/i', (string) $code, $m)) {
-            $n = (int) $m[1];
-            if ($n > $maxSeq) {
-                $maxSeq = $n;
+    if (isset($reqCols['req_code'])) {
+        $codes = $pdo->query('SELECT req_code FROM leave_requests')->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($codes as $code) {
+            if (preg_match('/LR-\d{4}-(\d+)/i', (string) $code, $m)) {
+                $n = (int) $m[1];
+                if ($n > $maxSeq) {
+                    $maxSeq = $n;
+                }
             }
         }
+        return 'LR-' . date('Y') . '-' . str_pad((string) ($maxSeq + 1), 3, '0', STR_PAD_LEFT);
     }
-    return 'LR-' . date('Y') . '-' . str_pad((string) ($maxSeq + 1), 3, '0', STR_PAD_LEFT);
+    $maxId = (int) $pdo->query('SELECT COALESCE(MAX(id), 0) FROM leave_requests')->fetchColumn();
+    return 'LR-' . date('Y') . '-' . str_pad((string) max($maxSeq + 1, 87 + $maxId + 1), 3, '0', STR_PAD_LEFT);
 }
 
 try {
@@ -685,42 +861,67 @@ try {
         $annualQuota = max(0, (int) ($input['annual_quota'] ?? ($input['annualQuota'] ?? 10)));
         $consecutiveLimit = max(0, (int) ($input['consecutive_limit'] ?? ($input['consecutiveLimit'] ?? 5)));
 
-        if ($code === '' || $name === '') {
+        if ($name === '' || $code === '') {
             aurelia_json_response(422, [
                 'success' => false,
                 'message' => 'Category code and category name are required.',
             ]);
         }
 
-        $dupStmt = $pdo->prepare('SELECT id FROM leave_categories WHERE UPPER(code) = UPPER(:code) OR LOWER(name) = LOWER(:name) LIMIT 1');
-        $dupStmt->execute([':code' => $code, ':name' => $name]);
-        if ((int) $dupStmt->fetchColumn() > 0) {
-            aurelia_json_response(409, [
-                'success' => false,
-                'message' => 'A leave category with that code or name already exists.',
+        $catCols = aurelia_leave_table_columns($pdo, 'leave_categories');
+        if (isset($catCols['code'], $catCols['annual_quota'], $catCols['consecutive_limit'])) {
+            $dupStmt = $pdo->prepare('SELECT id FROM leave_categories WHERE UPPER(code) = UPPER(:code) OR LOWER(name) = LOWER(:name) LIMIT 1');
+            $dupStmt->execute([':code' => $code, ':name' => $name]);
+            if ((int) $dupStmt->fetchColumn() > 0) {
+                aurelia_json_response(409, [
+                    'success' => false,
+                    'message' => 'A leave category with that code or name already exists.',
+                ]);
+            }
+
+            $stmt = $pdo->prepare('
+                INSERT INTO leave_categories (code, name, annual_quota, consecutive_limit)
+                VALUES (:code, :name, :annual_quota, :consecutive_limit)
+            ');
+            $stmt->execute([
+                ':code' => $code,
+                ':name' => $name,
+                ':annual_quota' => $annualQuota,
+                ':consecutive_limit' => $consecutiveLimit,
+            ]);
+        } else {
+            $dupStmt = $pdo->prepare('SELECT id FROM leave_categories WHERE LOWER(name) = LOWER(:name) LIMIT 1');
+            $dupStmt->execute([':name' => $name]);
+            if ((int) $dupStmt->fetchColumn() > 0) {
+                aurelia_json_response(409, [
+                    'success' => false,
+                    'message' => 'A leave category with that name already exists.',
+                ]);
+            }
+
+            $stmt = $pdo->prepare('
+                INSERT INTO leave_categories (name, annual_days, status)
+                VALUES (:name, :annual_days, "Active")
+            ');
+            $stmt->execute([
+                ':name' => $name,
+                ':annual_days' => $annualQuota,
             ]);
         }
 
-        $stmt = $pdo->prepare('
-            INSERT INTO leave_categories (code, name, annual_quota, consecutive_limit)
-            VALUES (:code, :name, :annual_quota, :consecutive_limit)
-        ');
-        $stmt->execute([
-            ':code' => $code,
-            ':name' => $name,
-            ':annual_quota' => $annualQuota,
-            ':consecutive_limit' => $consecutiveLimit,
-        ]);
-
         $newId = (int) $pdo->lastInsertId();
-        $fetchStmt = $pdo->prepare('SELECT id, code, name, annual_quota, consecutive_limit, created_at FROM leave_categories WHERE id = :id');
+        $fetchStmt = $pdo->prepare('SELECT * FROM leave_categories WHERE id = :id');
         $fetchStmt->execute([':id' => $newId]);
         $created = $fetchStmt->fetch();
+        $formattedCreated = $created ? aurelia_format_leave_category_row($created) : null;
+        if ($formattedCreated !== null && $code !== '') {
+            $formattedCreated['code'] = $code;
+        }
 
         aurelia_json_response(201, [
             'success' => true,
             'message' => 'Leave category saved to MySQL.',
-            'data' => $created ? aurelia_format_leave_category_row($created) : null,
+            'data' => $formattedCreated,
             'categories' => aurelia_fetch_leave_categories($pdo),
         ]);
     }
@@ -884,45 +1085,80 @@ try {
         $reqCode = aurelia_next_leave_req_code($pdo);
         $avatar = aurelia_leave_default_avatar($empName, $empCode);
 
-        $insStmt = $pdo->prepare('
-            INSERT INTO leave_requests (
-                req_code, emp_code, emp_name, role, department, station, email, avatar,
-                leave_type, duration_days, date_range, start_date, end_date,
-                reason, handover_note, status, email_dispatched
-            ) VALUES (
-                :req_code, :emp_code, :emp_name, :role, :department, :station, :email, :avatar,
-                :leave_type, :duration_days, :date_range, :start_date, :end_date,
-                :reason, :handover_note, "pending", 0
-            )
-        ');
-        $insStmt->execute([
-            ':req_code' => $reqCode,
-            ':emp_code' => $empCode,
-            ':emp_name' => $empName,
-            ':role' => $role,
-            ':department' => $department,
-            ':station' => $station,
-            ':email' => $email,
-            ':avatar' => $avatar,
-            ':leave_type' => $leaveType,
-            ':duration_days' => $durationDays,
-            ':date_range' => $dateRange,
-            ':start_date' => date('Y-m-d', $tsStart),
-            ':end_date' => date('Y-m-d', $tsEnd),
-            ':reason' => $reason,
-            ':handover_note' => $reason,
-        ]);
+        $reqCols = aurelia_leave_table_columns($pdo, 'leave_requests');
+        $staffEmpId = 0;
+        if ((bool) $pdo->query("SHOW TABLES LIKE 'staff'")->fetchColumn()) {
+            $stStmt = $pdo->prepare('SELECT id FROM staff WHERE UPPER(emp_code) = UPPER(:code) OR LOWER(name) = LOWER(:name) LIMIT 1');
+            $stStmt->execute([':code' => $empCode, ':name' => $empName]);
+            $staffEmpId = (int) $stStmt->fetchColumn();
+            if ($staffEmpId <= 0) {
+                $staffEmpId = (int) $pdo->query('SELECT id FROM staff ORDER BY id ASC LIMIT 1')->fetchColumn();
+            }
+        }
+
+        if (isset($reqCols['req_code'], $reqCols['emp_code'])) {
+            $insStmt = $pdo->prepare('
+                INSERT INTO leave_requests (
+                    req_code, emp_code, emp_name, role, department, station, email, avatar,
+                    leave_type, duration_days, date_range, start_date, end_date,
+                    reason, handover_note, status, email_dispatched
+                ) VALUES (
+                    :req_code, :emp_code, :emp_name, :role, :department, :station, :email, :avatar,
+                    :leave_type, :duration_days, :date_range, :start_date, :end_date,
+                    :reason, :handover_note, "pending", 0
+                )
+            ');
+            $insStmt->execute([
+                ':req_code' => $reqCode,
+                ':emp_code' => $empCode,
+                ':emp_name' => $empName,
+                ':role' => $role,
+                ':department' => $department,
+                ':station' => $station,
+                ':email' => $email,
+                ':avatar' => $avatar,
+                ':leave_type' => $leaveType,
+                ':duration_days' => $durationDays,
+                ':date_range' => $dateRange,
+                ':start_date' => date('Y-m-d', $tsStart),
+                ':end_date' => date('Y-m-d', $tsEnd),
+                ':reason' => $reason,
+                ':handover_note' => $reason,
+            ]);
+        } else {
+            if ($staffEmpId <= 0) {
+                aurelia_json_response(422, [
+                    'success' => false,
+                    'message' => 'No matching staff record found in MySQL.',
+                ]);
+            }
+            $insStmt = $pdo->prepare('
+                INSERT INTO leave_requests (
+                    emp_id, emp_name, leave_type, start_date, end_date, days, reason, status
+                ) VALUES (
+                    :emp_id, :emp_name, :leave_type, :start_date, :end_date, :days, :reason, "Pending"
+                )
+            ');
+            $insStmt->execute([
+                ':emp_id' => $staffEmpId,
+                ':emp_name' => $empName,
+                ':leave_type' => $leaveType,
+                ':start_date' => date('Y-m-d', $tsStart),
+                ':end_date' => date('Y-m-d', $tsEnd),
+                ':days' => $durationDays,
+                ':reason' => $reason,
+            ]);
+        }
 
         $newId = (int) $pdo->lastInsertId();
-        $fetchStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE id = :id');
-        $fetchStmt->execute([':id' => $newId]);
-        $created = $fetchStmt->fetch();
+        $created = aurelia_find_leave_request_row($pdo, $newId, '');
+        $createdCode = $created ? (string) $created['req_code'] : $reqCode;
 
         $requests = aurelia_fetch_leave_requests($pdo);
         aurelia_json_response(201, [
             'success' => true,
-            'message' => "Leave application {$reqCode} submitted to MySQL.",
-            'data' => $created ? aurelia_format_leave_request_row($created) : null,
+            'message' => "Leave application {$createdCode} submitted to MySQL.",
+            'data' => $created,
             'requests' => $requests,
             'request_summary' => aurelia_compute_request_summary($requests),
         ]);
@@ -933,14 +1169,7 @@ try {
         $dbId = (int) ($input['id'] ?? 0);
         $reqCode = trim((string) ($input['req_code'] ?? ($input['reqCode'] ?? '')));
 
-        if ($dbId > 0) {
-            $findStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE id = :id LIMIT 1');
-            $findStmt->execute([':id' => $dbId]);
-        } else {
-            $findStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE req_code = :req_code LIMIT 1');
-            $findStmt->execute([':req_code' => $reqCode]);
-        }
-        $reqRow = $findStmt->fetch();
+        $reqRow = aurelia_find_leave_request_row($pdo, $dbId, $reqCode);
 
         if (!$reqRow) {
             aurelia_json_response(404, [
@@ -956,7 +1185,12 @@ try {
         $leaveType = (string) $reqRow['leave_type'];
         $days = max(1, (int) $reqRow['duration_days']);
 
-        $updReqStmt = $pdo->prepare('UPDATE leave_requests SET status = "approved", email_dispatched = 1 WHERE id = :id');
+        $reqCols = aurelia_leave_table_columns($pdo, 'leave_requests');
+        if (isset($reqCols['email_dispatched'])) {
+            $updReqStmt = $pdo->prepare('UPDATE leave_requests SET status = "approved", email_dispatched = 1 WHERE id = :id');
+        } else {
+            $updReqStmt = $pdo->prepare('UPDATE leave_requests SET status = "Approved" WHERE id = :id');
+        }
         $updReqStmt->execute([':id' => $targetId]);
 
         $syncSummaryText = "{$leaveType}: synced in Leave Assign";
@@ -1015,9 +1249,7 @@ try {
             }
         }
 
-        $fetchStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE id = :id');
-        $fetchStmt->execute([':id' => $targetId]);
-        $updated = $fetchStmt->fetch();
+        $updated = aurelia_find_leave_request_row($pdo, $targetId, '');
 
         $requests = aurelia_fetch_leave_requests($pdo);
         $allocations = aurelia_fetch_leave_allocations($pdo);
@@ -1027,7 +1259,7 @@ try {
             'success' => true,
             'message' => "Leave request {$targetCode} approved & synced across Leave Assign and Leave Category.",
             'sync_info' => $syncSummaryText,
-            'data' => $updated ? aurelia_format_leave_request_row($updated) : null,
+            'data' => $updated,
             'requests' => $requests,
             'request_summary' => aurelia_compute_request_summary($requests),
             'allocations' => $allocations,
@@ -1040,14 +1272,7 @@ try {
         $dbId = (int) ($input['id'] ?? 0);
         $reqCode = trim((string) ($input['req_code'] ?? ($input['reqCode'] ?? '')));
 
-        if ($dbId > 0) {
-            $findStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE id = :id LIMIT 1');
-            $findStmt->execute([':id' => $dbId]);
-        } else {
-            $findStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE req_code = :req_code LIMIT 1');
-            $findStmt->execute([':req_code' => $reqCode]);
-        }
-        $reqRow = $findStmt->fetch();
+        $reqRow = aurelia_find_leave_request_row($pdo, $dbId, $reqCode);
 
         if (!$reqRow) {
             aurelia_json_response(404, [
@@ -1057,17 +1282,15 @@ try {
         }
 
         $targetId = (int) $reqRow['id'];
-        $pdo->prepare('UPDATE leave_requests SET status = "rejected" WHERE id = :id')->execute([':id' => $targetId]);
+        $pdo->prepare('UPDATE leave_requests SET status = "Rejected" WHERE id = :id')->execute([':id' => $targetId]);
 
-        $fetchStmt = $pdo->prepare('SELECT * FROM leave_requests WHERE id = :id');
-        $fetchStmt->execute([':id' => $targetId]);
-        $updated = $fetchStmt->fetch();
+        $updated = aurelia_find_leave_request_row($pdo, $targetId, '');
 
         $requests = aurelia_fetch_leave_requests($pdo);
         aurelia_json_response(200, [
             'success' => true,
             'message' => 'Leave request declined.',
-            'data' => $updated ? aurelia_format_leave_request_row($updated) : null,
+            'data' => $updated,
             'requests' => $requests,
             'request_summary' => aurelia_compute_request_summary($requests),
         ]);

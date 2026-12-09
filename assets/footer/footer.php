@@ -1579,7 +1579,7 @@
 <!-- Authentication Controller -->
 <script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261207_01"></script>
 <!-- Main JavaScript Logic -->
-<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261207_39"></script>
+<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261209_01"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts . "\n"; ?>
 </body>
 

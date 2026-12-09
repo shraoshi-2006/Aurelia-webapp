@@ -8,7 +8,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 try {
   $pdo = aurelia_get_db();
 
-  // 1. FETCH ALL staff (GET)
+  // 1. FETCH ALL SETTINGS (GET)
   if ($method === 'GET') {
     $stmt = $pdo->query(
       'SELECT id, setting_key, setting_value, updated_at FROM app_settings ORDER BY id ASC'
@@ -23,7 +23,7 @@ try {
 
   // 2. CREATE OR DELETE (POST)
   if ($method === 'POST') {
-     $raw = file_get_contents('php://input');
+    $raw = file_get_contents('php://input');
     $payload = (is_string($raw) && trim($raw) !== '') ? (json_decode($raw, true) ?: $_POST) : $_POST;
 
     $key = trim((string)($payload['setting_key'] ?? ''));
