@@ -93,7 +93,7 @@ if (!function_exists('aurelia_render_top_header')) {
               <div id="topbar-user-avatar"
                 class="w-full h-full rounded-full bg-[#14213D] text-[#FCA311] font-bold text-xs flex items-center justify-center shadow-xs group-hover:ring-2 group-hover:ring-[#FCA311] transition-all overflow-hidden relative flex-shrink-0">
                 <span id="topbar-user-avatar-text">AU</span>
-                <img id="topbar-user-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+                <img id="topbar-user-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
               </div>
             </button>
           </div>

@@ -267,6 +267,10 @@ try {
       $userInfo = $fetchJson('https://www.googleapis.com/oauth2/v3/userinfo', ['Authorization: Bearer ' . $accessToken]);
       $name = trim((string)(($userInfo['name'] ?? '') ?: strstr($email, '@', true) ?: 'Staff Member'));
       if (strlen($name) > 120) $name = substr($name, 0, 120);
+      $picture = trim((string)($userInfo['picture'] ?? ''));
+      if ($picture !== '' && !preg_match('/^https:\/\//i', $picture)) {
+        $picture = '';
+      }
 
       $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, role FROM users WHERE LOWER(email) = :email LIMIT 1');
       $stmt->execute([':email' => $email]);
@@ -313,6 +317,7 @@ try {
           'id' => (string)$user['user_uid'], 'db_id' => $userDbId,
           'name' => (string)$user['name'], 'username' => (string)($user['username'] ?? ''),
           'email' => (string)$user['email'], 'role' => (string)$user['role'],
+          'avatar' => $picture !== '' ? $picture : null,
         ],
       ]);
     }

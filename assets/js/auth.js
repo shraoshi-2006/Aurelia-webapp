@@ -1288,7 +1288,7 @@
       : 'alert-login';
   }
 
-  async function handleGoogleLoginSuccess(_profile, accessToken) {
+  async function handleGoogleLoginSuccess(profile, accessToken) {
     const alertId = getActiveAuthAlertId();
     const googleUrl = getAuthEndpoint('google-login');
     if (!googleUrl || !accessToken) {
@@ -1298,7 +1298,13 @@
     try {
       const res = await apiRequest('POST', googleUrl, { access_token: accessToken }, {}, true);
       if (res.ok && res.data && res.data.user) {
-        const user = enrichUserProfile(res.data.user);
+        const cleanServerUser = { ...res.data.user };
+        if (!cleanServerUser.avatar) delete cleanServerUser.avatar;
+        const googleAvatar = cleanServerUser.avatar || (profile && profile.picture) || undefined;
+        const user = enrichUserProfile({
+          ...cleanServerUser,
+          ...(googleAvatar ? { avatar: googleAvatar } : {})
+        });
         try {
           localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
         } catch (e) { }
