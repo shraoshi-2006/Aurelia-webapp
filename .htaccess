@@ -1,16 +1,47 @@
 # Aurelia Hotel & Restaurant - Apache Configuration for InfinityFree Hosting
 
-# 1. Seamlessly redirect legacy .html requests to modern .php templates
+# 0. Disable directory browsing & block direct access to sensitive/internal files
+Options -Indexes
+
+<FilesMatch "\.(sql|db|db-shm|db-wal|log|md|bak|env|ini|sh)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "(^db\.local(\.example)?\.php$|^server\.js$|^package(-lock)?\.json$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# 1. Seamlessly redirect legacy .html requests to modern .php templates & block hidden files (.git/.github)
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Block hidden dotfiles & directories (.git, .github, .env, etc.)
+  RewriteRule "(^|/)\." - [F,L]
 
   # Redirect any .html request to the corresponding .php file
   RewriteRule ^(.*)\.html$ /$1.php [R=301,L,QSA]
 </IfModule>
 
-# 2. Prevent stale browser caching on InfinityFree Apache hosting
+# 2. Prevent stale browser caching & emit HTTP security headers
 <IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
   # Always revalidate dynamic PHP and HTML pages so latest markup and features load immediately
   <FilesMatch "\.(html|htm|php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"

@@ -111,54 +111,34 @@
     token: localStorage.getItem(STORAGE_KEY_TOKEN) || sessionStorage.getItem(STORAGE_KEY_TOKEN) || null
   };
 
-  // Seed default admin and manager in local registry if not present
+  // Offline static-only user store (disabled on PHP/Node server hosts; never ships hardcoded passwords)
   function getLocalUsers() {
-    const defaultList = [
-      {
-        id: 'usr-adaline',
-        name: 'Adaline Lively',
-        email: 'adalinea@gmail.com',
-        password: 'password123',
-        role: 'Front Desk Supervisor'
-      },
-      {
-        id: 'usr-admin',
-        name: 'Hotel Manager',
-        email: 'admin@aureliahotel.com',
-        password: 'admin123',
-        role: 'General Manager'
-      }
-    ];
-
+    if (AUTH_BACKEND.mode !== 'local') {
+      return [];
+    }
     try {
       const stored = localStorage.getItem(STORAGE_KEY_LOCAL_USERS);
       if (stored) {
         const list = JSON.parse(stored);
-        if (Array.isArray(list)) {
-          defaultList.forEach(defUser => {
-            if (!list.some(u => u.email && u.email.toLowerCase() === defUser.email.toLowerCase())) {
-              list.push(defUser);
-            }
-          });
-          return list;
-        }
+        if (Array.isArray(list)) return list;
       }
     } catch (e) { }
-
-    localStorage.setItem(STORAGE_KEY_LOCAL_USERS, JSON.stringify(defaultList));
-    return defaultList;
+    return [];
   }
 
   function saveLocalUser(userObj) {
-    if (!userObj || !userObj.email) return;
+    if (AUTH_BACKEND.mode !== 'local' || !userObj || !userObj.email) return;
     const list = getLocalUsers();
-    const existingIndex = list.findIndex(u => u.email && u.email.toLowerCase() === userObj.email.toLowerCase());
+    const { password, ...safeCopy } = userObj;
+    const existingIndex = list.findIndex(u => u.email && u.email.toLowerCase() === safeCopy.email.toLowerCase());
     if (existingIndex >= 0) {
-      list[existingIndex] = { ...list[existingIndex], ...userObj };
+      list[existingIndex] = { ...list[existingIndex], ...safeCopy };
     } else {
-      list.push(userObj);
+      list.push(safeCopy);
     }
-    localStorage.setItem(STORAGE_KEY_LOCAL_USERS, JSON.stringify(list));
+    try {
+      localStorage.setItem(STORAGE_KEY_LOCAL_USERS, JSON.stringify(list));
+    } catch (e) { }
   }
 
   /**
@@ -204,20 +184,7 @@
    * Sync any local offline users from localStorage into SQLite auth.db
    */
   async function syncLocalUsersToDatabase() {
-    if (AUTH_BACKEND.mode !== 'node' || !API_BASE) return;
-    try {
-      const localUsers = getLocalUsers();
-      for (const u of localUsers) {
-        if (!u.email || !u.password || u.email.toLowerCase() === 'adalinea@gmail.com') continue;
-        await apiRequest('POST', `${API_BASE}/api/auth/register`, {
-          name: u.name,
-          username: u.username || '',
-          email: u.email,
-          password: u.password,
-          role: u.role || 'Front Desk Supervisor'
-        }, {}, false).catch(() => { });
-      }
-    } catch (e) { }
+    // Disabled in hardened mode to avoid client-side credential replay
   }
 
   // Cached jQuery DOM Elements
@@ -458,7 +425,8 @@
   /**
    * Show Dashboard UI & Hide Auth UI
    */
-  function renderAuthenticatedState(user) {
+  function renderAuthenticatedState(user, options = {}) {
+    const isInteractive = Boolean(options && options.isInteractive);
     const enrichedUser = enrichUserProfile(user);
     AuthState.isAuthenticated = true;
     AuthState.currentUser = enrichedUser;
@@ -471,6 +439,15 @@
         sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(enrichedUser));
       }
     } catch (e) { }
+
+    if (isInteractive) {
+      const p = (window.location.pathname || '').toLowerCase();
+      const isRootIndex = p === '/' || p.endsWith('/index.php') || p.endsWith('/index.html');
+      if (!isRootIndex) {
+        window.location.reload();
+        return;
+      }
+    }
 
     initDOM();
 
@@ -551,6 +528,10 @@
       const cleanUrl = window.location.pathname + (window.location.hash || (pageDefaultSec ? '#' + pageDefaultSec : '#dashboard'));
       window.history.replaceState({}, document.title, cleanUrl);
     }
+
+    try {
+      window.dispatchEvent(new CustomEvent('aurelia:authenticated', { detail: { user: enrichedUser, isInteractive } }));
+    } catch (evErr) { }
   }
 
   /**
@@ -595,9 +576,8 @@
     }
 
     const token = AuthState.token;
-    const cachedUserStr = localStorage.getItem(STORAGE_KEY_USER) || sessionStorage.getItem(STORAGE_KEY_USER);
-
     const meUrl = getAuthEndpoint('me');
+
     if (meUrl) {
       try {
         const headers = {};
@@ -611,29 +591,31 @@
             AuthState.token = response.data.token;
             try { localStorage.setItem(STORAGE_KEY_TOKEN, response.data.token); } catch (e) { }
           }
-          renderAuthenticatedState(response.data.user);
-          return;
-        }
-        if (AUTH_BACKEND.mode === 'php' && response.status === 401) {
-          try {
-            localStorage.removeItem(STORAGE_KEY_TOKEN);
-            localStorage.removeItem(STORAGE_KEY_USER);
-            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
-            sessionStorage.removeItem(STORAGE_KEY_USER);
-          } catch (e) { }
-          AuthState.token = null;
-          renderUnauthenticatedState('login');
+          renderAuthenticatedState(response.data.user, { isInteractive: false });
           return;
         }
       } catch (err) {
-        // Server offline or connection error - continue to cached validation
+        // Server offline or unreachable: fail closed (never auto-login from cached storage)
       }
+
+      try {
+        localStorage.removeItem(STORAGE_KEY_TOKEN);
+        localStorage.removeItem(STORAGE_KEY_USER);
+        sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+        sessionStorage.removeItem(STORAGE_KEY_USER);
+      } catch (e) { }
+      AuthState.token = null;
+      renderUnauthenticatedState('login');
+      return;
     }
 
+    const cachedUserStr = AUTH_BACKEND.mode === 'local'
+      ? (localStorage.getItem(STORAGE_KEY_USER) || sessionStorage.getItem(STORAGE_KEY_USER))
+      : null;
     if (cachedUserStr) {
       try {
         const cachedUser = JSON.parse(cachedUserStr);
-        renderAuthenticatedState(cachedUser);
+        renderAuthenticatedState(cachedUser, { isInteractive: false });
         return;
       } catch (e) { }
     }
@@ -727,62 +709,48 @@
 
     const loginUrl = getAuthEndpoint('login');
 
-    // In static mode (e.g. file://, github.io), authenticate using localStorage
     if (!loginUrl) {
-      return loginLocally();
+      showAlert('alert-login', 'Authentication server is required to sign in.');
+      setButtonLoading('btn-login-submit', false);
+      return false;
     }
 
     try {
       const res = await apiRequest('POST', loginUrl, { email, password, rememberMe }, {}, true);
 
-      if (res.ok) {
+      if (res.ok && res.data && res.data.user) {
         const data = res.data;
-        const token = data.token;
+        const token = data.token || null;
         const user = enrichUserProfile(data.user);
         AuthState.token = token;
 
-        if (rememberMe) {
-          localStorage.setItem(STORAGE_KEY_TOKEN, token);
-          localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
-          sessionStorage.removeItem(STORAGE_KEY_TOKEN);
-          sessionStorage.removeItem(STORAGE_KEY_USER);
-        } else {
-          sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
-          sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
-          localStorage.removeItem(STORAGE_KEY_TOKEN);
-          localStorage.removeItem(STORAGE_KEY_USER);
-        }
-
-        saveLocalUser({ ...user, password });
+        try {
+          if (rememberMe) {
+            if (token) localStorage.setItem(STORAGE_KEY_TOKEN, token);
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+            sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+            sessionStorage.removeItem(STORAGE_KEY_USER);
+          } else {
+            if (token) sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
+            sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+            localStorage.removeItem(STORAGE_KEY_TOKEN);
+            localStorage.removeItem(STORAGE_KEY_USER);
+          }
+        } catch (storageErr) { }
 
         setButtonLoading('btn-login-submit', false);
-        renderAuthenticatedState(user);
+        renderAuthenticatedState(user, { isInteractive: true });
         return false;
-      } else if (res.status === 404 || res.status === 405 || res.status >= 500) {
-        // Backend API route not found on this host (e.g. static proxy)
-        console.warn(`[Auth API] Server returned ${res.status}. Falling back to local offline credentials.`);
-        return loginLocally();
       } else {
         const data = res.data || {};
-        if (AUTH_BACKEND.mode !== 'php') {
-          const localUsers = getLocalUsers();
-          const matched = localUsers.find(u =>
-            u.email && u.email.toLowerCase() === email.toLowerCase() &&
-            u.password === password
-          );
-          if (matched) {
-            console.warn('[Auth API] Server rejected credentials but valid local credentials found. Logging in locally.');
-            return loginLocally();
-          }
-        }
-
         showAlert('alert-login', data.error || data.message || 'Invalid email address or password.');
         setButtonLoading('btn-login-submit', false);
         return false;
       }
     } catch (netErr) {
-      console.warn('Authentication API unreachable. Using local user registry:', netErr);
-      return loginLocally();
+      showAlert('alert-login', 'Unable to reach authentication server. Please try again.');
+      setButtonLoading('btn-login-submit', false);
+      return false;
     }
   }
 
@@ -828,8 +796,8 @@
       return false;
     }
 
-    if (!password || password.length < 6) {
-      showAlert('alert-register', 'Password must be at least 6 characters long.');
+    if (!password || password.length < 6 || password.length > 128) {
+      showAlert('alert-register', 'Password must be between 6 and 128 characters long.');
       $passwordInput.trigger('focus');
       return false;
     }
@@ -847,84 +815,67 @@
 
     setButtonLoading('btn-register-submit', true, 'Create Account');
 
-    const newUser = {
-      id: 'usr-' + Date.now(),
-      name,
-      username,
-      email,
-      password,
-      role: selectedRole
-    };
-
-    let savedToDatabase = false;
-
     const registerUrl = getAuthEndpoint('register');
-    if (registerUrl) {
-      try {
-        const res = await apiRequest('POST', registerUrl, {
-          name, username, email, password, role: newUser.role
-        }, {}, false);
-
-        const data = res.data || {};
-        if (res.ok) {
-          savedToDatabase = true;
-          if (data.user && data.user.id) {
-            newUser.id = data.user.id;
-          }
-        } else if (res.status === 404) {
-          console.warn('[Auth Server] Backend route 404 at ' + registerUrl + ', saving to local registry.');
-        } else {
-          showAlert('alert-register', data.error || data.message || 'Failed to create account.');
-          setButtonLoading('btn-register-submit', false, 'Create Account');
-          return false;
-        }
-      } catch (err) {
-        console.warn('[Auth Server] Backend API unreachable at ' + registerUrl + ':', err);
-      }
-    }
-
-    saveLocalUser(newUser);
-
-    let sessionToken = 'local-token-' + Date.now();
-    let authenticatedUser = {
-      id: newUser.id,
-      name: newUser.name,
-      username: newUser.username,
-      email: newUser.email,
-      role: newUser.role,
-      department: selectedRole === 'General Manager' ? 'Executive Administration' : 'Front Office',
-      empId: 'EMP-2026-' + String(Math.floor(10 + Math.random() * 89)),
-      avatar: null
-    };
-
     const autoLoginUrl = getAuthEndpoint('login');
-    if (savedToDatabase && autoLoginUrl) {
-      try {
-        const loginRes = await apiRequest('POST', autoLoginUrl, {
-          email, password, rememberMe: true
-        }, {}, true);
-        if (loginRes.ok && loginRes.data) {
-          if (loginRes.data.token) sessionToken = loginRes.data.token;
-          if (loginRes.data.user) {
-            authenticatedUser = {
-              ...authenticatedUser,
-              ...loginRes.data.user,
-              username: loginRes.data.user.username || newUser.username
-            };
-          }
-        }
-      } catch (loginErr) {
-        console.warn('[Auth Server] Auto-login request fell back to local token:', loginErr);
-      }
+    if (!registerUrl || !autoLoginUrl) {
+      showAlert('alert-register', 'Authentication server is required to create an account.');
+      setButtonLoading('btn-register-submit', false, 'Create Account');
+      return false;
     }
 
-    saveLocalUser({ ...newUser, ...authenticatedUser, password });
+    let createdUser = null;
+    try {
+      const res = await apiRequest('POST', registerUrl, {
+        name, username, email, password
+      }, {}, false);
+
+      const data = res.data || {};
+      if (res.ok && data.user) {
+        createdUser = data.user;
+      } else {
+        showAlert('alert-register', data.error || data.message || 'Failed to create account.');
+        setButtonLoading('btn-register-submit', false, 'Create Account');
+        return false;
+      }
+    } catch (err) {
+      showAlert('alert-register', 'Unable to reach registration server. Please try again.');
+      setButtonLoading('btn-register-submit', false, 'Create Account');
+      return false;
+    }
+
+    let sessionToken = null;
+    let authenticatedUser = enrichUserProfile(createdUser);
+
+    try {
+      const loginRes = await apiRequest('POST', autoLoginUrl, {
+        email, password, rememberMe: true
+      }, {}, true);
+      if (!loginRes.ok || !loginRes.data || !loginRes.data.user) {
+        showAlert('alert-register', 'Account created! Please sign in with your credentials.');
+        setButtonLoading('btn-register-submit', false, 'Create Account');
+        showView('login');
+        return false;
+      }
+      if (loginRes.data.token) sessionToken = loginRes.data.token;
+      authenticatedUser = enrichUserProfile({
+        ...createdUser,
+        ...loginRes.data.user,
+        username: loginRes.data.user.username || username
+      });
+    } catch (loginErr) {
+      showAlert('alert-register', 'Account created! Please sign in with your credentials.');
+      setButtonLoading('btn-register-submit', false, 'Create Account');
+      showView('login');
+      return false;
+    }
 
     AuthState.token = sessionToken;
     try {
-      localStorage.setItem(STORAGE_KEY_TOKEN, sessionToken);
+      if (sessionToken) {
+        localStorage.setItem(STORAGE_KEY_TOKEN, sessionToken);
+        sessionStorage.setItem(STORAGE_KEY_TOKEN, sessionToken);
+      }
       localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(authenticatedUser));
-      sessionStorage.setItem(STORAGE_KEY_TOKEN, sessionToken);
       sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(authenticatedUser));
     } catch (storageErr) { }
 
@@ -945,20 +896,9 @@
       };
       if (window.AureliaNotifications && typeof window.AureliaNotifications.push === 'function') {
         window.AureliaNotifications.push(evtPayload);
-      } else {
-        const key = 'aurelia_notifications_v1';
-        const list = JSON.parse(localStorage.getItem(key) || '[]');
-        list.unshift({
-          id: 'notif-' + Date.now() + '-reg',
-          ...evtPayload,
-          timestamp: new Date().toISOString(),
-          read: false,
-          critical: false
-        });
-        localStorage.setItem(key, JSON.stringify(list.slice(0, 200)));
       }
     } catch (notifErr) { }
-    renderAuthenticatedState(authenticatedUser);
+    renderAuthenticatedState(authenticatedUser, { isInteractive: true });
     return false;
   }
 
@@ -1042,11 +982,12 @@
 
     const token = AuthState.token;
     const logoutUrl = getAuthEndpoint('logout');
-    if (logoutUrl && token && !token.startsWith('local-token-')) {
+    if (logoutUrl) {
+      const headers = (token && !token.startsWith('local-token-'))
+        ? { Authorization: `Bearer ${token}` }
+        : {};
       try {
-        await apiRequest('POST', logoutUrl, null, {
-          Authorization: `Bearer ${token}`
-        }, true);
+        await apiRequest('POST', logoutUrl, null, headers, true);
       } catch (e) { }
     }
 
@@ -1135,7 +1076,6 @@
     $('#tab-login-admin').on('click', () => setSpeech('Welcome Hotel Manager! 👔', true, 2600));
     $('#tab-reg-staff').on('click', () => setSpeech('Staff profile selected! 🛎️', true, 2600));
     $('#tab-reg-admin').on('click', () => setSpeech('Manager profile selected! 👔', true, 2600));
-    $('#btn-quick-demo').on('click', () => setSpeech('Demo credentials loaded! ⚡', true, 2600));
 
     const characterGreetings = [
       'At your service! Ready to sign in? 😊',
@@ -1371,75 +1311,12 @@
     }
   }
 
-  function handleGoogleLoginSuccess(profile, token) {
-    if (!profile || !profile.email) {
-      showAlert('alert-login', 'Failed to retrieve Google account info. Please try again.');
-      return;
-    }
-
-    const cleanEmail = profile.email.trim().toLowerCase();
-    const cleanName = (profile.name || cleanEmail.split('@')[0] || 'Google User').trim();
-    const avatar = profile.picture || null;
-
-    const $adminRoleBtn = $('#tab-login-admin');
-    const isAdminActive = $adminRoleBtn.hasClass('bg-[#14213d]') || $adminRoleBtn.hasClass('active');
-    const assignedRole = isAdminActive ? 'General Manager' : 'Front Desk Supervisor';
-    const assignedDept = isAdminActive ? 'Hotel Administration' : 'Front Office';
-
-    const localUsers = getLocalUsers();
-    const existing = localUsers.find(u => u.email && u.email.toLowerCase() === cleanEmail);
-
-    let userObj;
-    if (existing) {
-      userObj = {
-        ...existing,
-        name: existing.name || cleanName,
-        avatar: existing.avatar || avatar,
-        authProvider: 'google'
-      };
-    } else {
-      userObj = {
-        id: 'usr-g-' + Date.now().toString(36),
-        name: cleanName,
-        email: cleanEmail,
-        password: 'google_oauth_session',
-        role: assignedRole,
-        department: assignedDept,
-        empId: 'EMP-G-' + Math.floor(1000 + Math.random() * 9000),
-        avatar: avatar,
-        authProvider: 'google'
-      };
-      saveLocalUser(userObj);
-    }
-
-    const sessionToken = token || ('g_oauth_' + btoa(cleanEmail) + '_' + Date.now());
-    AuthState.token = sessionToken;
-
-    try {
-      localStorage.setItem(STORAGE_KEY_TOKEN, sessionToken);
-      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userObj));
-    } catch (e) { }
-
-    if (typeof window.showToast === 'function') {
-      window.showToast(`Signed in as ${cleanName} with Google`, 'success');
-    }
-
-    renderAuthenticatedState(userObj);
+  function handleGoogleLoginSuccess() {
+    showAlert('alert-login', 'Google Sign-In requires server-side token verification. Please sign in with your registered email and password.');
   }
 
   function triggerGoogleLogin() {
-    if (!window.google?.accounts?.oauth2) {
-      showAlert('alert-login', 'Connecting to Google Services... Please try again in a moment.');
-      return;
-    }
-
-    if (!googleTokenClient) {
-      initGoogleOAuth();
-    }
-
-    if (googleTokenClient) {
-      googleTokenClient.requestAccessToken({ prompt: 'select_account' });
-    }
+    showAlert('alert-login', 'Please sign in with your registered email and password.');
   }
 
   /**
@@ -1481,27 +1358,16 @@
 
     $staffRoleBtn.on('click', () => {
       setActiveRoleTab($staffRoleBtn, $adminRoleBtn);
-      $emailField.val('adalinea@gmail.com');
-      $passField.val('password123');
     });
 
     $adminRoleBtn.on('click', () => {
       setActiveRoleTab($adminRoleBtn, $staffRoleBtn);
-      $emailField.val('admin@aureliahotel.com');
-      $passField.val('admin123');
     });
 
     const $regStaffBtn = $('#tab-reg-staff');
     const $regAdminBtn = $('#tab-reg-admin');
     $regStaffBtn.on('click', () => setActiveRoleTab($regStaffBtn, $regAdminBtn));
     $regAdminBtn.on('click', () => setActiveRoleTab($regAdminBtn, $regStaffBtn));
-
-    $('#btn-quick-demo').on('click', (e) => {
-      e.preventDefault();
-      $emailField.val('adalinea@gmail.com');
-      $passField.val('password123');
-      handleLogin(e);
-    });
 
     $('#btn-social-google, #btn-reg-social-google').on('click', (e) => {
       e.preventDefault();

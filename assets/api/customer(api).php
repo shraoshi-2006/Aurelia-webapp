@@ -190,6 +190,7 @@ function aurelia_find_customer_db_id(PDO $pdo, int $dbId, string $customerCode =
 
 try {
     $pdo = aurelia_get_db();
+    aurelia_require_auth($pdo);
     aurelia_ensure_customers_schema($pdo);
 
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');

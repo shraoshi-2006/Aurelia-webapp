@@ -3,6 +3,9 @@
 /**
  * Aurelia Hotel & Restaurant Management - Shared Header & Document Shell
  */
+require_once dirname(__DIR__, 2) . '/config/db.php';
+aurelia_send_security_headers();
+
 $basePath = isset($basePath) ? (string)$basePath : '';
 $pageTitle = isset($pageTitle) && $pageTitle !== '' ? (string)$pageTitle : 'Aurelia | Hotel & Restaurant Financial Management';
 $headerSubtitle = isset($headerSubtitle) && $headerSubtitle !== '' ? (string)$headerSubtitle : 'It is the best time to manage your finances';
@@ -3340,7 +3343,7 @@ if (!function_exists('aurelia_render_top_header')) {
                       </svg>
                     </span>
                     <input type="email" id="login-email" name="email" required autocomplete="email"
-                      placeholder="adalinea@gmail.com" value="adalinea@gmail.com"
+                      placeholder="you@aureliahotel.com"
                       class="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
                   </div>
                 </div>
@@ -3363,7 +3366,7 @@ if (!function_exists('aurelia_render_top_header')) {
                       </svg>
                     </span>
                     <input type="password" id="login-password" name="password" required autocomplete="current-password"
-                      placeholder="Enter your password" value="password123"
+                      placeholder="Enter your password"
                       class="w-full pl-9 pr-9 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
                     <button type="button" data-toggle-password="login-password" aria-label="Toggle password visibility"
                       class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
@@ -3429,13 +3432,6 @@ if (!function_exists('aurelia_render_top_header')) {
                     <span>Sign in with Google</span>
                   </button>
                 </div>
-
-                <!-- Quick Demo One-Click Access -->
-                <button type="button" id="btn-quick-demo"
-                  class="w-full mt-2 py-1.5 px-2.5 bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] rounded-xl text-[10px] sm:text-[11px] font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-                  <span class="text-[#14213d]">⚡</span>
-                  <span>Quick Demo: <strong class="text-slate-900">adalinea@gmail.com</strong> / password123</span>
-                </button>
               </div>
             </div>
 

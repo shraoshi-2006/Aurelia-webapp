@@ -630,6 +630,7 @@ function aurelia_build_payroll_bundle(PDO $pdo, string $mode = 'all'): array
 
 try {
     $pdo = aurelia_get_db();
+    aurelia_require_auth($pdo);
     aurelia_ensure_payroll_schema($pdo);
     aurelia_sync_staff_into_payroll($pdo);
 

@@ -255,6 +255,7 @@ function aurelia_read_post_payload(): array
 
 try {
     $pdo = aurelia_get_db();
+    aurelia_require_auth($pdo);
     aurelia_ensure_menu_schema($pdo);
 
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');

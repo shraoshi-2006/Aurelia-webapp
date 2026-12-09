@@ -81,6 +81,7 @@ function aurelia_format_order_row(array $row, array $items = []): array
 
 try {
   $pdo = aurelia_get_db();
+  aurelia_require_auth($pdo);
 
   // 1. FETCH ALL ORDERS WITH RELATIONAL order_items (GET)
   if ($method === 'GET') {

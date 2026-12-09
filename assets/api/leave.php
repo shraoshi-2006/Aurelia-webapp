@@ -777,6 +777,7 @@ function aurelia_next_leave_req_code(PDO $pdo): string
 
 try {
     $pdo = aurelia_get_db();
+    aurelia_require_auth($pdo);
     aurelia_ensure_leave_schema($pdo);
     $staffRows = aurelia_sync_staff_allocations($pdo);
 

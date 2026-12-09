@@ -7,6 +7,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 try {
   $pdo = aurelia_get_db();
+  aurelia_require_auth($pdo);
 
   // 1. FETCH ATTENDANCE PUNCHES OR MONTHLY REPORT (GET)
   if ($method === 'GET') {

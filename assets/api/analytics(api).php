@@ -106,6 +106,7 @@ function aurelia_analytics_orders_summary(PDO $pdo): array
 
 try {
     $pdo = aurelia_get_db();
+    aurelia_require_auth($pdo);
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
     if ($method !== 'GET') {

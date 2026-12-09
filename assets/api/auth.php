@@ -3,57 +3,39 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/db.php';
 
+aurelia_send_security_headers();
+aurelia_validate_same_origin();
+
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-$raw = file_get_contents('php://input');
+$raw = $method === 'POST' ? aurelia_read_limited_body(65536) : '';
 $payload = (is_string($raw) && trim($raw) !== '') ? (json_decode($raw, true) ?: []) : $_POST;
 if (!is_array($payload)) $payload = [];
 $action = strtolower(trim((string)($_GET['action'] ?? ($payload['action'] ?? ($method === 'GET' ? 'me' : '')))));
 
-// Extract token from aurelia_session cookie or Authorization: Bearer header
-$headers = function_exists('getallheaders') ? getallheaders() : [];
-$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ($headers['Authorization'] ?? $headers['authorization'] ?? '');
-$token = trim((string)($_COOKIE['aurelia_session'] ?? ''));
-if ($token === '' && stripos($authHeader, 'Bearer ') === 0) {
-  $token = trim(substr($authHeader, 7));
-}
+$token = aurelia_extract_auth_token();
+$clientIp = aurelia_get_client_ip();
+$isHttps = aurelia_is_https();
 
 try {
   $pdo = aurelia_get_db();
 
   // 1. VERIFY CURRENT SESSION (GET ?action=me)
   if ($method === 'GET' && $action === 'me') {
-    if ($token === '') {
-      aurelia_json_response(401, ['authenticated' => false, 'message' => 'No session token provided.']);
-    }
-
-    $stmt = $pdo->prepare(
-      'SELECT s.token, s.expires_at, u.id, u.user_uid, u.name, u.username, u.email, u.role
-       FROM sessions s
-       JOIN users u ON s.user_id = u.id
-       WHERE s.token = :token
-       LIMIT 1'
-    );
-    $stmt->execute([':token' => $token]);
-    $session = $stmt->fetch();
-
-    $nowMs = (int)round(microtime(true) * 1000);
-    if (!$session || (int)$session['expires_at'] < $nowMs) {
-      if ($session) {
-        $pdo->prepare('DELETE FROM sessions WHERE token = :token')->execute([':token' => $token]);
-      }
+    aurelia_consume_rate_limit($pdo, 'me:' . $clientIp, 120, 60);
+    $user = aurelia_current_auth_user($pdo);
+    if ($user === null) {
       aurelia_json_response(401, ['authenticated' => false, 'message' => 'Session invalid or expired.']);
     }
 
     aurelia_json_response(200, [
       'authenticated' => true,
-      'token' => $token,
       'user' => [
-        'id'       => (string)$session['user_uid'],
-        'db_id'    => (int)$session['id'],
-        'name'     => (string)$session['name'],
-        'username' => (string)($session['username'] ?? ''),
-        'email'    => (string)$session['email'],
-        'role'     => (string)$session['role'],
+        'id'       => (string)$user['id'],
+        'db_id'    => (int)$user['db_id'],
+        'name'     => (string)$user['name'],
+        'username' => (string)$user['username'],
+        'email'    => (string)$user['email'],
+        'role'     => (string)$user['role'],
       ],
     ]);
   }
@@ -61,22 +43,37 @@ try {
   // 2. REGISTER / LOGIN / LOGOUT / FORGOT PASSWORD (POST)
   if ($method === 'POST') {
 
-    // 2a. REGISTER NEW USER
+    // 2a. REGISTER NEW USER (Public, rate-limited & locked to standard staff role)
     if ($action === 'register') {
+      aurelia_enforce_rate_limit($pdo, 'register:' . $clientIp, 5, 900);
+      aurelia_record_rate_limit_hit($pdo, 'register:' . $clientIp, 900, 5);
+
       $name     = trim((string)($payload['name'] ?? ''));
-      $username = ltrim(trim((string)($payload['username'] ?? '')), '@');
+      $username = preg_replace('/[^A-Za-z0-9_.-]/', '', ltrim(trim((string)($payload['username'] ?? '')), '@'));
       $email    = strtolower(trim((string)($payload['email'] ?? '')));
       $password = trim((string)($payload['password'] ?? ''));
-      $role     = trim((string)($payload['role'] ?? 'Front Desk Supervisor')) ?: 'Front Desk Supervisor';
+      // Security: Never trust client-supplied role during public sign-up (prevent privilege escalation)
+      $role     = 'Front Desk Supervisor';
 
-      if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
-        aurelia_json_response(400, ['success' => false, 'error' => 'Valid name, email, and 6+ char password required.']);
+      if ($name === '' || strlen($name) > 120 || strlen($username) > 50 || strlen($email) > 190 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        aurelia_json_response(400, ['success' => false, 'error' => 'Valid name and email address are required.']);
+      }
+      if (strlen($password) < 6 || strlen($password) > 128) {
+        aurelia_json_response(400, ['success' => false, 'error' => 'Password must be between 6 and 128 characters.']);
       }
 
       $chk = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = :email LIMIT 1');
       $chk->execute([':email' => $email]);
       if ($chk->fetchColumn() !== false) {
         aurelia_json_response(409, ['success' => false, 'error' => 'An account with this email address already exists.']);
+      }
+
+      if ($username !== '') {
+        $chkUser = $pdo->prepare('SELECT id FROM users WHERE LOWER(username) = :username LIMIT 1');
+        $chkUser->execute([':username' => strtolower($username)]);
+        if ($chkUser->fetchColumn() !== false) {
+          aurelia_json_response(409, ['success' => false, 'error' => 'This username is already taken.']);
+        }
       }
 
       $userUid = 'usr-' . bin2hex(random_bytes(8));
@@ -107,47 +104,79 @@ try {
       ]);
     }
 
-    // 2b. LOGIN & CREATE SESSION
+    // 2b. LOGIN & CREATE SESSION (Brute-force protected + constant-time verify)
     if ($action === 'login') {
       $email      = strtolower(trim((string)($payload['email'] ?? '')));
       $password   = trim((string)($payload['password'] ?? ''));
       $rememberMe = !empty($payload['rememberMe']);
 
-      if ($email === '' || $password === '') {
-        aurelia_json_response(400, ['success' => false, 'error' => 'Email and password are required.']);
+      if ($email === '' || $password === '' || strlen($email) > 190 || strlen($password) > 128) {
+        aurelia_json_response(400, ['success' => false, 'error' => 'Valid email and password are required.']);
       }
+
+      $ipBucket = 'login_ip:' . $clientIp;
+      $acctBucket = 'login_acct:' . $clientIp . '|' . $email;
+      aurelia_enforce_rate_limit($pdo, $ipBucket, 15, 900);
+      aurelia_enforce_rate_limit($pdo, $acctBucket, 5, 900);
 
       $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, password_hash, role FROM users WHERE LOWER(email) = :email LIMIT 1');
       $stmt->execute([':email' => $email]);
       $user = $stmt->fetch();
 
-      if (!$user || !password_verify($password, (string)$user['password_hash'])) {
+      // Constant-time dummy check prevents timing-based email enumeration
+      $dummyHash = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+      $hashToVerify = $user ? (string)$user['password_hash'] : $dummyHash;
+      $validPass = password_verify($password, $hashToVerify);
+
+      if (!$user || !$validPass) {
+        aurelia_record_rate_limit_hit($pdo, $ipBucket, 900, 15);
+        aurelia_record_rate_limit_hit($pdo, $acctBucket, 900, 5);
         aurelia_json_response(401, ['success' => false, 'error' => 'Invalid email address or password.']);
+      }
+
+      aurelia_clear_rate_limit($pdo, $ipBucket);
+      aurelia_clear_rate_limit($pdo, $acctBucket);
+
+      $nowMs = (int)round(microtime(true) * 1000);
+      $userDbId = (int)$user['id'];
+
+      // Prune expired sessions and cap concurrent active sessions per user (DoS prevention)
+      $pdo->prepare('DELETE FROM sessions WHERE expires_at < :now_ms')->execute([':now_ms' => $nowMs]);
+      $activeStmt = $pdo->prepare('SELECT id FROM sessions WHERE user_id = :uid ORDER BY id DESC');
+      $activeStmt->execute([':uid' => $userDbId]);
+      $activeIds = $activeStmt->fetchAll(PDO::FETCH_COLUMN);
+      if (count($activeIds) >= 5) {
+        $toPrune = array_slice($activeIds, 4);
+        $ph = implode(',', array_fill(0, count($toPrune), '?'));
+        $pdo->prepare("DELETE FROM sessions WHERE id IN ({$ph})")->execute(array_map('intval', $toPrune));
       }
 
       $newToken    = bin2hex(random_bytes(32));
       $durationSec = $rememberMe ? (30 * 24 * 60 * 60) : (24 * 60 * 60);
-      $expiresMs   = (int)round(microtime(true) * 1000) + ($durationSec * 1000);
+      $expiresMs   = $nowMs + ($durationSec * 1000);
 
       $pdo->prepare(
         'INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (:token, :user_id, :expires_at, :created_at)'
       )->execute([
         ':token'      => $newToken,
-        ':user_id'    => (int)$user['id'],
+        ':user_id'    => $userDbId,
         ':expires_at' => $expiresMs,
         ':created_at' => date('Y-m-d H:i:s'),
       ]);
 
       setcookie('aurelia_session', $newToken, [
-        'expires' => time() + $durationSec, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+        'expires'  => time() + $durationSec,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
       ]);
 
       aurelia_json_response(200, [
         'success' => true,
-        'token'   => $newToken,
         'user' => [
           'id'       => (string)$user['user_uid'],
-          'db_id'    => (int)$user['id'],
+          'db_id'    => $userDbId,
           'name'     => (string)$user['name'],
           'username' => (string)($user['username'] ?? ''),
           'email'    => (string)$user['email'],
@@ -161,14 +190,23 @@ try {
       if ($token !== '') {
         $pdo->prepare('DELETE FROM sessions WHERE token = :token')->execute([':token' => $token]);
       }
-      setcookie('aurelia_session', '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+      setcookie('aurelia_session', '', [
+        'expires'  => time() - 3600,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+      ]);
       aurelia_json_response(200, ['success' => true, 'message' => 'Logged out successfully.']);
     }
 
-    // 2d. FORGOT PASSWORD
+    // 2d. FORGOT PASSWORD (Rate-limited, non-enumerating)
     if ($action === 'forgot-password') {
+      aurelia_enforce_rate_limit($pdo, 'forgot:' . $clientIp, 5, 900);
+      aurelia_record_rate_limit_hit($pdo, 'forgot:' . $clientIp, 900, 5);
+
       $email = strtolower(trim((string)($payload['email'] ?? '')));
-      if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+      if (strlen($email) > 190 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         aurelia_json_response(400, ['success' => false, 'error' => 'Please enter a valid email address.']);
       }
       aurelia_json_response(200, ['success' => true, 'message' => 'If an account exists with this email, recovery instructions have been sent.']);

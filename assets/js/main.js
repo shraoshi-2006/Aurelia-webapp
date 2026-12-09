@@ -508,6 +508,7 @@
       } catch (e) { }
       writeStore(mapped);
     }).fail(function (xhr) {
+      if (xhr && xhr.status === 401) return;
       console.warn('[AureliaNotifications] Failed to load from API:', xhr && xhr.status);
     });
   }
@@ -1019,6 +1020,9 @@
     $(function () {
       $('#main-app-content, .overflow-y-auto').on('scroll', updateDropdownPosition);
       syncBadges();
+      loadNotificationsFromApi();
+    });
+    $(global).on('aurelia:authenticated', function () {
       loadNotificationsFromApi();
     });
     $(global).on('storage', function (e) {
@@ -11112,6 +11116,7 @@ $(document).ready(function () {
         window.dispatchEvent(new CustomEvent('aurelia:settings-loaded', { detail: map }));
       } catch (evErr) { }
     }).fail(function (xhr) {
+      if (xhr && xhr.status === 401) return;
       console.warn('[AureliaSettingsApi] Failed to load settings from API:', xhr && xhr.status);
     });
   }
@@ -11570,6 +11575,9 @@ $(document).ready(function () {
   initThemeSettings();
   if (window.jQuery) {
     window.jQuery(function () {
+      loadSettingsFromApi();
+    });
+    window.jQuery(window).on('aurelia:authenticated', function () {
       loadSettingsFromApi();
     });
   }
@@ -14218,6 +14226,39 @@ $(document).ready(function () {
     const nextVal = sanitizeNumericValue(raw, cfg.mode, cfg.maxDigits);
     if (el.value !== nextVal) {
       el.value = nextVal;
+    }
+  });
+})();
+
+// =========================================================================
+// GLOBAL API RATE-LIMIT (429) & SESSION EXPIRY (401) HANDLER
+// =========================================================================
+(function () {
+  if (!window.jQuery) return;
+  let lastRateToastAt = 0;
+  let sessionRevalidateInFlight = false;
+
+  window.jQuery(document).ajaxError(function (_event, jqXHR, settings) {
+    if (!jqXHR) return;
+    if (jqXHR.status === 429) {
+      const now = Date.now();
+      if (now - lastRateToastAt > 3000) {
+        lastRateToastAt = now;
+        const msg = (jqXHR.responseJSON && (jqXHR.responseJSON.error || jqXHR.responseJSON.message)) ||
+          'Too many requests. Please wait a moment before trying again.';
+        if (typeof window.showToast === 'function') {
+          window.showToast(msg, 'error');
+        }
+      }
+      return;
+    }
+    if (jqXHR.status === 401 && settings && settings.url && !String(settings.url).includes('auth.php')) {
+      if (window.Auth && typeof window.Auth.isAuthenticated === 'function' && window.Auth.isAuthenticated() && !sessionRevalidateInFlight) {
+        sessionRevalidateInFlight = true;
+        Promise.resolve(window.Auth.checkSession()).finally(function () {
+          sessionRevalidateInFlight = false;
+        });
+      }
     }
   });
 })();

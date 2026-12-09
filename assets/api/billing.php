@@ -305,6 +305,7 @@ function aurelia_find_bill_db_id(PDO $pdo, int $dbId, string $billCode = '', str
 
 try {
     $pdo = aurelia_get_db();
+    aurelia_require_auth($pdo);
     $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
     // 1. FETCH ALL BILLS WITH RELATIONAL bill_items (GET)
