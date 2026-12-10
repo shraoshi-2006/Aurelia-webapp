@@ -2157,12 +2157,18 @@ if (!function_exists('aurelia_render_top_header')) {
         transform: rotate(0deg) skewY(0deg) translate3d(-110%, 0, 0) !important;
       }
 
-      /* Hide large rotated overflow background shapes on small screens to prevent clipping */
+      /* Hide split panel shapes on small screens to prevent clipping */
       @media (max-width: 767px) {
 
         .card-curved-shape,
         .card-curved-shape2 {
           display: none !important;
+        }
+      }
+
+      @media (min-width: 768px) {
+        #auth-card-frame.view-register #auth-brand-title {
+          color: #FFFFFF !important;
         }
       }
 
@@ -3212,12 +3218,12 @@ if (!function_exists('aurelia_render_top_header')) {
         <!-- Brand Header Top Bar -->
         <div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9] mb-3 relative z-20">
           <div class="flex items-center space-x-2.5">
-            <div
-              class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-none flex items-center justify-center p-1.5">
+            <div class="w-9 h-9 flex items-center justify-center shrink-0">
               <img src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
             </div>
             <div>
-              <span class="text-sm sm:text-base font-bold text-[#14213D] tracking-[0.2em] uppercase leading-none block"
+              <span id="auth-brand-title"
+                class="text-sm sm:text-base font-bold text-[#14213D] tracking-[0.2em] uppercase leading-none block transition-colors duration-500"
                 style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
               <span class="text-[9px] font-semibold text-slate-500 tracking-[0.16em] uppercase">Hotel &amp; Restaurant
                 POS</span>
@@ -3229,9 +3235,9 @@ if (!function_exists('aurelia_render_top_header')) {
         <!-- Animated Forms Viewport Stage (Sliding Animation as in Instagram Reel) -->
         <div id="auth-stage" class="auth-slider-viewport relative w-full overflow-hidden mt-0.5">
 
-          <!-- Instagram Reel Side Panel: "WELCOME BACK!" (Visible in Login view on upper-right navy corner) -->
+          <!-- Side Panel: "WELCOME BACK!" (Visible in Login view, centered on right half) -->
           <div id="welcome-panel-login"
-            class="side-welcome-panel hidden md:flex flex-col justify-start items-end text-right pl-6 pr-2 lg:pr-4 pt-3 sm:pt-4 pb-4 absolute right-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
+            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-4 lg:px-8 py-4 sm:py-6 absolute right-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
             <span
               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-none">
               Aurelia Luxury POS
@@ -3240,7 +3246,7 @@ if (!function_exists('aurelia_render_top_header')) {
               style="font-family: 'Outfit', sans-serif;">
               WELCOME<br>BACK!
             </h3>
-            <p class="text-xs text-white/85 mt-2 max-w-[235px] leading-relaxed font-normal">
+            <p class="text-xs text-white/85 mt-2 max-w-[260px] leading-relaxed font-normal">
               Enter your credentials to access room service billing, kitchen KOT, and guest invoices.
             </p>
             <button type="button" id="btn-side-register"
@@ -3249,9 +3255,9 @@ if (!function_exists('aurelia_render_top_header')) {
             </button>
           </div>
 
-          <!-- Instagram Reel Side Panel: "WELCOME!" (Visible in Register view on upper-left navy corner) -->
+          <!-- Side Panel: "WELCOME!" (Visible in Register view, centered on left half) -->
           <div id="welcome-panel-register"
-            class="side-welcome-panel hidden md:flex flex-col justify-start items-start text-left pl-2 lg:pl-4 pr-6 pt-3 sm:pt-4 pb-4 absolute left-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
+            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-4 lg:px-8 py-4 sm:py-6 absolute left-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
             <span
               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-none">
               Join Aurelia Staff
@@ -3260,7 +3266,7 @@ if (!function_exists('aurelia_render_top_header')) {
               style="font-family: 'Outfit', sans-serif;">
               WELCOME!
             </h3>
-            <p class="text-xs text-white/85 mt-2 max-w-[235px] leading-relaxed font-normal">
+            <p class="text-xs text-white/85 mt-2 max-w-[260px] leading-relaxed font-normal">
               Create a new staff or manager profile to streamline hotel billing and banquet operations.
             </p>
             <button type="button" id="btn-side-login"
