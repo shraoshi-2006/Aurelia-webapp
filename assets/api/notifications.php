@@ -15,7 +15,7 @@ try {
       'SELECT id, notif_code, title, description, category, module, record_id,
               action_label, action_url, is_important, is_read, dedupe_key, created_at
        FROM notifications
-       ORDER BY is_important DESC, created_at ASC, id ASC
+       ORDER BY is_important DESC, created_at DESC, id DESC
        LIMIT 200'
     );
     aurelia_json_response(200, ['success' => true, 'data' => $stmt->fetchAll()]);

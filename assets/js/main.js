@@ -976,13 +976,13 @@
 
     const priorityItems = filteredItems
       .filter(n => Boolean(n && n.important))
-      .sort((a, b) => getNotifTimeMs(a) - getNotifTimeMs(b));
+      .sort((a, b) => getNotifTimeMs(b) - getNotifTimeMs(a));
 
     const remainingItems = filteredItems
       .filter(n => !(n && n.important))
-      .sort((a, b) => getNotifTimeMs(a) - getNotifTimeMs(b));
+      .sort((a, b) => getNotifTimeMs(b) - getNotifTimeMs(a));
 
-    const ORDERED_GROUPS = ['Earlier', 'This month', 'This week', 'Yesterday', 'Today'];
+    const ORDERED_GROUPS = ['Today', 'Yesterday', 'This week', 'This month', 'Earlier'];
     const buckets = {};
     ORDERED_GROUPS.forEach(g => { buckets[g] = []; });
 
