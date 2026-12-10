@@ -1367,7 +1367,7 @@
 
     function setActiveRoleTab($activeBtn, $inactiveBtn) {
       if (!$activeBtn.length || !$inactiveBtn.length) return;
-      $activeBtn.attr('class', 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-sm shadow-[#14213d]/30');
+      $activeBtn.attr('class', 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none');
       $inactiveBtn.attr('class', 'role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900');
     }
 

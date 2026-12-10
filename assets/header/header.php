@@ -3207,7 +3207,7 @@ if (!function_exists('aurelia_render_top_header')) {
         <div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9] mb-3 relative z-20">
           <div class="flex items-center space-x-2.5">
             <div
-              class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-xs flex items-center justify-center p-1.5">
+              class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] shadow-none flex items-center justify-center p-1.5">
               <img src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
             </div>
             <div>
@@ -3223,42 +3223,42 @@ if (!function_exists('aurelia_render_top_header')) {
         <!-- Animated Forms Viewport Stage (Sliding Animation as in Instagram Reel) -->
         <div id="auth-stage" class="auth-slider-viewport relative w-full overflow-hidden mt-0.5">
 
-          <!-- Instagram Reel Side Panel: "WELCOME BACK!" (Visible in Login view on right half) -->
+          <!-- Instagram Reel Side Panel: "WELCOME BACK!" (Visible in Login view on upper-right navy corner) -->
           <div id="welcome-panel-login"
-            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-4 lg:px-8 py-4 sm:py-6 absolute right-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
+            class="side-welcome-panel hidden md:flex flex-col justify-start items-end text-right pl-6 pr-2 lg:pr-4 pt-3 sm:pt-4 pb-4 absolute right-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-xs">
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-none">
               Aurelia Luxury POS
             </span>
-            <h3 class="text-2xl lg:text-3xl font-black text-white tracking-wider uppercase leading-tight drop-shadow-md"
+            <h3 class="text-2xl lg:text-3xl font-black text-white tracking-wider uppercase leading-tight"
               style="font-family: 'Outfit', sans-serif;">
               WELCOME<br>BACK!
             </h3>
-            <p class="text-xs text-white/85 mt-2 max-w-[260px] leading-relaxed font-normal">
+            <p class="text-xs text-white/85 mt-2 max-w-[235px] leading-relaxed font-normal">
               Enter your credentials to access room service billing, kitchen KOT, and guest invoices.
             </p>
             <button type="button" id="btn-side-register"
-              class="mt-4 sm:mt-5 px-7 py-2 rounded-full border-2 border-white text-white font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-[#14213d] transition-all duration-300 shadow-lg shadow-black/20 cursor-pointer active:scale-95">
+              class="mt-4 sm:mt-5 px-7 py-2 rounded-full border-2 border-white text-white font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-[#14213d] transition-all duration-300 shadow-none cursor-pointer active:scale-95">
               Sign Up
             </button>
           </div>
 
-          <!-- Instagram Reel Side Panel: "WELCOME!" (Visible in Register view on left half) -->
+          <!-- Instagram Reel Side Panel: "WELCOME!" (Visible in Register view on upper-left navy corner) -->
           <div id="welcome-panel-register"
-            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-4 lg:px-8 py-4 sm:py-6 absolute left-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
+            class="side-welcome-panel hidden md:flex flex-col justify-start items-start text-left pl-2 lg:pl-4 pr-6 pt-3 sm:pt-4 pb-4 absolute left-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-xs">
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-none">
               Join Aurelia Staff
             </span>
-            <h3 class="text-2xl lg:text-3xl font-black text-white tracking-wider uppercase leading-tight drop-shadow-md"
+            <h3 class="text-2xl lg:text-3xl font-black text-white tracking-wider uppercase leading-tight"
               style="font-family: 'Outfit', sans-serif;">
               WELCOME!
             </h3>
-            <p class="text-xs text-white/85 mt-2 max-w-[260px] leading-relaxed font-normal">
+            <p class="text-xs text-white/85 mt-2 max-w-[235px] leading-relaxed font-normal">
               Create a new staff or manager profile to streamline hotel billing and banquet operations.
             </p>
             <button type="button" id="btn-side-login"
-              class="mt-4 sm:mt-5 px-7 py-2 rounded-full border-2 border-white text-white font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-[#14213d] transition-all duration-300 shadow-lg shadow-black/20 cursor-pointer active:scale-95">
+              class="mt-4 sm:mt-5 px-7 py-2 rounded-full border-2 border-white text-white font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-[#14213d] transition-all duration-300 shadow-none cursor-pointer active:scale-95">
               Sign In
             </button>
           </div>
@@ -3280,7 +3280,7 @@ if (!function_exists('aurelia_render_top_header')) {
               <div class="flex p-1 bg-[#F1F5F9] rounded-xl border border-[#E2E8F0] mb-2.5 sm:mb-3 reel-anim-item"
                 style="--item-delay: 1;" role="tablist">
                 <button type="button" id="tab-login-staff"
-                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-sm shadow-[#14213d]/30"
+                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none"
                   data-role="staff">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3369,7 +3369,7 @@ if (!function_exists('aurelia_render_top_header')) {
                 <!-- Primary Submit Button with Arrow -->
                 <div class="reel-anim-item" style="--item-delay: 5;">
                   <button type="submit" id="btn-login-submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-md shadow-[#14213d]/30 flex items-center justify-center gap-2 group cursor-pointer">
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-none flex items-center justify-center gap-2 group cursor-pointer">
                     <span>Sign In to Aurelia</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none"
                       viewBox="0 0 24 24" stroke="currentColor">
@@ -3391,7 +3391,7 @@ if (!function_exists('aurelia_render_top_header')) {
 
                 <div class="mt-1.5">
                   <button type="button" id="btn-social-google"
-                    class="w-full py-2 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-2xs cursor-pointer">
+                    class="w-full py-2 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-none cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24">
                       <path fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -3442,7 +3442,7 @@ if (!function_exists('aurelia_render_top_header')) {
               <div class="flex p-1 bg-[#F1F5F9] rounded-xl border border-[#E2E8F0] mb-2.5 sm:mb-3 reel-anim-item"
                 style="--item-delay: 1;" role="tablist">
                 <button type="button" id="tab-reg-staff"
-                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-sm shadow-[#14213d]/30"
+                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none"
                   data-role="Candidate">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3554,7 +3554,7 @@ if (!function_exists('aurelia_render_top_header')) {
                 <!-- Primary Submit Button -->
                 <div class="reel-anim-item" style="--item-delay: 6;">
                   <button type="submit" id="btn-register-submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-md shadow-[#14213d]/30 flex items-center justify-center gap-2 group cursor-pointer">
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-none flex items-center justify-center gap-2 group cursor-pointer">
                     <span>Create Account</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none"
                       viewBox="0 0 24 24" stroke="currentColor">
@@ -3576,7 +3576,7 @@ if (!function_exists('aurelia_render_top_header')) {
 
                 <div class="mt-1.5">
                   <button type="button" id="btn-reg-social-google"
-                    class="w-full py-2 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-2xs cursor-pointer">
+                    class="w-full py-2 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-none cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24">
                       <path fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -3645,7 +3645,7 @@ if (!function_exists('aurelia_render_top_header')) {
 
                 <div class="reel-anim-item" style="--item-delay: 2;">
                   <button type="submit" id="btn-forgot-submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-md shadow-[#14213d]/30 flex items-center justify-center gap-2 group cursor-pointer">
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-none flex items-center justify-center gap-2 group cursor-pointer">
                     <span>Send Reset Instructions</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none"
                       viewBox="0 0 24 24" stroke="currentColor">

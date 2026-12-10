@@ -323,14 +323,14 @@ $extraHeadCss = <<<'CSS'
       max-width: 860px !important;
       background-color: #FFFFFF !important;
       border: 2px solid #14213d !important;
-      box-shadow: 0 0 35px rgba(20, 33, 61, 0.35), 0 25px 50px -12px rgba(20, 33, 61, 0.2) !important;
+      box-shadow: none !important;
       border-radius: 24px !important;
-      transition: border-color 0.4s ease, box-shadow 0.4s ease, min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: border-color 0.4s ease, min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
 #auth-card-frame:hover {
       border-color: #1f3660 !important;
-      box-shadow: 0 0 45px rgba(20, 33, 61, 0.48), 0 30px 60px -12px rgba(20, 33, 61, 0.25) !important;
+      box-shadow: none !important;
     }
 
 /* Iconic Sweeping Curved Shapes from the Instagram Reel */
@@ -342,7 +342,7 @@ $extraHeadCss = <<<'CSS'
       height: 130%;
       background: linear-gradient(135deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
       border-left: 3px solid rgba(255, 255, 255, 0.42);
-      box-shadow: -10px 0 35px rgba(20, 33, 61, 0.55), inset 0 0 45px rgba(0, 0, 0, 0.25);
+      box-shadow: none !important;
       border-radius: 65px;
       transform: rotate(10deg) skewY(38deg);
       transform-origin: bottom right;
@@ -359,7 +359,7 @@ $extraHeadCss = <<<'CSS'
       height: 130%;
       background: linear-gradient(315deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
       border-right: 3px solid rgba(255, 255, 255, 0.42);
-      box-shadow: 10px 0 35px rgba(20, 33, 61, 0.55), inset 0 0 45px rgba(0, 0, 0, 0.25);
+      box-shadow: none !important;
       border-radius: 65px;
       transform: rotate(0deg) skewY(0deg) translate(-120%, 0);
       transform-origin: bottom left;
