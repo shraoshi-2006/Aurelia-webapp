@@ -799,17 +799,38 @@
     return $wrapper[0];
   }
 
+  const expandedDropdownNotifIds = new Set();
+
+  function toggleExpand(id) {
+    const key = String(id || '');
+    if (!key) return false;
+    if (expandedDropdownNotifIds.has(key)) {
+      expandedDropdownNotifIds.delete(key);
+      return false;
+    }
+    expandedDropdownNotifIds.add(key);
+    return true;
+  }
+
   function renderDropdownItem(n) {
     const isUnread = !n.read;
     const isImp = !!n.important;
+    const isExpanded = expandedDropdownNotifIds.has(String(n.id));
     const t = formatNotifTime(n.timestamp);
     const st = getCategoryStyle(n.category);
     const targetUrl = n.actionUrl ? resolveAppUrl(n.actionUrl) : '';
 
     return `
       <div class="dropdown-notif-item group relative flex items-start gap-3 p-3.5 hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer ${isUnread ? 'bg-sky-50/30 dark:bg-sky-950/20' : ''}" data-id="${escapeNotifHtml(n.id)}" data-url="${escapeNotifHtml(targetUrl)}">
+        <!-- Top-Left Expand / Collapse Message Button -->
+        <button type="button" class="btn-notif-expand absolute top-1.5 left-1.5 w-5 h-5 rounded-full flex items-center justify-center text-slate-500 hover:text-[#14213D] dark:text-zinc-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-zinc-700/60 transition-colors z-10 cursor-pointer" data-id="${escapeNotifHtml(n.id)}" title="${isExpanded ? 'Collapse message' : 'Expand full message'}" aria-label="${isExpanded ? 'Collapse message' : 'Expand full message'}" aria-expanded="${isExpanded ? 'true' : 'false'}">
+          <svg class="notif-expand-icon w-3.5 h-3.5 stroke-current transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+
         <!-- Unread Blue Dot Indicator (YouTube Style) -->
-        <div class="shrink-0 pt-2.5">
+        <div class="shrink-0 pt-5">
           <span class="block w-2 h-2 rounded-full ${isUnread ? 'bg-sky-500 shadow-xs' : 'invisible'}"></span>
         </div>
 
@@ -820,7 +841,7 @@
 
         <!-- Main Text Content (Title & Description) -->
         <div class="flex-1 min-w-0 pr-1">
-          <p class="text-[13px] leading-snug text-slate-800 dark:text-zinc-100 line-clamp-2">
+          <p class="notif-msg-text text-[13px] leading-snug text-slate-800 dark:text-zinc-100 break-words ${isExpanded ? '' : 'line-clamp-2'}">
             <span class="font-bold text-[#14213D] dark:text-white">${escapeNotifHtml(n.title)}:</span>
             <span> ${escapeNotifHtml(n.description)}</span>
           </p>
@@ -1067,6 +1088,7 @@
     formatTime: formatNotifTime,
     ensureDropdown: ensureNotificationDropdown,
     renderDropdownList,
+    toggleExpand,
     openDropdown,
     closeDropdown,
     toggleDropdown
@@ -9075,6 +9097,27 @@ $(document).ready(function () {
     if (url && url !== '#' && url !== 'javascript:void(0)') {
       window.location.href = url;
     }
+  });
+
+  // Notification Dropdown Top-Left Expand / Collapse Message Toggle
+  $(document).on('click', '.btn-notif-expand', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const $btn = $(this);
+    const id = $btn.attr('data-id');
+    const $item = $btn.closest('.dropdown-notif-item');
+    const $msg = $item.find('.notif-msg-text');
+    const $icon = $btn.find('.notif-expand-icon');
+
+    const nowExpanded = (window.AureliaNotifications && typeof window.AureliaNotifications.toggleExpand === 'function')
+      ? window.AureliaNotifications.toggleExpand(id)
+      : $msg.hasClass('line-clamp-2');
+
+    $msg.toggleClass('line-clamp-2', !nowExpanded);
+    $icon.toggleClass('rotate-180', nowExpanded);
+    $btn.attr('aria-expanded', nowExpanded ? 'true' : 'false');
+    const label = nowExpanded ? 'Collapse message' : 'Expand full message';
+    $btn.attr('title', label).attr('aria-label', label);
   });
 
   // Dropdown Item Kebab Menu Toggle
