@@ -2098,18 +2098,18 @@ if (!function_exists('aurelia_render_top_header')) {
         box-shadow: none !important;
       }
 
-      /* Iconic Sweeping Curved Shapes from the Instagram Reel */
+      /* Iconic Sweeping Panel Shapes (Straight Vertical Split Alignment) */
       .card-curved-shape {
         position: absolute;
         right: 0;
-        top: -15%;
-        width: 900px;
-        height: 130%;
+        top: 0;
+        width: 50%;
+        height: 100%;
         background: linear-gradient(135deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
         border-left: 3px solid rgba(255, 255, 255, 0.42);
         box-shadow: none !important;
-        border-radius: 65px;
-        transform: rotate(10deg) skewY(38deg);
+        border-radius: 0;
+        transform: rotate(0deg) skewY(0deg);
         transform-origin: bottom right;
         transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
         pointer-events: none;
@@ -2119,13 +2119,13 @@ if (!function_exists('aurelia_render_top_header')) {
       .card-curved-shape2 {
         position: absolute;
         left: 0;
-        bottom: -15%;
-        width: 900px;
-        height: 130%;
+        bottom: 0;
+        width: 50%;
+        height: 100%;
         background: linear-gradient(315deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
         border-right: 3px solid rgba(255, 255, 255, 0.42);
         box-shadow: none !important;
-        border-radius: 65px;
+        border-radius: 0;
         transform: rotate(0deg) skewY(0deg) translate(-120%, 0);
         transform-origin: bottom left;
         transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
@@ -2133,18 +2133,18 @@ if (!function_exists('aurelia_render_top_header')) {
         z-index: 2;
       }
 
-      /* Dynamic Sweeping Curve Transition when switching to Register View */
+      /* Dynamic Sweeping Transition when switching to Register View */
       #auth-card-frame.view-register .card-curved-shape {
-        transform: rotate(0deg) skewY(0deg) translate(-130%, 35px);
+        transform: rotate(0deg) skewY(0deg) translate(120%, 0);
       }
 
       #auth-card-frame.view-register .card-curved-shape2 {
-        transform: rotate(-10deg) skewY(-38deg) translate(0, 0);
+        transform: rotate(0deg) skewY(0deg) translate(0, 0);
       }
 
-      /* In Forgot view, keep curve nicely on the right */
+      /* In Forgot view, keep panel nicely on the right */
       #auth-card-frame.view-forgot .card-curved-shape {
-        transform: rotate(10deg) skewY(38deg);
+        transform: rotate(0deg) skewY(0deg);
       }
 
       #auth-card-frame.view-forgot .card-curved-shape2 {
