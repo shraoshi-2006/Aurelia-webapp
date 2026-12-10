@@ -2081,18 +2081,6 @@ if (!function_exists('aurelia_render_top_header')) {
         background-color: #f0f4f9 !important;
       }
 
-      .auth-bg-pattern {
-        position: absolute;
-        inset: 0;
-        background-image: url('<?php echo $basePath; ?>assets/img/auth-bg-pattern.jpg');
-        background-repeat: repeat;
-        background-position: center;
-        background-size: 500px 500px;
-        opacity: 0.5;
-        pointer-events: none;
-        z-index: 0;
-      }
-
       #auth-card-frame {
         position: relative !important;
         overflow: hidden !important;
@@ -3190,16 +3178,6 @@ if (!function_exists('aurelia_render_top_header')) {
         vertical-align: baseline;
         white-space: pre;
       }
-
-      .auth-bg-pattern {
-        position: absolute;
-        inset: 0;
-        background-image: url('<?php echo $basePath; ?>assets/img/auth-bg-pattern.jpg');
-        background-repeat: repeat;
-        background-position: center;
-        background-size: 500px 500px;
-        opacity: 0.5;
-      }
     </style>
     <?php if ($extraHeadCss !== ''): ?>
       <style>
@@ -3216,11 +3194,6 @@ if (!function_exists('aurelia_render_top_header')) {
     <!-- =================================================================== -->
     <div id="auth-container"
       class="min-h-screen h-[100dvh] bg-[#f0f4f9] flex flex-col justify-center items-center p-3 sm:p-5 lg:p-6 hidden relative z-30 overflow-y-auto overflow-x-hidden">
-
-      <!-- Geometric Low-Poly Pattern Background (0.5 opacity) -->
-      <div class="auth-bg-pattern absolute inset-0 pointer-events-none z-0"
-        style="background-image: url('<?php echo $basePath; ?>assets/img/auth-bg-pattern.jpg'); background-repeat: repeat; background-position: center; background-size: 500px 500px; opacity: 0.5;">
-      </div>
 
       <!-- Unified Authentication Card (Light Theme with Reel-style Curved Shape Animation) -->
       <div id="auth-card-frame"
