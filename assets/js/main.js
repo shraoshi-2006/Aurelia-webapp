@@ -969,23 +969,50 @@
       return;
     }
 
-    const ORDERED_GROUPS = ['Today', 'Yesterday', 'This week', 'This month', 'Earlier'];
+    const getNotifTimeMs = (n) => {
+      const ms = n && n.timestamp ? new Date(n.timestamp).getTime() : 0;
+      return Number.isNaN(ms) ? 0 : ms;
+    };
+
+    const priorityItems = filteredItems
+      .filter(n => Boolean(n && n.important))
+      .sort((a, b) => getNotifTimeMs(a) - getNotifTimeMs(b));
+
+    const remainingItems = filteredItems
+      .filter(n => !(n && n.important))
+      .sort((a, b) => getNotifTimeMs(a) - getNotifTimeMs(b));
+
+    const ORDERED_GROUPS = ['Earlier', 'This month', 'This week', 'Yesterday', 'Today'];
     const buckets = {};
     ORDERED_GROUPS.forEach(g => { buckets[g] = []; });
 
-    filteredItems.forEach(n => {
+    remainingItems.forEach(n => {
       const g = getDateGroup(n.timestamp);
       if (!buckets[g]) buckets[g] = [];
       buckets[g].push(n);
     });
 
     let html = '';
+    if (priorityItems.length > 0) {
+      html += `
+        <div class="dropdown-notif-group">
+          <div class="px-4 pt-3.5 pb-1.5 text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 sticky top-0 bg-white dark:bg-[#1a1c23] z-20 select-none border-b border-slate-100/80 dark:border-zinc-800/70">
+            <span>★</span>
+            <span>Priority</span>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-zinc-800/70">
+            ${priorityItems.map(renderDropdownItem).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     ORDERED_GROUPS.forEach(groupName => {
       const groupItems = buckets[groupName];
       if (groupItems && groupItems.length > 0) {
         html += `
           <div class="dropdown-notif-group">
-            <div class="px-4 pt-3.5 pb-1 text-sm font-bold text-slate-900 dark:text-white sticky top-0 bg-white/95 dark:bg-[#1a1c23]/95 backdrop-blur-xs z-10 select-none border-b border-slate-100/60 dark:border-zinc-800/50">
+            <div class="px-4 pt-3.5 pb-1 text-sm font-bold text-slate-900 dark:text-white sticky top-0 bg-white dark:bg-[#1a1c23] z-20 select-none border-b border-slate-100/60 dark:border-zinc-800/50">
               ${groupName}
             </div>
             <div class="divide-y divide-slate-100 dark:divide-zinc-800/70">
