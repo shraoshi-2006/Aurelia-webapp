@@ -2098,36 +2098,40 @@ if (!function_exists('aurelia_render_top_header')) {
         box-shadow: none !important;
       }
 
-      /* Iconic Sweeping Panel Shapes (Straight Vertical Split Alignment) */
-      .card-curved-shape {
-        position: absolute;
-        right: 0;
-        top: 0;
-        width: 50%;
-        height: 100%;
+      /* Straight Split Panel Shapes (Vertical Alignment on Desktop) */
+      #auth-card-frame .card-curved-shape {
+        position: absolute !important;
+        right: 0 !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 50% !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
         background: linear-gradient(135deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
         border-left: 3px solid rgba(255, 255, 255, 0.42);
         box-shadow: none !important;
-        border-radius: 0;
-        transform: rotate(0deg) skewY(0deg);
-        transform-origin: bottom right;
+        border-radius: 0 !important;
+        transform: rotate(0deg) skewY(0deg) translate3d(0, 0, 0);
+        transform-origin: center right;
         transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
         pointer-events: none;
         z-index: 2;
       }
 
-      .card-curved-shape2 {
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        width: 50%;
-        height: 100%;
+      #auth-card-frame .card-curved-shape2 {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 50% !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
         background: linear-gradient(315deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
         border-right: 3px solid rgba(255, 255, 255, 0.42);
         box-shadow: none !important;
-        border-radius: 0;
-        transform: rotate(0deg) skewY(0deg) translate(-120%, 0);
-        transform-origin: bottom left;
+        border-radius: 0 !important;
+        transform: rotate(0deg) skewY(0deg) translate3d(-110%, 0, 0);
+        transform-origin: center left;
         transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
         pointer-events: none;
         z-index: 2;
@@ -2135,20 +2139,22 @@ if (!function_exists('aurelia_render_top_header')) {
 
       /* Dynamic Sweeping Transition when switching to Register View */
       #auth-card-frame.view-register .card-curved-shape {
-        transform: rotate(0deg) skewY(0deg) translate(120%, 0);
+        transform: rotate(0deg) skewY(0deg) translate3d(110%, 0, 0) !important;
       }
 
       #auth-card-frame.view-register .card-curved-shape2 {
-        transform: rotate(0deg) skewY(0deg) translate(0, 0);
+        transform: rotate(0deg) skewY(0deg) translate3d(0, 0, 0) !important;
       }
 
-      /* In Forgot view, keep panel nicely on the right */
+      /* In Login / Forgot view, keep panel squarely on the right */
+      #auth-card-frame.view-login .card-curved-shape,
       #auth-card-frame.view-forgot .card-curved-shape {
-        transform: rotate(0deg) skewY(0deg);
+        transform: rotate(0deg) skewY(0deg) translate3d(0, 0, 0) !important;
       }
 
+      #auth-card-frame.view-login .card-curved-shape2,
       #auth-card-frame.view-forgot .card-curved-shape2 {
-        transform: rotate(0deg) skewY(0deg) translate(-120%, 0);
+        transform: rotate(0deg) skewY(0deg) translate3d(-110%, 0, 0) !important;
       }
 
       /* Hide large rotated overflow background shapes on small screens to prevent clipping */
