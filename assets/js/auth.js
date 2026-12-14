@@ -444,6 +444,11 @@
       const p = (window.location.pathname || '').toLowerCase();
       const isRootIndex = p === '/' || p.endsWith('/index.php') || p.endsWith('/index.html');
       if (!isRootIndex) {
+        try {
+          if (['#login', '#register', '#forgot'].includes(window.location.hash)) {
+            window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          }
+        } catch (histErr) { }
         window.location.reload();
         return;
       }
@@ -569,11 +574,6 @@
   async function checkSession() {
     initDOM();
     DOM.$sessionLoader.removeClass('hidden').css('display', 'flex');
-
-    if (window.location.hash === '#login') {
-      renderUnauthenticatedState('login');
-      return;
-    }
 
     const token = AuthState.token;
     const meUrl = getAuthEndpoint('me');
