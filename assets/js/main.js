@@ -6146,6 +6146,9 @@ $(document).ready(function () {
       if (!bill) return;
 
       $('#form-create-bill').data('draft-id', bill.id);
+      $('#form-create-bill').data('edit-db-id', bill.dbId || 0);
+      $('#form-create-bill').data('edit-status', bill.status || '');
+      $('#form-create-bill').data('edit-date', bill.date || '');
 
       currentBillItems = (bill.items || []).map(it => ({
         id: it.id || ('item-' + Date.now() + Math.random()),
@@ -6158,9 +6161,22 @@ $(document).ready(function () {
 
       $('#input-bill-number').val(bill.billNumber || generateNextBillNumber());
       $('#bill-number-display').text($('#input-bill-number').val());
+      if (bill.date) {
+        $('#bill-date-display').text(formatDateTime(bill.date));
+      }
       $('#input-bill-tableref').val(String(bill.tableRoom || '').replace(/[^0-9]/g, '').slice(0, 3));
 
-      if (bill.customerName && bill.customerName !== 'Draft Guest' && bill.customerName !== 'Walk-in Guest') {
+      if (bill.paymentMethod && ['UPI', 'Card', 'Cash'].includes(bill.paymentMethod)) {
+        $('#select-payment-method').val(bill.paymentMethod).trigger('change');
+      }
+
+      if (bill.linkedOrderId) {
+        $('#input-linked-order-id').val(bill.linkedOrderId);
+        $('#linked-order-id-label').text(bill.linkedOrderId);
+        $('#linked-order-banner').removeClass('hidden');
+      }
+
+      if (bill.customerName && bill.customerName !== 'Draft Guest') {
         $('input[name="customer-type"][value="walkin"]').prop('checked', true);
         $('#wrapper-existing-customer').addClass('hidden');
         $('#wrapper-walkin-customer').removeClass('hidden');
@@ -6169,18 +6185,17 @@ $(document).ready(function () {
         $('#input-walkin-email').val(bill.customerEmail || '');
       }
 
-      if (bill.discountVal) {
-        $('#input-discount-val').val(bill.discountVal);
-        if (bill.discountType === 'flat') {
-          $('#btn-discount-flat').click();
-        } else {
-          $('#btn-discount-pct').click();
-        }
+      $('#input-discount-val').val(bill.discountVal || 0);
+      if (bill.discountType === 'flat') {
+        $('#btn-discount-flat').click();
+      } else {
+        $('#btn-discount-pct').click();
       }
 
       renderBillDraftItems();
       calculateLiveBillTotals();
-      showToast(`Draft ${bill.billNumber} loaded into editor.`, 'info');
+      const isDraftBill = (bill.status || '').toLowerCase() === 'draft';
+      showToast(isDraftBill ? `Draft ${bill.billNumber} loaded into editor.` : `Invoice ${bill.billNumber} loaded for editing.`, 'info');
     } catch (e) {
       console.warn('Error loading resume draft:', e);
     }
@@ -6189,7 +6204,8 @@ $(document).ready(function () {
   function clearBillForm() {
     currentBillItems = [];
     $('#form-create-bill')[0].reset();
-    $('#form-create-bill').removeData('draft-id');
+    $('#form-create-bill').removeData('draft-id').removeData('edit-db-id').removeData('edit-status').removeData('edit-date');
+    $('#select-payment-method').trigger('change');
     $('#input-discount-val').val('0');
     currentDiscountType = 'percent';
     $('#btn-discount-pct').addClass('bg-[#14213D] text-white').removeClass('text-slate-500');
@@ -6278,6 +6294,7 @@ $(document).ready(function () {
 
     const bills = Storage.get(STORAGE_KEYS.BILLS, []);
     const existingDraftObj = existingDraftId ? bills.find(b => String(b.id) === String(existingDraftId)) : null;
+    const editDbId = (existingDraftObj && existingDraftObj.dbId) || $('#form-create-bill').data('edit-db-id') || 0;
 
     const $draftBtn = $(this);
     $draftBtn.prop('disabled', true);
@@ -6287,8 +6304,8 @@ $(document).ready(function () {
       method: 'POST',
       dataType: 'json',
       data: {
-        action: existingDraftObj && existingDraftObj.dbId ? 'update' : 'save_draft',
-        db_id: existingDraftObj && existingDraftObj.dbId ? existingDraftObj.dbId : 0,
+        action: editDbId ? 'update' : 'save_draft',
+        db_id: editDbId,
         draft_id: existingDraftId || '',
         bill_code: draftId,
         bill_number: billNumber,
@@ -6471,10 +6488,21 @@ $(document).ready(function () {
     const linkedOrderId = $('#input-linked-order-id').val() || null;
     const totals = calculateLiveBillTotals();
 
+    const existingDraftId = $('#form-create-bill').data('draft-id');
+    const editDbIdFromForm = $('#form-create-bill').data('edit-db-id') || 0;
+    const editStatusFromForm = String($('#form-create-bill').data('edit-status') || '').toLowerCase();
+    const editDateFromForm = $('#form-create-bill').data('edit-date') || '';
+    const bills = Storage.get(STORAGE_KEYS.BILLS) || [];
+    const existingDraftObj = existingDraftId ? bills.find(b => String(b.id) === String(existingDraftId)) : null;
+    const resolvedEditDbId = (existingDraftObj && existingDraftObj.dbId) || editDbIdFromForm || 0;
+    const isEditingPaidBill = Boolean(resolvedEditDbId && editStatusFromForm && editStatusFromForm !== 'draft');
+    const resolvedBillDate = isEditingPaidBill && editDateFromForm ? editDateFromForm : new Date().toISOString();
+
     const newBill = {
-      id: 'bill-' + Date.now(),
+      id: existingDraftId || ('bill-' + Date.now()),
+      dbId: resolvedEditDbId || undefined,
       billNumber: billNumber,
-      date: new Date().toISOString(),
+      date: resolvedBillDate,
       customerName: customerName,
       customerPhone: customerPhone,
       customerEmail: customerEmail,
@@ -6494,11 +6522,8 @@ $(document).ready(function () {
       items: JSON.parse(JSON.stringify(currentBillItems))
     };
 
-    const existingDraftId = $('#form-create-bill').data('draft-id');
-    const bills = Storage.get(STORAGE_KEYS.BILLS) || [];
-    const existingDraftObj = existingDraftId ? bills.find(b => String(b.id) === String(existingDraftId)) : null;
     if (existingDraftId) {
-      const draftIdx = bills.findIndex(b => b.id === existingDraftId);
+      const draftIdx = bills.findIndex(b => String(b.id) === String(existingDraftId));
       if (draftIdx !== -1) bills.splice(draftIdx, 1);
     }
     bills.unshift(newBill);
@@ -6509,8 +6534,8 @@ $(document).ready(function () {
       method: 'POST',
       dataType: 'json',
       data: {
-        action: existingDraftObj && existingDraftObj.dbId ? 'update' : 'create',
-        db_id: existingDraftObj && existingDraftObj.dbId ? existingDraftObj.dbId : 0,
+        action: resolvedEditDbId ? 'update' : 'create',
+        db_id: resolvedEditDbId,
         draft_id: existingDraftId || '',
         bill_code: newBill.id,
         bill_number: billNumber,
@@ -6553,8 +6578,8 @@ $(document).ready(function () {
       }
     });
 
-    // Update customer spend
-    if (customerId) {
+    // Update customer spend (skip double-counting when editing an already-paid invoice)
+    if (customerId && !isEditingPaidBill) {
       const customers = ensureCustomerIds(Storage.get(STORAGE_KEYS.CUSTOMERS)).normalized;
       const c = customers.find(x => String(x.id) === String(customerId));
       if (c) {
@@ -6655,7 +6680,9 @@ $(document).ready(function () {
       });
     }
 
-    if (shouldSendEmail) {
+    if (isEditingPaidBill) {
+      showToast(`Invoice ${billNumber} updated successfully.`, 'success');
+    } else if (shouldSendEmail) {
       showToast(`Invoice ${billNumber} saved! Digital copy dispatched to ${customerEmail}.`, 'success');
     } else {
       showToast(`Invoice ${billNumber} saved successfully. View anytime in Billing Details.`, 'success');
@@ -6765,21 +6792,20 @@ $(document).ready(function () {
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </button>
-                ${(b.status || '').toLowerCase() === 'draft' ? `
-                <!-- Edit / Complete Draft -->
-                <button type="button" class="btn-edit-bill p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="Edit / Complete Draft" data-id="${b.id}">
+                <!-- Edit / Pencil -->
+                <button type="button" class="btn-edit-bill p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="${(b.status || '').toLowerCase() === 'draft' ? 'Edit / Complete Draft' : 'Edit Invoice'}" data-id="${b.id}">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
                   </svg>
                 </button>
-                ` : `
+                ${(b.status || '').toLowerCase() !== 'draft' ? `
                 <!-- Print / Printer -->
                 <button type="button" class="btn-print-bill-row p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="Print Receipt" data-id="${b.id}">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
                   </svg>
                 </button>
-                `}
+                ` : ''}
                 <!-- Delete / Trash (Red) -->
                 <button type="button" class="btn-delete-bill p-2 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer" title="Delete Invoice" data-id="${b.id}">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
@@ -6919,7 +6945,7 @@ $(document).ready(function () {
   $(document).on('click', '.btn-edit-bill', function () {
     const id = $(this).data('id');
     const bills = Storage.get(STORAGE_KEYS.BILLS, []);
-    const bill = bills.find(b => b.id === id);
+    const bill = bills.find(b => String(b.id) === String(id));
     if (!bill) return;
 
     try {
