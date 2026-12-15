@@ -278,7 +278,7 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
 
     <!-- Category & Dietary Filter Bar -->
     <div id="menu-category-filter-pills"
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      class="flex flex-wrap items-center gap-3">
       <div class="relative w-full sm:w-64">
         <select id="select-menu-category-filter" aria-label="Filter menu items by category"
           style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
@@ -293,19 +293,19 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
         </div>
       </div>
 
-      <!-- Veg / Non-Veg Toggle Switches -->
+      <!-- Single Veg (On) / Non-Veg (Off) Toggle Switch -->
       <div
-        class="flex items-center gap-3 self-end sm:self-auto bg-white dark:bg-slate-800/90 px-3.5 py-1.5 rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs">
-        <button type="button" id="btn-filter-diet-veg" data-diet="veg" aria-pressed="false"
+        class="inline-flex items-center bg-white dark:bg-slate-800/90 px-3.5 py-1.5 rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs">
+        <button type="button" id="btn-filter-diet-toggle" aria-pressed="false"
           class="group inline-flex items-center gap-2.5 cursor-pointer focus:outline-none"
-          title="Toggle Veg items only">
+          title="On: Veg items | Off: Non-Veg items">
           <span
             class="relative inline-flex items-center w-11 h-5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-200"
             data-switch-track>
             <span
               class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fff5f5] dark:bg-slate-900 border border-emerald-500/30 shadow-sm transform translate-x-0 transition-transform duration-200"
               data-switch-knob>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" data-switch-icon>
                 <rect x="3" y="3" width="18" height="18" rx="4" stroke="#22a559" stroke-width="2.4" fill="none" />
                 <circle cx="12" cy="12" r="4.5" fill="#22a559" />
               </svg>
@@ -313,27 +313,6 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
           </span>
           <span class="text-xs font-bold text-slate-700 dark:text-slate-200 select-none"
             data-switch-label>Veg</span>
-        </button>
-
-        <span class="w-px h-4 bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
-
-        <button type="button" id="btn-filter-diet-nonveg" data-diet="nonveg" aria-pressed="false"
-          class="group inline-flex items-center gap-2.5 cursor-pointer focus:outline-none"
-          title="Toggle Non-Veg items only">
-          <span
-            class="relative inline-flex items-center w-11 h-5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-200"
-            data-switch-track>
-            <span
-              class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fff5f5] dark:bg-slate-900 border border-rose-500/30 shadow-sm transform translate-x-0 transition-transform duration-200"
-              data-switch-knob>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="18" height="18" rx="4" stroke="#dc2626" stroke-width="2.4" fill="none" />
-                <polygon points="12,7 17,16 7,16" fill="#dc2626" />
-              </svg>
-            </span>
-          </span>
-          <span class="text-xs font-bold text-slate-700 dark:text-slate-200 select-none"
-            data-switch-label>Non-Veg</span>
         </button>
       </div>
     </div>

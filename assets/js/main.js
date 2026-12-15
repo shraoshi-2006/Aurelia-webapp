@@ -7506,21 +7506,38 @@ $(document).ready(function () {
   let activeMenuDiet = 'all';
 
   function syncMenuDietButtons() {
-    const configs = [
-      { id: '#btn-filter-diet-veg', diet: 'veg', activeBg: '#008000', textCls: 'text-[#008000] dark:text-emerald-400' },
-      { id: '#btn-filter-diet-nonveg', diet: 'nonveg', activeBg: '#b91c1c', textCls: 'text-[#b91c1c] dark:text-rose-400' }
-    ];
-    configs.forEach(cfg => {
-      const $btn = $(cfg.id);
-      if (!$btn.length) return;
-      const isActive = activeMenuDiet === cfg.diet;
-      $btn.attr('aria-pressed', isActive ? 'true' : 'false');
-      $btn.find('[data-switch-track]').css('background-color', isActive ? cfg.activeBg : '');
-      $btn.find('[data-switch-knob]').css('transform', isActive ? 'translateX(20px)' : 'translateX(0px)');
-      const $label = $btn.find('[data-switch-label]');
-      $label.removeClass('text-slate-700 dark:text-slate-200 text-[#008000] dark:text-emerald-400 text-[#b91c1c] dark:text-rose-400');
-      $label.addClass(isActive ? cfg.textCls : 'text-slate-700 dark:text-slate-200');
-    });
+    const $btn = $('#btn-filter-diet-toggle');
+    if (!$btn.length) return;
+
+    const isVeg = activeMenuDiet === 'veg';
+    const isNonVeg = activeMenuDiet === 'nonveg';
+    const $track = $btn.find('[data-switch-track]');
+    const $knob = $btn.find('[data-switch-knob]');
+    const $label = $btn.find('[data-switch-label]');
+
+    const vegSvg = '<rect x="3" y="3" width="18" height="18" rx="4" stroke="#22a559" stroke-width="2.4" fill="none" /><circle cx="12" cy="12" r="4.5" fill="#22a559" />';
+    const nonVegSvg = '<rect x="3" y="3" width="18" height="18" rx="4" stroke="#dc2626" stroke-width="2.4" fill="none" /><polygon points="12,7 17,16 7,16" fill="#dc2626" />';
+
+    $btn.attr('aria-pressed', isVeg ? 'true' : 'false');
+    $knob.css('transform', isVeg ? 'translateX(20px)' : 'translateX(0px)');
+    $label.removeClass('text-slate-700 dark:text-slate-200 text-[#008000] dark:text-emerald-400 text-[#b91c1c] dark:text-rose-400');
+
+    if (isVeg) {
+      $track.css('background-color', '#008000');
+      $knob.removeClass('border-rose-500/30').addClass('border-emerald-500/30');
+      $knob.find('[data-switch-icon]').html(vegSvg);
+      $label.text('Veg').addClass('text-[#008000] dark:text-emerald-400');
+    } else if (isNonVeg) {
+      $track.css('background-color', '#fca5a5');
+      $knob.removeClass('border-emerald-500/30').addClass('border-rose-500/30');
+      $knob.find('[data-switch-icon]').html(nonVegSvg);
+      $label.text('Non-Veg').addClass('text-[#b91c1c] dark:text-rose-400');
+    } else {
+      $track.css('background-color', '');
+      $knob.removeClass('border-rose-500/30').addClass('border-emerald-500/30');
+      $knob.find('[data-switch-icon]').html(vegSvg);
+      $label.text('Veg').addClass('text-slate-700 dark:text-slate-200');
+    }
   }
 
   let _menuApiInFlight = null;
@@ -7631,9 +7648,8 @@ $(document).ready(function () {
     renderMenuItemsGrid();
   });
 
-  $(document).on('click', '#btn-filter-diet-veg, #btn-filter-diet-nonveg', function () {
-    const diet = $(this).data('diet');
-    activeMenuDiet = (activeMenuDiet === diet) ? 'all' : diet;
+  $(document).on('click', '#btn-filter-diet-toggle', function () {
+    activeMenuDiet = (activeMenuDiet === 'veg') ? 'nonveg' : 'veg';
     syncMenuDietButtons();
     renderMenuItemsGrid();
   });
