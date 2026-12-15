@@ -113,6 +113,25 @@ try {
     if ($empId <= 0 || $attDate === '') {
       aurelia_json_response(422, ['success' => false, 'message' => 'Valid employee and attendance date are required.']);
     }
+    if ($checkOut !== '' && $checkIn === '') {
+      aurelia_json_response(422, ['success' => false, 'message' => 'Clock-In time is required when Clock-Out time is set.']);
+    }
+    if ($checkIn !== '' && $checkOut !== '') {
+      if (!preg_match('/^(\d{2}):(\d{2})(?::\d{2})?$/', $checkIn, $inM) || !preg_match('/^(\d{2}):(\d{2})(?::\d{2})?$/', $checkOut, $outM)) {
+        aurelia_json_response(422, ['success' => false, 'message' => 'Invalid Clock-In or Clock-Out time format.']);
+      }
+      $inMins  = ((int)$inM[1]) * 60 + (int)$inM[2];
+      $outMins = ((int)$outM[1]) * 60 + (int)$outM[2];
+      if ($outMins === $inMins) {
+        aurelia_json_response(422, ['success' => false, 'message' => 'Clock-Out time cannot be the same as Clock-In time.']);
+      }
+      if ($outMins < $inMins) {
+        $overnightMins = (24 * 60 - $inMins) + $outMins;
+        if ($inMins < 18 * 60 || $overnightMins > 14 * 60) {
+          aurelia_json_response(422, ['success' => false, 'message' => 'Clock-Out time cannot be earlier than Clock-In time (did you mean PM instead of AM?).']);
+        }
+      }
+    }
     if ($status === '') $status = 'Present';
 
     $stmt = $pdo->prepare(

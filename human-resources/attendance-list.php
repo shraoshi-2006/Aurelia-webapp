@@ -452,8 +452,9 @@ $pageModals = <<<'HTML'
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-In Time</label><input type="time" id="att-check-in" name="check_in" class="Aurelia-input w-full text-xs font-mono" value="09:00"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-Out Time</label><input type="time" id="att-check-out" name="check_out" class="Aurelia-input w-full text-xs font-mono" value=""></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Clock-Out Time</label><input type="time" id="att-check-out" name="check_out" min="09:01" class="Aurelia-input w-full text-xs font-mono" value=""></div>
         </div>
+        <p id="att-time-error" class="hidden text-[11px] font-semibold text-rose-600 -mt-2"></p>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Adjustment Reason / Notes</label><textarea id="att-notes" name="notes" class="Aurelia-input w-full text-xs" rows="2" placeholder="Biometric scan failure / duty outside..."></textarea></div>
         <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-100">
           <button type="button" class="btn-Aurelia-secondary text-xs py-2 px-4 btn-close-modal">Cancel</button>
@@ -656,12 +657,66 @@ let isRosterPrinting = false;
         return 'morning';
       }
 
+      function validateAttendanceTimes(checkIn, checkOut) {
+        const inStr = String(checkIn || '').trim();
+        const outStr = String(checkOut || '').trim();
+        if (!outStr) return '';
+        if (!inStr) return 'Clock-In time is required when Clock-Out time is set.';
+
+        const [ih, im] = inStr.split(':').map(n => parseInt(n, 10));
+        const [oh, om] = outStr.split(':').map(n => parseInt(n, 10));
+        if (Number.isNaN(ih) || Number.isNaN(im) || Number.isNaN(oh) || Number.isNaN(om)) {
+          return 'Please enter valid Clock-In and Clock-Out times.';
+        }
+
+        const inMins = ih * 60 + im;
+        const outMins = oh * 60 + om;
+        if (outMins === inMins) {
+          return 'Clock-Out time cannot be the same as Clock-In time.';
+        }
+        if (outMins < inMins) {
+          const overnightMins = (24 * 60 - inMins) + outMins;
+          // Allow overnight shift only if check-in is 6:00 PM or later and shift <= 14 hours
+          if (inMins < 18 * 60 || overnightMins > 14 * 60) {
+            return 'Clock-Out time cannot be earlier than Clock-In time (did you mean PM instead of AM?).';
+          }
+        }
+        return '';
+      }
+
+      function syncAttendanceTimeHints() {
+        const inStr = String($('#att-check-in').val() || '').trim();
+        const outStr = String($('#att-check-out').val() || '').trim();
+        if (inStr) {
+          const [ih, im] = inStr.split(':').map(n => parseInt(n, 10));
+          const inMins = (!Number.isNaN(ih) && !Number.isNaN(im)) ? (ih * 60 + im) : 0;
+          if (inMins < 18 * 60) {
+            $('#att-check-out').attr('min', inStr);
+          } else {
+            $('#att-check-out').removeAttr('min');
+          }
+        } else {
+          $('#att-check-out').removeAttr('min');
+        }
+
+        const errMsg = validateAttendanceTimes(inStr, outStr);
+        const $err = $('#att-time-error');
+        if (errMsg) {
+          $err.text(errMsg).removeClass('hidden');
+          $('#att-check-out').addClass('border-rose-500');
+        } else {
+          $err.addClass('hidden').text('');
+          $('#att-check-out').removeClass('border-rose-500');
+        }
+        return errMsg;
+      }
+
       function getStatusBadge(status) {
-        if (status === 'Late') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Late</span>';
-        if (status === 'On Leave') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">On Leave</span>';
-        if (status === 'Absent') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Absent</span>';
-        if (status === 'Half Day') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Half Day</span>';
-        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Present</span>';
+        if (status === 'Late') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap inline-flex items-center">Late</span>';
+        if (status === 'On Leave') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 whitespace-nowrap inline-flex items-center">On Leave</span>';
+        if (status === 'Absent') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap inline-flex items-center">Absent</span>';
+        if (status === 'Half Day') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 whitespace-nowrap inline-flex items-center">Half Day</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap inline-flex items-center">Present</span>';
       }
 
       function filterAttendanceTable() {
@@ -712,22 +767,22 @@ let isRosterPrinting = false;
 
           $tbody.append(`
             <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escHtml(r.emp_code || r.emp_id)}</span></td>
-              <td class="py-3.5 px-4">
+              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-3">
                   <img src="../assets/img/${avatarFile}" alt="${escHtml(r.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div>
-                    <div class="font-bold text-slate-900">${escHtml(r.emp_name)}</div>
-                    <div class="text-[11px] text-slate-400">${escHtml(r.role)} • ${escHtml(r.att_date)}</div>
+                  <div class="whitespace-nowrap">
+                    <div class="font-bold text-slate-900 whitespace-nowrap">${escHtml(r.emp_name)}</div>
+                    <div class="text-[11px] text-slate-400 whitespace-nowrap">${escHtml(r.role)} • ${escHtml(r.att_date)}</div>
                   </div>
                 </div>
               </td>
               <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escHtml(r.department)}</span></td>
-              <td class="py-3.5 px-4 font-medium text-slate-600">${escHtml(r.shift || 'Morning')}</td>
-              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
-              <td class="py-3.5 px-4 font-mono ${outClass}">${outDisplay}</td>
+              <td class="py-3.5 px-4 font-medium text-slate-600 whitespace-nowrap">${escHtml(r.shift || 'Morning')}</td>
+              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600 whitespace-nowrap">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
+              <td class="py-3.5 px-4 font-mono ${outClass} whitespace-nowrap">${outDisplay}</td>
               <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${calcHoursHtml(r.check_in, r.check_out)}</td>
-              <td class="py-3.5 px-4 text-center">${getStatusBadge(r.status)}</td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">${getStatusBadge(r.status)}</td>
               <td class="py-3.5 px-4 text-center whitespace-nowrap">
                 <button type="button" class="text-slate-400 hover:text-[#FCA311] p-1 btn-edit-punch" data-id="${escHtml(r.id)}" title="Adjust Punch">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
@@ -795,6 +850,7 @@ let isRosterPrinting = false;
         $('#att-check-in').val('09:00');
         $('#att-check-out').val('');
         $('#att-notes').val('');
+        syncAttendanceTimeHints();
         $('#modal-manual-punch').removeClass('hidden');
       });
 
@@ -809,8 +865,11 @@ let isRosterPrinting = false;
           $('#att-check-out').val(rec.check_out ? String(rec.check_out).slice(0, 5) : '');
           $('#att-notes').val(rec.notes || '');
         }
+        syncAttendanceTimeHints();
         $('#modal-manual-punch').removeClass('hidden');
       });
+
+      $('#att-check-in, #att-check-out').on('input change', syncAttendanceTimeHints);
 
       $(document).on('click', '.btn-delete-punch', function() {
         const id = parseInt($(this).data('id'), 10) || 0;
@@ -833,6 +892,11 @@ let isRosterPrinting = false;
 
       $('#form-manual-punch').on('submit', function(e) {
         e.preventDefault();
+        const timeError = syncAttendanceTimeHints();
+        if (timeError) {
+          if (typeof showToast === 'function') showToast(timeError, 'error');
+          return;
+        }
         const $form = $(this);
         const $btn = $('#btn-submit-manual-punch');
         $btn.prop('disabled', true).text('Saving...');
@@ -1000,14 +1064,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
             <tr>
               <th class="py-3 px-4 whitespace-nowrap">Employee ID</th>
-              <th class="py-3 px-4">Employee</th>
-              <th class="py-3 px-4">Department</th>
-              <th class="py-3 px-4">Assigned Shift</th>
-              <th class="py-3 px-4">Punch In</th>
-              <th class="py-3 px-4">Punch Out</th>
-              <th class="py-3 px-4">Hours Logged</th>
-              <th class="py-3 px-4 text-center">Status</th>
-              <th class="py-3 px-4 text-center">Actions</th>
+              <th class="py-3 px-4 whitespace-nowrap text-left">Employee</th>
+              <th class="py-3 px-4 whitespace-nowrap">Department</th>
+              <th class="py-3 px-4 whitespace-nowrap">Assigned Shift</th>
+              <th class="py-3 px-4 whitespace-nowrap">Punch In</th>
+              <th class="py-3 px-4 whitespace-nowrap">Punch Out</th>
+              <th class="py-3 px-4 whitespace-nowrap">Hours Logged</th>
+              <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
+              <th class="py-3 px-4 text-center whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody id="page-al-tbody" class="divide-y divide-slate-100">
