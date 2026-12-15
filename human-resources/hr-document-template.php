@@ -1014,9 +1014,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <label for="hr-doc-input-file" class="block text-xs font-bold text-slate-900">
-                Upload Document File (PDF, DOCX, CSV) <span class="text-[#FCA311]">*</span>
+                Upload Document File (PDF or DOCX) <span class="text-[#FCA311]">*</span>
               </label>
-              <input type="file" id="hr-doc-input-file" required accept=".pdf,.docx,.doc,.csv,.xlsx,.jpg,.jpeg,.png"
+              <input type="file" id="hr-doc-input-file" required accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 class="w-full text-xs py-2 px-3 rounded-xl bg-white text-slate-900 border border-white/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FCA311] file:mr-3 file:py-1 file:px-3.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-[#14213D] file:text-[#FCA311] file:cursor-pointer cursor-pointer">
             </div>
 

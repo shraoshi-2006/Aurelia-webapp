@@ -74,6 +74,9 @@ if ($empName === '' || $deptCode === '' || $department === '') {
   aurelia_json_response(422, ['success' => false, 'message' => 'Employee name, department, and dept code required.']);
 }
     $format = $format !== '' ? strtoupper($format) : 'PDF';
+    if (!in_array($format, ['PDF', 'DOCX'], true)) {
+      aurelia_json_response(422, ['success' => false, 'message' => 'Only PDF and DOCX formats are allowed.']);
+    }
 
     $vLower = strtolower($isverified);
     if ($vLower === 'rejected' || $vLower === 'reject' || $vLower === '2') {

@@ -2212,7 +2212,7 @@ $(document).ready(function () {
       initials: 'PB',
       department: 'Front Desk',
       deptCode: 'FD',
-      format: 'CSV',
+      format: 'DOCX',
       isVerified: true,
       title: 'Employment Contract & Onboarding Form',
       body: '<div class="space-y-3"><p class="font-bold text-slate-800 uppercase tracking-wide">1. Front Desk Operations</p><p>Official employment contract for Piyush Barua assigned to Luxury Front Desk Concierge.</p></div>'
@@ -6627,22 +6627,22 @@ $(document).ready(function () {
         const localMatchId = c.id;
         const apiData = isNewWalkinCustomer
           ? {
-              action: 'create',
-              name: c.name,
-              phone: c.phone,
-              email: c.email || '',
-              address: c.address || 'Walk-in Guest',
-              visits: c.visits,
-              total_spend: c.totalSpend
-            }
+            action: 'create',
+            name: c.name,
+            phone: c.phone,
+            email: c.email || '',
+            address: c.address || 'Walk-in Guest',
+            visits: c.visits,
+            total_spend: c.totalSpend
+          }
           : {
-              action: 'record_visit',
-              db_id: c.dbId || 0,
-              customer_id: c.customerId || '',
-              phone: c.phone || '',
-              visits_delta: 1,
-              spend_delta: totals.grandTotal
-            };
+            action: 'record_visit',
+            db_id: c.dbId || 0,
+            customer_id: c.customerId || '',
+            phone: c.phone || '',
+            visits_delta: 1,
+            spend_delta: totals.grandTotal
+          };
 
         $.ajax({
           url: getCustomersApiUrl(),
@@ -7868,23 +7868,23 @@ $(document).ready(function () {
 
     const payload = editId
       ? {
-          action: 'update',
-          id: existingItem && existingItem.dbId ? existingItem.dbId : editId,
-          item_code: editId,
-          name,
-          category,
-          price,
-          available: isAvail ? 1 : 0,
-          description: desc
-        }
+        action: 'update',
+        id: existingItem && existingItem.dbId ? existingItem.dbId : editId,
+        item_code: editId,
+        name,
+        category,
+        price,
+        available: isAvail ? 1 : 0,
+        description: desc
+      }
       : {
-          action: 'create',
-          name,
-          category,
-          price,
-          available: isAvail ? 1 : 0,
-          description: desc
-        };
+        action: 'create',
+        name,
+        category,
+        price,
+        available: isAvail ? 1 : 0,
+        description: desc
+      };
 
     $.ajax({
       url: getMenuApiUrl(),
@@ -8970,21 +8970,21 @@ $(document).ready(function () {
 
     const payload = editId
       ? {
-          action: 'update',
-          db_id: existingCust && existingCust.dbId ? existingCust.dbId : 0,
-          customer_id: (existingCust && existingCust.customerId) || editId,
-          name,
-          phone,
-          email,
-          address: addr
-        }
+        action: 'update',
+        db_id: existingCust && existingCust.dbId ? existingCust.dbId : 0,
+        customer_id: (existingCust && existingCust.customerId) || editId,
+        name,
+        phone,
+        email,
+        address: addr
+      }
       : {
-          action: 'create',
-          name,
-          phone,
-          email,
-          address: addr
-        };
+        action: 'create',
+        name,
+        phone,
+        email,
+        address: addr
+      };
 
     $.ajax({
       url: getCustomersApiUrl(),
@@ -10298,6 +10298,20 @@ $(document).ready(function () {
     reader.readAsDataURL(file);
   });
 
+  function isAllowedHrDocFile(file) {
+    if (!file || !file.name) return false;
+    return /\.(pdf|docx)$/i.test(String(file.name).trim());
+  }
+
+  $(document).on('change', '#hr-doc-input-file', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    if (!isAllowedHrDocFile(file)) {
+      showToast('Only PDF and DOCX files are allowed.', 'error');
+      $(this).val('');
+    }
+  });
+
   // Form Submit: Upload & Add Employee Record
   $(document).on('submit', '#form-upload-hr-doc', function (e) {
     e.preventDefault();
@@ -10307,13 +10321,20 @@ $(document).ready(function () {
     const isVerifiedVal = $('#hr-doc-input-verify').val() || 'Verified';
 
     const fileInput = $('#hr-doc-input-file')[0];
-    const fileName = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'document.pdf';
-
-    let fileFormat = 'PDF';
-    const extMatch = fileName.match(/\.([a-zA-Z0-9]+)$/);
-    if (extMatch) {
-      fileFormat = extMatch[1].toUpperCase();
+    const selectedFile = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
+    if (!selectedFile) {
+      showToast('Please select a PDF or DOCX document file.', 'error');
+      return;
     }
+    if (!isAllowedHrDocFile(selectedFile)) {
+      showToast('Only PDF and DOCX files are allowed.', 'error');
+      $('#hr-doc-input-file').val('');
+      return;
+    }
+
+    const fileName = selectedFile.name;
+    const extMatch = fileName.match(/\.([a-zA-Z0-9]+)$/);
+    const fileFormat = extMatch ? extMatch[1].toUpperCase() : 'PDF';
 
     if (!empName || !dept) {
       showToast('Please enter employee name and select department.', 'error');
