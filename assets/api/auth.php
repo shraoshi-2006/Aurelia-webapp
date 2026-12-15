@@ -193,10 +193,20 @@ try {
 
     $fallbackDev = aurelia_detect_device_from_ua();
     $sessionsOut = [];
+    $seenNames = [];
     foreach ($rows as $r) {
       $sid = (int)($r['session_id'] ?? 0);
       $isCur = !empty($r['is_current']);
       $fullName = trim((string)($r['name'] ?? 'Staff'));
+      $nameKey = strtolower(preg_replace('/\s+/', ' ', $fullName) ?? $fullName);
+      if ($nameKey === '') {
+        $nameKey = 'user-' . (int)($r['user_db_id'] ?? $sid);
+      }
+      // Show at most one row per person name (current / most recently active device)
+      if (isset($seenNames[$nameKey])) {
+        continue;
+      }
+      $seenNames[$nameKey] = true;
       $parts = preg_split('/\s+/', $fullName) ?: [];
       $initials = '';
       foreach (array_slice($parts, 0, 2) as $p) {
@@ -506,17 +516,42 @@ try {
         aurelia_json_response(400, ['success' => false, 'message' => 'Valid session ID is required.']);
       }
 
+      // Expand to all active session IDs belonging to the same user(s) / name(s) so hidden duplicate sessions do not resurface
+      $phSel = implode(', ', array_fill(0, count($idList), '?'));
+      $nameStmt = $pdo->prepare(
+        "SELECT DISTINCT LOWER(TRIM(u.name))
+         FROM sessions s
+         JOIN users u ON s.user_id = u.id
+         WHERE s.id IN ({$phSel})"
+      );
+      $nameStmt->execute($idList);
+      $targetNames = array_values(array_filter(array_map('strval', $nameStmt->fetchAll(PDO::FETCH_COLUMN))));
+
+      $allSessionIds = $idList;
+      if (!empty($targetNames)) {
+        $phNames = implode(', ', array_fill(0, count($targetNames), '?'));
+        $allStmt = $pdo->prepare(
+          "SELECT s.id
+           FROM sessions s
+           JOIN users u ON s.user_id = u.id
+           WHERE LOWER(TRIM(u.name)) IN ({$phNames})"
+        );
+        $allStmt->execute($targetNames);
+        $matchedIds = array_map('intval', $allStmt->fetchAll(PDO::FETCH_COLUMN));
+        $allSessionIds = array_values(array_unique(array_merge($idList, $matchedIds)));
+      }
+
       $revokedCurrent = false;
       if ($token !== '') {
         $curStmt = $pdo->prepare('SELECT id FROM sessions WHERE token = :token LIMIT 1');
         $curStmt->execute([':token' => $token]);
         $curId = (int)$curStmt->fetchColumn();
-        if ($curId > 0 && in_array($curId, $idList, true)) {
+        if ($curId > 0 && in_array($curId, $allSessionIds, true)) {
           $revokedCurrent = true;
         }
       }
 
-      $deleted = aurelia_delete_by_int_ids($pdo, 'sessions', $idList);
+      $deleted = aurelia_delete_by_int_ids($pdo, 'sessions', $allSessionIds);
       if ($revokedCurrent) {
         setcookie('aurelia_session', '', [
           'expires'  => time() - 3600,
