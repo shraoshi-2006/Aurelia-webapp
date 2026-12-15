@@ -852,6 +852,7 @@ let isLeaveReportPrinting = false;
           }
         });
       }
+      window.loadLeaveCategoriesFromApi = loadLeaveCategoriesFromApi;
 
       $('.btn-lc-filter').on('click', function () {
         $('.btn-lc-filter').removeClass('active bg-[#14213D] text-white').addClass('text-slate-600');

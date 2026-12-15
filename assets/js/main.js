@@ -5189,7 +5189,7 @@ $(document).ready(function () {
           : '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#b91c1c] border-2 border-white dark:border-slate-800 rounded-full"></span>';
 
         $tbody.append(`
-          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative">
+          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative" data-id="${escapeHtml(s.id)}" data-db-id="${escapeHtml(s.dbId || '')}">
             <td class="py-2.5 px-3">
               <div class="flex items-center space-x-2.5">
                 <div class="relative w-8 h-8 rounded-full flex-shrink-0 shadow-xs">
@@ -9235,7 +9235,7 @@ $(document).ready(function () {
     } else {
       sortedItems.forEach((it, idx) => {
         $tbody.append(`
-          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative">
+          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative" data-id="${escapeHtml(s.id)}" data-db-id="${escapeHtml(s.dbId || '')}">
             <td class="py-2.5 px-4 text-center text-slate-400 font-bold">${idx + 1}</td>
             <td class="py-2.5 px-4 text-left font-bold text-slate-900 dark:text-white">${escapeHtml(it.name)}</td>
             <td class="py-2.5 px-4 text-left text-slate-500 font-medium">${escapeHtml(it.category)}</td>
@@ -10487,7 +10487,7 @@ $(document).ready(function () {
         const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-100/80 dark:bg-slate-800/60';
 
         $tbody.append(`
-          <tr class="${rowBg} hover:bg-slate-100 hover:shadow-md dark:hover:bg-slate-800 transition-all cursor-pointer relative" data-id="${escapeHtml(s.id)}">
+          <tr class="${rowBg} hover:bg-slate-100 hover:shadow-md dark:hover:bg-slate-800 transition-all cursor-pointer relative" data-id="${escapeHtml(s.id)}" data-db-id="${escapeHtml(s.dbId || '')}">
             <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
               <span class="px-2 py-0.5 md:px-2.5 md:py-1 rounded text-xs md:text-sm font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtml(s.id)}</span>
             </td>
@@ -10859,7 +10859,7 @@ $(document).ready(function () {
         const countdownLabel = h.daysRemaining === 0 ? '● Today' : `● In ${h.daysRemaining} Days`;
 
         $tbody.append(`
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-name="${escapeHtml(h.name)}" data-date="${escapeHtml(h.date)}">
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(h.id || '')}" data-db-id="${escapeHtml(h.id || '')}" data-name="${escapeHtml(h.name)}" data-date="${escapeHtml(h.date)}">
             <td class="py-3 px-4 font-mono font-bold text-slate-800 dark:text-slate-200">
               ${escapeHtml(h.date)}
             </td>
@@ -11974,9 +11974,25 @@ $(document).ready(function () {
   (function initUniversalBulkTableSelection() {
     let tableAutoIdCounter = 1;
 
+    const NON_DELETABLE_TBODY_IDS = new Set([
+      'top-selling-items-tbody',
+      'page-ar-tbody',
+      'page-ms-tbody',
+      'page-ds-tbody',
+      'page-la-tbody',
+      'view-order-items-tbody',
+      'view-cust-bills-tbody',
+      'food-budget-modal-tbody',
+      'order-items-tbody'
+    ]);
+
     function isEligibleTable($table) {
       if (!$table || !$table.length) return false;
       if ($table.attr('data-no-bulk-select') === 'true') return false;
+      const tbodyId = $table.find('tbody').attr('id') || '';
+      if (tbodyId && NON_DELETABLE_TBODY_IDS.has(tbodyId)) {
+        return false;
+      }
       // Exclude hidden print/PDF export templates & invoice receipt print blocks
       if ($table.closest('.receipt-wrap, #invoice-receipt, #modal-receipt, .print-section, [id*="print-"], [id*="-print"], [id*="pdf-"], [class*="print-only"]').length) {
         return false;
@@ -12353,59 +12369,178 @@ $(document).ready(function () {
         return;
       }
 
+      function dispatchApiBulkDelete({ apiPath, action = 'delete', ids = [], dbIds = [], extraData = {}, successMsg, errorLabel, onSuccess }) {
+        const apiUrl = window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl(apiPath)
+          : apiPath;
+        const payload = Object.assign({
+          action: action,
+          ids: JSON.stringify(ids),
+          db_ids: JSON.stringify(dbIds)
+        }, extraData);
+
+        $.ajax({
+          url: apiUrl,
+          method: 'POST',
+          dataType: 'json',
+          data: payload,
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || `Failed to delete selected ${errorLabel}.`, 'error');
+              return;
+            }
+            if (typeof onSuccess === 'function') onSuccess(res);
+            showToast(successMsg, 'info');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || `Error deleting selected ${errorLabel}.`;
+            showToast(msg, 'error');
+          }
+        });
+      }
+
       // 6. Staff / Employee Directory
       if (tbodyId === 'page-staff-tbody' || tbodyId === 'modal-staff-tbody') {
-        const ids = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
-        const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
-        Storage.set(STORAGE_KEYS.STAFF, staffList.filter(s => !ids.includes(String(s.id))));
-        if (typeof renderEmployeesSection === 'function') renderEmployeesSection();
-        if (tbodyId === 'modal-staff-tbody' && typeof renderModalStaffList === 'function') renderModalStaffList(false);
-        if (typeof animateStaffMetrics === 'function') animateStaffMetrics();
-        showToast(`Deleted ${count} employee record${count > 1 ? 's' : ''} successfully.`, 'info');
+        const codes = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/hr.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          extraData: { codes: JSON.stringify(codes) },
+          errorLabel: 'employee records',
+          successMsg: `Deleted ${count} employee record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+            Storage.set(STORAGE_KEYS.STAFF, staffList.filter(s => !codes.includes(String(s.id)) && !dbIds.includes(Number(s.dbId))));
+            loadStaffFromApi();
+            if (tbodyId === 'modal-staff-tbody' && typeof renderModalStaffList === 'function') renderModalStaffList(false);
+            if (typeof animateStaffMetrics === 'function') animateStaffMetrics();
+          }
+        });
         return;
       }
 
       // 7. HR Document Templates & HR Employee List
       if (tbodyId === 'hr-templates-tbody') {
-        const ids = selectedTrs.map(extractRowId).filter(Boolean);
-        HR_TEMPLATES = HR_TEMPLATES.filter(t => !ids.includes(String(t.id)));
-        try {
-          localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(HR_TEMPLATES));
-        } catch (e) { }
-        renderHrDocumentsSection();
-        showToast(`Deleted ${count} HR record${count > 1 ? 's' : ''} successfully.`, 'info');
+        const dbIds = selectedTrs.map(tr => parseInt(extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/hr-document.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'HR document records',
+          successMsg: `Deleted ${count} HR record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof loadhrdocumentsFromApi === 'function') loadhrdocumentsFromApi();
+          }
+        });
         return;
       }
 
       // 8. Departments Table
       if (tbodyId === 'modal-dept-grid') {
-        const codes = selectedTrs.map(tr => $(tr).attr('data-code') || $(tr).find('[data-code]').first().attr('data-code') || extractRowId(tr)).filter(Boolean);
-        hotelDepartments = hotelDepartments.filter(d => !codes.includes(String(d.code)));
-        saveDepartments();
-        renderDepartmentsGrid($('#modal-dept-search').val());
-        showToast(`Deleted ${count} department${count > 1 ? 's' : ''} successfully.`, 'info');
+        const codes = selectedTrs.map(tr => $(tr).attr('data-code') || $(tr).find('[data-code]').first().attr('data-code') || '').filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/departments.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          extraData: { codes: JSON.stringify(codes) },
+          errorLabel: 'departments',
+          successMsg: `Deleted ${count} department${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            hotelDepartments = hotelDepartments.filter(d => !codes.includes(String(d.code)) && !dbIds.includes(Number(d.id)));
+            saveDepartments();
+            loadDepartmentsFromApi($('#modal-dept-search').val());
+          }
+        });
         return;
       }
 
       // 9. Holiday Schedule Table
       if (tbodyId === 'page-holiday-tbody') {
-        const names = selectedTrs.map(tr => $(tr).attr('data-name') || $(tr).children('td:not(.bulk-cb-cell)').eq(1).text().trim()).filter(Boolean);
-        for (let i = HOTEL_HOLIDAYS_2026.length - 1; i >= 0; i--) {
-          if (names.includes(HOTEL_HOLIDAYS_2026[i].name)) {
-            HOTEL_HOLIDAYS_2026.splice(i, 1);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/holidays.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'holidays',
+          successMsg: `Deleted ${count} holiday${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            loadHolidaysFromApi();
           }
-        }
-        try {
-          const prev = JSON.parse(localStorage.getItem('aurelia_deleted_holidays_2026') || '[]');
-          const merged = Array.from(new Set(prev.concat(names)));
-          localStorage.setItem('aurelia_deleted_holidays_2026', JSON.stringify(merged));
-        } catch (e) { }
-        renderHolidaysSection();
-        showToast(`Deleted ${count} holiday${count > 1 ? 's' : ''} successfully.`, 'info');
+        });
         return;
       }
 
-      // 10. Dashboard Device Activity & Modal Devices
+      // 10. Attendance List Table
+      if (tbodyId === 'page-al-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/attendance.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'attendance records',
+          successMsg: `Deleted ${count} attendance record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadAttendanceFromApi === 'function') window.loadAttendanceFromApi();
+          }
+        });
+        return;
+      }
+
+      // 11. Salary Grades Table
+      if (tbodyId === 'page-sg-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/payroll.php',
+          action: 'delete_grade',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'salary grades',
+          successMsg: `Deleted ${count} salary grade${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadSalaryGradesFromApi === 'function') window.loadSalaryGradesFromApi();
+          }
+        });
+        return;
+      }
+
+      // 12. Leave Records Table
+      if (tbodyId === 'page-emp-leave-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/leave.php',
+          action: 'delete_record',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'leave records',
+          successMsg: `Deleted ${count} leave record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadLeaveCategoriesFromApi === 'function') window.loadLeaveCategoriesFromApi();
+          }
+        });
+        return;
+      }
+
+      // 13. Leave Requests Table
+      if (tbodyId === 'page-lr-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/leave.php',
+          action: 'delete_request',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'leave requests',
+          successMsg: `Deleted ${count} leave request${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadLeaveRequestsFromApi === 'function') window.loadLeaveRequestsFromApi();
+          }
+        });
+        return;
+      }
+
+      // 14. Dashboard Device Activity & Modal Devices
       if (tbodyId === 'dashboard-recent-trans-tbody' || tbodyId === 'modal-devices-tbody') {
         const ids = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
         try {
@@ -12419,14 +12554,7 @@ $(document).ready(function () {
         return;
       }
 
-      // 11. Universal Fallback (HR static/inline tables, analytics top items, modal tables, etc.)
-      const $tbody = $table.find('tbody');
-      selectedTrs.forEach(tr => $(tr).remove());
-      if (getSelectableRows($table).length === 0) {
-        const colCount = Math.max(1, $table.find('thead > tr:first > th:not(.bulk-cb-cell)').length || 5);
-        $tbody.html(`<tr><td colspan="${colCount}" class="py-8 text-center text-slate-400 font-medium">No records remaining.</td></tr>`);
-      }
-      showToast(`Deleted ${count} record${count > 1 ? 's' : ''} successfully.`, 'info');
+      showToast('Bulk delete is not enabled for this summary view.', 'warning');
     }
 
     function scanAndInitializeTables() {

@@ -493,6 +493,7 @@ $(document).ready(function() {
           }
         });
       }
+      window.loadSalaryGradesFromApi = loadSalaryGradesFromApi;
 
       $('#btn-add-grade').on('click', function() {
         $('#form-add-grade')[0].reset();

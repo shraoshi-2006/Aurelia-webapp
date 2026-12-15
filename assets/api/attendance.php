@@ -91,15 +91,14 @@ try {
   if ($method === 'POST') {
     $action = trim((string)($_POST['action'] ?? 'upsert'));
 
-    // 2a. DELETE BY INT ID
+    // 2a. DELETE BY INT ID(S)
     if ($action === 'delete') {
-      $id = (int)($_POST['id'] ?? 0);
-      if ($id <= 0) {
+      $idList = aurelia_parse_int_id_list($_POST['db_ids'] ?? ($_POST['ids'] ?? ''), (int)($_POST['id'] ?? 0));
+      if (empty($idList)) {
         aurelia_json_response(400, ['success' => false, 'message' => 'Valid attendance ID is required.']);
       }
-      $stmt = $pdo->prepare('DELETE FROM attendance_records WHERE id = :id');
-      $stmt->execute([':id' => $id]);
-      aurelia_json_response(200, ['success' => true, 'message' => 'Attendance record deleted.']);
+      $deleted = aurelia_delete_by_int_ids($pdo, 'attendance_records', $idList);
+      aurelia_json_response(200, ['success' => true, 'message' => 'Attendance record deleted.', 'deleted' => $deleted]);
     }
 
     // 2b. INSERT OR UPDATE PUNCH (Prepared SQL INSERT ... ON DUPLICATE KEY UPDATE)

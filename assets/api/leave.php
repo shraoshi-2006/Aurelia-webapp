@@ -1325,8 +1325,8 @@ try {
     }
 
     if (in_array($action, ['delete_request', 'delete_category', 'delete_record'], true)) {
-        $id = (int) ($input['id'] ?? 0);
-        if ($id <= 0) {
+        $idList = aurelia_parse_int_id_list($input['db_ids'] ?? ($input['ids'] ?? ''), (int) ($input['id'] ?? 0));
+        if (empty($idList)) {
             aurelia_json_response(422, ['success' => false, 'message' => 'Valid record ID is required.']);
         }
         $tableMap = [
@@ -1335,12 +1335,11 @@ try {
             'delete_record' => 'leave_records',
         ];
         $tbl = $tableMap[$action];
-        $delStmt = $pdo->prepare("DELETE FROM {$tbl} WHERE id = :id");
-        $delStmt->execute([':id' => $id]);
-        if ($delStmt->rowCount() === 0) {
+        $deleted = aurelia_delete_by_int_ids($pdo, $tbl, $idList);
+        if ($deleted === 0) {
             aurelia_json_response(404, ['success' => false, 'message' => 'Record not found.']);
         }
-        aurelia_json_response(200, ['success' => true, 'message' => 'Record deleted successfully.']);
+        aurelia_json_response(200, ['success' => true, 'message' => 'Record deleted successfully.', 'deleted' => $deleted]);
     }
 
     aurelia_json_response(400, [

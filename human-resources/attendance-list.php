@@ -837,6 +837,7 @@ let isRosterPrinting = false;
           }
         });
       }
+      window.loadAttendanceFromApi = loadAttendanceFromApi;
 
       loadStaffDropdown();
       loadAttendanceFromApi();

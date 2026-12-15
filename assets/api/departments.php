@@ -90,15 +90,35 @@ try {
   if ($method === 'POST') {
     $action = trim((string)($_POST['action'] ?? 'create'));
 
-    // 2a. DELETE BY INT ID
+    // 2a. DELETE BY INT ID(S) OR CODE(S)
     if ($action === 'delete') {
-      $id = (int)($_POST['id'] ?? 0);
-      if ($id <= 0) {
+      $idList = aurelia_parse_int_id_list($_POST['db_ids'] ?? ($_POST['ids'] ?? ''), (int)($_POST['id'] ?? 0));
+      $deletedCount = aurelia_delete_by_int_ids($pdo, 'departments', $idList);
+
+      // Fallback: match by department code if no numeric DB IDs were deleted/supplied
+      $rawCodes = $_POST['codes'] ?? [];
+      if (is_string($rawCodes) && trim($rawCodes) !== '') {
+        $decoded = json_decode($rawCodes, true);
+        $rawCodes = is_array($decoded) ? $decoded : array_map('trim', explode(',', $rawCodes));
+      }
+      if ($deletedCount === 0 && is_array($rawCodes)) {
+        $codes = array_values(array_unique(array_filter(array_map(static function ($c): string {
+          return strtoupper(trim((string)$c));
+        }, $rawCodes), static function (string $c): bool {
+          return $c !== '' && strpos($c, 'DEPT-') === 0;
+        })));
+        if (!empty($codes)) {
+          $ph = implode(', ', array_fill(0, count($codes), '?'));
+          $stmt = $pdo->prepare("DELETE FROM departments WHERE code IN ({$ph})");
+          $stmt->execute($codes);
+          $deletedCount += $stmt->rowCount();
+        }
+      }
+
+      if (empty($idList) && empty($rawCodes)) {
         aurelia_json_response(400, ['success' => false, 'message' => 'Valid department ID is required.']);
       }
-      $stmt = $pdo->prepare('DELETE FROM departments WHERE id = :id');
-      $stmt->execute([':id' => $id]);
-      aurelia_json_response(200, ['success' => true, 'message' => 'Department deleted.']);
+      aurelia_json_response(200, ['success' => true, 'message' => 'Department deleted.', 'deleted' => $deletedCount]);
     }
 
     // 2b. INSERT NEW DEPARTMENT (Prepared SQL INSERT)
