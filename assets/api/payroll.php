@@ -871,17 +871,17 @@ try {
     }
 
     if ($action === 'delete_grade') {
-        $id = (int) ($input['id'] ?? 0);
-        if ($id <= 0) {
+        $idList = aurelia_parse_int_id_list($input['db_ids'] ?? ($input['ids'] ?? ''), (int) ($input['id'] ?? 0));
+        if (empty($idList)) {
             aurelia_json_response(422, ['success' => false, 'message' => 'Valid salary grade ID required.']);
         }
-        $delStmt = $pdo->prepare('DELETE FROM salary_grades WHERE id = :id');
-        $delStmt->execute([':id' => $id]);
-        if ($delStmt->rowCount() === 0) {
+        $deleted = aurelia_delete_by_int_ids($pdo, 'salary_grades', $idList);
+        if ($deleted === 0) {
             aurelia_json_response(404, ['success' => false, 'message' => 'Salary grade not found.']);
         }
         $bundle = aurelia_build_payroll_bundle($pdo, 'grade');
         $bundle['message'] = 'Salary grade deleted.';
+        $bundle['deleted'] = $deleted;
         aurelia_json_response(200, $bundle);
     }
 

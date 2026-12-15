@@ -1221,6 +1221,7 @@ $(document).ready(function () {
           }
         });
       }
+      window.loadLeaveRequestsFromApi = loadLeaveRequestsFromApi;
 
       // 5. CURRENT APPROVAL CONTEXT
       function openEmailApprovalModal(ctx) {

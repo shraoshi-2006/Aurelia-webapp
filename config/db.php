@@ -458,6 +458,80 @@ if (!function_exists('aurelia_clear_rate_limit')) {
   }
 }
 
+if (!function_exists('aurelia_parse_int_id_list')) {
+  /**
+   * Parse a single ID and/or JSON/array/CSV list of positive integer IDs.
+   *
+   * @param mixed $rawIds
+   * @return int[]
+   */
+  function aurelia_parse_int_id_list($rawIds, int $singleId = 0): array
+  {
+    $ids = [];
+    if ($singleId > 0) {
+      $ids[] = $singleId;
+    }
+
+    $items = [];
+    if (is_array($rawIds)) {
+      $items = $rawIds;
+    } elseif (is_string($rawIds) && trim($rawIds) !== '') {
+      $decoded = json_decode($rawIds, true);
+      if (is_array($decoded)) {
+        $items = $decoded;
+      } else {
+        $items = array_map('trim', explode(',', $rawIds));
+      }
+    }
+
+    foreach ($items as $item) {
+      $num = (int)$item;
+      if ($num > 0) {
+        $ids[] = $num;
+      }
+    }
+
+    return array_values(array_unique($ids));
+  }
+}
+
+if (!function_exists('aurelia_delete_by_int_ids')) {
+  /**
+   * Delete rows by integer IDs from an allowlisted table using a prepared statement.
+   *
+   * @param int[] $ids
+   */
+  function aurelia_delete_by_int_ids(PDO $pdo, string $table, array $ids): int
+  {
+    $allowedTables = [
+      'departments',
+      'staff',
+      'hr_documents',
+      'holidays',
+      'attendance_records',
+      'salary_grades',
+      'leave_requests',
+      'leave_categories',
+      'leave_records',
+    ];
+    if (!in_array($table, $allowedTables, true) || empty($ids)) {
+      return 0;
+    }
+
+    $cleanIds = array_values(array_filter(array_map('intval', $ids), static function (int $v): bool {
+      return $v > 0;
+    }));
+    if (empty($cleanIds)) {
+      return 0;
+    }
+
+    $placeholders = implode(', ', array_fill(0, count($cleanIds), '?'));
+    $stmt = $pdo->prepare("DELETE FROM {$table} WHERE id IN ({$placeholders})");
+    $stmt->execute($cleanIds);
+    return $stmt->rowCount();
+  }
+}
+
 if (!function_exists('aurelia_json_response')) {
   /**
    * Send a JSON HTTP response cleanly and terminate.

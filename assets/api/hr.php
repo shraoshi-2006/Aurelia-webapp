@@ -26,15 +26,34 @@ try {
   if ($method === 'POST') {
     $action = trim((string)($_POST['action'] ?? 'create'));
 
-    // 2a. DELETE BY INT ID
+    // 2a. DELETE BY INT ID(S) OR EMP CODE(S)
     if ($action === 'delete') {
-      $id = (int)($_POST['id'] ?? 0);
-      if ($id <= 0) {
+      $idList = aurelia_parse_int_id_list($_POST['db_ids'] ?? ($_POST['ids'] ?? ''), (int)($_POST['id'] ?? 0));
+      $deleted = aurelia_delete_by_int_ids($pdo, 'staff', $idList);
+
+      $rawCodes = $_POST['codes'] ?? [];
+      if (is_string($rawCodes) && trim($rawCodes) !== '') {
+        $decoded = json_decode($rawCodes, true);
+        $rawCodes = is_array($decoded) ? $decoded : array_map('trim', explode(',', $rawCodes));
+      }
+      if ($deleted === 0 && is_array($rawCodes)) {
+        $codes = array_values(array_unique(array_filter(array_map(static function ($c): string {
+          return strtoupper(trim((string)$c));
+        }, $rawCodes), static function (string $c): bool {
+          return $c !== '';
+        })));
+        if (!empty($codes)) {
+          $ph = implode(', ', array_fill(0, count($codes), '?'));
+          $stmt = $pdo->prepare("DELETE FROM staff WHERE emp_code IN ({$ph})");
+          $stmt->execute($codes);
+          $deleted += $stmt->rowCount();
+        }
+      }
+
+      if (empty($idList) && empty($rawCodes)) {
         aurelia_json_response(400, ['success' => false, 'message' => 'Valid staff ID is required.']);
       }
-      $stmt = $pdo->prepare('DELETE FROM staff WHERE id = :id');
-      $stmt->execute([':id' => $id]);
-      aurelia_json_response(200, ['success' => true, 'message' => 'Staff member deleted.']);
+      aurelia_json_response(200, ['success' => true, 'message' => 'Staff member deleted.', 'deleted' => $deleted]);
     }
 
     // 2b. INSERT NEW staff member (Prepared SQL INSERT)

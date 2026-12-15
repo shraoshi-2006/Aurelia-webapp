@@ -34,15 +34,14 @@ try {
   if ($method === 'POST') {
     $action = trim((string)($_POST['action'] ?? 'create'));
 
-    // 2a. DELETE BY INT ID
+    // 2a. DELETE BY INT ID(S)
     if ($action === 'delete') {
-      $id = (int)($_POST['id'] ?? 0);
-      if ($id <= 0) {
+      $idList = aurelia_parse_int_id_list($_POST['db_ids'] ?? ($_POST['ids'] ?? ''), (int)($_POST['id'] ?? 0));
+      if (empty($idList)) {
         aurelia_json_response(400, ['success' => false, 'message' => 'Valid Document ID is required.']);
       }
-      $stmt = $pdo->prepare('DELETE FROM hr_documents WHERE id = :id');
-      $stmt->execute([':id' => $id]);
-      aurelia_json_response(200, ['success' => true, 'message' => ' HR documnet deleted.']);
+      $deleted = aurelia_delete_by_int_ids($pdo, 'hr_documents', $idList);
+      aurelia_json_response(200, ['success' => true, 'message' => 'HR document deleted.', 'deleted' => $deleted]);
     }
 
     // 2b. UPDATE EMPLOYEE NAME BY INT ID
