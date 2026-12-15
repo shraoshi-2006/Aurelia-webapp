@@ -608,10 +608,10 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </div>
             </div>
 
-            <!-- Tax (GST 5%) -->
+            <!-- Tax (GST) -->
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
               <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-300">
-                <span>GST (5%):</span>
+                <span id="summary-tax-label">GST (5%):</span>
                 <span id="summary-tax-amount">₹0.00</span>
               </div>
             </div>

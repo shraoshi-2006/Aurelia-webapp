@@ -968,9 +968,15 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
                   <label class="block text-slate-500 mb-1 font-semibold">Hotel Name</label>
                   <input type="text" id="input-hotel-info-name" value="Hotel Aurelia" class="Aurelia-input w-full font-semibold" placeholder="Enter Hotel Name">
                 </div>
-                <div>
-                  <label class="block text-slate-500 mb-1 font-semibold">GSTIN / Tax ID</label>
-                  <input type="text" id="input-hotel-info-gstin" value="29AABCU9603R1Z7" class="Aurelia-input w-full font-mono" placeholder="Enter GSTIN / Tax ID">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-slate-500 mb-1 font-semibold">GSTIN / Tax ID</label>
+                    <input type="text" id="input-hotel-info-gstin" value="29AABCU9603R1Z7" class="Aurelia-input w-full font-mono" placeholder="Enter GSTIN / Tax ID">
+                  </div>
+                  <div>
+                    <label class="block text-slate-500 mb-1 font-semibold">GST Rate (%)</label>
+                    <input type="number" id="input-hotel-info-gst-rate" value="5" min="0" max="100" step="0.01" inputmode="decimal" class="Aurelia-input w-full font-semibold" placeholder="e.g. 5">
+                  </div>
                 </div>
                 <div>
                   <label class="block text-slate-500 mb-1 font-semibold">POS Counter</label>

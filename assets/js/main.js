@@ -6095,6 +6095,28 @@ $(document).ready(function () {
     }
   });
 
+  function getConfiguredGstRate() {
+    try {
+      const raw = localStorage.getItem('aurelia_hotel_info');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.gstRate !== undefined && parsed.gstRate !== null && parsed.gstRate !== '') {
+          const n = parseFloat(parsed.gstRate);
+          if (Number.isFinite(n) && n >= 0 && n <= 100) {
+            return Math.round(n * 100) / 100;
+          }
+        }
+      }
+    } catch (e) { }
+    return 5;
+  }
+
+  function formatGstRateLabel(rate) {
+    const num = Number(rate);
+    if (!Number.isFinite(num) || num < 0) return '5';
+    return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(2)));
+  }
+
   function calculateLiveBillTotals() {
     const subtotal = currentBillItems.reduce((acc, it) => acc + (Number(it.subtotal) || 0), 0);
     const rawDiscount = parseFloat($('#input-discount-val').val());
@@ -6111,8 +6133,9 @@ $(document).ready(function () {
 
     const discountedSubtotal = Math.max(0, subtotal - discountAmount);
 
-    // GST 5% (CGST 2.5% + SGST 2.5%)
-    const taxRate = 5;
+    // Dynamic GST % from Hotel Information settings (CGST + SGST split equally)
+    const taxRate = getConfiguredGstRate();
+    const taxRateLabel = formatGstRateLabel(taxRate);
     const taxAmount = Math.round(((discountedSubtotal * taxRate) / 100) * 100) / 100;
     const cgst = Math.round((taxAmount / 2) * 100) / 100;
     const sgst = Math.round((taxAmount - cgst) * 100) / 100;
@@ -6123,6 +6146,7 @@ $(document).ready(function () {
     $('#summary-discount-amount').text('- ' + formatMoney(discountAmount));
     $('#summary-cgst').text(formatMoney(cgst));
     $('#summary-sgst').text(formatMoney(sgst));
+    $('#summary-tax-label').text(`GST (${taxRateLabel}%):`);
     $('#summary-tax-amount').text(formatMoney(taxAmount));
     $('#summary-grand-total').text(formatMoney(grandTotal));
 
@@ -6136,6 +6160,19 @@ $(document).ready(function () {
       grandTotal
     };
   }
+
+  $(window).on('aurelia:settings-loaded aurelia:gst-rate-updated', function () {
+    if ($('#form-create-bill').length) {
+      calculateLiveBillTotals();
+    }
+  });
+
+  $(window).on('storage', function (e) {
+    const ev = e.originalEvent || e;
+    if (ev.key === 'aurelia_hotel_info' && $('#form-create-bill').length) {
+      calculateLiveBillTotals();
+    }
+  });
 
   function consumeResumeDraftBill() {
     try {
@@ -6884,7 +6921,7 @@ $(document).ready(function () {
             </div>
           ` : ''}
           <div class="flex justify-between text-slate-500">
-            <span>GST (5%):</span>
+            <span>GST (${formatGstRateLabel(bill.taxRate !== undefined ? bill.taxRate : getConfiguredGstRate())}%):</span>
             <span>${formatMoney(bill.taxAmount)}</span>
           </div>
           <div class="flex justify-between font-black text-sm text-[#14213D] pt-1 border-t border-slate-200 dark:border-slate-700">
@@ -7088,7 +7125,7 @@ $(document).ready(function () {
             </div>
           ` : ''}
           <div style="display: flex; justify-content: space-between; color: #555;">
-            <span>GST (5%):</span>
+            <span>GST (${formatGstRateLabel(bill.taxRate !== undefined ? bill.taxRate : getConfiguredGstRate())}%):</span>
             <span>${formatMoney(bill.taxAmount)}</span>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; border-top: 2px solid #000; padding-top: 6px; margin-top: 4px;">
@@ -13024,13 +13061,20 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
       const raw = localStorage.getItem(HOTEL_INFO_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return parsed;
+        if (parsed && typeof parsed === 'object') {
+          const parsedGst = parseFloat(parsed.gstRate);
+          return {
+            ...parsed,
+            gstRate: (Number.isFinite(parsedGst) && parsedGst >= 0 && parsedGst <= 100) ? Math.round(parsedGst * 100) / 100 : 5
+          };
+        }
       }
     } catch (e) { }
     const currentBrand = getSavedBrandName();
     return {
       hotelName: currentBrand === 'AURELIA' ? 'Hotel Aurelia' : currentBrand,
       gstin: '29AABCU9603R1Z7',
+      gstRate: 5,
       posCounter: 'Counter 01 - Executive Front Desk'
     };
   }
@@ -13051,6 +13095,9 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     $('#input-hotel-info-gstin').each(function () {
       if (!$(this).is(':focus')) $(this).val(info.gstin || '');
     });
+    $('#input-hotel-info-gst-rate').each(function () {
+      if (!$(this).is(':focus')) $(this).val(info.gstRate !== undefined ? info.gstRate : 5);
+    });
     $('#input-hotel-info-pos').each(function () {
       if (!$(this).is(':focus')) $(this).val(info.posCounter || '');
     });
@@ -13059,6 +13106,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
   function saveHotelInfoFromCard() {
     const $nameInput = $('#input-hotel-info-name');
     const $gstinInput = $('#input-hotel-info-gstin');
+    const $gstRateInput = $('#input-hotel-info-gst-rate');
     const $posInput = $('#input-hotel-info-pos');
 
     const rawName = $nameInput.length ? ($nameInput.val() || '') : '';
@@ -13066,15 +13114,34 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
     const gstin = $gstinInput.length ? $.trim($gstinInput.val()) : '';
     const pos = $posInput.length ? $.trim($posInput.val()) : '';
 
+    let gstRate = getSavedHotelInfo().gstRate;
+    if ($gstRateInput.length) {
+      const rawGst = $.trim($gstRateInput.val());
+      const parsedGst = parseFloat(rawGst);
+      if (rawGst === '' || isNaN(parsedGst) || parsedGst < 0 || parsedGst > 100) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Please enter a valid GST percentage between 0 and 100.', 'error');
+        }
+        $gstRateInput.focus();
+        return;
+      }
+      gstRate = Math.round(parsedGst * 100) / 100;
+      $gstRateInput.val(gstRate);
+    }
+
     const newInfo = {
       hotelName: cleanHotelName || DEFAULT_BRAND_NAME,
       gstin: gstin || '29AABCU9603R1Z7',
+      gstRate: gstRate,
       posCounter: pos || 'Counter 01 - Executive Front Desk'
     };
     saveHotelInfo(newInfo);
     if (window.AureliaSettingsApi) {
       window.AureliaSettingsApi.sync(HOTEL_INFO_STORAGE_KEY, JSON.stringify(newInfo));
     }
+    try {
+      window.dispatchEvent(new CustomEvent('aurelia:gst-rate-updated', { detail: { gstRate } }));
+    } catch (evErr) { }
 
     // Sync hotel name across the branding engine (Card 1, sidebar, mobile header, page title)
     if (cleanHotelName) {
@@ -13773,7 +13840,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         cancelBrandNameCardEdit();
       }
     })
-    .on('keydown', '#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-pos', function (e) {
+    .on('keydown', '#input-hotel-info-name, #input-hotel-info-gstin, #input-hotel-info-gst-rate, #input-hotel-info-pos', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
         e.stopPropagation();
