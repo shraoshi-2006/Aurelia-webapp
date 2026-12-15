@@ -4119,8 +4119,8 @@ $(document).ready(function () {
     renderMoneyFlowChart();
     renderBudgetDoughnutChart();
 
-    // Render Recent Transactions (Row 3: Cascades at 400ms)
-    renderDashboardRecentTransactions(bills);
+    // Render Live Login & Device Sessions from MySQL sessions
+    loadDeviceSessionsFromApi(true);
 
     // Render Saving Goals (Row 3: Cascades at 400ms)
     renderSavingGoals();
@@ -5243,63 +5243,75 @@ $(document).ready(function () {
   $('#modal-staff-search').on('input keyup', function () { renderModalStaffList(false); });
   $('#modal-staff-filter-dept').on('change', function () { renderModalStaffList(true); });
 
-  // Shared Live Device & Login Session Registry
-  function getAllDeviceSessions() {
-    try { sessionStorage.removeItem('aurelia_active_session_seconds'); } catch (e) { }
-    const currentActiveTimeStr = 'Active now';
+  // Shared Live Device & Login Session Registry (Backed by MySQL sessions via auth.php?action=sessions)
+  let liveDeviceSessions = [];
+  let _deviceSessionsInFlight = null;
+  let _deviceSessionsLoaded = false;
 
-    // Detect browser/device
-    let currentDeviceName = 'Front Desk PC (Win 11 / Chrome)';
-    let currentDeviceType = 'Desktop';
-    const ua = (navigator.userAgent || '').toLowerCase();
-    if (/mobile|android|iphone/i.test(ua)) {
-      currentDeviceName = 'Mobile Terminal (Android / Chrome)';
-      currentDeviceType = 'Mobile';
-    } else if (/tablet|ipad/i.test(ua)) {
-      currentDeviceName = 'Manager iPad Pro (iPadOS / Safari)';
-      currentDeviceType = 'Tablet';
-    } else if (/macintosh|mac os x/i.test(ua)) {
-      currentDeviceName = 'Concierge iMac (macOS / Safari)';
-      currentDeviceType = 'Desktop';
-    }
+  function getAuthApiUrl() {
+    return window.AureliaNotifications
+      ? window.AureliaNotifications.resolveUrl('assets/api/auth.php')
+      : 'assets/api/auth.php';
+  }
 
-    return [
-      {
-        terminalId: 'DEV08',
-        id: 'EMP-2026-01',
-        name: 'Shraoshi Basak',
-        role: 'Front Desk Supervisor',
-        avatarBg: 'bg-[#14213D] dark:bg-[#FCA311] text-white dark:text-[#14213D]',
-        initials: 'SB',
-        email: 'shraoshibasak.9090@gmail.com',
-        phone: '9874563210',
-        deviceName: currentDeviceName,
-        deviceType: currentDeviceType,
-        timeSpent: currentActiveTimeStr,
-        status: 'Active Now',
-        isLive: true
-      },
-      {
-        terminalId: 'DEV01',
-        id: 'EMP-2026-02',
-        name: 'Piyush Barua',
-        role: 'Senior Concierge',
-        avatarBg: 'bg-blue-600 text-white',
-        initials: 'PB',
-        email: 'piyushbarua9@gmail.com',
-        phone: '7894561230',
-        deviceName: 'Concierge Lounge PC (Win 11 / Chrome)',
-        deviceType: 'Desktop',
-        timeSpent: '2 hrs 15 mins',
-        status: 'Active Now',
-        isLive: true
-      }
-    ].filter(s => {
-      try {
-        const removed = JSON.parse(localStorage.getItem('aurelia_deleted_device_sessions') || '[]');
-        return !removed.includes(s.terminalId) && !removed.includes(s.id);
-      } catch (e) { return true; }
+  function mapApiSessionRow(r) {
+    const sid = parseInt(r && r.session_id, 10) || 0;
+    const isCur = !!(r && r.is_current);
+    return {
+      sessionId: sid,
+      terminalId: String((r && r.terminal_id) || ('SES-' + String(sid).padStart(2, '0'))),
+      id: String((r && r.emp_code) || ('USR-' + String(sid))),
+      name: String((r && r.name) || 'Staff Member'),
+      role: String((r && r.role) || 'Staff Member'),
+      avatarBg: isCur
+        ? 'bg-[#14213D] dark:bg-[#FCA311] text-white dark:text-[#14213D]'
+        : 'bg-blue-600 text-white',
+      initials: String((r && r.initials) || 'AU'),
+      email: String((r && r.email) || ''),
+      phone: String((r && r.phone) || 'Authenticated'),
+      deviceName: String((r && r.device_name) || 'Web Terminal (Browser)'),
+      deviceType: String((r && r.device_type) || 'Desktop'),
+      timeSpent: String((r && r.time_spent) || 'Active now'),
+      status: String((r && r.status) || (isCur ? 'Current Device' : 'Active Now')),
+      isLive: r ? (r.is_live !== false) : true,
+      isCurrent: isCur
+    };
+  }
+
+  function loadDeviceSessionsFromApi(forceRefresh = false) {
+    if (_deviceSessionsInFlight && !forceRefresh) return _deviceSessionsInFlight;
+
+    _deviceSessionsInFlight = new Promise((resolve) => {
+      $.ajax({
+        url: getAuthApiUrl(),
+        method: 'GET',
+        data: { action: 'sessions' },
+        dataType: 'json',
+        success: function (res) {
+          _deviceSessionsInFlight = null;
+          _deviceSessionsLoaded = true;
+          if (res && res.success && Array.isArray(res.data)) {
+            liveDeviceSessions = res.data.map(mapApiSessionRow);
+          }
+          renderDashboardRecentTransactions();
+          renderAllDevicesModal();
+          resolve(liveDeviceSessions);
+        },
+        error: function () {
+          _deviceSessionsInFlight = null;
+          _deviceSessionsLoaded = true;
+          renderDashboardRecentTransactions();
+          renderAllDevicesModal();
+          resolve(liveDeviceSessions);
+        }
+      });
     });
+
+    return _deviceSessionsInFlight;
+  }
+
+  function getAllDeviceSessions() {
+    return liveDeviceSessions;
   }
 
   function getDeviceTypeIconSvg(deviceType) {
@@ -5356,6 +5368,18 @@ $(document).ready(function () {
     const selectedFilter = ($('#select-trans-payment-method').val() || 'all').toLowerCase();
     const sessions = getAllDeviceSessions();
 
+    if (!_deviceSessionsLoaded && sessions.length === 0) {
+      $tbody.html(`
+        <tr>
+          <td colspan="4" class="py-8 text-center text-slate-400 font-medium">
+            Loading live login sessions from MySQL...
+          </td>
+        </tr>
+      `);
+      loadDeviceSessionsFromApi();
+      return;
+    }
+
     let filtered = sessions;
     if (selectedFilter !== 'all') {
       filtered = sessions.filter(s => s.deviceType.toLowerCase() === selectedFilter);
@@ -5375,9 +5399,12 @@ $(document).ready(function () {
 
     filtered.forEach((row) => {
       const deviceIcon = getDeviceTypeIconSvg(row.deviceType);
+      const currentTag = row.isCurrent
+        ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Current</span>'
+        : '';
 
       $tbody.append(`
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(row.terminalId || row.id)}">
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(row.sessionId || row.terminalId || row.id)}" data-db-id="${escapeHtml(row.sessionId || '')}">
           <td class="py-3 px-4 whitespace-nowrap">
             <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs whitespace-nowrap">${escapeHtml(row.id)}</span>
           </td>
@@ -5385,7 +5412,7 @@ $(document).ready(function () {
             <div class="flex items-center space-x-2.5 whitespace-nowrap">
               <div class="w-7 h-7 rounded-full ${row.avatarBg} flex items-center justify-center text-[10px] font-bold flex-shrink-0 shadow-xs">${escapeHtml(row.initials)}</div>
               <div class="flex flex-col whitespace-nowrap">
-                <span class="font-semibold text-slate-900 dark:text-white leading-tight whitespace-nowrap">${escapeHtml(row.name)}</span>
+                <span class="font-semibold text-slate-900 dark:text-white leading-tight whitespace-nowrap">${escapeHtml(row.name)}${currentTag}</span>
                 <span class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(row.role)}</span>
               </div>
             </div>
@@ -5393,7 +5420,7 @@ $(document).ready(function () {
           <td class="py-2.5 px-3 whitespace-nowrap">
             <div class="flex flex-col text-xs whitespace-nowrap">
               <span class="text-slate-800 dark:text-slate-200 font-medium whitespace-nowrap">${escapeHtml(row.email)}</span>
-              <span class="text-slate-500 dark:text-slate-400 text-[11px] font-mono whitespace-nowrap">${escapeHtml(row.phone)}</span>
+              <span class="text-slate-500 dark:text-slate-400 text-[11px] font-mono whitespace-nowrap">${escapeHtml(row.timeSpent)}</span>
             </div>
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap">
@@ -5477,7 +5504,7 @@ $(document).ready(function () {
           : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/50 whitespace-nowrap">${escapeHtml(row.status)}</span>`;
 
       $tbody.append(`
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(row.sessionId || row.terminalId)}" data-db-id="${escapeHtml(row.sessionId || '')}">
           <td class="py-2.5 px-3 whitespace-nowrap">
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#EBF1FD] dark:bg-blue-950/60 text-[#1D4ED8] dark:text-blue-300 border border-[#D7E3FC] dark:border-blue-900/60 font-mono whitespace-nowrap">${escapeHtml(row.terminalId)}</span>
           </td>
@@ -12556,17 +12583,31 @@ $(document).ready(function () {
         return;
       }
 
-      // 14. Dashboard Device Activity & Modal Devices
+      // 14. Dashboard Device Activity & Modal Devices (Revoke live MySQL sessions)
       if (tbodyId === 'dashboard-recent-trans-tbody' || tbodyId === 'modal-devices-tbody') {
-        const ids = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
-        try {
-          const prev = JSON.parse(localStorage.getItem('aurelia_deleted_device_sessions') || '[]');
-          const merged = Array.from(new Set(prev.concat(ids)));
-          localStorage.setItem('aurelia_deleted_device_sessions', JSON.stringify(merged));
-        } catch (e) { }
-        if (typeof renderDashboardRecentTransactions === 'function') renderDashboardRecentTransactions();
-        if (tbodyId === 'modal-devices-tbody' && typeof renderAllDevicesModal === 'function') renderAllDevicesModal();
-        showToast(`Deleted ${count} device session record${count > 1 ? 's' : ''} successfully.`, 'info');
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/auth.php',
+          action: 'revoke_session',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'sessions',
+          successMsg: `Revoked ${count} login session${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function (res) {
+            if (res && res.revoked_current) {
+              try {
+                localStorage.removeItem('aurelia_session_token');
+                localStorage.removeItem('aurelia_user_data');
+                sessionStorage.removeItem('aurelia_session_token');
+                sessionStorage.removeItem('aurelia_user_data');
+              } catch (e) { }
+              window.location.hash = 'login';
+              window.location.reload();
+              return;
+            }
+            loadDeviceSessionsFromApi(true);
+          }
+        });
         return;
       }
 

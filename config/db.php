@@ -513,6 +513,7 @@ if (!function_exists('aurelia_delete_by_int_ids')) {
       'leave_requests',
       'leave_categories',
       'leave_records',
+      'sessions',
     ];
     if (!in_array($table, $allowedTables, true) || empty($ids)) {
       return 0;
@@ -529,6 +530,119 @@ if (!function_exists('aurelia_delete_by_int_ids')) {
     $stmt = $pdo->prepare("DELETE FROM {$table} WHERE id IN ({$placeholders})");
     $stmt->execute($cleanIds);
     return $stmt->rowCount();
+  }
+}
+
+if (!function_exists('aurelia_detect_device_from_ua')) {
+  /**
+   * Parse User-Agent into a clean device label and category ('Desktop', 'Tablet', 'Mobile').
+   *
+   * @return array{device_name:string,device_type:string}
+   */
+  function aurelia_detect_device_from_ua(?string $ua = null): array
+  {
+    $rawUa = $ua !== null ? $ua : (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+    $u = strtolower($rawUa);
+
+    $browser = 'Browser';
+    if (strpos($u, 'edg/') !== false || strpos($u, 'edge/') !== false) {
+      $browser = 'Edge';
+    } elseif (strpos($u, 'opr/') !== false || strpos($u, 'opera') !== false) {
+      $browser = 'Opera';
+    } elseif (strpos($u, 'firefox/') !== false || strpos($u, 'fxios/') !== false) {
+      $browser = 'Firefox';
+    } elseif (strpos($u, 'chrome/') !== false || strpos($u, 'crios/') !== false) {
+      $browser = 'Chrome';
+    } elseif (strpos($u, 'safari/') !== false) {
+      $browser = 'Safari';
+    }
+
+    if (strpos($u, 'ipad') !== false || (strpos($u, 'tablet') !== false && strpos($u, 'mobile') === false)) {
+      return [
+        'device_name' => "iPad / Tablet (iPadOS / {$browser})",
+        'device_type' => 'Tablet',
+      ];
+    }
+    if (strpos($u, 'iphone') !== false) {
+      return [
+        'device_name' => "iPhone (iOS / {$browser})",
+        'device_type' => 'Mobile',
+      ];
+    }
+    if (strpos($u, 'android') !== false && strpos($u, 'mobile') !== false) {
+      return [
+        'device_name' => "Android Phone ({$browser})",
+        'device_type' => 'Mobile',
+      ];
+    }
+    if (strpos($u, 'android') !== false) {
+      return [
+        'device_name' => "Android Tablet ({$browser})",
+        'device_type' => 'Tablet',
+      ];
+    }
+    if (strpos($u, 'mobile') !== false) {
+      return [
+        'device_name' => "Mobile Device ({$browser})",
+        'device_type' => 'Mobile',
+      ];
+    }
+    if (strpos($u, 'macintosh') !== false || strpos($u, 'mac os x') !== false) {
+      return [
+        'device_name' => "MacBook / iMac (macOS / {$browser})",
+        'device_type' => 'Desktop',
+      ];
+    }
+    if (strpos($u, 'windows') !== false) {
+      return [
+        'device_name' => "Windows PC (Win / {$browser})",
+        'device_type' => 'Desktop',
+      ];
+    }
+    if (strpos($u, 'linux') !== false) {
+      return [
+        'device_name' => "Linux PC ({$browser})",
+        'device_type' => 'Desktop',
+      ];
+    }
+
+    return [
+      'device_name' => "Web Terminal ({$browser})",
+      'device_type' => 'Desktop',
+    ];
+  }
+}
+
+if (!function_exists('aurelia_ensure_sessions_device_columns')) {
+  /**
+   * Lazily add device tracking columns to MySQL sessions table if missing.
+   */
+  function aurelia_ensure_sessions_device_columns(PDO $pdo): void
+  {
+    static $checked = false;
+    if ($checked) {
+      return;
+    }
+    $checked = true;
+
+    try {
+      $cols = $pdo->query('SHOW COLUMNS FROM sessions')->fetchAll(PDO::FETCH_COLUMN);
+      $existing = array_flip(array_map('strtolower', array_map('strval', $cols)));
+      if (!isset($existing['device_name'])) {
+        $pdo->exec('ALTER TABLE sessions ADD COLUMN device_name VARCHAR(120) NULL DEFAULT NULL AFTER user_id');
+      }
+      if (!isset($existing['device_type'])) {
+        $pdo->exec("ALTER TABLE sessions ADD COLUMN device_type VARCHAR(24) NOT NULL DEFAULT 'Desktop' AFTER device_name");
+      }
+      if (!isset($existing['last_seen_at'])) {
+        $pdo->exec('ALTER TABLE sessions ADD COLUMN last_seen_at DATETIME NULL DEFAULT NULL AFTER created_at');
+      }
+      if (!isset($existing['ip_address'])) {
+        $pdo->exec('ALTER TABLE sessions ADD COLUMN ip_address VARCHAR(45) NULL DEFAULT NULL AFTER device_type');
+      }
+    } catch (Throwable $e) {
+      // Non-fatal if DB permissions disallow ALTER on constrained environments
+    }
   }
 }
 

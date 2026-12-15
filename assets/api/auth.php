@@ -16,8 +16,123 @@ $token = aurelia_extract_auth_token();
 $clientIp = aurelia_get_client_ip();
 $isHttps = aurelia_is_https();
 
+/**
+ * Update last_seen_at and backfill device metadata on the caller's active session.
+ */
+function aurelia_touch_session(PDO $pdo, string $token, string $clientIp): void
+{
+  if ($token === '') {
+    return;
+  }
+  $dev = aurelia_detect_device_from_ua();
+  try {
+    $pdo->prepare(
+      "UPDATE sessions
+       SET last_seen_at = :now_dt,
+           device_name = COALESCE(NULLIF(device_name, ''), :dname),
+           device_type = COALESCE(NULLIF(device_type, ''), :dtype),
+           ip_address  = COALESCE(NULLIF(ip_address, ''), :ip)
+       WHERE token = :token"
+    )->execute([
+      ':now_dt' => date('Y-m-d H:i:s'),
+      ':dname'  => $dev['device_name'],
+      ':dtype'  => $dev['device_type'],
+      ':ip'     => $clientIp,
+      ':token'  => $token,
+    ]);
+  } catch (Throwable $e) {
+    // Non-fatal on constrained DB schemas
+  }
+}
+
+/**
+ * Prune expired/excess sessions for a user and persist a new session with device info.
+ */
+function aurelia_insert_session(PDO $pdo, int $userDbId, string $token, int $durationSec, string $clientIp): void
+{
+  $nowMs = (int)round(microtime(true) * 1000);
+  $pdo->prepare('DELETE FROM sessions WHERE expires_at < :now_ms')->execute([':now_ms' => $nowMs]);
+
+  $activeStmt = $pdo->prepare('SELECT id FROM sessions WHERE user_id = :uid ORDER BY id DESC');
+  $activeStmt->execute([':uid' => $userDbId]);
+  $activeIds = $activeStmt->fetchAll(PDO::FETCH_COLUMN);
+  if (count($activeIds) >= 5) {
+    $toPrune = array_slice($activeIds, 4);
+    $ph = implode(',', array_fill(0, count($toPrune), '?'));
+    $pdo->prepare("DELETE FROM sessions WHERE id IN ({$ph})")->execute(array_map('intval', $toPrune));
+  }
+
+  $dev = aurelia_detect_device_from_ua();
+  $nowSql = date('Y-m-d H:i:s');
+  $expiresMs = $nowMs + ($durationSec * 1000);
+
+  try {
+    $pdo->prepare(
+      'INSERT INTO sessions (token, user_id, device_name, device_type, ip_address, expires_at, created_at, last_seen_at)
+       VALUES (:token, :user_id, :device_name, :device_type, :ip_address, :expires_at, :created_at, :last_seen_at)'
+    )->execute([
+      ':token'        => $token,
+      ':user_id'      => $userDbId,
+      ':device_name'  => $dev['device_name'],
+      ':device_type'  => $dev['device_type'],
+      ':ip_address'   => $clientIp,
+      ':expires_at'   => $expiresMs,
+      ':created_at'   => $nowSql,
+      ':last_seen_at' => $nowSql,
+    ]);
+  } catch (Throwable $e) {
+    $pdo->prepare(
+      'INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (:token, :user_id, :expires_at, :created_at)'
+    )->execute([
+      ':token'      => $token,
+      ':user_id'    => $userDbId,
+      ':expires_at' => $expiresMs,
+      ':created_at' => $nowSql,
+    ]);
+  }
+}
+
+/**
+ * Format duration and live status for a session row.
+ *
+ * @return array{time_spent:string,is_live:bool,status:string}
+ */
+function aurelia_format_session_timing(?string $createdAt, ?string $lastSeenAt, bool $isCurrent): array
+{
+  $nowTs = time();
+  $startTs = $createdAt ? (strtotime($createdAt) ?: $nowTs) : $nowTs;
+  $seenTs = $lastSeenAt ? (strtotime($lastSeenAt) ?: $startTs) : $startTs;
+
+  $diffSec = max(0, $nowTs - $startTs);
+  if ($diffSec < 60) {
+    $timeSpent = 'Active now';
+  } elseif ($diffSec < 3600) {
+    $mins = (int)floor($diffSec / 60);
+    $timeSpent = $mins . ($mins === 1 ? ' min' : ' mins');
+  } elseif ($diffSec < 86400) {
+    $hrs = (int)floor($diffSec / 3600);
+    $mins = (int)floor(($diffSec % 3600) / 60);
+    $timeSpent = $hrs . ($hrs === 1 ? ' hr ' : ' hrs ') . $mins . ' mins';
+  } else {
+    $days = (int)floor($diffSec / 86400);
+    $hrs = (int)floor(($diffSec % 86400) / 3600);
+    $timeSpent = $days . ($days === 1 ? ' day ' : ' days ') . $hrs . ' hrs';
+  }
+
+  $idleSec = max(0, $nowTs - $seenTs);
+  $isLive = $isCurrent || $idleSec <= 900;
+  $status = $isCurrent ? 'Current Device' : ($isLive ? 'Active Now' : 'Idle');
+
+  return [
+    'time_spent' => $timeSpent,
+    'is_live'    => $isLive,
+    'status'     => $status,
+  ];
+}
+
 try {
   $pdo = aurelia_get_db();
+  aurelia_ensure_sessions_device_columns($pdo);
 
   // 1. VERIFY CURRENT SESSION (GET ?action=me)
   if ($method === 'GET' && $action === 'me') {
@@ -26,6 +141,8 @@ try {
     if ($user === null) {
       aurelia_json_response(401, ['authenticated' => false, 'message' => 'Session invalid or expired.']);
     }
+
+    aurelia_touch_session($pdo, $token, $clientIp);
 
     aurelia_json_response(200, [
       'authenticated' => true,
@@ -37,6 +154,97 @@ try {
         'email'    => (string)$user['email'],
         'role'     => (string)$user['role'],
       ],
+    ]);
+  }
+
+  // 1b. FETCH LIVE AUTHENTICATED SESSIONS FOR DEVICE ACTIVITY (GET ?action=sessions)
+  if ($method === 'GET' && $action === 'sessions') {
+    $authUser = aurelia_require_auth($pdo);
+    aurelia_consume_rate_limit($pdo, 'sessions_read:' . $clientIp . ':' . (int)$authUser['db_id'], 120, 60);
+    aurelia_touch_session($pdo, $token, $clientIp);
+
+    $nowMs = (int)round(microtime(true) * 1000);
+    $pdo->prepare('DELETE FROM sessions WHERE expires_at < :now_ms')->execute([':now_ms' => $nowMs]);
+
+    $stmt = $pdo->prepare(
+      'SELECT s.id AS session_id,
+              (s.token = :cur_token) AS is_current,
+              s.device_name,
+              s.device_type,
+              s.created_at,
+              s.last_seen_at,
+              u.id AS user_db_id,
+              u.user_uid,
+              u.name,
+              u.email,
+              u.role,
+              (SELECT st.emp_code FROM staff st WHERE LOWER(st.email) = LOWER(u.email) LIMIT 1) AS staff_emp_code,
+              (SELECT st.phone FROM staff st WHERE LOWER(st.email) = LOWER(u.email) LIMIT 1) AS staff_phone
+       FROM sessions s
+       JOIN users u ON s.user_id = u.id
+       WHERE s.expires_at >= :now_ms
+       ORDER BY is_current DESC, COALESCE(s.last_seen_at, s.created_at) DESC, s.id DESC'
+    );
+    $stmt->execute([
+      ':cur_token' => $token,
+      ':now_ms'    => $nowMs,
+    ]);
+    $rows = $stmt->fetchAll();
+
+    $fallbackDev = aurelia_detect_device_from_ua();
+    $sessionsOut = [];
+    foreach ($rows as $r) {
+      $sid = (int)($r['session_id'] ?? 0);
+      $isCur = !empty($r['is_current']);
+      $fullName = trim((string)($r['name'] ?? 'Staff'));
+      $parts = preg_split('/\s+/', $fullName) ?: [];
+      $initials = '';
+      foreach (array_slice($parts, 0, 2) as $p) {
+        if ($p !== '') {
+          $initials .= strtoupper(substr($p, 0, 1));
+        }
+      }
+      if ($initials === '') $initials = 'AU';
+
+      $devName = trim((string)($r['device_name'] ?? ''));
+      $devType = trim((string)($r['device_type'] ?? ''));
+      if ($devName === '') $devName = $isCur ? $fallbackDev['device_name'] : 'Web Terminal (Browser)';
+      if ($devType === '') $devType = $isCur ? $fallbackDev['device_type'] : 'Desktop';
+
+      $timing = aurelia_format_session_timing(
+        isset($r['created_at']) ? (string)$r['created_at'] : null,
+        isset($r['last_seen_at']) ? (string)$r['last_seen_at'] : null,
+        $isCur
+      );
+
+      $empCode = trim((string)($r['staff_emp_code'] ?? ''));
+      if ($empCode === '') {
+        $empCode = 'USR-' . str_pad((string)((int)($r['user_db_id'] ?? 0)), 3, '0', STR_PAD_LEFT);
+      }
+
+      $sessionsOut[] = [
+        'session_id'   => $sid,
+        'terminal_id'  => 'SES-' . str_pad((string)$sid, 2, '0', STR_PAD_LEFT),
+        'emp_code'     => $empCode,
+        'name'         => $fullName,
+        'role'         => (string)($r['role'] ?? 'Staff Member'),
+        'initials'     => $initials,
+        'email'        => (string)($r['email'] ?? ''),
+        'phone'        => trim((string)($r['staff_phone'] ?? '')) ?: 'Authenticated',
+        'device_name'  => $devName,
+        'device_type'  => $devType,
+        'time_spent'   => $timing['time_spent'],
+        'status'       => $timing['status'],
+        'is_live'      => $timing['is_live'],
+        'is_current'   => $isCur,
+        'created_at'   => (string)($r['created_at'] ?? ''),
+        'last_seen_at' => (string)($r['last_seen_at'] ?? ''),
+      ];
+    }
+
+    aurelia_json_response(200, [
+      'success' => true,
+      'data'    => $sessionsOut,
     ]);
   }
 
@@ -137,32 +345,10 @@ try {
       aurelia_clear_rate_limit($pdo, $ipBucket);
       aurelia_clear_rate_limit($pdo, $acctBucket);
 
-      $nowMs = (int)round(microtime(true) * 1000);
       $userDbId = (int)$user['id'];
-
-      // Prune expired sessions and cap concurrent active sessions per user (DoS prevention)
-      $pdo->prepare('DELETE FROM sessions WHERE expires_at < :now_ms')->execute([':now_ms' => $nowMs]);
-      $activeStmt = $pdo->prepare('SELECT id FROM sessions WHERE user_id = :uid ORDER BY id DESC');
-      $activeStmt->execute([':uid' => $userDbId]);
-      $activeIds = $activeStmt->fetchAll(PDO::FETCH_COLUMN);
-      if (count($activeIds) >= 5) {
-        $toPrune = array_slice($activeIds, 4);
-        $ph = implode(',', array_fill(0, count($toPrune), '?'));
-        $pdo->prepare("DELETE FROM sessions WHERE id IN ({$ph})")->execute(array_map('intval', $toPrune));
-      }
-
-      $newToken    = bin2hex(random_bytes(32));
+      $newToken = bin2hex(random_bytes(32));
       $durationSec = $rememberMe ? (30 * 24 * 60 * 60) : (24 * 60 * 60);
-      $expiresMs   = $nowMs + ($durationSec * 1000);
-
-      $pdo->prepare(
-        'INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (:token, :user_id, :expires_at, :created_at)'
-      )->execute([
-        ':token'      => $newToken,
-        ':user_id'    => $userDbId,
-        ':expires_at' => $expiresMs,
-        ':created_at' => date('Y-m-d H:i:s'),
-      ]);
+      aurelia_insert_session($pdo, $userDbId, $newToken, $durationSec, $clientIp);
 
       setcookie('aurelia_session', $newToken, [
         'expires'  => time() + $durationSec,
@@ -290,22 +476,10 @@ try {
         $user = ['id' => (int)$pdo->lastInsertId(), 'user_uid' => $userUid, 'name' => $name, 'username' => '', 'email' => $email, 'role' => $role];
       }
 
-      $nowMs = (int)round(microtime(true) * 1000);
       $userDbId = (int)$user['id'];
-      $pdo->prepare('DELETE FROM sessions WHERE expires_at < :now_ms')->execute([':now_ms' => $nowMs]);
-      $activeStmt = $pdo->prepare('SELECT id FROM sessions WHERE user_id = :uid ORDER BY id DESC');
-      $activeStmt->execute([':uid' => $userDbId]);
-      $activeIds = $activeStmt->fetchAll(PDO::FETCH_COLUMN);
-      if (count($activeIds) >= 5) {
-        $toPrune = array_slice($activeIds, 4);
-        $ph = implode(',', array_fill(0, count($toPrune), '?'));
-        $pdo->prepare("DELETE FROM sessions WHERE id IN ({$ph})")->execute(array_map('intval', $toPrune));
-      }
-
       $newToken = bin2hex(random_bytes(32));
       $durationSec = 30 * 24 * 60 * 60;
-      $pdo->prepare('INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (:token, :uid, :exp, :ca)')
-        ->execute([':token' => $newToken, ':uid' => $userDbId, ':exp' => $nowMs + ($durationSec * 1000), ':ca' => date('Y-m-d H:i:s')]);
+      aurelia_insert_session($pdo, $userDbId, $newToken, $durationSec, $clientIp);
 
       setcookie('aurelia_session', $newToken, [
         'expires' => time() + $durationSec, 'path' => '/', 'secure' => $isHttps, 'httponly' => true, 'samesite' => 'Lax',
@@ -319,6 +493,45 @@ try {
           'email' => (string)$user['email'], 'role' => (string)$user['role'],
           'avatar' => $picture !== '' ? $picture : null,
         ],
+      ]);
+    }
+
+    // 2f. REVOKE / DELETE ACTIVE SESSION(S) BY SESSION ID(S)
+    if ($action === 'revoke_session') {
+      $authUser = aurelia_require_auth($pdo);
+      aurelia_consume_rate_limit($pdo, 'sessions_del:' . $clientIp . ':' . (int)$authUser['db_id'], 60, 60);
+
+      $idList = aurelia_parse_int_id_list($payload['db_ids'] ?? ($payload['ids'] ?? ''), (int)($payload['id'] ?? 0));
+      if (empty($idList)) {
+        aurelia_json_response(400, ['success' => false, 'message' => 'Valid session ID is required.']);
+      }
+
+      $revokedCurrent = false;
+      if ($token !== '') {
+        $curStmt = $pdo->prepare('SELECT id FROM sessions WHERE token = :token LIMIT 1');
+        $curStmt->execute([':token' => $token]);
+        $curId = (int)$curStmt->fetchColumn();
+        if ($curId > 0 && in_array($curId, $idList, true)) {
+          $revokedCurrent = true;
+        }
+      }
+
+      $deleted = aurelia_delete_by_int_ids($pdo, 'sessions', $idList);
+      if ($revokedCurrent) {
+        setcookie('aurelia_session', '', [
+          'expires'  => time() - 3600,
+          'path'     => '/',
+          'secure'   => $isHttps,
+          'httponly' => true,
+          'samesite' => 'Lax',
+        ]);
+      }
+
+      aurelia_json_response(200, [
+        'success'         => true,
+        'message'         => 'Session revoked.',
+        'deleted'         => $deleted,
+        'revoked_current' => $revokedCurrent,
       ]);
     }
 
