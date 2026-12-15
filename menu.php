@@ -247,7 +247,26 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Product & Menu Catalog</h2>
         <p class="text-xs text-slate-400">Manage hotel dining catalog, availability, and pricing</p>
       </div>
-      <div class="flex items-center space-x-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="btn-export-menu-csv"
+          class="btn-Aurelia-secondary inline-flex items-center space-x-1.5 text-xs py-2 px-3 cursor-pointer"
+          title="Export menu items to CSV">
+          <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Export</span>
+        </button>
+        <button type="button" id="btn-import-menu-csv"
+          class="btn-Aurelia-secondary inline-flex items-center space-x-1.5 text-xs py-2 px-3 cursor-pointer"
+          title="Import menu items from CSV">
+          <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Import</span>
+        </button>
+        <input type="file" id="input-import-menu-csv" accept=".csv,text/csv" class="hidden">
         <button type="button" id="btn-open-category-modal" class="btn-Aurelia-secondary text-xs py-2 px-3">
           + Add Categories
         </button>

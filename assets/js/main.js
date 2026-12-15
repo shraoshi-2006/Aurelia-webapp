@@ -8048,6 +8048,209 @@ $(document).ready(function () {
     });
   });
 
+  function escapeCsvField(val) {
+    const str = String(val === null || val === undefined ? '' : val);
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+
+  function parseCsvRows(text) {
+    const clean = String(text || '').replace(/^\uFEFF/, '');
+    const rows = [];
+    let currentRow = [];
+    let currentVal = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      const next = clean[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          currentVal += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          currentVal += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        currentRow.push(currentVal);
+        currentVal = '';
+      } else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && next === '\n') i++;
+        currentRow.push(currentVal);
+        if (currentRow.some(cell => $.trim(cell) !== '')) {
+          rows.push(currentRow);
+        }
+        currentRow = [];
+        currentVal = '';
+      } else {
+        currentVal += ch;
+      }
+    }
+
+    if (currentVal !== '' || currentRow.length > 0) {
+      currentRow.push(currentVal);
+      if (currentRow.some(cell => $.trim(cell) !== '')) {
+        rows.push(currentRow);
+      }
+    }
+
+    return rows;
+  }
+
+  function exportMenuToCSV() {
+    const menu = Storage.get(STORAGE_KEYS.MENU, []) || [];
+    if (!menu.length) {
+      showToast('No menu items available to export.', 'warning');
+      return;
+    }
+
+    const headers = ['Item Code', 'Name', 'Category', 'Price', 'Available', 'Description'];
+    const lines = [headers.join(',')];
+
+    menu.forEach(item => {
+      lines.push([
+        escapeCsvField(item.id || ''),
+        escapeCsvField(item.name || ''),
+        escapeCsvField(item.category || ''),
+        (Number(item.price) || 0).toFixed(2),
+        escapeCsvField(item.available ? 'Available' : 'Unavailable'),
+        escapeCsvField(item.description || '')
+      ].join(','));
+    });
+
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const $link = $('<a>', {
+      href: url,
+      download: `Aurelia_Menu_Items_${new Date().toISOString().substring(0, 10)}.csv`
+    }).appendTo('body');
+    $link[0].click();
+    $link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ${menu.length} menu items to CSV.`, 'success');
+  }
+
+  $(document).on('click', '#btn-export-menu-csv', exportMenuToCSV);
+
+  $(document).on('click', '#btn-import-menu-csv', function () {
+    const $input = $('#input-import-menu-csv');
+    $input.val('');
+    $input.trigger('click');
+  });
+
+  $(document).on('change', '#input-import-menu-csv', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+
+    if (!/\.csv$/i.test(file.name) && file.type && !file.type.includes('csv') && !file.type.includes('text')) {
+      showToast('Please select a valid CSV file.', 'error');
+      $(this).val('');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (evt) {
+      const text = evt && evt.target ? evt.target.result : '';
+      const rows = parseCsvRows(text);
+      if (rows.length < 2) {
+        showToast('CSV file must include a header row and at least one menu item.', 'error');
+        return;
+      }
+
+      const rawHeaders = rows[0].map(h => $.trim(h).toLowerCase().replace(/[\s_-]+/g, ''));
+      const findCol = (aliases) => rawHeaders.findIndex(h => aliases.includes(h));
+
+      const idxCode = findCol(['itemcode', 'code', 'id']);
+      const idxName = findCol(['name', 'dishname', 'itemname', 'dish', 'dishitemname']);
+      const idxCat = findCol(['category', 'cat', 'group']);
+      const idxPrice = findCol(['price', 'priceinr', 'amount', 'rate']);
+      const idxAvail = findCol(['available', 'status', 'availability', 'isavailable']);
+      const idxDesc = findCol(['description', 'desc', 'details', 'notes']);
+
+      if (idxName === -1 || idxCat === -1 || idxPrice === -1) {
+        showToast('CSV must contain Name, Category, and Price columns.', 'error');
+        return;
+      }
+
+      const items = [];
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
+        const name = $.trim(cols[idxName] || '');
+        const category = $.trim(cols[idxCat] || '');
+        const priceStr = $.trim(cols[idxPrice] || '').replace(/[₹,\s]/g, '');
+        const priceNum = parseFloat(priceStr);
+        if (!name || !category || isNaN(priceNum) || priceNum < 0) continue;
+
+        items.push({
+          item_code: idxCode !== -1 ? $.trim(cols[idxCode] || '') : '',
+          name,
+          category,
+          price: priceNum,
+          available: idxAvail !== -1 ? $.trim(cols[idxAvail] || '1') : '1',
+          description: idxDesc !== -1 ? $.trim(cols[idxDesc] || '') : ''
+        });
+      }
+
+      if (!items.length) {
+        showToast('No valid menu rows found in the CSV file.', 'error');
+        return;
+      }
+
+      const $btn = $('#btn-import-menu-csv');
+      $btn.prop('disabled', true);
+
+      $.ajax({
+        url: getMenuApiUrl(),
+        method: 'POST',
+        dataType: 'json',
+        data: {
+          action: 'import_items',
+          items: JSON.stringify(items)
+        },
+        success: function (res) {
+          if (!res || !res.success) {
+            showToast((res && res.message) || 'Failed to import menu CSV.', 'error');
+            return;
+          }
+          if (Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.MENU, res.data.map(mapApiMenuItem));
+          }
+          if (Array.isArray(res.categories) && res.categories.length > 0) {
+            Storage.set(STORAGE_KEYS.CATEGORIES, res.categories);
+          }
+          syncMenuViews();
+          if (window.AureliaNotifications) {
+            window.AureliaNotifications.push({
+              title: 'Menu CSV Imported',
+              description: res.message || `Imported ${items.length} menu items.`,
+              category: 'Menu',
+              module: 'Menu Management',
+              recordId: `csv-import-${Date.now()}`,
+              actionLabel: 'View Menu',
+              actionUrl: 'menu.php',
+              important: false
+            });
+          }
+          const skippedNote = res.skipped_count ? ` (${res.skipped_count} skipped)` : '';
+          showToast((res.message || 'Menu CSV imported successfully.') + skippedNote, 'success');
+        },
+        error: function (xhr) {
+          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error importing menu CSV to MySQL.';
+          showToast(msg, 'error');
+        },
+        complete: function () {
+          $btn.prop('disabled', false);
+          $('#input-import-menu-csv').val('');
+        }
+      });
+    };
+    reader.readAsText(file);
+  });
+
   // =========================================================================
   // 7. ORDER & KITCHEN TICKET QUEUE
   // =========================================================================

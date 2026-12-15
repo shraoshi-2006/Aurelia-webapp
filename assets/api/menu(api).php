@@ -521,6 +521,155 @@ try {
         ]);
     }
 
+    if ($action === 'import_items') {
+        $rawItems = $input['items'] ?? [];
+        if (is_string($rawItems)) {
+            $decoded = json_decode($rawItems, true);
+            $rawItems = is_array($decoded) ? $decoded : [];
+        }
+
+        if (!is_array($rawItems) || $rawItems === []) {
+            aurelia_json_response(422, [
+                'success' => false,
+                'message' => 'No valid menu items provided for import.',
+            ]);
+        }
+
+        $nextNum = 0;
+        $codeRows = $pdo->query('SELECT item_code FROM menu_items')->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($codeRows as $existingCode) {
+            if (preg_match('/^item-(\d+)$/', (string) $existingCode, $m)) {
+                $n = (int) $m[1];
+                if ($n > $nextNum) {
+                    $nextNum = $n;
+                }
+            }
+        }
+
+        $insertCatStmt = $pdo->prepare('INSERT IGNORE INTO menu_categories (name) VALUES (:name)');
+        $findCatStmt = $pdo->prepare('SELECT id FROM menu_categories WHERE name = :name LIMIT 1');
+        $findByCodeStmt = $pdo->prepare('SELECT id FROM menu_items WHERE item_code = :item_code LIMIT 1');
+        $findByNameStmt = $pdo->prepare('SELECT id FROM menu_items WHERE LOWER(name) = LOWER(:name) AND LOWER(category) = LOWER(:category) LIMIT 1');
+        $updStmt = $pdo->prepare('
+            UPDATE menu_items
+            SET name = :name,
+                category_id = :category_id,
+                category = :category,
+                price = :price,
+                available = :available,
+                description = :description
+            WHERE id = :id
+        ');
+        $insStmt = $pdo->prepare('
+            INSERT INTO menu_items (item_code, name, category_id, category, price, available, description)
+            VALUES (:item_code, :name, :category_id, :category, :price, :available, :description)
+        ');
+
+        $createdCount = 0;
+        $updatedCount = 0;
+        $skippedCount = 0;
+        $catCache = [];
+
+        $pdo->beginTransaction();
+        try {
+            foreach ($rawItems as $row) {
+                if (!is_array($row)) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                $name = trim((string) ($row['name'] ?? ''));
+                $category = trim((string) ($row['category'] ?? ''));
+                $rawPrice = $row['price'] ?? null;
+                $description = trim((string) ($row['description'] ?? ''));
+                $available = aurelia_normalize_bool_flag($row['available'] ?? 1, true);
+                $itemCode = trim((string) ($row['item_code'] ?? ''));
+
+                if ($name === '' || $category === '' || $rawPrice === null || $rawPrice === '' || !is_numeric($rawPrice)) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                $price = round((float) $rawPrice, 2);
+                if ($price < 0) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                $catKey = strtolower($category);
+                if (!array_key_exists($catKey, $catCache)) {
+                    $insertCatStmt->execute([':name' => $category]);
+                    $findCatStmt->execute([':name' => $category]);
+                    $catId = $findCatStmt->fetchColumn();
+                    $catCache[$catKey] = $catId !== false ? (int) $catId : null;
+                }
+                $categoryId = $catCache[$catKey];
+
+                $existingId = 0;
+                if ($itemCode !== '') {
+                    $findByCodeStmt->execute([':item_code' => $itemCode]);
+                    $existingId = (int) $findByCodeStmt->fetchColumn();
+                }
+                if ($existingId <= 0) {
+                    $findByNameStmt->execute([':name' => $name, ':category' => $category]);
+                    $existingId = (int) $findByNameStmt->fetchColumn();
+                }
+
+                if ($existingId > 0) {
+                    $updStmt->execute([
+                        ':name' => $name,
+                        ':category_id' => $categoryId,
+                        ':category' => $category,
+                        ':price' => $price,
+                        ':available' => $available,
+                        ':description' => $description,
+                        ':id' => $existingId,
+                    ]);
+                    $updatedCount++;
+                } else {
+                    if ($itemCode === '') {
+                        $nextNum++;
+                        $itemCode = 'item-' . $nextNum;
+                    }
+                    $insStmt->execute([
+                        ':item_code' => $itemCode,
+                        ':name' => $name,
+                        ':category_id' => $categoryId,
+                        ':category' => $category,
+                        ':price' => $price,
+                        ':available' => $available,
+                        ':description' => $description,
+                    ]);
+                    $createdCount++;
+                }
+            }
+
+            $pdo->commit();
+        } catch (Throwable $txErr) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $txErr;
+        }
+
+        if ($createdCount === 0 && $updatedCount === 0) {
+            aurelia_json_response(422, [
+                'success' => false,
+                'message' => 'No valid menu items could be imported from the CSV.',
+            ]);
+        }
+
+        aurelia_json_response(200, [
+            'success' => true,
+            'message' => "Imported menu CSV ({$createdCount} added, {$updatedCount} updated).",
+            'created_count' => $createdCount,
+            'updated_count' => $updatedCount,
+            'skipped_count' => $skippedCount,
+            'data' => aurelia_fetch_menu_items($pdo),
+            'categories' => aurelia_fetch_menu_categories($pdo),
+        ]);
+    }
+
     aurelia_json_response(400, [
         'success' => false,
         'message' => 'Unsupported action.',
