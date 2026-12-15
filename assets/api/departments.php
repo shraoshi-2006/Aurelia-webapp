@@ -3,11 +3,75 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/db.php';
 
+/**
+ * Seed the 6 baseline hotel departments once when the DB starts empty.
+ * Marks completion in app_settings so deleting rows in DB/UI stays deleted.
+ */
+function aurelia_ensure_default_departments(PDO $pdo): void
+{
+  $seedKey = 'aurelia_departments_seeded_v1';
+
+  try {
+    $chk = $pdo->prepare('SELECT setting_value FROM app_settings WHERE setting_key = :k LIMIT 1');
+    $chk->execute([':k' => $seedKey]);
+    if ($chk->fetchColumn() !== false) {
+      return;
+    }
+  } catch (Throwable $e) {
+    // Fall back safely if app_settings is unavailable
+  }
+
+  $existingCount = (int)$pdo->query('SELECT COUNT(*) FROM departments')->fetchColumn();
+  if ($existingCount === 0) {
+    // Inserted in reverse visual order so ORDER BY id DESC displays FO -> KIT -> FNB -> HK -> ENG -> SEC
+    $defaults = [
+      ['DEPT-SEC', 'Security & Operations', 'Shraoshi Basak', 'Surveillance Hub & Gates', 0, '24/7 Continuous (3 Shifts)', 'Perimeter surveillance, CCTV monitoring, access control, and fire safety systems.', 'Active'],
+      ['DEPT-ENG', 'Engineering & Maintenance', 'Piyush Barua', 'Basements & Tech Core', 0, '24/7 Continuous (3 Shifts)', 'HVAC systems, electricals, plumbing, elevator maintenance, and safety compliance.', 'Active'],
+      ['DEPT-HK', 'Housekeeping & Laundry', 'Piyush Barua', 'Floors 1-5 & Service Wing', 0, 'Morning & Evening (2 Shifts)', 'Guest room sanitization, linen management, floor maintenance, and laundry operations.', 'Active'],
+      ['DEPT-FNB', 'Food & Beverage / Restaurant', 'Shraoshi Basak', 'Ground & Terrace Bar', 0, 'Morning & Evening (2 Shifts)', 'Table service, Aurelia Bar & Lounge, in-room dining, and banqueting.', 'Active'],
+      ['DEPT-KIT', 'Culinary & Kitchen', 'Piyush Barua', 'Main Kitchen Level -1', 0, 'Morning & Evening (2 Shifts)', 'Fine dining preparation, banquets, buffet management, and culinary inventory.', 'Active'],
+      ['DEPT-FO', 'Front Office & Concierge', 'Shraoshi Basak', 'Ground Floor Main Lobby', 2, '24/7 Continuous (3 Shifts)', 'Guest check-in/out, concierge, VIP arrivals, baggage handling, and reservations.', 'Active'],
+    ];
+
+    $ins = $pdo->prepare(
+      'INSERT IGNORE INTO departments (code, name, head_name, location, staff_count, shift, description, status)
+       VALUES (:code, :name, :head_name, :location, :staff_count, :shift, :description, :status)'
+    );
+
+    foreach ($defaults as [$code, $name, $headName, $location, $staffCount, $shift, $description, $status]) {
+      $ins->execute([
+        ':code' => $code,
+        ':name' => $name,
+        ':head_name' => $headName,
+        ':location' => $location,
+        ':staff_count' => $staffCount,
+        ':shift' => $shift,
+        ':description' => $description,
+        ':status' => $status,
+      ]);
+    }
+  }
+
+  try {
+    $mark = $pdo->prepare(
+      'INSERT INTO app_settings (setting_key, setting_value)
+       VALUES (:k, :v)
+       ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+    );
+    $mark->execute([':k' => $seedKey, ':v' => '1']);
+  } catch (Throwable $e) {
+    // Non-fatal if app_settings is unavailable
+  }
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 try {
   $pdo = aurelia_get_db();
   aurelia_require_auth($pdo);
+
+  // Seed default hotel departments once if table is fresh and hasn't been seeded yet
+  aurelia_ensure_default_departments($pdo);
 
   // 1. FETCH ALL departments (GET)
   if ($method === 'GET') {
