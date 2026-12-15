@@ -9988,6 +9988,10 @@ $(document).ready(function () {
       : 'assets/api/hr-document.php';
   }
 
+  function normalizeHrDocFormat(fmt) {
+    return String(fmt || '').trim().toUpperCase() === 'DOCX' ? 'DOCX' : 'PDF';
+  }
+
   function loadhrdocumentsFromApi() {
     $.ajax({
       url: getHrDocsApiUrl(),
@@ -10004,7 +10008,7 @@ $(document).ready(function () {
             initials: r.initials || '',
             department: r.department || '',
             deptCode: r.dept_code || '',
-            format: r.format || 'PDF',
+            format: normalizeHrDocFormat(r.format),
             isVerified: r.is_verified,
             title: r.title || 'Official Document',
             body: r.body || ''
@@ -10138,7 +10142,7 @@ $(document).ready(function () {
           <td class="py-3.5 px-4 whitespace-nowrap">
             <span class="px-2.5 py-0.5 rounded font-mono font-bold text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 inline-flex items-center space-x-1">
               <svg class="w-3.5 h-3.5 stroke-current text-[#FCA311]" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-              <span>${escapeHtml(tpl.format || 'PDF')}</span>
+              <span>${escapeHtml(normalizeHrDocFormat(tpl.format))}</span>
             </span>
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap">

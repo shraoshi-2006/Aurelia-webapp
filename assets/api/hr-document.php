@@ -11,15 +11,22 @@ try {
 
   // 1. FETCH ALL staff (GET)
   if ($method === 'GET') {
+    $pdo->exec("UPDATE hr_documents SET format = 'PDF' WHERE format IS NULL OR UPPER(TRIM(format)) NOT IN ('PDF', 'DOCX')");
     $stmt = $pdo->query(
       'SELECT id, doc_code, staff_id, emp_code, emp_name, avatar, initials,
               department, dept_code, format, is_verified, title, body
        FROM hr_documents
        ORDER BY id DESC'
     );
+    $rows = $stmt->fetchAll();
+    foreach ($rows as &$row) {
+      $fmt = strtoupper(trim((string)($row['format'] ?? '')));
+      $row['format'] = ($fmt === 'DOCX') ? 'DOCX' : 'PDF';
+    }
+    unset($row);
     aurelia_json_response(200, [
       'success' => true,
-      'data' => $stmt->fetchAll(),
+      'data' => $rows,
     ]);
   }
 

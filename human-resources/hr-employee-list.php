@@ -1024,7 +1024,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
         <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap truncate">Format Coverage</span>
-        <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">PDF & Digital</div>
+        <div class="text-sm sm:text-2xl font-black text-slate-900 dark:text-white mt-1 whitespace-nowrap truncate">PDF &amp; DOCX</div>
         <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 whitespace-nowrap truncate">Official Hotel Letterhead</span>
       </div>
     </div>
