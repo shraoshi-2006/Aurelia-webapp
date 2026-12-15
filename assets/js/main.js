@@ -12767,9 +12767,9 @@ if (!window.Auth || window.Auth.isAuthenticated()) {
       .app-sticky-header.is-scrolled,
       #top-desktop-header.is-scrolled {
         background: #DCE4ED !important;
-        background: linear-gradient(135deg, rgba(207, 216, 227, 0.98) 0%, rgba(220, 228, 237, 0.98) 50%, rgba(208, 217, 228, 0.98) 100%) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: linear-gradient(135deg, #CFD8E3 0%, #DCE4ED 50%, #D0D9E4 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
         box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
       }
@@ -12784,9 +12784,9 @@ if (!window.Auth || window.Auth.isAuthenticated()) {
       .dark .app-sticky-header.is-scrolled,
       .dark #top-desktop-header.is-scrolled {
         background: #14213D !important;
-        background: linear-gradient(135deg, rgba(20, 33, 61, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: linear-gradient(135deg, #14213D 0%, #0F172A 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
         box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
       }
@@ -12962,17 +12962,24 @@ if (!window.Auth || window.Auth.isAuthenticated()) {
     const $hdr = $('#top-desktop-header').length ? $('#top-desktop-header') : $('.app-sticky-header').first();
     if (!$hdr.length) return;
     const $mainEl = $('#main-app-content');
+    const $wrapEl = $('#app-dashboard-wrapper');
+    const hdrEl = $hdr[0];
+    const nextEl = hdrEl.nextElementSibling;
+    const scrolledPastHeader = !!(nextEl && hdrEl.getBoundingClientRect().top <= 2 && nextEl.getBoundingClientRect().top < (hdrEl.getBoundingClientRect().bottom - 2));
     const scrollTop = Math.max(
+      window.scrollY || window.pageYOffset || 0,
       $(window).scrollTop() || 0,
       document.documentElement ? document.documentElement.scrollTop : 0,
       document.body ? document.body.scrollTop : 0,
+      $wrapEl.length ? $wrapEl[0].scrollTop : 0,
       $mainEl.length ? $mainEl[0].scrollTop : 0
     );
-    $hdr.toggleClass('is-scrolled', scrollTop > 4);
+    $hdr.toggleClass('is-scrolled', scrollTop > 4 || scrolledPastHeader);
   }
 
   if (!window.__aureliaStickyHeaderScrollBound) {
     window.__aureliaStickyHeaderScrollBound = true;
+    document.addEventListener('scroll', updateHeaderScrollState, { passive: true, capture: true });
     $(window)
       .on('scroll resize', updateHeaderScrollState)
       .on('hashchange', () => setTimeout(updateHeaderScrollState, 30))
