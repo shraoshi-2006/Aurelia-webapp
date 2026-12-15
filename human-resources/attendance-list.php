@@ -882,7 +882,7 @@ let isRosterPrinting = false;
           data: { action: 'delete', id: id },
           success: function(res) {
             if (res && res.success) {
-              if (typeof showToast === 'function') showToast('Attendance record deleted.', 'info');
+              if (typeof showToast === 'function') showToast('Attendance record deleted.', 'success');
               loadAttendanceFromApi();
             }
           }

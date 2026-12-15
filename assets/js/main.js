@@ -3469,7 +3469,7 @@ $(document).ready(function () {
               dedupeKey: `dept-del-${code}`
             });
           }
-          showToast(`Department "${name}" removed.`, 'info');
+          showToast(`Department "${name}" removed.`, 'success');
           loadDepartmentsFromApi($('#modal-dept-search').val());
         } else {
           showToast((res && res.message) || 'Failed to delete department.', 'error');
@@ -3884,7 +3884,7 @@ $(document).ready(function () {
     if ($('#section-analytics').length && !$('#section-analytics').hasClass('hidden') && typeof updateReportSummary === 'function') {
       updateReportSummary(fromStr, toStr);
     }
-    showToast(`Dashboard updated for ${displayLabel}.`, 'info');
+    showToast(`Dashboard updated for ${displayLabel}.`, 'success');
   }
 
   $('#input-global-date-from, #input-graph-date-from, #input-global-date-to, #input-graph-date-to').on('change', function () {
@@ -6439,7 +6439,7 @@ $(document).ready(function () {
   $('#btn-clear-linked-order').on('click', function () {
     $('#input-linked-order-id').val('');
     $('#linked-order-banner').addClass('hidden');
-    showToast('Unlinked from kitchen order.', 'info');
+    showToast('Unlinked from kitchen order.', 'success');
   });
 
   // Save / Complete Bill Process
@@ -7072,7 +7072,7 @@ $(document).ready(function () {
               dedupeKey: `bill-del-${bill.id}`
             });
           }
-          showToast(`Invoice ${bill.billNumber} removed from MySQL.`, 'info');
+          showToast(`Invoice ${bill.billNumber} removed from MySQL.`, 'success');
           syncBillingViews();
         },
         error: function (xhr) {
@@ -8037,7 +8037,7 @@ $(document).ready(function () {
               dedupeKey: `menu-del-${item.id}`
             });
           }
-          showToast(`Item "${item.name}" deleted from MySQL.`, 'info');
+          showToast(`Item "${item.name}" deleted from MySQL.`, 'success');
           syncMenuViews();
         },
         error: function (xhr) {
@@ -8514,7 +8514,7 @@ $(document).ready(function () {
       }
       renderSidebarBadges();
       renderDashboard();
-      showToast(`Order ${ord.orderNumber} status is now ${newStatus}.`, 'info');
+      showToast(`Order ${ord.orderNumber} status is now ${newStatus}.`, 'success');
     }
   });
 
@@ -9131,7 +9131,7 @@ $(document).ready(function () {
               dedupeKey: `cust-del-${c.id}`
             });
           }
-          showToast('Guest record removed from MySQL.', 'info');
+          showToast('Guest record removed from MySQL.', 'success');
           syncCustomerViews();
         },
         error: function (xhr) {
@@ -9489,7 +9489,7 @@ $(document).ready(function () {
     window.AureliaNotifications.remove(id);
     window.AureliaNotifications.renderDropdownList();
     if (typeof window.showToast === 'function') {
-      window.showToast('Notification removed', 'info');
+      window.showToast('Notification removed', 'success');
     }
   });
 
@@ -9525,7 +9525,7 @@ $(document).ready(function () {
       } catch (err) { }
       window.AureliaNotifications.renderDropdownList();
       if (typeof window.showToast === 'function') {
-        window.showToast('All notifications cleared', 'info');
+        window.showToast('All notifications cleared', 'success');
       }
     }
   });
@@ -9549,7 +9549,7 @@ $(document).ready(function () {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(devId).catch(() => { });
     }
-    showToast(`Device ID: ${devId} copied to clipboard`, 'info');
+    showToast(`Device ID: ${devId} copied to clipboard`, 'success');
   });
 
   // =========================================================================
@@ -9846,7 +9846,7 @@ $(document).ready(function () {
     currentPendingAvatar = null;
     $('#input-profile-avatar-file').val('');
     updateModalAvatarPreview(null, $('#input-profile-name').val());
-    showToast('Profile photo removed. User initials will be displayed.', 'info');
+    showToast('Profile photo removed. User initials will be displayed.', 'success');
   });
 
   // Update initials live if name changes without custom photo
@@ -10301,7 +10301,7 @@ $(document).ready(function () {
         success: function (res) {
           if (res && res.success) {
             loadhrdocumentsFromApi();
-            showToast(`Record ${item.empId} deleted successfully.`, 'info');
+            showToast(`Record ${item.empId} deleted successfully.`, 'success');
           } else {
             showToast((res && res.message) || 'Failed to delete record.', 'error');
           }
@@ -10896,7 +10896,6 @@ $(document).ready(function () {
       $('#page-holiday-empty').removeClass('hidden');
     } else {
       $('#page-holiday-empty').addClass('hidden');
-      filtered.forEach(h => {
         const isGazetted = h.type === 'gazetted';
         const isUpcoming = h.status === 'Upcoming';
         const countdownLabel = h.daysRemaining === 0 ? '● Today' : `● In ${h.daysRemaining} Days`;
@@ -11935,7 +11934,7 @@ $(document).ready(function () {
         });
       }
       if (typeof showToast === 'function') {
-        showToast('Appearance & theme preferences saved successfully!', 'info');
+        showToast('Appearance & theme preferences saved successfully!', 'success');
       }
     });
 
@@ -11963,7 +11962,7 @@ $(document).ready(function () {
         });
       }
       if (typeof showToast === 'function') {
-        showToast('Theme preferences reset to baseline defaults.', 'info');
+        showToast('Theme preferences reset to baseline defaults.', 'success');
       }
     });
 
@@ -12254,7 +12253,7 @@ $(document).ready(function () {
             }
             loadMenuFromApi(true);
             syncMenuViews();
-            showToast(`Deleted ${count} menu item${count > 1 ? 's' : ''} from MySQL.`, 'info');
+            showToast(`Deleted ${count} menu item${count > 1 ? 's' : ''} from MySQL.`, 'success');
           },
           error: function (xhr) {
             const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected menu items.';
@@ -12296,7 +12295,7 @@ $(document).ready(function () {
               }
               loadOrdersFromApi();
               renderSidebarBadges();
-              showToast(`Deleted ${count} order${count > 1 ? 's' : ''} from MySQL.`, 'info');
+              showToast(`Deleted ${count} order${count > 1 ? 's' : ''} from MySQL.`, 'success');
             } else {
               showToast((res && res.message) || 'Failed to delete selected orders.', 'error');
             }
@@ -12343,7 +12342,7 @@ $(document).ready(function () {
             }
             loadCustomersFromApi(true);
             syncCustomerViews();
-            showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} from MySQL.`, 'info');
+            showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} from MySQL.`, 'success');
           },
           error: function (xhr) {
             const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected guest records.';
@@ -12389,7 +12388,7 @@ $(document).ready(function () {
             loadBillsFromApi(true);
             syncBillingViews();
             if (tbodyId === 'modal-billings-tbody' && typeof renderModalBillingsList === 'function') renderModalBillingsList(false);
-            showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} from MySQL.`, 'info');
+            showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} from MySQL.`, 'success');
           },
           error: function (xhr) {
             const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected billing records.';
@@ -12408,7 +12407,7 @@ $(document).ready(function () {
         currentBillItems = currentBillItems.filter((_, idx) => !indices.has(idx));
         renderBillDraftItems();
         calculateLiveBillTotals();
-        showToast(`Removed ${count} item${count > 1 ? 's' : ''} from bill.`, 'info');
+        showToast(`Removed ${count} item${count > 1 ? 's' : ''} from bill.`, 'success');
         return;
       }
 
@@ -12433,7 +12432,7 @@ $(document).ready(function () {
               return;
             }
             if (typeof onSuccess === 'function') onSuccess(res);
-            showToast(successMsg, 'info');
+            showToast(successMsg, 'success');
           },
           error: function (xhr) {
             const msg = (xhr.responseJSON && xhr.responseJSON.message) || `Error deleting selected ${errorLabel}.`;
@@ -13807,7 +13806,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
 
     if (showFeedback && typeof window.showToast === 'function') {
       if (isDefault) {
-        window.showToast('Restored default branding: AURELIA', 'info');
+        window.showToast('Restored default branding: AURELIA', 'success');
       } else {
         window.showToast(`Website name updated to "${cleanName}"`, 'success');
       }
@@ -13893,7 +13892,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         });
       }
       if (typeof window.showToast === 'function') {
-        window.showToast('Custom logo image removed. Dynamic emblem restored.', 'info');
+        window.showToast('Custom logo image removed. Dynamic emblem restored.', 'success');
       }
     })
     .on('click', '#btn-branding-card-edit', function (e) {
@@ -14483,7 +14482,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         const id = $(this).attr('data-id');
         window.AureliaNotifications.remove(id);
         renderNotificationCentre();
-        if (typeof window.showToast === 'function') window.showToast('Notification deleted.', 'info');
+        if (typeof window.showToast === 'function') window.showToast('Notification deleted.', 'success');
       });
 
       $(document).on('click', '#btn-notif-mark-all-read', function () {
@@ -14498,7 +14497,7 @@ if (typeof window !== 'undefined' && window.MutationObserver) {
         const doClear = () => {
           window.AureliaNotifications.clearAll();
           renderNotificationCentre();
-          if (typeof window.showToast === 'function') window.showToast('All notifications cleared.', 'info');
+          if (typeof window.showToast === 'function') window.showToast('All notifications cleared.', 'success');
         };
         if (typeof Swal !== 'undefined') {
           Swal.fire({

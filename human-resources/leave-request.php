@@ -1379,7 +1379,7 @@ $(document).ready(function () {
                 dedupeKey: `lr-rejected-${id}`
               });
             }
-            if (typeof showToast === 'function') showToast('Leave request declined and updated in MySQL.', 'info');
+            if (typeof showToast === 'function') showToast('Leave request declined and updated in MySQL.', 'success');
           },
           error: function (xhr) {
             const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error updating leave request in MySQL.';
