@@ -167,6 +167,10 @@
       }
     } catch (e) { }
 
+    const resolvedAvatar = [user.avatar, cachedMatch.avatar, localMatch.avatar].find(
+      v => typeof v === 'string' && v.trim() !== ''
+    ) || null;
+
     return {
       id: user.id || cachedMatch.id || localMatch.id || ('usr-' + Date.now()),
       name: (user.name || cachedMatch.name || localMatch.name || 'Aurelia Staff').trim(),
@@ -176,7 +180,7 @@
       phone: user.phone || cachedMatch.phone || localMatch.phone || '',
       department: user.department || cachedMatch.department || localMatch.department || 'Front Office',
       empId: user.empId || cachedMatch.empId || localMatch.empId || 'EMP-2026-01',
-      avatar: user.avatar !== undefined ? user.avatar : (cachedMatch.avatar !== undefined ? cachedMatch.avatar : (localMatch.avatar || null))
+      avatar: resolvedAvatar
     };
   }
 
@@ -394,10 +398,21 @@
       .toUpperCase() || 'AU';
 
     if (user.avatar && $avatarImg.length) {
-      $avatarImg.attr('src', user.avatar).removeClass('hidden');
+      $avatarImg
+        .off('error.avatarFallback')
+        .on('error.avatarFallback', function () {
+          $(this).attr('src', '').addClass('hidden');
+          if ($avatarText.length) {
+            $avatarText.text(initials).removeClass('hidden');
+          } else {
+            $avatarBtn.text(initials);
+          }
+        })
+        .attr('src', user.avatar)
+        .removeClass('hidden');
       $avatarText.addClass('hidden');
     } else {
-      $avatarImg.attr('src', '').addClass('hidden');
+      $avatarImg.off('error.avatarFallback').attr('src', '').addClass('hidden');
       if ($avatarText.length) {
         $avatarText.text(initials).removeClass('hidden');
       } else {

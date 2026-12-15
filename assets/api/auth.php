@@ -7,7 +7,7 @@ aurelia_send_security_headers();
 aurelia_validate_same_origin();
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-$raw = $method === 'POST' ? aurelia_read_limited_body(65536) : '';
+$raw = $method === 'POST' ? aurelia_read_limited_body(524288) : '';
 $payload = (is_string($raw) && trim($raw) !== '') ? (json_decode($raw, true) ?: []) : $_POST;
 if (!is_array($payload)) $payload = [];
 $action = strtolower(trim((string)($_GET['action'] ?? ($payload['action'] ?? ($method === 'GET' ? 'me' : '')))));
@@ -133,6 +133,7 @@ function aurelia_format_session_timing(?string $createdAt, ?string $lastSeenAt, 
 try {
   $pdo = aurelia_get_db();
   aurelia_ensure_sessions_device_columns($pdo);
+  aurelia_ensure_users_avatar_column($pdo);
 
   // 1. VERIFY CURRENT SESSION (GET ?action=me)
   if ($method === 'GET' && $action === 'me') {
@@ -153,6 +154,7 @@ try {
         'username' => (string)$user['username'],
         'email'    => (string)$user['email'],
         'role'     => (string)$user['role'],
+        'avatar'   => $user['avatar'] ?? null,
       ],
     ]);
   }
@@ -337,7 +339,7 @@ try {
       aurelia_enforce_rate_limit($pdo, $ipBucket, 15, 900);
       aurelia_enforce_rate_limit($pdo, $acctBucket, 5, 900);
 
-      $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, password_hash, role FROM users WHERE LOWER(email) = :email LIMIT 1');
+      $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, password_hash, role, avatar FROM users WHERE LOWER(email) = :email LIMIT 1');
       $stmt->execute([':email' => $email]);
       $user = $stmt->fetch();
 
@@ -368,6 +370,7 @@ try {
         'samesite' => 'Lax',
       ]);
 
+      $loginAvatar = isset($user['avatar']) ? trim((string)$user['avatar']) : '';
       aurelia_json_response(200, [
         'success' => true,
         'user' => [
@@ -377,6 +380,7 @@ try {
           'username' => (string)($user['username'] ?? ''),
           'email'    => (string)$user['email'],
           'role'     => (string)$user['role'],
+          'avatar'   => $loginAvatar !== '' ? $loginAvatar : null,
         ],
       ]);
     }
@@ -468,22 +472,38 @@ try {
         $picture = '';
       }
 
-      $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, role FROM users WHERE LOWER(email) = :email LIMIT 1');
+      $stmt = $pdo->prepare('SELECT id, user_uid, name, username, email, role, avatar FROM users WHERE LOWER(email) = :email LIMIT 1');
       $stmt->execute([':email' => $email]);
       $user = $stmt->fetch();
 
+      $finalAvatar = $picture;
       if (!$user) {
         $userUid = 'usr-' . bin2hex(random_bytes(8));
         $randomHash = password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT);
         $role = 'Front Desk Supervisor';
         $pdo->prepare(
-          "INSERT INTO users (user_uid, name, username, email, password_hash, salt, role, created_at)
-           VALUES (:user_uid, :name, NULL, :email, :password_hash, '', :role, :created_at)"
+          "INSERT INTO users (user_uid, name, username, email, password_hash, salt, role, avatar, created_at)
+           VALUES (:user_uid, :name, NULL, :email, :password_hash, '', :role, :avatar, :created_at)"
         )->execute([
           ':user_uid' => $userUid, ':name' => $name, ':email' => $email,
-          ':password_hash' => $randomHash, ':role' => $role, ':created_at' => date('Y-m-d H:i:s'),
+          ':password_hash' => $randomHash, ':role' => $role,
+          ':avatar' => $picture !== '' ? $picture : null,
+          ':created_at' => date('Y-m-d H:i:s'),
         ]);
-        $user = ['id' => (int)$pdo->lastInsertId(), 'user_uid' => $userUid, 'name' => $name, 'username' => '', 'email' => $email, 'role' => $role];
+        $user = [
+          'id' => (int)$pdo->lastInsertId(), 'user_uid' => $userUid,
+          'name' => $name, 'username' => '', 'email' => $email, 'role' => $role,
+          'avatar' => $picture !== '' ? $picture : null,
+        ];
+      } else {
+        $storedAvatar = trim((string)($user['avatar'] ?? ''));
+        if ($picture !== '' && ($storedAvatar === '' || stripos($storedAvatar, 'https://') === 0)) {
+          $pdo->prepare('UPDATE users SET avatar = :avatar WHERE id = :id')
+            ->execute([':avatar' => $picture, ':id' => (int)$user['id']]);
+          $finalAvatar = $picture;
+        } else {
+          $finalAvatar = $storedAvatar;
+        }
       }
 
       $userDbId = (int)$user['id'];
@@ -501,7 +521,52 @@ try {
           'id' => (string)$user['user_uid'], 'db_id' => $userDbId,
           'name' => (string)$user['name'], 'username' => (string)($user['username'] ?? ''),
           'email' => (string)$user['email'], 'role' => (string)$user['role'],
-          'avatar' => $picture !== '' ? $picture : null,
+          'avatar' => $finalAvatar !== '' ? $finalAvatar : null,
+        ],
+      ]);
+    }
+
+    // 2e-b. UPDATE CURRENT USER PROFILE (NAME & AVATAR)
+    if ($action === 'update_profile') {
+      $authUser = aurelia_require_auth($pdo);
+      aurelia_consume_rate_limit($pdo, 'profile_upd:' . $clientIp . ':' . (int)$authUser['db_id'], 30, 60);
+
+      $newName = trim((string)($payload['name'] ?? $authUser['name']));
+      if ($newName === '' || strlen($newName) > 120) {
+        aurelia_json_response(400, ['success' => false, 'message' => 'Valid display name (1-120 chars) is required.']);
+      }
+
+      $rawAvatar = $payload['avatar'] ?? null;
+      $avatarVal = null;
+      if (is_string($rawAvatar)) {
+        $trimmedAvatar = trim($rawAvatar);
+        if ($trimmedAvatar !== '') {
+          $isSafeHttps = strlen($trimmedAvatar) <= 512 && preg_match('/^https:\/\//i', $trimmedAvatar);
+          $isSafeDataUri = strlen($trimmedAvatar) <= 350000 && preg_match('/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/i', $trimmedAvatar);
+          if (!$isSafeHttps && !$isSafeDataUri) {
+            aurelia_json_response(400, ['success' => false, 'message' => 'Invalid profile photo format or size too large.']);
+          }
+          $avatarVal = $trimmedAvatar;
+        }
+      }
+
+      $pdo->prepare('UPDATE users SET name = :name, avatar = :avatar WHERE id = :id')
+        ->execute([
+          ':name'   => $newName,
+          ':avatar' => $avatarVal,
+          ':id'     => (int)$authUser['db_id'],
+        ]);
+
+      aurelia_json_response(200, [
+        'success' => true,
+        'user' => [
+          'id'       => (string)$authUser['id'],
+          'db_id'    => (int)$authUser['db_id'],
+          'name'     => $newName,
+          'username' => (string)$authUser['username'],
+          'email'    => (string)$authUser['email'],
+          'role'     => (string)$authUser['role'],
+          'avatar'   => $avatarVal,
         ],
       ]);
     }

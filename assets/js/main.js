@@ -9595,11 +9595,18 @@ $(document).ready(function () {
       .toUpperCase() || 'AU';
 
     if (avatarDataUrl) {
-      $img.attr('src', avatarDataUrl).removeClass('hidden');
+      $img
+        .off('error.avatarFallback')
+        .on('error.avatarFallback', function () {
+          $(this).attr('src', '').addClass('hidden');
+          $text.text(initials).removeClass('hidden');
+        })
+        .attr('src', avatarDataUrl)
+        .removeClass('hidden');
       $text.addClass('hidden');
       $removeBtn.removeClass('opacity-50 cursor-not-allowed').removeAttr('disabled');
     } else {
-      $img.attr('src', '').addClass('hidden');
+      $img.off('error.avatarFallback').attr('src', '').addClass('hidden');
       $text.text(initials).removeClass('hidden');
       $removeBtn.addClass('opacity-50 cursor-not-allowed').attr('disabled', 'disabled');
     }
@@ -9623,10 +9630,17 @@ $(document).ready(function () {
       .toUpperCase() || 'AU';
 
     if (user && user.avatar) {
-      $avatarImg.attr('src', user.avatar).removeClass('hidden');
+      $avatarImg
+        .off('error.avatarFallback')
+        .on('error.avatarFallback', function () {
+          $(this).attr('src', '').addClass('hidden');
+          $avatarText.text(initials).removeClass('hidden');
+        })
+        .attr('src', user.avatar)
+        .removeClass('hidden');
       $avatarText.addClass('hidden');
     } else {
-      $avatarImg.attr('src', '').addClass('hidden');
+      $avatarImg.off('error.avatarFallback').attr('src', '').addClass('hidden');
       $avatarText.text(initials).removeClass('hidden');
     }
 
@@ -9667,7 +9681,7 @@ $(document).ready(function () {
             <div class="relative group flex-shrink-0">
               <div id="modal-profile-avatar-preview" class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#14213D] text-[#FCA311] font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-[#FCA311]/25 overflow-hidden relative">
                 <span id="modal-profile-avatar-text">AU</span>
-                <img id="modal-profile-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+                <img id="modal-profile-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
               </div>
               <button type="button" id="btn-trigger-avatar-file" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FCA311] text-[#14213D] flex items-center justify-center shadow-md hover:scale-110 transition-transform cursor-pointer" title="Upload photo">
                 <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
@@ -9830,9 +9844,39 @@ $(document).ready(function () {
 
     const reader = new FileReader();
     reader.onload = function (event) {
-      currentPendingAvatar = event.target.result;
-      updateModalAvatarPreview(currentPendingAvatar, $('#input-profile-name').val());
-      showToast('Photo loaded preview! Click "Save Changes" to apply.', 'info');
+      const rawDataUrl = event.target.result;
+      const finalizeAvatar = (finalUrl) => {
+        currentPendingAvatar = finalUrl;
+        updateModalAvatarPreview(currentPendingAvatar, $('#input-profile-name').val());
+        showToast('Photo loaded preview! Click "Save Changes" to apply.', 'info');
+      };
+
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const maxDim = 256;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || maxDim) * scale));
+          const h = Math.max(1, Math.round((img.height || maxDim) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            finalizeAvatar(rawDataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.86);
+          finalizeAvatar(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+        } catch (err) {
+          finalizeAvatar(rawDataUrl);
+        }
+      };
+      img.onerror = function () {
+        finalizeAvatar(rawDataUrl);
+      };
+      img.src = rawDataUrl;
     };
     reader.onerror = function () {
       showToast('Could not read image file. Please try another image.', 'error');
@@ -9957,6 +10001,28 @@ $(document).ready(function () {
           window.Auth.syncUserProfile(updatedUser);
         }
       }
+
+      // 4b. Persist name & avatar in MySQL users table so profile photo survives across reloads & devices
+      try {
+        const authEndpoint = window.AureliaNotifications && typeof window.AureliaNotifications.resolveUrl === 'function'
+          ? window.AureliaNotifications.resolveUrl('assets/api/auth.php?action=update_profile')
+          : 'assets/api/auth.php?action=update_profile';
+        const authTok = (() => {
+          try { return localStorage.getItem('aurelia_auth_token') || sessionStorage.getItem('aurelia_auth_token') || ''; } catch (e) { return ''; }
+        })();
+        $.ajax({
+          url: authEndpoint,
+          method: 'POST',
+          contentType: 'application/json',
+          dataType: 'json',
+          headers: authTok ? { Authorization: `Bearer ${authTok}` } : {},
+          xhrFields: { withCredentials: true },
+          data: JSON.stringify({
+            name: nameVal,
+            avatar: currentPendingAvatar || ''
+          })
+        });
+      } catch (e) { }
 
       // 5. Update topbar avatar & profile capsule display immediately
       updateTopbarAvatarUI(updatedUser);
