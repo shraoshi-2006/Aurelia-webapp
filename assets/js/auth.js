@@ -579,6 +579,7 @@
     const meUrl = getAuthEndpoint('me');
 
     if (meUrl) {
+      let authedUser = null;
       try {
         const headers = {};
         if (token) {
@@ -591,11 +592,15 @@
             AuthState.token = response.data.token;
             try { localStorage.setItem(STORAGE_KEY_TOKEN, response.data.token); } catch (e) { }
           }
-          renderAuthenticatedState(response.data.user, { isInteractive: false });
-          return;
+          authedUser = response.data.user;
         }
       } catch (err) {
         // Server offline or unreachable: fail closed (never auto-login from cached storage)
+      }
+
+      if (authedUser) {
+        renderAuthenticatedState(authedUser, { isInteractive: false });
+        return;
       }
 
       try {
