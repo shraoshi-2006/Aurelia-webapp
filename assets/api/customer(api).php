@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/db.php';
@@ -10,7 +11,7 @@ function aurelia_format_customer_row(array $row): array
 {
     return [
         'id' => (int) $row['id'],
-        'customer_id' => (string) ($row['customer_code']??$row['customer_id'] ?? ''),
+        'customer_id' => (string) ($row['customer_code'] ?? $row['customer_id'] ?? ''),
         'name' => (string) $row['name'],
         'phone' => (string) $row['phone'],
         'email' => (string) ($row['email'] ?? ''),
@@ -18,7 +19,7 @@ function aurelia_format_customer_row(array $row): array
         'visits' => (int) ($row['visits'] ?? 0),
         'total_spend' => (float) ($row['total_spend'] ?? 0),
         'created_at' => (string) ($row['created_at'] ?? ''),
-        
+
     ];
 }
 
@@ -80,8 +81,8 @@ function aurelia_ensure_customers_schema(PDO $pdo): void
 
     if (!$tableExists) {
         $seedGuests = [
-            ['CUST-2026-01', 'Shraoshi Basak', '9874563210', 'shraoshibasak.9090@gmail.com', 'Koramangala 4th Block, Bengaluru', 12, 840.00],
-            ['CUST-2026-02', 'Piyush Barua', '7894561230', 'piyushbarua9@gmail.com', 'Indiranagar 100ft Road, Bengaluru', 8, 520.00],
+            ['CUST-2026-01', 'Binita Sarkar', '9874563210', 'binita54.@gmail.com', 'Koramangala 4th Block, Bengaluru', 12, 840.00],
+            ['CUST-2026-02', 'Rahul Mahato', '7894561230', 'rahulmahato89@gmail.com', 'Indiranagar 100ft Road, Bengaluru', 8, 520.00],
         ];
 
         $insertStmt = $pdo->prepare('
