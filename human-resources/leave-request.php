@@ -894,7 +894,7 @@ $pageModals = <<<'HTML'
           </div>
           <div>
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Compose &amp; Send Mail</h3>
-            <p class="text-[11px] text-slate-400">Official HR email dispatch to logged-in employee</p>
+            <p class="text-[11px] text-slate-400">Official HR email dispatch to employee</p>
           </div>
         </div>
         <button type="button" class="text-slate-400 hover:text-slate-600 btn-close-modal p-1 cursor-pointer">✕</button>
@@ -912,9 +912,9 @@ $pageModals = <<<'HTML'
 
         <div class="flex items-center border-b border-slate-100 dark:border-slate-800 pb-2">
           <label for="send-mail-to" class="w-16 font-semibold text-slate-400 flex-shrink-0">To:</label>
-          <input type="email" id="send-mail-to" value="" readonly
-            class="w-full bg-transparent font-mono font-semibold text-slate-900 dark:text-white focus:outline-none cursor-default"
-            placeholder="Logged-in employee email">
+          <input type="email" id="send-mail-to" value="" required
+            class="w-full bg-transparent font-mono font-semibold text-slate-900 dark:text-white focus:outline-none"
+            placeholder="Employee email address">
         </div>
 
         <div class="flex items-center border-b border-slate-100 dark:border-slate-800 pb-2">
@@ -991,7 +991,11 @@ $(document).ready(function () {
         $('#modal-send-mail').addClass('hidden');
       });
 
-      function getLoggedInEmployeeEmail(fallbackEmail) {
+      function resolveEmployeeEmail(empCode, rowEmail) {
+        const direct = String(rowEmail || '').trim();
+        if (direct) return direct;
+        const fromStaff = currentEmployeesEmailMap[String(empCode || '').toUpperCase()];
+        if (fromStaff) return fromStaff;
         try {
           if (window.Auth && window.Auth.state && window.Auth.state.currentUser && window.Auth.state.currentUser.email) {
             return String(window.Auth.state.currentUser.email).trim();
@@ -1004,17 +1008,18 @@ $(document).ready(function () {
             if (parsed && parsed.email) return String(parsed.email).trim();
           }
         } catch (e) { }
-        return String(fallbackEmail || '').trim() || 'staff@aureliahotel.com';
+        return 'staff@aureliahotel.com';
       }
 
       $(document).on('click', '.btn-open-send-mail', function (e) {
         e.preventDefault();
         e.stopPropagation();
         const $btn = $(this);
-        const empCode = $btn.data('emp') || '';
-        const empName = $btn.data('name') || '';
-        const fallbackEmail = $btn.data('email') || '';
-        const toEmail = getLoggedInEmployeeEmail(fallbackEmail);
+        const $row = $btn.closest('tr');
+        const empCode = $btn.attr('data-emp') || $row.attr('data-emp') || '';
+        const empName = $btn.attr('data-name') || $row.attr('data-name') || '';
+        const rowEmail = $btn.attr('data-email') || $row.attr('data-email') || '';
+        const toEmail = resolveEmployeeEmail(empCode, rowEmail);
 
         $('#send-mail-from').val('companymail@gmail.com');
         $('#send-mail-to').val(toEmail);
@@ -1033,7 +1038,8 @@ $(document).ready(function () {
         const body = $.trim($('#send-mail-body').val());
 
         if (!toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail)) {
-          if (typeof showToast === 'function') showToast('Logged-in employee email address is missing.', 'error');
+          if (typeof showToast === 'function') showToast('Please enter a valid employee email address.', 'error');
+          $('#send-mail-to').focus();
           return;
         }
         if (!subject) {
@@ -1198,6 +1204,7 @@ $(document).ready(function () {
       }
 
       let currentAllocationsMap = {};
+      let currentEmployeesEmailMap = {};
       let currentApprovalContext = null;
       let hasCheckedInitialPopup = false;
 
@@ -1212,6 +1219,14 @@ $(document).ready(function () {
         currentAllocationsMap = {};
         allocations.forEach(al => {
           currentAllocationsMap[String(al.emp_code || '').toUpperCase()] = al;
+        });
+
+        currentEmployeesEmailMap = {};
+        employees.forEach(emp => {
+          const codeKey = String(emp.emp_code || '').toUpperCase();
+          if (codeKey && emp.email) {
+            currentEmployeesEmailMap[codeKey] = String(emp.email).trim();
+          }
         });
 
         if (summary.all !== undefined) {

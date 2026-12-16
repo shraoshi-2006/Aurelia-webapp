@@ -229,6 +229,11 @@ function aurelia_format_leave_request_row(array $row): array
         $department = 'Front Office';
     }
 
+    $resolvedEmail = trim((string) ($row['email'] ?? ''));
+    if ($resolvedEmail === '') {
+        $resolvedEmail = trim((string) ($row['staff_email'] ?? ''));
+    }
+
     return [
         'id' => $id,
         'emp_id' => $empId,
@@ -238,7 +243,7 @@ function aurelia_format_leave_request_row(array $row): array
         'role' => (string) ($row['role'] ?? ($row['staff_role'] ?? '')),
         'department' => $department,
         'station' => (string) ($row['station'] ?? ($row['staff_station'] ?? '')),
-        'email' => (string) ($row['email'] ?? ($row['staff_email'] ?? '')),
+        'email' => $resolvedEmail,
         'avatar' => (string) ($row['avatar'] ?? aurelia_leave_default_avatar($empName, $empCode)),
         'leave_type' => (string) ($row['leave_type'] ?? 'Casual Leave (CL)'),
         'duration_days' => max(1, (int) ($row['duration_days'] ?? ($row['days'] ?? 1))),
