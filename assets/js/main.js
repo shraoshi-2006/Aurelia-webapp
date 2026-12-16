@@ -9278,7 +9278,7 @@ $(document).ready(function () {
     } else {
       sortedItems.forEach((it, idx) => {
         $tbody.append(`
-          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative" data-id="${escapeHtml(s.id)}" data-db-id="${escapeHtml(s.dbId || '')}">
+          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative">
             <td class="py-2.5 px-4 text-center text-slate-400 font-bold">${idx + 1}</td>
             <td class="py-2.5 px-4 text-left font-bold text-slate-900 dark:text-white">${escapeHtml(it.name)}</td>
             <td class="py-2.5 px-4 text-left text-slate-500 font-medium">${escapeHtml(it.category)}</td>
@@ -9595,11 +9595,18 @@ $(document).ready(function () {
       .toUpperCase() || 'AU';
 
     if (avatarDataUrl) {
-      $img.attr('src', avatarDataUrl).removeClass('hidden');
+      $img
+        .off('error.avatarFallback')
+        .on('error.avatarFallback', function () {
+          $(this).attr('src', '').addClass('hidden');
+          $text.text(initials).removeClass('hidden');
+        })
+        .attr('src', avatarDataUrl)
+        .removeClass('hidden');
       $text.addClass('hidden');
       $removeBtn.removeClass('opacity-50 cursor-not-allowed').removeAttr('disabled');
     } else {
-      $img.attr('src', '').addClass('hidden');
+      $img.off('error.avatarFallback').attr('src', '').addClass('hidden');
       $text.text(initials).removeClass('hidden');
       $removeBtn.addClass('opacity-50 cursor-not-allowed').attr('disabled', 'disabled');
     }
@@ -9623,10 +9630,17 @@ $(document).ready(function () {
       .toUpperCase() || 'AU';
 
     if (user && user.avatar) {
-      $avatarImg.attr('src', user.avatar).removeClass('hidden');
+      $avatarImg
+        .off('error.avatarFallback')
+        .on('error.avatarFallback', function () {
+          $(this).attr('src', '').addClass('hidden');
+          $avatarText.text(initials).removeClass('hidden');
+        })
+        .attr('src', user.avatar)
+        .removeClass('hidden');
       $avatarText.addClass('hidden');
     } else {
-      $avatarImg.attr('src', '').addClass('hidden');
+      $avatarImg.off('error.avatarFallback').attr('src', '').addClass('hidden');
       $avatarText.text(initials).removeClass('hidden');
     }
 
@@ -9667,7 +9681,7 @@ $(document).ready(function () {
             <div class="relative group flex-shrink-0">
               <div id="modal-profile-avatar-preview" class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#14213D] text-[#FCA311] font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-[#FCA311]/25 overflow-hidden relative">
                 <span id="modal-profile-avatar-text">AU</span>
-                <img id="modal-profile-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+                <img id="modal-profile-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
               </div>
               <button type="button" id="btn-trigger-avatar-file" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FCA311] text-[#14213D] flex items-center justify-center shadow-md hover:scale-110 transition-transform cursor-pointer" title="Upload photo">
                 <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
@@ -9830,9 +9844,39 @@ $(document).ready(function () {
 
     const reader = new FileReader();
     reader.onload = function (event) {
-      currentPendingAvatar = event.target.result;
-      updateModalAvatarPreview(currentPendingAvatar, $('#input-profile-name').val());
-      showToast('Photo loaded preview! Click "Save Changes" to apply.', 'info');
+      const rawDataUrl = event.target.result;
+      const finalizeAvatar = (finalUrl) => {
+        currentPendingAvatar = finalUrl;
+        updateModalAvatarPreview(currentPendingAvatar, $('#input-profile-name').val());
+        showToast('Photo loaded preview! Click "Save Changes" to apply.', 'info');
+      };
+
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const maxDim = 256;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || maxDim) * scale));
+          const h = Math.max(1, Math.round((img.height || maxDim) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            finalizeAvatar(rawDataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.86);
+          finalizeAvatar(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+        } catch (err) {
+          finalizeAvatar(rawDataUrl);
+        }
+      };
+      img.onerror = function () {
+        finalizeAvatar(rawDataUrl);
+      };
+      img.src = rawDataUrl;
     };
     reader.onerror = function () {
       showToast('Could not read image file. Please try another image.', 'error');
@@ -9957,6 +10001,28 @@ $(document).ready(function () {
           window.Auth.syncUserProfile(updatedUser);
         }
       }
+
+      // 4b. Persist name & avatar in MySQL users table so profile photo survives across reloads & devices
+      try {
+        const authEndpoint = window.AureliaNotifications && typeof window.AureliaNotifications.resolveUrl === 'function'
+          ? window.AureliaNotifications.resolveUrl('assets/api/auth.php?action=update_profile')
+          : 'assets/api/auth.php?action=update_profile';
+        const authTok = (() => {
+          try { return localStorage.getItem('aurelia_auth_token') || sessionStorage.getItem('aurelia_auth_token') || ''; } catch (e) { return ''; }
+        })();
+        $.ajax({
+          url: authEndpoint,
+          method: 'POST',
+          contentType: 'application/json',
+          dataType: 'json',
+          headers: authTok ? { Authorization: `Bearer ${authTok}` } : {},
+          xhrFields: { withCredentials: true },
+          data: JSON.stringify({
+            name: nameVal,
+            avatar: currentPendingAvatar || ''
+          })
+        });
+      } catch (e) { }
 
       // 5. Update topbar avatar & profile capsule display immediately
       updateTopbarAvatarUI(updatedUser);
@@ -12767,9 +12833,9 @@ $(document).ready(function () {
       .app-sticky-header.is-scrolled,
       #top-desktop-header.is-scrolled {
         background: #DCE4ED !important;
-        background: linear-gradient(135deg, rgba(207, 216, 227, 0.98) 0%, rgba(220, 228, 237, 0.98) 50%, rgba(208, 217, 228, 0.98) 100%) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: linear-gradient(135deg, #CFD8E3 0%, #DCE4ED 50%, #D0D9E4 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
         box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
       }
@@ -12784,9 +12850,9 @@ $(document).ready(function () {
       .dark .app-sticky-header.is-scrolled,
       .dark #top-desktop-header.is-scrolled {
         background: #14213D !important;
-        background: linear-gradient(135deg, rgba(20, 33, 61, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: linear-gradient(135deg, #14213D 0%, #0F172A 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
         box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
       }
@@ -12962,17 +13028,24 @@ $(document).ready(function () {
     const $hdr = $('#top-desktop-header').length ? $('#top-desktop-header') : $('.app-sticky-header').first();
     if (!$hdr.length) return;
     const $mainEl = $('#main-app-content');
+    const $wrapEl = $('#app-dashboard-wrapper');
+    const hdrEl = $hdr[0];
+    const nextEl = hdrEl.nextElementSibling;
+    const scrolledPastHeader = !!(nextEl && hdrEl.getBoundingClientRect().top <= 2 && nextEl.getBoundingClientRect().top < (hdrEl.getBoundingClientRect().bottom - 2));
     const scrollTop = Math.max(
+      window.scrollY || window.pageYOffset || 0,
       $(window).scrollTop() || 0,
       document.documentElement ? document.documentElement.scrollTop : 0,
       document.body ? document.body.scrollTop : 0,
+      $wrapEl.length ? $wrapEl[0].scrollTop : 0,
       $mainEl.length ? $mainEl[0].scrollTop : 0
     );
-    $hdr.toggleClass('is-scrolled', scrollTop > 4);
+    $hdr.toggleClass('is-scrolled', scrollTop > 4 || scrolledPastHeader);
   }
 
   if (!window.__aureliaStickyHeaderScrollBound) {
     window.__aureliaStickyHeaderScrollBound = true;
+    document.addEventListener('scroll', updateHeaderScrollState, { passive: true, capture: true });
     $(window)
       .on('scroll resize', updateHeaderScrollState)
       .on('hashchange', () => setTimeout(updateHeaderScrollState, 30))

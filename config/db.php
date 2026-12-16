@@ -251,8 +251,9 @@ if (!function_exists('aurelia_current_auth_user')) {
     }
 
     $db = $pdo instanceof PDO ? $pdo : aurelia_get_db();
+    aurelia_ensure_users_avatar_column($db);
     $stmt = $db->prepare(
-      'SELECT s.token, s.expires_at, u.id, u.user_uid, u.name, u.username, u.email, u.role
+      'SELECT s.token, s.expires_at, u.id, u.user_uid, u.name, u.username, u.email, u.role, u.avatar
        FROM sessions s
        JOIN users u ON s.user_id = u.id
        WHERE s.token = :token
@@ -269,6 +270,7 @@ if (!function_exists('aurelia_current_auth_user')) {
       return null;
     }
 
+    $avatarVal = isset($session['avatar']) ? trim((string)$session['avatar']) : '';
     $cachedToken = $token;
     $cachedUser = [
       'id'       => (string)$session['user_uid'],
@@ -277,6 +279,7 @@ if (!function_exists('aurelia_current_auth_user')) {
       'username' => (string)($session['username'] ?? ''),
       'email'    => (string)$session['email'],
       'role'     => (string)$session['role'],
+      'avatar'   => $avatarVal !== '' ? $avatarVal : null,
       'token'    => $token,
     ];
     return $cachedUser;
@@ -639,6 +642,30 @@ if (!function_exists('aurelia_ensure_sessions_device_columns')) {
       }
       if (!isset($existing['ip_address'])) {
         $pdo->exec('ALTER TABLE sessions ADD COLUMN ip_address VARCHAR(45) NULL DEFAULT NULL AFTER device_type');
+      }
+    } catch (Throwable $e) {
+      // Non-fatal if DB permissions disallow ALTER on constrained environments
+    }
+  }
+}
+
+if (!function_exists('aurelia_ensure_users_avatar_column')) {
+  /**
+   * Lazily add avatar column to MySQL users table if missing.
+   */
+  function aurelia_ensure_users_avatar_column(PDO $pdo): void
+  {
+    static $checked = false;
+    if ($checked) {
+      return;
+    }
+    $checked = true;
+
+    try {
+      $cols = $pdo->query('SHOW COLUMNS FROM users')->fetchAll(PDO::FETCH_COLUMN);
+      $existing = array_flip(array_map('strtolower', array_map('strval', $cols)));
+      if (!isset($existing['avatar'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN avatar MEDIUMTEXT NULL DEFAULT NULL AFTER role');
       }
     } catch (Throwable $e) {
       // Non-fatal if DB permissions disallow ALTER on constrained environments

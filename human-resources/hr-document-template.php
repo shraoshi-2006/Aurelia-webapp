@@ -931,9 +931,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
       </div>
     </div>
 
-    <!-- Upload / Add Document Template Form (Aurelia Cream-White Slate Grey Card) -->
+    <!-- Upload / Add Document Template Form (Uniform Slate Grey Card) -->
     <div id="card-add-hr-doc-form" class="p-6 relative overflow-hidden rounded-2xl shadow-xl transition-all"
-      style="background: linear-gradient(135deg, rgba(255, 253, 248, 0.45) 0%, rgba(255, 255, 255, 0.28) 25%, #8B92A6 60%, #767D92 100%) !important; border: 1px solid rgba(255, 255, 255, 0.5) !important; box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 12px 30px -6px rgba(20, 25, 40, 0.2) !important;">
+      style="background: linear-gradient(135deg, #959BAE 0%, #888FA3 55%, #787F94 100%) !important; border: 1px solid rgba(255, 255, 255, 0.28) !important; box-shadow: 0 12px 30px -6px rgba(20, 25, 40, 0.2) !important;">
 
       <!-- Foreground Content Layer -->
       <div class="relative z-10">

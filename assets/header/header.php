@@ -406,6 +406,7 @@ if (!function_exists('aurelia_render_top_header')) {
         transition: background-color 0.2s ease, color 0.2s ease;
         min-height: 100vh;
         overflow-x: hidden;
+        overflow-x: clip;
       }
 
       /* Silky Satin Metallic Slate Canvas Background (Matches 3D Glassmorphism Reference Photo) */
@@ -2527,7 +2528,7 @@ if (!function_exists('aurelia_render_top_header')) {
       .app-sticky-header.is-scrolled,
       #top-desktop-header.is-scrolled {
         background: #DCE4ED !important;
-        background: linear-gradient(135deg, rgba(207, 216, 227, 0.98) 0%, rgba(220, 228, 237, 0.98) 50%, rgba(208, 217, 228, 0.98) 100%) !important;
+        background: linear-gradient(135deg, #CFD8E3 0%, #DCE4ED 50%, #D0D9E4 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
@@ -2546,7 +2547,7 @@ if (!function_exists('aurelia_render_top_header')) {
       .dark .app-sticky-header.is-scrolled,
       .dark #top-desktop-header.is-scrolled {
         background: #14213D !important;
-        background: linear-gradient(135deg, rgba(20, 33, 61, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
+        background: linear-gradient(135deg, #14213D 0%, #0F172A 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;

@@ -1577,9 +1577,9 @@
 <div id="print-invoice-area" class="hidden"></div>
 
 <!-- Authentication Controller -->
-<script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261214_01"></script>
+<script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261215_05"></script>
 <!-- Main JavaScript Logic -->
-<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261215_02"></script>
+<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261215_05"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts . "\n"; ?>
 </body>
 
