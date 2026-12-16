@@ -2076,10 +2076,11 @@ if (!function_exists('aurelia_render_top_header')) {
       /* ========================================================================= */
       #auth-container {
         position: relative !important;
-        background:
-          radial-gradient(circle at 86% 14%, rgba(232, 201, 122, 0.22) 0%, rgba(232, 201, 122, 0) 36%),
-          radial-gradient(circle at 12% 84%, rgba(20, 33, 61, 0.08) 0%, rgba(20, 33, 61, 0) 42%),
-          linear-gradient(135deg, #F1F3F6 0%, #E3E7EE 48%, #D6DCE6 100%) !important;
+        background-color: #E3E7EE !important;
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
       }
 
       #auth-card-frame {
@@ -3240,6 +3241,7 @@ if (!function_exists('aurelia_render_top_header')) {
     <!-- 1. AUTHENTICATION CONTAINER (Luxury Split 2-Column Design)          -->
     <!-- =================================================================== -->
     <div id="auth-container"
+      style="background-image: url('<?php echo $basePath; ?>assets/img/auth-lobby-bg.jpg');"
       class="min-h-screen h-[100dvh] bg-[#EAECEF] flex flex-col justify-center items-center p-3 sm:p-6 lg:p-8 hidden relative z-30 overflow-y-auto overflow-x-hidden">
 
       <!-- Unified Authentication Card (Navy Blue, Champagne Gold & Soft Grey) -->
