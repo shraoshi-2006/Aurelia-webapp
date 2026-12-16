@@ -2072,34 +2072,40 @@ if (!function_exists('aurelia_render_top_header')) {
       }
 
       /* ========================================================================= */
-      /* REEL-INSPIRED SLIDING AUTHENTICATION CARD & CURVED-SHAPE ANIMATION ENGINE */
-      /* (Matches https://www.instagram.com/reel/DR8ujFHD0zs/)                    */
-      /* Deep Navy (#14213d) Theme with Crisp White Card                          */
+      /* LUXURY HOTEL AUTHENTICATION CARD (NAVY BLUE, CHAMPAGNE GOLD & SOFT GREY)  */
       /* ========================================================================= */
       #auth-container {
         position: relative !important;
-        background: #f0f4f9 !important;
-        background-color: #f0f4f9 !important;
+        background:
+          radial-gradient(circle at 86% 14%, rgba(232, 201, 122, 0.22) 0%, rgba(232, 201, 122, 0) 36%),
+          radial-gradient(circle at 12% 84%, rgba(20, 33, 61, 0.08) 0%, rgba(20, 33, 61, 0) 42%),
+          linear-gradient(135deg, #F1F3F6 0%, #E3E7EE 48%, #D6DCE6 100%) !important;
       }
 
       #auth-card-frame {
         position: relative !important;
         overflow: hidden !important;
         width: 100% !important;
-        max-width: 860px !important;
+        max-width: 920px !important;
         background-color: #FFFFFF !important;
-        border: 2px solid #14213d !important;
-        box-shadow: none !important;
+        border: 1.5px solid rgba(212, 175, 55, 0.52) !important;
+        box-shadow:
+          0 28px 65px -16px rgba(11, 20, 38, 0.28),
+          0 10px 24px -8px rgba(11, 20, 38, 0.12),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
         border-radius: 24px !important;
-        transition: border-color 0.4s ease, min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: border-color 0.4s ease, box-shadow 0.4s ease, min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       #auth-card-frame:hover {
-        border-color: #1f3660 !important;
-        box-shadow: none !important;
+        border-color: rgba(212, 175, 55, 0.72) !important;
+        box-shadow:
+          0 32px 72px -16px rgba(11, 20, 38, 0.32),
+          0 12px 28px -8px rgba(11, 20, 38, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
       }
 
-      /* Straight Split Panel Shapes (Vertical Alignment on Desktop) */
+      /* Straight Split Panel Shapes (Deep Navy Blue #0B1426 -> #162747 with Champagne Gold Accent) */
       #auth-card-frame .card-curved-shape {
         position: absolute !important;
         right: 0 !important;
@@ -2108,13 +2114,17 @@ if (!function_exists('aurelia_render_top_header')) {
         width: 50% !important;
         height: 100% !important;
         box-sizing: border-box !important;
-        background: linear-gradient(135deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
-        border-left: 3px solid rgba(255, 255, 255, 0.42);
-        box-shadow: none !important;
+        background:
+          radial-gradient(circle at 24% 22%, rgba(38, 63, 110, 0.45) 0%, rgba(11, 20, 38, 0) 58%),
+          radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.12) 0%, rgba(11, 20, 38, 0) 52%),
+          linear-gradient(155deg, #0D182E 0%, #142442 46%, #091121 100%);
+        border-left: 1px solid rgba(229, 201, 123, 0.35);
+        box-shadow: inset 12px 0 32px -18px rgba(0, 0, 0, 0.45) !important;
         border-radius: 0 !important;
+        overflow: hidden !important;
         transform: rotate(0deg) skewY(0deg) translate3d(0, 0, 0);
         transform-origin: center right;
-        transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
+        transition: transform 1.15s cubic-bezier(0.65, 0, 0.35, 1);
         pointer-events: none;
         z-index: 2;
       }
@@ -2127,13 +2137,17 @@ if (!function_exists('aurelia_render_top_header')) {
         width: 50% !important;
         height: 100% !important;
         box-sizing: border-box !important;
-        background: linear-gradient(315deg, #14213d 0%, #1f3660 48%, #0b1324 100%);
-        border-right: 3px solid rgba(255, 255, 255, 0.42);
-        box-shadow: none !important;
+        background:
+          radial-gradient(circle at 76% 22%, rgba(38, 63, 110, 0.45) 0%, rgba(11, 20, 38, 0) 58%),
+          radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.12) 0%, rgba(11, 20, 38, 0) 52%),
+          linear-gradient(205deg, #0D182E 0%, #142442 46%, #091121 100%);
+        border-right: 1px solid rgba(229, 201, 123, 0.35);
+        box-shadow: inset -12px 0 32px -18px rgba(0, 0, 0, 0.45) !important;
         border-radius: 0 !important;
+        overflow: hidden !important;
         transform: rotate(0deg) skewY(0deg) translate3d(-110%, 0, 0);
         transform-origin: center left;
-        transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
+        transition: transform 1.15s cubic-bezier(0.65, 0, 0.35, 1);
         pointer-events: none;
         z-index: 2;
       }
@@ -2158,6 +2172,32 @@ if (!function_exists('aurelia_render_top_header')) {
         transform: rotate(0deg) skewY(0deg) translate3d(-110%, 0, 0) !important;
       }
 
+      /* Brand Header Bar stays on the white form side on desktop */
+      .auth-brand-bar {
+        transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+
+      @media (min-width: 768px) {
+        .auth-brand-bar {
+          width: 50% !important;
+        }
+        #auth-card-frame.view-register .auth-brand-bar {
+          transform: translateX(100%) !important;
+        }
+      }
+
+      /* Pill Role Tabs & Pill Controls inside Auth Card */
+      #auth-card-frame [role="tablist"] {
+        border-radius: 9999px !important;
+        background-color: #EEF2F7 !important;
+        border: 1px solid #E2E8F0 !important;
+        padding: 3px !important;
+      }
+
+      #auth-card-frame .role-tab {
+        border-radius: 9999px !important;
+      }
+
       /* Hide split panel shapes on small screens to prevent clipping */
       @media (max-width: 767px) {
 
@@ -2167,28 +2207,22 @@ if (!function_exists('aurelia_render_top_header')) {
         }
       }
 
-      @media (min-width: 768px) {
-        #auth-card-frame.view-register #auth-brand-title {
-          color: #FFFFFF !important;
-        }
-      }
-
       /* Auth Slider Viewport */
       .auth-slider-viewport {
         position: relative;
         width: 100%;
         overflow: hidden;
-        min-height: 380px;
+        min-height: 410px;
         transition: min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         z-index: 4;
       }
 
       #auth-card-frame.view-register .auth-slider-viewport {
-        min-height: 410px;
+        min-height: 445px;
       }
 
       #auth-card-frame.view-forgot .auth-slider-viewport {
-        min-height: 260px;
+        min-height: 290px;
       }
 
       /* Slide Views & Transitions */
@@ -3203,75 +3237,136 @@ if (!function_exists('aurelia_render_top_header')) {
     class="bg-[#F4F5F7] text-[#14213D] min-h-screen flex flex-col antialiased relative selection:bg-[#FCA311] selection:text-black">
 
     <!-- =================================================================== -->
-    <!-- 1. AUTHENTICATION CONTAINER (Split 2-Column Light Themed System)     -->
+    <!-- 1. AUTHENTICATION CONTAINER (Luxury Split 2-Column Design)          -->
     <!-- =================================================================== -->
     <div id="auth-container"
-      class="min-h-screen h-[100dvh] bg-[#f0f4f9] flex flex-col justify-center items-center p-3 sm:p-5 lg:p-6 hidden relative z-30 overflow-y-auto overflow-x-hidden">
+      class="min-h-screen h-[100dvh] bg-[#EAECEF] flex flex-col justify-center items-center p-3 sm:p-6 lg:p-8 hidden relative z-30 overflow-y-auto overflow-x-hidden">
 
-      <!-- Unified Authentication Card (Light Theme with Reel-style Curved Shape Animation) -->
+      <!-- Unified Authentication Card (Navy Blue, Champagne Gold & Soft Grey) -->
       <div id="auth-card-frame"
-        class="my-auto w-full max-w-[860px] bg-white rounded-3xl border-2 border-[#14213d] shadow-none p-4 sm:px-8 sm:py-5 flex flex-col justify-between relative z-10 transition-all duration-300 view-login overflow-hidden">
+        class="my-auto w-full max-w-[920px] bg-white rounded-3xl flex flex-col justify-between relative z-10 transition-all duration-300 view-login overflow-hidden">
 
-        <!-- Reel-style Animated Curved Shapes (Deep Navy #14213d) -->
-        <div class="card-curved-shape pointer-events-none" aria-hidden="true"></div>
-        <div class="card-curved-shape2 pointer-events-none" aria-hidden="true"></div>
+        <!-- Right Navy Panel (Visible in Login & Forgot View) -->
+        <div class="card-curved-shape pointer-events-none" aria-hidden="true">
+          <!-- Champagne Gold Sweeping Arcs -->
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 460 580" preserveAspectRatio="none" fill="none">
+            <defs>
+              <linearGradient id="aureliaGoldArcRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F3DF9E" stop-opacity="0.18" />
+                <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#F5E3A8" stop-opacity="0.22" />
+              </linearGradient>
+              <linearGradient id="aureliaGoldArcRight2" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#F5E3A8" stop-opacity="0.85" />
+                <stop offset="65%" stop-color="#D4AF37" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#9A7B2C" stop-opacity="0.08" />
+              </linearGradient>
+            </defs>
+            <path d="M-20 140 C 110 25, 290 15, 480 120 L 480 0 L -20 0 Z" fill="rgba(255, 255, 255, 0.025)" />
+            <path d="M-20 265 C 85 110, 275 85, 475 185" stroke="url(#aureliaGoldArcRight)" stroke-width="1.3" />
+            <path d="M25 65 C 155 15, 325 40, 470 150" stroke="url(#aureliaGoldArcRight)" stroke-width="1" stroke-opacity="0.65" />
+            <path d="M-10 585 C 145 455, 315 390, 475 435" stroke="url(#aureliaGoldArcRight2)" stroke-width="1.2" stroke-opacity="0.55" />
+            <path d="M60 585 C 210 555, 360 515, 470 470" stroke="url(#aureliaGoldArcRight2)" stroke-width="2" />
+          </svg>
+          <!-- Delicate Champagne Gold Lotus Ornament (Bottom Right) -->
+          <svg class="absolute bottom-5 right-6 w-20 h-14 opacity-75" viewBox="0 0 120 84" fill="none">
+            <path d="M60 76 C52 58, 52 28, 60 12 C68 28, 68 58, 60 76 Z" stroke="#E5C97B" stroke-width="1.35" />
+            <path d="M60 76 C45 62, 39 36, 44 19 C54 31, 58 54, 60 76 Z" stroke="#E5C97B" stroke-width="1.25" />
+            <path d="M60 76 C75 62, 81 36, 76 19 C66 31, 62 54, 60 76 Z" stroke="#E5C97B" stroke-width="1.25" />
+            <path d="M60 76 C37 68, 24 47, 26 30 C41 38, 52 55, 60 76 Z" stroke="#D4AF37" stroke-width="1.15" />
+            <path d="M60 76 C83 68, 96 47, 94 30 C79 38, 68 55, 60 76 Z" stroke="#D4AF37" stroke-width="1.15" />
+            <path d="M60 76 C32 74, 15 61, 12 45 C29 48, 45 60, 60 76 Z" stroke="#D4AF37" stroke-width="1.05" stroke-opacity="0.85" />
+            <path d="M60 76 C88 74, 105 61, 108 45 C91 48, 75 60, 60 76 Z" stroke="#D4AF37" stroke-width="1.05" stroke-opacity="0.85" />
+          </svg>
+        </div>
 
-        <!-- Brand Header Top Bar -->
-        <div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9] mb-3 relative z-20">
+        <!-- Left Navy Panel (Visible in Register View) -->
+        <div class="card-curved-shape2 pointer-events-none" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 460 580" preserveAspectRatio="none" fill="none">
+            <defs>
+              <linearGradient id="aureliaGoldArcLeft" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#F3DF9E" stop-opacity="0.18" />
+                <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#F5E3A8" stop-opacity="0.22" />
+              </linearGradient>
+              <linearGradient id="aureliaGoldArcLeft2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F5E3A8" stop-opacity="0.85" />
+                <stop offset="65%" stop-color="#D4AF37" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#9A7B2C" stop-opacity="0.08" />
+              </linearGradient>
+            </defs>
+            <path d="M480 140 C 350 25, 170 15, -20 120 L -20 0 L 480 0 Z" fill="rgba(255, 255, 255, 0.025)" />
+            <path d="M480 265 C 375 110, 185 85, -15 185" stroke="url(#aureliaGoldArcLeft)" stroke-width="1.3" />
+            <path d="M435 65 C 305 15, 135 40, -10 150" stroke="url(#aureliaGoldArcLeft)" stroke-width="1" stroke-opacity="0.65" />
+            <path d="M470 585 C 315 455, 145 390, -15 435" stroke="url(#aureliaGoldArcLeft2)" stroke-width="1.2" stroke-opacity="0.55" />
+            <path d="M400 585 C 250 555, 100 515, -10 470" stroke="url(#aureliaGoldArcLeft2)" stroke-width="2" />
+          </svg>
+          <svg class="absolute bottom-5 left-6 w-20 h-14 opacity-75" viewBox="0 0 120 84" fill="none">
+            <path d="M60 76 C52 58, 52 28, 60 12 C68 28, 68 58, 60 76 Z" stroke="#E5C97B" stroke-width="1.35" />
+            <path d="M60 76 C45 62, 39 36, 44 19 C54 31, 58 54, 60 76 Z" stroke="#E5C97B" stroke-width="1.25" />
+            <path d="M60 76 C75 62, 81 36, 76 19 C66 31, 62 54, 60 76 Z" stroke="#E5C97B" stroke-width="1.25" />
+            <path d="M60 76 C37 68, 24 47, 26 30 C41 38, 52 55, 60 76 Z" stroke="#D4AF37" stroke-width="1.15" />
+            <path d="M60 76 C83 68, 96 47, 94 30 C79 38, 68 55, 60 76 Z" stroke="#D4AF37" stroke-width="1.15" />
+            <path d="M60 76 C32 74, 15 61, 12 45 C29 48, 45 60, 60 76 Z" stroke="#D4AF37" stroke-width="1.05" stroke-opacity="0.85" />
+            <path d="M60 76 C88 74, 105 61, 108 45 C91 48, 75 60, 60 76 Z" stroke="#D4AF37" stroke-width="1.05" stroke-opacity="0.85" />
+          </svg>
+        </div>
+
+        <!-- Brand Header Top Bar (Inside White Form Column, with Champagne Gold Divider) -->
+        <div class="auth-brand-bar flex items-center justify-between px-6 sm:px-8 pt-5 pb-3.5 border-b border-[#E5C97B]/45 mb-2 relative z-20">
           <div class="flex items-center space-x-2.5">
             <div class="w-9 h-9 flex items-center justify-center shrink-0">
               <img src="<?php echo $basePath; ?>assets/img/aurelia-mark.svg" alt="Aurelia Emblem" class="w-full h-full object-contain">
             </div>
             <div>
               <span id="auth-brand-title"
-                class="text-sm sm:text-base font-bold text-[#14213D] tracking-[0.2em] uppercase leading-none block transition-colors duration-500"
+                class="text-sm sm:text-base font-bold text-[#14213D] tracking-[0.22em] uppercase leading-none block transition-colors duration-500"
                 style="font-family: 'Cormorant Garamond', Georgia, serif;">AURELIA</span>
-              <span class="text-[9px] font-semibold text-slate-500 tracking-[0.16em] uppercase">Hotel &amp; Restaurant
+              <span class="text-[9px] font-semibold text-slate-500 tracking-[0.18em] uppercase mt-0.5 block">Hotel &amp; Restaurant
                 POS</span>
             </div>
           </div>
-
         </div>
 
-        <!-- Animated Forms Viewport Stage (Sliding Animation as in Instagram Reel) -->
-        <div id="auth-stage" class="auth-slider-viewport relative w-full overflow-hidden mt-0.5">
+        <!-- Animated Forms Viewport Stage -->
+        <div id="auth-stage" class="auth-slider-viewport relative w-full overflow-hidden pb-5 sm:pb-6">
 
-          <!-- Side Panel: "WELCOME BACK!" (Visible in Login view, centered on right half) -->
+          <!-- Side Panel: "WELCOME BACK!" (Visible in Login view, centered on right navy half) -->
           <div id="welcome-panel-login"
-            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-4 lg:px-8 py-4 sm:py-6 absolute right-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
+            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-6 lg:px-10 pt-4 pb-12 absolute right-0 top-0 w-1/2 bottom-0 z-10 pointer-events-auto">
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-none">
+              class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-[10px] font-semibold tracking-[0.18em] uppercase bg-[#0F1B33]/80 text-[#E8C97A] border border-[#E5C97B]/55 mb-4 shadow-xs">
               Aurelia Luxury POS
             </span>
             <h3 class="text-2xl lg:text-3xl font-black text-white tracking-wider uppercase leading-tight"
               style="font-family: 'Outfit', sans-serif;">
               WELCOME<br>BACK!
             </h3>
-            <p class="text-xs text-white/85 mt-2 max-w-[260px] leading-relaxed font-normal">
+            <p class="text-xs text-slate-200/85 mt-3 max-w-[270px] leading-relaxed font-normal">
               Enter your credentials to access room service billing, kitchen KOT, and guest invoices.
             </p>
             <button type="button" id="btn-side-register"
-              class="mt-4 sm:mt-5 px-7 py-2 rounded-full border-2 border-white text-white font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-[#14213d] transition-all duration-300 shadow-none cursor-pointer active:scale-95">
+              class="mt-6 px-8 py-2 rounded-full border border-[#E5C97B] text-[#F3DF9E] font-bold text-xs uppercase tracking-widest hover:bg-[#E5C97B] hover:text-[#0B1426] transition-all duration-300 shadow-sm cursor-pointer active:scale-95">
               Sign Up
             </button>
           </div>
 
-          <!-- Side Panel: "WELCOME!" (Visible in Register view, centered on left half) -->
+          <!-- Side Panel: "WELCOME!" (Visible in Register view, centered on left navy half) -->
           <div id="welcome-panel-register"
-            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-4 lg:px-8 py-4 sm:py-6 absolute left-0 top-0 w-1/2 h-full z-10 pointer-events-auto">
+            class="side-welcome-panel hidden md:flex flex-col justify-center items-center text-center px-6 lg:px-10 pt-4 pb-12 absolute left-0 top-0 w-1/2 bottom-0 z-10 pointer-events-auto">
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-white/15 text-white/95 backdrop-blur-md border border-white/25 mb-2.5 sm:mb-3 shadow-none">
+              class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-[10px] font-semibold tracking-[0.18em] uppercase bg-[#0F1B33]/80 text-[#E8C97A] border border-[#E5C97B]/55 mb-4 shadow-xs">
               Join Aurelia Staff
             </span>
             <h3 class="text-2xl lg:text-3xl font-black text-white tracking-wider uppercase leading-tight"
               style="font-family: 'Outfit', sans-serif;">
               WELCOME!
             </h3>
-            <p class="text-xs text-white/85 mt-2 max-w-[260px] leading-relaxed font-normal">
+            <p class="text-xs text-slate-200/85 mt-3 max-w-[270px] leading-relaxed font-normal">
               Create a new staff or manager profile to streamline hotel billing and banquet operations.
             </p>
             <button type="button" id="btn-side-login"
-              class="mt-4 sm:mt-5 px-7 py-2 rounded-full border-2 border-white text-white font-bold text-xs uppercase tracking-wider hover:bg-white hover:text-[#14213d] transition-all duration-300 shadow-none cursor-pointer active:scale-95">
+              class="mt-6 px-8 py-2 rounded-full border border-[#E5C97B] text-[#F3DF9E] font-bold text-xs uppercase tracking-widest hover:bg-[#E5C97B] hover:text-[#0B1426] transition-all duration-300 shadow-sm cursor-pointer active:scale-95">
               Sign In
             </button>
           </div>
@@ -3279,21 +3374,21 @@ if (!function_exists('aurelia_render_top_header')) {
           <!-- ============================================================= -->
           <!-- VIEW A: SIGN IN (STAFF & ADMIN) - Left Column                  -->
           <!-- ============================================================= -->
-          <div id="auth-card-login" class="auth-view-slide flex flex-col justify-between">
-            <div class="pr-0 md:pr-6">
+          <div id="auth-card-login" class="auth-view-slide flex flex-col justify-between px-6 sm:px-8 pt-2">
+            <div>
               <!-- Heading & Subtitle -->
-              <div class="mb-2.5 sm:mb-3 reel-anim-item" style="--item-delay: 0;">
+              <div class="mb-3 reel-anim-item" style="--item-delay: 0;">
                 <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">Sign In</h2>
-                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-normal">
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-normal leading-snug">
                   Select your staff role and enter your credentials to access the billing dashboard.
                 </p>
               </div>
 
               <!-- Role Switcher Tabs (Front Desk Staff / Hotel Manager) -->
-              <div class="flex p-1 bg-[#F1F5F9] rounded-xl border border-[#E2E8F0] mb-2.5 sm:mb-3 reel-anim-item"
+              <div class="flex p-1 bg-[#EEF2F7] rounded-full border border-[#E2E8F0] mb-3 reel-anim-item"
                 style="--item-delay: 1;" role="tablist">
                 <button type="button" id="tab-login-staff"
-                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none"
+                  class="role-tab flex-1 py-1.5 px-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none"
                   data-role="staff">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3302,7 +3397,7 @@ if (!function_exists('aurelia_render_top_header')) {
                   <span>Front Desk Staff</span>
                 </button>
                 <button type="button" id="tab-login-admin"
-                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900"
+                  class="role-tab flex-1 py-1.5 px-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900"
                   data-role="admin">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3318,11 +3413,11 @@ if (!function_exists('aurelia_render_top_header')) {
                 onsubmit="if(window.Auth&&window.Auth.login){window.Auth.login(event);}return false;">
                 <!-- Email Field -->
                 <div class="reel-anim-item" style="--item-delay: 2;">
-                  <label for="login-email" class="block text-[11px] sm:text-xs font-semibold text-slate-700 mb-0.5">Work
+                  <label for="login-email" class="block text-[11px] sm:text-xs font-semibold text-slate-700 mb-1">Work
                     Email
                     Address</label>
                   <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                       <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                           d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -3330,22 +3425,22 @@ if (!function_exists('aurelia_render_top_header')) {
                     </span>
                     <input type="email" id="login-email" name="email" required autocomplete="email"
                       placeholder="you@aureliahotel.com"
-                      class="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                      class="w-full pl-9 pr-4 py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                   </div>
                 </div>
 
                 <!-- Password Field -->
                 <div class="reel-anim-item" style="--item-delay: 3;">
-                  <div class="flex items-center justify-between mb-0.5">
+                  <div class="flex items-center justify-between mb-1">
                     <label for="login-password"
                       class="block text-[11px] sm:text-xs font-semibold text-slate-700">Password</label>
                     <button type="button" id="btn-goto-forgot"
-                      class="text-[11px] font-semibold text-[#14213d] hover:text-[#1f3660] transition-colors cursor-pointer">
+                      class="text-[11px] font-semibold text-[#14213d] hover:text-[#B58E2D] transition-colors cursor-pointer">
                       Forgot password?
                     </button>
                   </div>
                   <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                       <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                           d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -3353,9 +3448,9 @@ if (!function_exists('aurelia_render_top_header')) {
                     </span>
                     <input type="password" id="login-password" name="password" required autocomplete="current-password"
                       placeholder="Enter your password"
-                      class="w-full pl-9 pr-9 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                      class="w-full pl-9 pr-10 py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                     <button type="button" data-toggle-password="login-password" aria-label="Toggle password visibility"
-                      class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+                      class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
                       <svg class="w-4 h-4 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                           d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -3371,7 +3466,7 @@ if (!function_exists('aurelia_render_top_header')) {
                 </div>
 
                 <!-- Remember Me Checkbox -->
-                <div class="flex items-center justify-between reel-anim-item" style="--item-delay: 4;">
+                <div class="flex items-center justify-between pt-0.5 reel-anim-item" style="--item-delay: 4;">
                   <label class="flex items-center space-x-2 cursor-pointer">
                     <input type="checkbox" id="login-remember" checked
                       class="w-3.5 h-3.5 rounded border-[#CBD5E1] text-[#14213d] focus:ring-[#14213d]/25 accent-[#14213d]">
@@ -3380,9 +3475,9 @@ if (!function_exists('aurelia_render_top_header')) {
                 </div>
 
                 <!-- Primary Submit Button with Arrow -->
-                <div class="reel-anim-item" style="--item-delay: 5;">
+                <div class="pt-0.5 reel-anim-item" style="--item-delay: 5;">
                   <button type="submit" id="btn-login-submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-none flex items-center justify-center gap-2 group cursor-pointer">
+                    class="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-[#0F1B33] via-[#17284A] to-[#0F1B33] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 group cursor-pointer border border-[#D4AF37]/30">
                     <span>Sign In to Aurelia</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none"
                       viewBox="0 0 24 24" stroke="currentColor">
@@ -3394,7 +3489,7 @@ if (!function_exists('aurelia_render_top_header')) {
               </form>
 
               <!-- Social / Quick Login Options -->
-              <div class="mt-2.5 reel-anim-item" style="--item-delay: 6;">
+              <div class="mt-3 reel-anim-item" style="--item-delay: 6;">
                 <div class="relative flex py-0.5 items-center">
                   <div class="flex-grow border-t border-slate-200"></div>
                   <span class="flex-shrink mx-2.5 text-[10px] font-medium text-slate-400 uppercase tracking-wider">Or sign
@@ -3402,9 +3497,9 @@ if (!function_exists('aurelia_render_top_header')) {
                   <div class="flex-grow border-t border-slate-200"></div>
                 </div>
 
-                <div class="mt-1.5">
+                <div class="mt-2">
                   <button type="button" id="btn-social-google"
-                    class="w-full py-2 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-none cursor-pointer">
+                    class="w-full py-2 px-4 bg-white border border-[#DCE2EC] hover:bg-[#F8FAFC] hover:border-[#D4AF37]/50 rounded-full text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-none cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24">
                       <path fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -3422,12 +3517,12 @@ if (!function_exists('aurelia_render_top_header')) {
             </div>
 
             <!-- Bottom Footer Navigation & Disclaimer -->
-            <div class="mt-2.5 pt-2 border-t border-[#F1F5F9] text-center pr-0 md:pr-6 reel-anim-item"
+            <div class="mt-3 pt-2.5 border-t border-[#F1F5F9] text-center reel-anim-item"
               style="--item-delay: 7;">
               <p class="text-xs text-slate-500 font-medium">
                 Don't have an account?
                 <a href="#" id="btn-goto-register"
-                  class="font-bold text-[#14213d] hover:text-[#1f3660] ml-1 transition-colors">
+                  class="font-bold text-[#14213d] hover:text-[#B58E2D] ml-1 transition-colors">
                   Create Account
                 </a>
               </p>
@@ -3441,21 +3536,21 @@ if (!function_exists('aurelia_render_top_header')) {
           <!-- ============================================================= -->
           <!-- VIEW B: CREATE ACCOUNT - Right Column                          -->
           <!-- ============================================================= -->
-          <div id="auth-card-register" class="auth-view-slide flex flex-col justify-between">
-            <div class="pl-0 md:pl-6">
+          <div id="auth-card-register" class="auth-view-slide flex flex-col justify-between px-6 sm:px-8 pt-2">
+            <div>
               <!-- Heading & Subtitle -->
               <div class="mb-2.5 sm:mb-3 reel-anim-item" style="--item-delay: 0;">
                 <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">Create Account</h2>
-                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-normal">
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-normal leading-snug">
                   Register a new profile for Aurelia Hotel &amp; Restaurant operations.
                 </p>
               </div>
 
               <!-- Role Switcher Tabs (Candidate / Employer) -->
-              <div class="flex p-1 bg-[#F1F5F9] rounded-xl border border-[#E2E8F0] mb-2.5 sm:mb-3 reel-anim-item"
+              <div class="flex p-1 bg-[#EEF2F7] rounded-full border border-[#E2E8F0] mb-2.5 sm:mb-3 reel-anim-item"
                 style="--item-delay: 1;" role="tablist">
                 <button type="button" id="tab-reg-staff"
-                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none"
+                  class="role-tab flex-1 py-1.5 px-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-[#14213d] text-white shadow-none"
                   data-role="Candidate">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3464,7 +3559,7 @@ if (!function_exists('aurelia_render_top_header')) {
                   <span>Candidate</span>
                 </button>
                 <button type="button" id="tab-reg-admin"
-                  class="role-tab flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900"
+                  class="role-tab flex-1 py-1.5 px-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900"
                   data-role="Employer">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -3484,13 +3579,13 @@ if (!function_exists('aurelia_render_top_header')) {
                     <label for="reg-name"
                       class="block text-[11px] sm:text-xs font-semibold text-slate-700 mb-0.5">Name</label>
                     <input type="text" id="reg-name" name="name" required autocomplete="name" placeholder="Full name"
-                      class="w-full px-3 py-1.5 sm:py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                      class="w-full px-3.5 py-1.5 sm:py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                   </div>
                   <div>
                     <label for="reg-username"
                       class="block text-[11px] sm:text-xs font-semibold text-slate-700 mb-0.5">Username</label>
                     <input type="text" id="reg-username" name="username" autocomplete="username" placeholder="Username"
-                      class="w-full px-3 py-1.5 sm:py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                      class="w-full px-3.5 py-1.5 sm:py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                   </div>
                 </div>
 
@@ -3500,7 +3595,7 @@ if (!function_exists('aurelia_render_top_header')) {
                     address</label>
                   <input type="email" id="reg-email" name="email" required autocomplete="email"
                     placeholder="Email address"
-                    class="w-full px-3 py-1.5 sm:py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                    class="w-full px-3.5 py-1.5 sm:py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                 </div>
 
                 <!-- 2-Column Row: Password & Confirm Password -->
@@ -3511,9 +3606,9 @@ if (!function_exists('aurelia_render_top_header')) {
                     <div class="relative">
                       <input type="password" id="reg-password" name="password" required autocomplete="new-password"
                         placeholder="Enter password"
-                        class="w-full pl-3 pr-8 py-1.5 sm:py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                        class="w-full pl-3.5 pr-8 py-1.5 sm:py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                       <button type="button" data-toggle-password="reg-password" aria-label="Toggle password visibility"
-                        class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
                         <svg class="w-3.5 h-3.5 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -3534,10 +3629,10 @@ if (!function_exists('aurelia_render_top_header')) {
                     <div class="relative">
                       <input type="password" id="reg-confirm-password" name="confirmPassword" required
                         autocomplete="new-password" placeholder="Enter password again"
-                        class="w-full pl-3 pr-8 py-1.5 sm:py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                        class="w-full pl-3.5 pr-8 py-1.5 sm:py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                       <button type="button" data-toggle-password="reg-confirm-password"
                         aria-label="Toggle password visibility"
-                        class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
                         <svg class="w-3.5 h-3.5 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -3567,7 +3662,7 @@ if (!function_exists('aurelia_render_top_header')) {
                 <!-- Primary Submit Button -->
                 <div class="reel-anim-item" style="--item-delay: 6;">
                   <button type="submit" id="btn-register-submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-none flex items-center justify-center gap-2 group cursor-pointer">
+                    class="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-[#0F1B33] via-[#17284A] to-[#0F1B33] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 group cursor-pointer border border-[#D4AF37]/30">
                     <span>Create Account</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none"
                       viewBox="0 0 24 24" stroke="currentColor">
@@ -3589,7 +3684,7 @@ if (!function_exists('aurelia_render_top_header')) {
 
                 <div class="mt-1.5">
                   <button type="button" id="btn-reg-social-google"
-                    class="w-full py-2 px-3 bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-none cursor-pointer">
+                    class="w-full py-2 px-4 bg-white border border-[#DCE2EC] hover:bg-[#F8FAFC] hover:border-[#D4AF37]/50 rounded-full text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors shadow-none cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24">
                       <path fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -3607,18 +3702,18 @@ if (!function_exists('aurelia_render_top_header')) {
             </div>
 
             <!-- Bottom Footer Navigation & Disclaimer -->
-            <div class="mt-2.5 pt-2 border-t border-[#F1F5F9] text-center pl-0 md:pl-6 reel-anim-item"
+            <div class="mt-2.5 pt-2 border-t border-[#F1F5F9] text-center reel-anim-item"
               style="--item-delay: 8;">
               <p class="text-xs text-slate-500 font-medium">
                 Already have an account?
                 <a href="#" id="btn-goto-login"
-                  class="font-bold text-[#14213d] hover:text-[#1f3660] ml-1 transition-colors">
+                  class="font-bold text-[#14213d] hover:text-[#B58E2D] ml-1 transition-colors">
                   Log In
                 </a>
               </p>
               <p class="text-[9px] text-slate-400 mt-1 leading-relaxed">
                 By clicking Create Account or Google above, you acknowledge that you have read and understand, and
-                agree to Jobpilot/Aurelia Terms &amp; Conditions and Privacy Policy.
+                agree to Aurelia Terms &amp; Conditions and Privacy Policy.
               </p>
             </div>
           </div>
@@ -3626,8 +3721,8 @@ if (!function_exists('aurelia_render_top_header')) {
           <!-- ============================================================= -->
           <!-- VIEW C: FORGOT PASSWORD                                       -->
           <!-- ============================================================= -->
-          <div id="auth-card-forgot" class="auth-view-slide flex flex-col justify-between">
-            <div class="pr-0 md:pr-6">
+          <div id="auth-card-forgot" class="auth-view-slide flex flex-col justify-between px-6 sm:px-8 pt-2">
+            <div>
               <div class="mb-3 reel-anim-item" style="--item-delay: 0;">
                 <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">Reset Password</h2>
                 <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-normal">
@@ -3644,7 +3739,7 @@ if (!function_exists('aurelia_render_top_header')) {
                     class="block text-[11px] sm:text-xs font-semibold text-slate-700 mb-1">Registered Work
                     Email</label>
                   <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                       <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                           d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -3652,13 +3747,13 @@ if (!function_exists('aurelia_render_top_header')) {
                     </span>
                     <input type="email" id="forgot-email" name="email" required autocomplete="email"
                       placeholder="adalinea@gmail.com"
-                      class="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14213d]/25 focus:border-[#14213d] transition-all">
+                      class="w-full pl-9 pr-4 py-2 bg-[#F9FAFC] border border-[#DCE2EC] rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 focus:border-[#14213d] transition-all">
                   </div>
                 </div>
 
                 <div class="reel-anim-item" style="--item-delay: 2;">
                   <button type="submit" id="btn-forgot-submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#14213d] via-[#1f3660] to-[#14213d] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-none flex items-center justify-center gap-2 group cursor-pointer">
+                    class="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-[#0F1B33] via-[#17284A] to-[#0F1B33] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 group cursor-pointer border border-[#D4AF37]/30">
                     <span>Send Reset Instructions</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none"
                       viewBox="0 0 24 24" stroke="currentColor">
@@ -3670,10 +3765,10 @@ if (!function_exists('aurelia_render_top_header')) {
               </form>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-[#F1F5F9] text-center pr-0 md:pr-6 reel-anim-item"
+            <div class="mt-4 pt-3 border-t border-[#F1F5F9] text-center reel-anim-item"
               style="--item-delay: 3;">
               <a href="#" id="btn-forgot-back-login"
-                class="text-xs font-semibold text-[#14213d] hover:text-[#1f3660] inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                class="text-xs font-semibold text-[#14213d] hover:text-[#B58E2D] inline-flex items-center gap-1.5 transition-colors cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
