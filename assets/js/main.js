@@ -2193,7 +2193,7 @@ $(document).ready(function () {
   const DEFAULT_HR_TEMPLATES = [
     {
       id: 'doc-emp-01',
-      empId: 'EMP-2026-01',
+      empId: 'HR-2026-01',
       empName: 'Shraoshi Basak',
       avatar: 'img/avatar-female.png',
       initials: 'SB',
@@ -10914,9 +10914,9 @@ $(document).ready(function () {
             </td>
             <td class="py-3 px-4">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isGazetted
-          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50'
-          : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-200/50'
-        }">
+            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50'
+            : 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-200/50'
+          }">
                 ${escapeHtml(h.typeLabel)}
               </span>
             </td>
@@ -10925,9 +10925,9 @@ $(document).ready(function () {
             </td>
             <td class="py-3 px-4 text-center">
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${isUpcoming
-          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400'
-          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-        }">
+            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400'
+            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+          }">
                 ${isUpcoming ? countdownLabel : 'Observed'}
               </span>
             </td>
@@ -10940,32 +10940,32 @@ $(document).ready(function () {
   }
 
 
-function buildHolidaySchedulePrintHtml() {
-  const filtered = getFilteredHolidays();
-  const listToPrint = filtered.length > 0 ? filtered : HOTEL_HOLIDAYS_2026;
-  const totalHolidays = listToPrint.length;
-  const gazettedCount = listToPrint.filter(h => h.type === 'gazetted').length;
-  const floatingCount = listToPrint.filter(h => h.type === 'floating').length;
-  const searchVal = $.trim($('#input-holiday-search').val());
-  const filterLabel = currentHolidayFilter === 'gazetted'
-    ? 'Gazetted Holidays'
-    : (currentHolidayFilter === 'floating' ? 'Floating / Optional Holidays' : 'All Official Holidays');
-  const activeUser = typeof getActiveUserData === 'function' ? getActiveUserData() : null;
-  const printedBy = (activeUser && activeUser.name) ? activeUser.name : 'HR Administration';
-  const printedOn = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  function buildHolidaySchedulePrintHtml() {
+    const filtered = getFilteredHolidays();
+    const listToPrint = filtered.length > 0 ? filtered : HOTEL_HOLIDAYS_2026;
+    const totalHolidays = listToPrint.length;
+    const gazettedCount = listToPrint.filter(h => h.type === 'gazetted').length;
+    const floatingCount = listToPrint.filter(h => h.type === 'floating').length;
+    const searchVal = $.trim($('#input-holiday-search').val());
+    const filterLabel = currentHolidayFilter === 'gazetted'
+      ? 'Gazetted Holidays'
+      : (currentHolidayFilter === 'floating' ? 'Floating / Optional Holidays' : 'All Official Holidays');
+    const activeUser = typeof getActiveUserData === 'function' ? getActiveUserData() : null;
+    const printedBy = (activeUser && activeUser.name) ? activeUser.name : 'HR Administration';
+    const printedOn = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-  const rowsHtml = listToPrint.map((h, idx) => {
-    const isGazetted = h.type === 'gazetted';
-    const isUpcoming = h.status === 'Upcoming';
-    const classBg = isGazetted ? '#ecfdf5' : '#f0f9ff';
-    const classColor = isGazetted ? '#047857' : '#0369a1';
-    const classBorder = isGazetted ? '#a7f3d0' : '#bae6fd';
-    const statusBg = isUpcoming ? '#fef3c7' : '#f1f5f9';
-    const statusColor = isUpcoming ? '#92400e' : '#475569';
-    const statusBorder = isUpcoming ? '#fcd34d' : '#cbd5e1';
-    const rowBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+    const rowsHtml = listToPrint.map((h, idx) => {
+      const isGazetted = h.type === 'gazetted';
+      const isUpcoming = h.status === 'Upcoming';
+      const classBg = isGazetted ? '#ecfdf5' : '#f0f9ff';
+      const classColor = isGazetted ? '#047857' : '#0369a1';
+      const classBorder = isGazetted ? '#a7f3d0' : '#bae6fd';
+      const statusBg = isUpcoming ? '#fef3c7' : '#f1f5f9';
+      const statusColor = isUpcoming ? '#92400e' : '#475569';
+      const statusBorder = isUpcoming ? '#fcd34d' : '#cbd5e1';
+      const rowBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
 
-    return `
+      return `
         <tr style="background:${rowBg};">
           <td style="padding:7px 8px;border:1px solid #cbd5e1;font-family:'Courier New',monospace;font-weight:700;font-size:11px;color:#0f172a;white-space:nowrap;">${escapeHtml(h.date)}</td>
           <td style="padding:7px 8px;border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a;">${escapeHtml(h.name)}</td>
@@ -10979,9 +10979,9 @@ function buildHolidaySchedulePrintHtml() {
           </td>
         </tr>
       `;
-  }).join('');
+    }).join('');
 
-  return `
+    return `
       <div id="holiday-print-sheet" style="font-family:'Plus Jakarta Sans','Inter',Arial,sans-serif;color:#0f172a;background:#ffffff;width:100%;box-sizing:border-box;">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #14213D;padding-bottom:10px;margin-bottom:12px;">
           <div>
@@ -11026,602 +11026,602 @@ function buildHolidaySchedulePrintHtml() {
         </div>
       </div>
     `;
-}
-
-let holidayPrintGuard = false;
-function prepareHolidayPrintArea() {
-  const $area = $('#print-invoice-area');
-  if (!$area.length) return false;
-  $area.html(buildHolidaySchedulePrintHtml()).removeClass('hidden');
-  return true;
-}
-
-function printHolidaySchedule() {
-  if (holidayPrintGuard) return;
-  holidayPrintGuard = true;
-  try {
-    prepareHolidayPrintArea();
-    window.print();
-  } finally {
-    setTimeout(() => {
-      holidayPrintGuard = false;
-      $('#print-invoice-area').addClass('hidden').empty();
-    }, 1000);
   }
-}
-window.printHolidaySchedule = printHolidaySchedule;
 
-function generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName) {
-  try {
-    const { jsPDF } = window.jspdf || {};
-    if (!jsPDF) return false;
+  let holidayPrintGuard = false;
+  function prepareHolidayPrintArea() {
+    const $area = $('#print-invoice-area');
+    if (!$area.length) return false;
+    $area.html(buildHolidaySchedulePrintHtml()).removeClass('hidden');
+    return true;
+  }
 
-    const doc = new jsPDF({
-      orientation: 'p',
-      unit: 'mm',
-      format: 'a4'
-    });
+  function printHolidaySchedule() {
+    if (holidayPrintGuard) return;
+    holidayPrintGuard = true;
+    try {
+      prepareHolidayPrintArea();
+      window.print();
+    } finally {
+      setTimeout(() => {
+        holidayPrintGuard = false;
+        $('#print-invoice-area').addClass('hidden').empty();
+      }, 1000);
+    }
+  }
+  window.printHolidaySchedule = printHolidaySchedule;
 
-    const pageW = doc.internal.pageSize.getWidth();
-    const pageH = doc.internal.pageSize.getHeight();
-    const margin = 12;
-    const contentW = pageW - margin * 2;
-    const totalHolidays = listToPrint.length;
-    const gazettedCount = listToPrint.filter(h => h.type === 'gazetted').length;
-    const floatingCount = listToPrint.filter(h => h.type === 'floating').length;
+  function generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName) {
+    try {
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF) return false;
 
-    // Brand Header
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(17);
-    doc.setTextColor(20, 33, 61);
-    doc.text('A U R E L I A', margin, 17);
-
-    doc.setFillColor(252, 163, 17);
-    doc.rect(margin, 19.2, 14, 0.9, 'F');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.setTextColor(71, 85, 105);
-    doc.text('HOTEL & RESTAURANT  •  HUMAN RESOURCES', margin, 24);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(20, 33, 61);
-    doc.text('Hotel Holiday & Observance Calendar 2026', pageW - margin, 17.5, { align: 'right' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(71, 85, 105);
-    doc.text('Official Holiday Schedule & Compensatory Leave Policy', pageW - margin, 22.8, { align: 'right' });
-
-    doc.setDrawColor(20, 33, 61);
-    doc.setLineWidth(0.6);
-    doc.line(margin, 27, pageW - margin, 27);
-
-    // Summary Strip
-    const summaryY = 30.5;
-    const summaryH = 8;
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
-    doc.rect(margin, summaryY, contentW, summaryH, 'FD');
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.8);
-    doc.setTextColor(15, 23, 42);
-    const viewText = `View: ${filterLabel}${searchVal ? ` (Search: "${searchVal}")` : ''}`;
-    doc.text(viewText, margin + 2.5, summaryY + 5.2);
-    doc.text(`Total: ${totalHolidays} Days`, margin + 62, summaryY + 5.2);
-    doc.text(`Gazetted: ${gazettedCount}  |  Floating: ${floatingCount}`, margin + 94, summaryY + 5.2);
-    doc.text(`Printed: ${printedOn} (${printedBy})`, pageW - margin - 2.5, summaryY + 5.2, { align: 'right' });
-
-    if (typeof doc.autoTable === 'function') {
-      const bodyRows = listToPrint.map(h => [
-        h.date,
-        h.name,
-        h.day,
-        h.typeLabel,
-        h.policy,
-        h.status === 'Upcoming' ? 'In 8 Days' : 'Observed'
-      ]);
-
-      doc.autoTable({
-        startY: summaryY + summaryH + 3.5,
-        margin: { left: margin, right: margin, bottom: 18 },
-        head: [[
-          'DATE',
-          'HOLIDAY / FESTIVAL',
-          'DAY',
-          'CLASSIFICATION',
-          'STAFFING COVERAGE & COMPENSATION POLICY',
-          'STATUS'
-        ]],
-        body: bodyRows,
-        theme: 'grid',
-        styles: {
-          font: 'helvetica',
-          fontSize: 8,
-          cellPadding: 2.3,
-          textColor: [30, 41, 59],
-          lineColor: [203, 213, 225],
-          lineWidth: 0.2,
-          valign: 'middle'
-        },
-        headStyles: {
-          fillColor: [20, 33, 61],
-          textColor: [255, 255, 255],
-          fontStyle: 'bold',
-          fontSize: 7.5,
-          lineColor: [20, 33, 61]
-        },
-        alternateRowStyles: {
-          fillColor: [248, 250, 252]
-        },
-        columnStyles: {
-          0: { font: 'courier', fontStyle: 'bold', cellWidth: 23, textColor: [15, 23, 42] },
-          1: { fontStyle: 'bold', cellWidth: 38, textColor: [15, 23, 42] },
-          2: { cellWidth: 19 },
-          3: { fontStyle: 'bold', cellWidth: 27 },
-          4: { cellWidth: 61 },
-          5: { fontStyle: 'bold', halign: 'center', cellWidth: 18 }
-        },
-        didParseCell: function (data) {
-          if (data.section === 'body') {
-            if (data.column.index === 3) {
-              const isGaz = String(data.cell.raw).toLowerCase().includes('gazetted');
-              data.cell.styles.textColor = isGaz ? [4, 120, 87] : [3, 105, 161];
-            } else if (data.column.index === 5) {
-              const isUp = String(data.cell.raw).includes('8 Days');
-              data.cell.styles.textColor = isUp ? [146, 64, 14] : [71, 85, 105];
-              if (isUp) data.cell.styles.fillColor = [254, 243, 199];
-            }
-          }
-        }
+      const doc = new jsPDF({
+        orientation: 'p',
+        unit: 'mm',
+        format: 'a4'
       });
 
-      const finalY = Math.min((doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : summaryY + 25) + 6, pageH - 12);
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 12;
+      const contentW = pageW - margin * 2;
+      const totalHolidays = listToPrint.length;
+      const gazettedCount = listToPrint.filter(h => h.type === 'gazetted').length;
+      const floatingCount = listToPrint.filter(h => h.type === 'floating').length;
+
+      // Brand Header
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(17);
+      doc.setTextColor(20, 33, 61);
+      doc.text('A U R E L I A', margin, 17);
+
+      doc.setFillColor(252, 163, 17);
+      doc.rect(margin, 19.2, 14, 0.9, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text('HOTEL & RESTAURANT  •  HUMAN RESOURCES', margin, 24);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(20, 33, 61);
+      doc.text('Hotel Holiday & Observance Calendar 2026', pageW - margin, 17.5, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Official Holiday Schedule & Compensatory Leave Policy', pageW - margin, 22.8, { align: 'right' });
+
+      doc.setDrawColor(20, 33, 61);
+      doc.setLineWidth(0.6);
+      doc.line(margin, 27, pageW - margin, 27);
+
+      // Summary Strip
+      const summaryY = 30.5;
+      const summaryH = 8;
+      doc.setFillColor(248, 250, 252);
       doc.setDrawColor(203, 213, 225);
       doc.setLineWidth(0.25);
-      doc.line(margin, finalY, pageW - margin, finalY);
+      doc.rect(margin, summaryY, contentW, summaryH, 'FD');
+
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text('Aurelia Hospitality Labor Standards 2026', margin, finalY + 4.5);
-      doc.text('© 2026 AURELIA. All rights reserved by Shraoshi Basak & Piyush Barua.', pageW - margin, finalY + 4.5, { align: 'right' });
-    }
+      doc.setFontSize(7.8);
+      doc.setTextColor(15, 23, 42);
+      const viewText = `View: ${filterLabel}${searchVal ? ` (Search: "${searchVal}")` : ''}`;
+      doc.text(viewText, margin + 2.5, summaryY + 5.2);
+      doc.text(`Total: ${totalHolidays} Days`, margin + 62, summaryY + 5.2);
+      doc.text(`Gazetted: ${gazettedCount}  |  Floating: ${floatingCount}`, margin + 94, summaryY + 5.2);
+      doc.text(`Printed: ${printedOn} (${printedBy})`, pageW - margin - 2.5, summaryY + 5.2, { align: 'right' });
 
-    doc.save(fileName);
-    showToast('Holiday schedule PDF downloaded!', 'success');
-    return true;
-  } catch (err) {
-    console.error('Direct Holiday PDF generation error:', err);
-    return false;
-  }
-}
+      if (typeof doc.autoTable === 'function') {
+        const bodyRows = listToPrint.map(h => [
+          h.date,
+          h.name,
+          h.day,
+          h.typeLabel,
+          h.policy,
+          h.status === 'Upcoming' ? 'In 8 Days' : 'Observed'
+        ]);
 
-let holidayPdfDownloading = false;
-function downloadHolidaySchedulePDF() {
-  if (holidayPdfDownloading) return;
-  holidayPdfDownloading = true;
-
-  const $btn = $('#btn-download-holiday-schedule');
-  const $btnLabel = $btn.find('span').last();
-  const originalLabel = $btnLabel.text() || 'Download Schedule';
-  $btn.prop('disabled', true).addClass('opacity-75 cursor-wait');
-  if ($btnLabel.length) $btnLabel.text('Downloading...');
-
-  const resetBtn = () => {
-    holidayPdfDownloading = false;
-    $btn.prop('disabled', false).removeClass('opacity-75 cursor-wait');
-    if ($btnLabel.length) $btnLabel.text(originalLabel);
-  };
-
-  const filtered = getFilteredHolidays();
-  const listToPrint = filtered.length > 0 ? filtered : HOTEL_HOLIDAYS_2026;
-  const searchVal = $.trim($('#input-holiday-search').val());
-  const filterLabel = currentHolidayFilter === 'gazetted'
-    ? 'Gazetted Holidays'
-    : (currentHolidayFilter === 'floating' ? 'Floating / Optional Holidays' : 'All Official Holidays');
-  const activeUser = typeof getActiveUserData === 'function' ? getActiveUserData() : null;
-  const printedBy = (activeUser && activeUser.name) ? activeUser.name : 'HR Administration';
-  const printedOn = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  const fileSuffix = currentHolidayFilter && currentHolidayFilter !== 'all' ? `_${currentHolidayFilter}` : '';
-  const fileName = `Aurelia_Holiday_Schedule_2026${fileSuffix}.pdf`;
-
-  try {
-    const { jsPDF } = window.jspdf || {};
-    if (!jsPDF) {
-      resetBtn();
-      showToast('PDF library unavailable. Opening print view to Save as PDF...', 'info');
-      printHolidaySchedule();
-      return;
-    }
-
-    if (window.html2canvas) {
-      const $mount = $('<div>', { id: 'holiday-pdf-render-mount' }).css({
-        position: 'fixed',
-        left: '-9999px',
-        top: '0',
-        width: '794px',
-        background: '#ffffff',
-        color: '#0f172a',
-        padding: '0',
-        zIndex: '-9999'
-      }).html(buildHolidaySchedulePrintHtml()).appendTo('body');
-      const mount = $mount[0];
-
-      const targetEl = mount.firstElementChild || mount;
-      window.html2canvas(targetEl, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff',
-        windowWidth: 794
-      }).then(canvas => {
-        try {
-          const doc = new jsPDF({
-            orientation: 'p',
-            unit: 'mm',
-            format: 'a4'
-          });
-          const pageW = doc.internal.pageSize.getWidth();
-          const pageH = doc.internal.pageSize.getHeight();
-          const margin = 12;
-          const imgWidth = pageW - margin * 2;
-          const pageContentH = pageH - margin * 2;
-          const totalImgHeight = (canvas.height * imgWidth) / canvas.width;
-
-          if (totalImgHeight <= pageContentH) {
-            const imgData = canvas.toDataURL('image/png');
-            doc.addImage(imgData, 'PNG', margin, margin, imgWidth, totalImgHeight, undefined, 'FAST');
-          } else {
-            const pagePixelH = Math.floor(canvas.width * (pageContentH / imgWidth));
-            let offsetPx = 0;
-            let pageIdx = 0;
-            while (offsetPx < canvas.height) {
-              const sliceH = Math.min(pagePixelH, canvas.height - offsetPx);
-              const sliceCanvas = $('<canvas>')[0];
-              sliceCanvas.width = canvas.width;
-              sliceCanvas.height = sliceH;
-              const ctx = sliceCanvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-              ctx.drawImage(canvas, 0, offsetPx, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-              const sliceMmH = (sliceH * imgWidth) / canvas.width;
-              if (pageIdx > 0) doc.addPage();
-              doc.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', margin, margin, imgWidth, sliceMmH, undefined, 'FAST');
-              offsetPx += sliceH;
-              pageIdx++;
+        doc.autoTable({
+          startY: summaryY + summaryH + 3.5,
+          margin: { left: margin, right: margin, bottom: 18 },
+          head: [[
+            'DATE',
+            'HOLIDAY / FESTIVAL',
+            'DAY',
+            'CLASSIFICATION',
+            'STAFFING COVERAGE & COMPENSATION POLICY',
+            'STATUS'
+          ]],
+          body: bodyRows,
+          theme: 'grid',
+          styles: {
+            font: 'helvetica',
+            fontSize: 8,
+            cellPadding: 2.3,
+            textColor: [30, 41, 59],
+            lineColor: [203, 213, 225],
+            lineWidth: 0.2,
+            valign: 'middle'
+          },
+          headStyles: {
+            fillColor: [20, 33, 61],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            fontSize: 7.5,
+            lineColor: [20, 33, 61]
+          },
+          alternateRowStyles: {
+            fillColor: [248, 250, 252]
+          },
+          columnStyles: {
+            0: { font: 'courier', fontStyle: 'bold', cellWidth: 23, textColor: [15, 23, 42] },
+            1: { fontStyle: 'bold', cellWidth: 38, textColor: [15, 23, 42] },
+            2: { cellWidth: 19 },
+            3: { fontStyle: 'bold', cellWidth: 27 },
+            4: { cellWidth: 61 },
+            5: { fontStyle: 'bold', halign: 'center', cellWidth: 18 }
+          },
+          didParseCell: function (data) {
+            if (data.section === 'body') {
+              if (data.column.index === 3) {
+                const isGaz = String(data.cell.raw).toLowerCase().includes('gazetted');
+                data.cell.styles.textColor = isGaz ? [4, 120, 87] : [3, 105, 161];
+              } else if (data.column.index === 5) {
+                const isUp = String(data.cell.raw).includes('8 Days');
+                data.cell.styles.textColor = isUp ? [146, 64, 14] : [71, 85, 105];
+                if (isUp) data.cell.styles.fillColor = [254, 243, 199];
+              }
             }
           }
+        });
 
-          doc.save(fileName);
-          showToast('Holiday schedule PDF downloaded!', 'success');
-        } catch (pdfErr) {
-          console.warn('Holiday PDF assembly error, using direct AutoTable fallback:', pdfErr);
-          generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName);
-        } finally {
+        const finalY = Math.min((doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : summaryY + 25) + 6, pageH - 12);
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.25);
+        doc.line(margin, finalY, pageW - margin, finalY);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text('Aurelia Hospitality Labor Standards 2026', margin, finalY + 4.5);
+        doc.text('© 2026 AURELIA. All rights reserved by Shraoshi Basak & Piyush Barua.', pageW - margin, finalY + 4.5, { align: 'right' });
+      }
+
+      doc.save(fileName);
+      showToast('Holiday schedule PDF downloaded!', 'success');
+      return true;
+    } catch (err) {
+      console.error('Direct Holiday PDF generation error:', err);
+      return false;
+    }
+  }
+
+  let holidayPdfDownloading = false;
+  function downloadHolidaySchedulePDF() {
+    if (holidayPdfDownloading) return;
+    holidayPdfDownloading = true;
+
+    const $btn = $('#btn-download-holiday-schedule');
+    const $btnLabel = $btn.find('span').last();
+    const originalLabel = $btnLabel.text() || 'Download Schedule';
+    $btn.prop('disabled', true).addClass('opacity-75 cursor-wait');
+    if ($btnLabel.length) $btnLabel.text('Downloading...');
+
+    const resetBtn = () => {
+      holidayPdfDownloading = false;
+      $btn.prop('disabled', false).removeClass('opacity-75 cursor-wait');
+      if ($btnLabel.length) $btnLabel.text(originalLabel);
+    };
+
+    const filtered = getFilteredHolidays();
+    const listToPrint = filtered.length > 0 ? filtered : HOTEL_HOLIDAYS_2026;
+    const searchVal = $.trim($('#input-holiday-search').val());
+    const filterLabel = currentHolidayFilter === 'gazetted'
+      ? 'Gazetted Holidays'
+      : (currentHolidayFilter === 'floating' ? 'Floating / Optional Holidays' : 'All Official Holidays');
+    const activeUser = typeof getActiveUserData === 'function' ? getActiveUserData() : null;
+    const printedBy = (activeUser && activeUser.name) ? activeUser.name : 'HR Administration';
+    const printedOn = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const fileSuffix = currentHolidayFilter && currentHolidayFilter !== 'all' ? `_${currentHolidayFilter}` : '';
+    const fileName = `Aurelia_Holiday_Schedule_2026${fileSuffix}.pdf`;
+
+    try {
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF) {
+        resetBtn();
+        showToast('PDF library unavailable. Opening print view to Save as PDF...', 'info');
+        printHolidaySchedule();
+        return;
+      }
+
+      if (window.html2canvas) {
+        const $mount = $('<div>', { id: 'holiday-pdf-render-mount' }).css({
+          position: 'fixed',
+          left: '-9999px',
+          top: '0',
+          width: '794px',
+          background: '#ffffff',
+          color: '#0f172a',
+          padding: '0',
+          zIndex: '-9999'
+        }).html(buildHolidaySchedulePrintHtml()).appendTo('body');
+        const mount = $mount[0];
+
+        const targetEl = mount.firstElementChild || mount;
+        window.html2canvas(targetEl, {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          windowWidth: 794
+        }).then(canvas => {
+          try {
+            const doc = new jsPDF({
+              orientation: 'p',
+              unit: 'mm',
+              format: 'a4'
+            });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const margin = 12;
+            const imgWidth = pageW - margin * 2;
+            const pageContentH = pageH - margin * 2;
+            const totalImgHeight = (canvas.height * imgWidth) / canvas.width;
+
+            if (totalImgHeight <= pageContentH) {
+              const imgData = canvas.toDataURL('image/png');
+              doc.addImage(imgData, 'PNG', margin, margin, imgWidth, totalImgHeight, undefined, 'FAST');
+            } else {
+              const pagePixelH = Math.floor(canvas.width * (pageContentH / imgWidth));
+              let offsetPx = 0;
+              let pageIdx = 0;
+              while (offsetPx < canvas.height) {
+                const sliceH = Math.min(pagePixelH, canvas.height - offsetPx);
+                const sliceCanvas = $('<canvas>')[0];
+                sliceCanvas.width = canvas.width;
+                sliceCanvas.height = sliceH;
+                const ctx = sliceCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                ctx.drawImage(canvas, 0, offsetPx, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+                const sliceMmH = (sliceH * imgWidth) / canvas.width;
+                if (pageIdx > 0) doc.addPage();
+                doc.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', margin, margin, imgWidth, sliceMmH, undefined, 'FAST');
+                offsetPx += sliceH;
+                pageIdx++;
+              }
+            }
+
+            doc.save(fileName);
+            showToast('Holiday schedule PDF downloaded!', 'success');
+          } catch (pdfErr) {
+            console.warn('Holiday PDF assembly error, using direct AutoTable fallback:', pdfErr);
+            generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName);
+          } finally {
+            mount.remove();
+            resetBtn();
+          }
+        }).catch(err => {
+          console.warn('html2canvas Holiday capture error, using direct AutoTable fallback:', err);
           mount.remove();
+          generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName);
           resetBtn();
-        }
-      }).catch(err => {
-        console.warn('html2canvas Holiday capture error, using direct AutoTable fallback:', err);
-        mount.remove();
+        });
+      } else {
         generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName);
         resetBtn();
-      });
-    } else {
-      generateDirectHolidaySchedulePDF(listToPrint, filterLabel, searchVal, printedBy, printedOn, fileName);
+      }
+    } catch (err) {
+      console.error('Holiday PDF download error:', err);
+      showToast('Error generating Holiday Schedule PDF.', 'error');
       resetBtn();
     }
-  } catch (err) {
-    console.error('Holiday PDF download error:', err);
-    showToast('Error generating Holiday Schedule PDF.', 'error');
-    resetBtn();
   }
-}
-window.downloadHolidaySchedulePDF = downloadHolidaySchedulePDF;
+  window.downloadHolidaySchedulePDF = downloadHolidaySchedulePDF;
 
-// Support Ctrl+P / native browser print directly on Holiday List page
-$(window).on('beforeprint', function () {
-  const $holidaySection = $('#section-holidays');
-  const $area = $('#print-invoice-area');
-  if ($holidaySection.length && !$holidaySection.hasClass('hidden') && $area.length && (!$.trim($area.html()) || $area.find('#holiday-print-sheet').length)) {
-    prepareHolidayPrintArea();
-  }
-});
-$(window).on('afterprint', function () {
-  const $holidaySection = $('#section-holidays');
-  if ($holidaySection.length && !$holidaySection.hasClass('hidden')) {
-    $('#print-invoice-area').addClass('hidden').empty();
-  }
-});
-
-$(document).on('change', '#select-holiday-filter', function () {
-  currentHolidayFilter = $(this).val() || 'all';
-  renderHolidaysSection();
-});
-
-$('#input-holiday-search').on('input', function () {
-  renderHolidaysSection();
-});
-
-// Initial Boot - guarded by authentication
-const currentPath = (window.location.pathname || '').toLowerCase();
-const isHRPage = currentPath.includes('/human-resources') ||
-  currentPath.includes('hr-employee-list') ||
-  currentPath.includes('employee-list') ||
-  currentPath.includes('add-employee') ||
-  currentPath.includes('hr-document') ||
-  currentPath.includes('holiday') ||
-  currentPath.includes('leave-category') ||
-  currentPath.includes('leave-assign') ||
-  currentPath.includes('leave-request') ||
-  currentPath.includes('attendance-list') ||
-  currentPath.includes('attendance-report') ||
-  currentPath.includes('salary-grade') ||
-  currentPath.includes('manage-salary') ||
-  currentPath.includes('disburse-salary-update') ||
-  currentPath.includes('pay-slip');
-const isAddBillPage = currentPath.includes('add-bill');
-const isBillingDetailsPage = currentPath.includes('billing-details');
-const isBillingPage = currentPath.includes('billing.php') || currentPath.includes('billing.html') || currentPath.endsWith('billing') || isAddBillPage || isBillingDetailsPage;
-const isOrdersPage = currentPath.includes('order.php') || currentPath.includes('order.html') || currentPath.endsWith('order');
-const isMenuPage = currentPath.includes('menu.php') || currentPath.includes('menu.html') || currentPath.endsWith('menu');
-const isCustomerPage = currentPath.includes('customer.php') || currentPath.includes('customer.html') || currentPath.endsWith('customer');
-const isAnalyticsPage = currentPath.includes('analytics.php') || currentPath.includes('analytics.html') || currentPath.endsWith('analytics');
-const isNotificationPage = currentPath.includes('notification.php') || currentPath.includes('notification.html') || currentPath.endsWith('notification');
-const isAllDeptPage = currentPath.includes('all_department');
-const isAddDeptPage = currentPath.includes('add_department');
-const isDeptPage = isAllDeptPage || isAddDeptPage;
-
-let defaultSection = 'dashboard';
-if (currentPath.includes('hr-employee-list')) defaultSection = 'hr-documents';
-else if (currentPath.includes('employee-list')) defaultSection = 'employees';
-else if (currentPath.includes('add-employee')) defaultSection = 'add-employee';
-else if (currentPath.includes('hr-document')) defaultSection = 'hr-documents';
-else if (currentPath.includes('holiday')) defaultSection = 'holidays';
-else if (currentPath.includes('leave-category')) defaultSection = 'leave-category';
-else if (currentPath.includes('leave-assign')) defaultSection = 'leave-assign';
-else if (currentPath.includes('leave-request')) defaultSection = 'leave-request';
-else if (currentPath.includes('attendance-list')) defaultSection = 'attendance-list';
-else if (currentPath.includes('attendance-report')) defaultSection = 'attendance-report';
-else if (currentPath.includes('salary-grade')) defaultSection = 'salary-grade';
-else if (currentPath.includes('manage-salary')) defaultSection = 'manage-salary';
-else if (currentPath.includes('disburse-salary-update')) defaultSection = 'disburse-salary-update';
-else if (currentPath.includes('pay-slip')) defaultSection = 'pay-slip';
-else if (isAddBillPage) defaultSection = 'add-bill';
-else if (isBillingDetailsPage) defaultSection = 'billing-details';
-else if (isBillingPage) defaultSection = 'billing';
-else if (isOrdersPage) defaultSection = 'orders';
-else if (isMenuPage) defaultSection = 'menu';
-else if (isCustomerPage) defaultSection = 'customers';
-else if (isAnalyticsPage) defaultSection = 'analytics';
-else if (isNotificationPage) defaultSection = 'notifications';
-else if (isAllDeptPage) defaultSection = 'all-departments';
-else if (isAddDeptPage) defaultSection = 'add-department';
-
-const isStandalonePage = isHRPage || isBillingPage || isOrdersPage || isMenuPage || isCustomerPage || isAnalyticsPage || isNotificationPage || isDeptPage;
-const hashSec = window.location.hash.replace('#', '');
-let initHash = isStandalonePage ? defaultSection : (hashSec || 'dashboard');
-if (isAddBillPage) {
-  initHash = 'add-bill';
-} else if (isBillingDetailsPage) {
-  initHash = 'billing-details';
-} else if (isBillingPage && (hashSec === 'history' || hashSec === 'create' || hashSec === 'billing')) {
-  initHash = 'billing';
-}
-// Immediately render sidebar badges on startup
-// =========================================================================
-// APPEARANCE & THEME CUSTOMIZATION CONTROLLER (Sidebar & Card Border)
-// =========================================================================
-const FIXED_THEME_COLORS = ['#0284C7', '#FFFFFF', '#130481', '#494D5F', '#FCA311'];
-const DEFAULT_THEME = {
-  sidebarBg: '#494D5F',
-  cardBorder: '#FCA311'
-};
-
-function getSavedTheme() {
-  try {
-    const raw = localStorage.getItem('aurelia_theme_settings');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const sb = (parsed.sidebarBg || '').toUpperCase();
-      const cb = (parsed.cardBorder || '').toUpperCase();
-      return {
-        sidebarBg: FIXED_THEME_COLORS.includes(sb) ? sb : DEFAULT_THEME.sidebarBg,
-        cardBorder: FIXED_THEME_COLORS.includes(cb) ? cb : DEFAULT_THEME.cardBorder
-      };
+  // Support Ctrl+P / native browser print directly on Holiday List page
+  $(window).on('beforeprint', function () {
+    const $holidaySection = $('#section-holidays');
+    const $area = $('#print-invoice-area');
+    if ($holidaySection.length && !$holidaySection.hasClass('hidden') && $area.length && (!$.trim($area.html()) || $area.find('#holiday-print-sheet').length)) {
+      prepareHolidayPrintArea();
     }
-  } catch (e) {
-    console.error('Error loading theme preferences:', e);
-  }
-  return { ...DEFAULT_THEME };
-}
-
-function getSettingsApiUrl() {
-  const p = (window.location && window.location.pathname) ? window.location.pathname : '';
-  const isSub = p.includes('/department') || p.includes('/human-resources') || p.includes('/billing-management');
-  return (isSub ? '../' : '') + 'assets/api/settings.php';
-}
-
-function syncSettingToApi(settingKey, settingValue) {
-  if (!window.jQuery || !settingKey) return;
-  window.jQuery.ajax({
-    url: getSettingsApiUrl(),
-    method: 'POST',
-    dataType: 'json',
-    contentType: 'application/json; charset=UTF-8',
-    data: JSON.stringify({
-      setting_key: String(settingKey),
-      setting_value: settingValue == null ? '' : String(settingValue)
-    })
-  }).fail(function (xhr) {
-    console.warn('[AureliaSettingsApi] Sync failed for ' + settingKey + ':', xhr && xhr.status);
   });
-}
+  $(window).on('afterprint', function () {
+    const $holidaySection = $('#section-holidays');
+    if ($holidaySection.length && !$holidaySection.hasClass('hidden')) {
+      $('#print-invoice-area').addClass('hidden').empty();
+    }
+  });
 
-function loadSettingsFromApi() {
-  if (!window.jQuery) return;
-  window.jQuery.ajax({
-    url: getSettingsApiUrl(),
-    method: 'GET',
-    dataType: 'json'
-  }).done(function (res) {
-    if (!res || !res.success || !res.map || typeof res.map !== 'object') return;
-    const map = res.map;
+  $(document).on('change', '#select-holiday-filter', function () {
+    currentHolidayFilter = $(this).val() || 'all';
+    renderHolidaysSection();
+  });
 
-    if (map.aurelia_theme_settings) {
+  $('#input-holiday-search').on('input', function () {
+    renderHolidaysSection();
+  });
+
+  // Initial Boot - guarded by authentication
+  const currentPath = (window.location.pathname || '').toLowerCase();
+  const isHRPage = currentPath.includes('/human-resources') ||
+    currentPath.includes('hr-employee-list') ||
+    currentPath.includes('employee-list') ||
+    currentPath.includes('add-employee') ||
+    currentPath.includes('hr-document') ||
+    currentPath.includes('holiday') ||
+    currentPath.includes('leave-category') ||
+    currentPath.includes('leave-assign') ||
+    currentPath.includes('leave-request') ||
+    currentPath.includes('attendance-list') ||
+    currentPath.includes('attendance-report') ||
+    currentPath.includes('salary-grade') ||
+    currentPath.includes('manage-salary') ||
+    currentPath.includes('disburse-salary-update') ||
+    currentPath.includes('pay-slip');
+  const isAddBillPage = currentPath.includes('add-bill');
+  const isBillingDetailsPage = currentPath.includes('billing-details');
+  const isBillingPage = currentPath.includes('billing.php') || currentPath.includes('billing.html') || currentPath.endsWith('billing') || isAddBillPage || isBillingDetailsPage;
+  const isOrdersPage = currentPath.includes('order.php') || currentPath.includes('order.html') || currentPath.endsWith('order');
+  const isMenuPage = currentPath.includes('menu.php') || currentPath.includes('menu.html') || currentPath.endsWith('menu');
+  const isCustomerPage = currentPath.includes('customer.php') || currentPath.includes('customer.html') || currentPath.endsWith('customer');
+  const isAnalyticsPage = currentPath.includes('analytics.php') || currentPath.includes('analytics.html') || currentPath.endsWith('analytics');
+  const isNotificationPage = currentPath.includes('notification.php') || currentPath.includes('notification.html') || currentPath.endsWith('notification');
+  const isAllDeptPage = currentPath.includes('all_department');
+  const isAddDeptPage = currentPath.includes('add_department');
+  const isDeptPage = isAllDeptPage || isAddDeptPage;
+
+  let defaultSection = 'dashboard';
+  if (currentPath.includes('hr-employee-list')) defaultSection = 'hr-documents';
+  else if (currentPath.includes('employee-list')) defaultSection = 'employees';
+  else if (currentPath.includes('add-employee')) defaultSection = 'add-employee';
+  else if (currentPath.includes('hr-document')) defaultSection = 'hr-documents';
+  else if (currentPath.includes('holiday')) defaultSection = 'holidays';
+  else if (currentPath.includes('leave-category')) defaultSection = 'leave-category';
+  else if (currentPath.includes('leave-assign')) defaultSection = 'leave-assign';
+  else if (currentPath.includes('leave-request')) defaultSection = 'leave-request';
+  else if (currentPath.includes('attendance-list')) defaultSection = 'attendance-list';
+  else if (currentPath.includes('attendance-report')) defaultSection = 'attendance-report';
+  else if (currentPath.includes('salary-grade')) defaultSection = 'salary-grade';
+  else if (currentPath.includes('manage-salary')) defaultSection = 'manage-salary';
+  else if (currentPath.includes('disburse-salary-update')) defaultSection = 'disburse-salary-update';
+  else if (currentPath.includes('pay-slip')) defaultSection = 'pay-slip';
+  else if (isAddBillPage) defaultSection = 'add-bill';
+  else if (isBillingDetailsPage) defaultSection = 'billing-details';
+  else if (isBillingPage) defaultSection = 'billing';
+  else if (isOrdersPage) defaultSection = 'orders';
+  else if (isMenuPage) defaultSection = 'menu';
+  else if (isCustomerPage) defaultSection = 'customers';
+  else if (isAnalyticsPage) defaultSection = 'analytics';
+  else if (isNotificationPage) defaultSection = 'notifications';
+  else if (isAllDeptPage) defaultSection = 'all-departments';
+  else if (isAddDeptPage) defaultSection = 'add-department';
+
+  const isStandalonePage = isHRPage || isBillingPage || isOrdersPage || isMenuPage || isCustomerPage || isAnalyticsPage || isNotificationPage || isDeptPage;
+  const hashSec = window.location.hash.replace('#', '');
+  let initHash = isStandalonePage ? defaultSection : (hashSec || 'dashboard');
+  if (isAddBillPage) {
+    initHash = 'add-bill';
+  } else if (isBillingDetailsPage) {
+    initHash = 'billing-details';
+  } else if (isBillingPage && (hashSec === 'history' || hashSec === 'create' || hashSec === 'billing')) {
+    initHash = 'billing';
+  }
+  // Immediately render sidebar badges on startup
+  // =========================================================================
+  // APPEARANCE & THEME CUSTOMIZATION CONTROLLER (Sidebar & Card Border)
+  // =========================================================================
+  const FIXED_THEME_COLORS = ['#0284C7', '#FFFFFF', '#130481', '#494D5F', '#FCA311'];
+  const DEFAULT_THEME = {
+    sidebarBg: '#494D5F',
+    cardBorder: '#FCA311'
+  };
+
+  function getSavedTheme() {
+    try {
+      const raw = localStorage.getItem('aurelia_theme_settings');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const sb = (parsed.sidebarBg || '').toUpperCase();
+        const cb = (parsed.cardBorder || '').toUpperCase();
+        return {
+          sidebarBg: FIXED_THEME_COLORS.includes(sb) ? sb : DEFAULT_THEME.sidebarBg,
+          cardBorder: FIXED_THEME_COLORS.includes(cb) ? cb : DEFAULT_THEME.cardBorder
+        };
+      }
+    } catch (e) {
+      console.error('Error loading theme preferences:', e);
+    }
+    return { ...DEFAULT_THEME };
+  }
+
+  function getSettingsApiUrl() {
+    const p = (window.location && window.location.pathname) ? window.location.pathname : '';
+    const isSub = p.includes('/department') || p.includes('/human-resources') || p.includes('/billing-management');
+    return (isSub ? '../' : '') + 'assets/api/settings.php';
+  }
+
+  function syncSettingToApi(settingKey, settingValue) {
+    if (!window.jQuery || !settingKey) return;
+    window.jQuery.ajax({
+      url: getSettingsApiUrl(),
+      method: 'POST',
+      dataType: 'json',
+      contentType: 'application/json; charset=UTF-8',
+      data: JSON.stringify({
+        setting_key: String(settingKey),
+        setting_value: settingValue == null ? '' : String(settingValue)
+      })
+    }).fail(function (xhr) {
+      console.warn('[AureliaSettingsApi] Sync failed for ' + settingKey + ':', xhr && xhr.status);
+    });
+  }
+
+  function loadSettingsFromApi() {
+    if (!window.jQuery) return;
+    window.jQuery.ajax({
+      url: getSettingsApiUrl(),
+      method: 'GET',
+      dataType: 'json'
+    }).done(function (res) {
+      if (!res || !res.success || !res.map || typeof res.map !== 'object') return;
+      const map = res.map;
+
+      if (map.aurelia_theme_settings) {
+        try {
+          const parsedTheme = typeof map.aurelia_theme_settings === 'string'
+            ? JSON.parse(map.aurelia_theme_settings)
+            : map.aurelia_theme_settings;
+          if (parsedTheme && parsedTheme.sidebarBg && parsedTheme.cardBorder) {
+            const cleanTheme = {
+              sidebarBg: String(parsedTheme.sidebarBg).toUpperCase(),
+              cardBorder: String(parsedTheme.cardBorder).toUpperCase()
+            };
+            localStorage.setItem('aurelia_theme_settings', JSON.stringify(cleanTheme));
+            if (!isThemeDraftDirty) {
+              pendingThemeDraft = { ...cleanTheme };
+              applyThemeColors(cleanTheme.sidebarBg, cleanTheme.cardBorder);
+              updateThemeUI(cleanTheme);
+            }
+          }
+        } catch (e) { }
+      }
+
       try {
-        const parsedTheme = typeof map.aurelia_theme_settings === 'string'
-          ? JSON.parse(map.aurelia_theme_settings)
-          : map.aurelia_theme_settings;
-        if (parsedTheme && parsedTheme.sidebarBg && parsedTheme.cardBorder) {
-          const cleanTheme = {
-            sidebarBg: String(parsedTheme.sidebarBg).toUpperCase(),
-            cardBorder: String(parsedTheme.cardBorder).toUpperCase()
-          };
-          localStorage.setItem('aurelia_theme_settings', JSON.stringify(cleanTheme));
-          if (!isThemeDraftDirty) {
-            pendingThemeDraft = { ...cleanTheme };
-            applyThemeColors(cleanTheme.sidebarBg, cleanTheme.cardBorder);
-            updateThemeUI(cleanTheme);
+        if (typeof map.aurelia_custom_brand_name === 'string') {
+          const bName = map.aurelia_custom_brand_name.trim();
+          if (bName) {
+            localStorage.setItem('aurelia_custom_brand_name', bName);
+          } else {
+            localStorage.removeItem('aurelia_custom_brand_name');
+          }
+        }
+        if (map.aurelia_hotel_info) {
+          const hInfo = typeof map.aurelia_hotel_info === 'string'
+            ? map.aurelia_hotel_info
+            : JSON.stringify(map.aurelia_hotel_info);
+          localStorage.setItem('aurelia_hotel_info', hInfo);
+        }
+        if (typeof map.aurelia_custom_brand_logo_img === 'string') {
+          if (map.aurelia_custom_brand_logo_img.trim()) {
+            localStorage.setItem('aurelia_custom_brand_logo_img', map.aurelia_custom_brand_logo_img);
+          } else {
+            localStorage.removeItem('aurelia_custom_brand_logo_img');
           }
         }
       } catch (e) { }
-    }
 
+      try {
+        window.dispatchEvent(new CustomEvent('aurelia:settings-loaded', { detail: map }));
+      } catch (evErr) { }
+    }).fail(function (xhr) {
+      if (xhr && xhr.status === 401) return;
+      console.warn('[AureliaSettingsApi] Failed to load settings from API:', xhr && xhr.status);
+    });
+  }
+
+  window.AureliaSettingsApi = {
+    sync: syncSettingToApi,
+    load: loadSettingsFromApi
+  };
+
+  function saveTheme(theme) {
     try {
-      if (typeof map.aurelia_custom_brand_name === 'string') {
-        const bName = map.aurelia_custom_brand_name.trim();
-        if (bName) {
-          localStorage.setItem('aurelia_custom_brand_name', bName);
-        } else {
-          localStorage.removeItem('aurelia_custom_brand_name');
+      const jsonTheme = JSON.stringify(theme);
+      localStorage.setItem('aurelia_theme_settings', jsonTheme);
+      syncSettingToApi('aurelia_theme_settings', jsonTheme);
+    } catch (e) {
+      console.error('Error saving theme preferences:', e);
+    }
+  }
+
+  function isColorLight(color) {
+    try {
+      let r = 0, g = 0, b = 0;
+      if (!color) return false;
+      if (color.startsWith('#')) {
+        let hex = color.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        r = parseInt(hex.substring(0, 2), 16);
+        g = parseInt(hex.substring(2, 4), 16);
+        b = parseInt(hex.substring(4, 6), 16);
+      } else if (color.startsWith('rgb')) {
+        const match = color.match(/\d+/g);
+        if (match && match.length >= 3) {
+          r = parseInt(match[0]);
+          g = parseInt(match[1]);
+          b = parseInt(match[2]);
         }
       }
-      if (map.aurelia_hotel_info) {
-        const hInfo = typeof map.aurelia_hotel_info === 'string'
-          ? map.aurelia_hotel_info
-          : JSON.stringify(map.aurelia_hotel_info);
-        localStorage.setItem('aurelia_hotel_info', hInfo);
-      }
-      if (typeof map.aurelia_custom_brand_logo_img === 'string') {
-        if (map.aurelia_custom_brand_logo_img.trim()) {
-          localStorage.setItem('aurelia_custom_brand_logo_img', map.aurelia_custom_brand_logo_img);
-        } else {
-          localStorage.removeItem('aurelia_custom_brand_logo_img');
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return luma > 165;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isAmberSidebarColor(color) {
+    try {
+      if (!color) return false;
+      const upper = color.trim().toUpperCase();
+      if (upper === '#FCA311') return true;
+      let r = 0, g = 0, b = 0;
+      if (color.startsWith('#')) {
+        let hex = color.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        r = parseInt(hex.substring(0, 2), 16) || 0;
+        g = parseInt(hex.substring(2, 4), 16) || 0;
+        b = parseInt(hex.substring(4, 6), 16) || 0;
+      } else if (color.startsWith('rgb')) {
+        const match = color.match(/\d+/g);
+        if (match && match.length >= 3) {
+          r = parseInt(match[0]) || 0;
+          g = parseInt(match[1]) || 0;
+          b = parseInt(match[2]) || 0;
         }
       }
-    } catch (e) { }
-
-    try {
-      window.dispatchEvent(new CustomEvent('aurelia:settings-loaded', { detail: map }));
-    } catch (evErr) { }
-  }).fail(function (xhr) {
-    if (xhr && xhr.status === 401) return;
-    console.warn('[AureliaSettingsApi] Failed to load settings from API:', xhr && xhr.status);
-  });
-}
-
-window.AureliaSettingsApi = {
-  sync: syncSettingToApi,
-  load: loadSettingsFromApi
-};
-
-function saveTheme(theme) {
-  try {
-    const jsonTheme = JSON.stringify(theme);
-    localStorage.setItem('aurelia_theme_settings', jsonTheme);
-    syncSettingToApi('aurelia_theme_settings', jsonTheme);
-  } catch (e) {
-    console.error('Error saving theme preferences:', e);
-  }
-}
-
-function isColorLight(color) {
-  try {
-    let r = 0, g = 0, b = 0;
-    if (!color) return false;
-    if (color.startsWith('#')) {
-      let hex = color.replace('#', '');
-      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-      r = parseInt(hex.substring(0, 2), 16);
-      g = parseInt(hex.substring(2, 4), 16);
-      b = parseInt(hex.substring(4, 6), 16);
-    } else if (color.startsWith('rgb')) {
-      const match = color.match(/\d+/g);
-      if (match && match.length >= 3) {
-        r = parseInt(match[0]);
-        g = parseInt(match[1]);
-        b = parseInt(match[2]);
-      }
+      return r > 200 && g > 130 && b < 80;
+    } catch (e) {
+      return false;
     }
-    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return luma > 165;
-  } catch (e) {
-    return false;
   }
-}
 
-function isAmberSidebarColor(color) {
-  try {
-    if (!color) return false;
-    const upper = color.trim().toUpperCase();
-    if (upper === '#FCA311') return true;
-    let r = 0, g = 0, b = 0;
-    if (color.startsWith('#')) {
-      let hex = color.replace('#', '');
-      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-      r = parseInt(hex.substring(0, 2), 16) || 0;
-      g = parseInt(hex.substring(2, 4), 16) || 0;
-      b = parseInt(hex.substring(4, 6), 16) || 0;
-    } else if (color.startsWith('rgb')) {
-      const match = color.match(/\d+/g);
-      if (match && match.length >= 3) {
-        r = parseInt(match[0]) || 0;
-        g = parseInt(match[1]) || 0;
-        b = parseInt(match[2]) || 0;
-      }
+  function applyThemeColors(sidebarBg, cardBorder) {
+    const root = document.documentElement;
+    const isDefaultBorder = !cardBorder || cardBorder.includes('rgba');
+    const rimBgValue = isDefaultBorder
+      ? 'linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0.1) 65%, rgba(255, 255, 255, 0.75) 100%)'
+      : cardBorder;
+
+    // Match primary button color (e.g. "Click here to see ->", "+ New Bill", "Save") to Card Border Color
+    const btnBg = isDefaultBorder ? '#FCA311' : cardBorder;
+    const btnIsLight = isColorLight(btnBg);
+    const btnText = btnIsLight ? '#000000' : '#FFFFFF';
+    const btnBorder = btnIsLight ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.25)';
+
+    if (sidebarBg) {
+      root.style.setProperty('--aurelia-sidebar-bg', sidebarBg);
     }
-    return r > 200 && g > 130 && b < 80;
-  } catch (e) {
-    return false;
-  }
-}
+    if (cardBorder) {
+      root.style.setProperty('--aurelia-card-border', cardBorder);
+      root.style.setProperty('--aurelia-card-border-hover', cardBorder);
+      root.style.setProperty('--aurelia-card-rim-bg', rimBgValue);
+      root.style.setProperty('--aurelia-btn-primary-bg', btnBg);
+      root.style.setProperty('--aurelia-btn-primary-text', btnText);
+    }
 
-function applyThemeColors(sidebarBg, cardBorder) {
-  const root = document.documentElement;
-  const isDefaultBorder = !cardBorder || cardBorder.includes('rgba');
-  const rimBgValue = isDefaultBorder
-    ? 'linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0.1) 65%, rgba(255, 255, 255, 0.75) 100%)'
-    : cardBorder;
+    // Dynamic style tag override to guarantee instant application across all elements
+    let $dynamicStyle = $('#aurelia-dynamic-theme-override');
+    if (!$dynamicStyle.length) {
+      $dynamicStyle = $('<style>', { id: 'aurelia-dynamic-theme-override' }).appendTo('head');
+    }
+    const dynamicStyle = $dynamicStyle[0];
 
-  // Match primary button color (e.g. "Click here to see ->", "+ New Bill", "Save") to Card Border Color
-  const btnBg = isDefaultBorder ? '#FCA311' : cardBorder;
-  const btnIsLight = isColorLight(btnBg);
-  const btnText = btnIsLight ? '#000000' : '#FFFFFF';
-  const btnBorder = btnIsLight ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.25)';
-
-  if (sidebarBg) {
-    root.style.setProperty('--aurelia-sidebar-bg', sidebarBg);
-  }
-  if (cardBorder) {
-    root.style.setProperty('--aurelia-card-border', cardBorder);
-    root.style.setProperty('--aurelia-card-border-hover', cardBorder);
-    root.style.setProperty('--aurelia-card-rim-bg', rimBgValue);
-    root.style.setProperty('--aurelia-btn-primary-bg', btnBg);
-    root.style.setProperty('--aurelia-btn-primary-text', btnText);
-  }
-
-  // Dynamic style tag override to guarantee instant application across all elements
-  let $dynamicStyle = $('#aurelia-dynamic-theme-override');
-  if (!$dynamicStyle.length) {
-    $dynamicStyle = $('<style>', { id: 'aurelia-dynamic-theme-override' }).appendTo('head');
-  }
-  const dynamicStyle = $dynamicStyle[0];
-
-  dynamicStyle.textContent = `
+    dynamicStyle.textContent = `
       :root {
         --aurelia-sidebar-bg: ${sidebarBg} !important;
         --aurelia-card-border: ${cardBorder} !important;
@@ -11780,328 +11780,328 @@ function applyThemeColors(sidebarBg, cardBorder) {
       }
     `;
 
-  // Apply inline style directly to ensure no specificity clashes
-  const $sidebarTargets = $('#app-sidebar, #mobile-user-menu-drawer, #mobile-drawer, #app-mobile-header, #btn-sidebar-collapse');
-  $sidebarTargets.each(function () {
-    this.style.setProperty('background', sidebarBg, 'important');
-    this.style.setProperty('background-color', sidebarBg, 'important');
-  });
+    // Apply inline style directly to ensure no specificity clashes
+    const $sidebarTargets = $('#app-sidebar, #mobile-user-menu-drawer, #mobile-drawer, #app-mobile-header, #btn-sidebar-collapse');
+    $sidebarTargets.each(function () {
+      this.style.setProperty('background', sidebarBg, 'important');
+      this.style.setProperty('background-color', sidebarBg, 'important');
+    });
 
-  const isSbLightMode = isColorLight(sidebarBg);
-  const isSbAmberMode = isAmberSidebarColor(sidebarBg);
-  const arrowCol = isSbLightMode ? '#000000' : '#FFFFFF';
-  $('#btn-sidebar-collapse').css('color', arrowCol);
-  $('#btn-sidebar-collapse svg, #btn-sidebar-collapse svg path, #btn-sidebar-collapse path').css({
-    'color': arrowCol,
-    'stroke': arrowCol
-  }).attr('stroke', arrowCol);
+    const isSbLightMode = isColorLight(sidebarBg);
+    const isSbAmberMode = isAmberSidebarColor(sidebarBg);
+    const arrowCol = isSbLightMode ? '#000000' : '#FFFFFF';
+    $('#btn-sidebar-collapse').css('color', arrowCol);
+    $('#btn-sidebar-collapse svg, #btn-sidebar-collapse svg path, #btn-sidebar-collapse path').css({
+      'color': arrowCol,
+      'stroke': arrowCol
+    }).attr('stroke', arrowCol);
 
-  root.classList.toggle('aurelia-sidebar-light', isSbLightMode);
-  root.classList.toggle('aurelia-sidebar-amber', isSbAmberMode);
+    root.classList.toggle('aurelia-sidebar-light', isSbLightMode);
+    root.classList.toggle('aurelia-sidebar-amber', isSbAmberMode);
 
-  if (isSbLightMode) {
-    $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').addClass('sidebar-light-mode');
-  } else {
-    $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').removeClass('sidebar-light-mode');
-  }
-
-  if (isSbAmberMode) {
-    $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').addClass('sidebar-amber-mode');
-  } else {
-    $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').removeClass('sidebar-amber-mode');
-  }
-
-  $('.Aurelia-card, .aurelia-card, .finset-card, .spatial-card, #section-dashboard .Aurelia-card, #main-app-content .Aurelia-card, .glass-money-flow').each(function () {
-    this.style.setProperty('border-color', cardBorder, 'important');
-    this.style.setProperty('border-width', '0.1px', 'important');
-  });
-
-  $('.btn-Aurelia-primary, .btn-aurelia-primary, .btn-finset-primary, .btn-view-order-items, .btn-order-to-bill, .quick-nav-bill, #btn-theme-save').each(function () {
-    this.style.setProperty('background', btnBg, 'important');
-    this.style.setProperty('background-color', btnBg, 'important');
-    this.style.setProperty('color', btnText, 'important');
-    this.style.setProperty('box-shadow', 'none', 'important');
-  });
-
-  if (typeof window.renderBrandLogo === 'function') {
-    window.renderBrandLogo(null, cardBorder);
-  }
-}
-
-function updateThemeUI(theme) {
-  const { sidebarBg, cardBorder } = theme;
-
-  // 1. Update Sidebar Theme UI
-  const normSidebar = (sidebarBg || DEFAULT_THEME.sidebarBg).toUpperCase();
-  $('#preview-sidebar-dot').css('background-color', normSidebar);
-  $('#preview-sidebar-hex').text(normSidebar);
-
-  // Update active swatch in sidebar tray
-  $('#tray-sidebar-colors .aurelia-theme-swatch').removeClass('active-swatch');
-  $('#tray-sidebar-colors .aurelia-theme-swatch').each(function () {
-    const c = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
-    if (c === normSidebar) {
-      $(this).addClass('active-swatch');
-    }
-  });
-
-  // 2. Update Card Border Theme UI
-  const normCard = (cardBorder || DEFAULT_THEME.cardBorder).toUpperCase();
-  $('#preview-card-border-dot').css('background-color', normCard);
-  $('#preview-card-border-hex').text(normCard);
-
-  // Update active swatch in card border tray
-  $('#tray-card-border-colors .aurelia-theme-swatch').removeClass('active-swatch');
-  $('#tray-card-border-colors .aurelia-theme-swatch').each(function () {
-    const c = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
-    if (c === normCard) {
-      $(this).addClass('active-swatch');
-    }
-  });
-}
-
-function renderSettingsSection() {
-  const theme = getSavedTheme();
-  pendingThemeDraft = { ...theme };
-  isThemeDraftDirty = false;
-  applyThemeColors(theme.sidebarBg, theme.cardBorder);
-  updateThemeUI(theme);
-  updateSaveButtonState(false);
-}
-
-function updateSaveButtonState(isSaved) {
-  const $btn = $('#btn-theme-save');
-  if (!$btn.length) return;
-  const $span = $btn.find('span');
-  if ($span.length) {
-    $span.text(isSaved ? 'Saved' : 'Save Changes');
-  } else {
-    $btn.text(isSaved ? 'Saved' : 'Save Changes');
-  }
-}
-
-function initThemeSettings() {
-  const currentTheme = getSavedTheme();
-  pendingThemeDraft = { ...currentTheme };
-  isThemeDraftDirty = false;
-  applyThemeColors(currentTheme.sidebarBg, currentTheme.cardBorder);
-  updateThemeUI(currentTheme);
-  updateSaveButtonState(false);
-
-  // Click on circular preset swatch (temporary live preview only — does NOT save until Save Changes)
-  $(document).on('click', '.aurelia-theme-swatch', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const target = $(this).attr('data-target') || $(this).data('target');
-    const color = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
-    if (!target || !color || !FIXED_THEME_COLORS.includes(color)) return;
-
-    const draft = pendingThemeDraft ? { ...pendingThemeDraft } : getSavedTheme();
-    if (target === 'sidebar') {
-      draft.sidebarBg = color;
-    } else if (target === 'cardBorder') {
-      draft.cardBorder = color;
+    if (isSbLightMode) {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').addClass('sidebar-light-mode');
+    } else {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').removeClass('sidebar-light-mode');
     }
 
-    pendingThemeDraft = draft;
-    const saved = getSavedTheme();
-    isThemeDraftDirty = (draft.sidebarBg !== saved.sidebarBg || draft.cardBorder !== saved.cardBorder);
-
-    applyThemeColors(draft.sidebarBg, draft.cardBorder);
-    updateThemeUI(draft);
-    updateSaveButtonState(false);
-  });
-
-  // Save Changes Button (Only place swatch theme changes are persisted)
-  $(document).on('click', '#btn-theme-save', function (e) {
-    e.preventDefault();
-    const theme = pendingThemeDraft ? { ...pendingThemeDraft } : getSavedTheme();
-    saveTheme(theme);
-    pendingThemeDraft = { ...theme };
-    isThemeDraftDirty = false;
-    applyThemeColors(theme.sidebarBg, theme.cardBorder);
-    updateThemeUI(theme);
-    updateSaveButtonState(true);
-    if (window.AureliaNotifications) {
-      window.AureliaNotifications.push({
-        title: 'Appearance Settings Saved',
-        description: `Updated sidebar (${theme.sidebarBg}) and card border (${theme.cardBorder}) theme colors.`,
-        category: 'System',
-        module: 'Appearance & Theme',
-        recordId: 'THEME',
-        actionLabel: 'View Settings',
-        actionUrl: 'index.php#settings',
-        important: false,
-        dedupeKey: `theme-save-${theme.sidebarBg}-${theme.cardBorder}`
-      });
+    if (isSbAmberMode) {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').addClass('sidebar-amber-mode');
+    } else {
+      $('#app-sidebar, #mobile-user-menu-drawer, #app-mobile-header').removeClass('sidebar-amber-mode');
     }
-    if (typeof showToast === 'function') {
-      showToast('Appearance & theme preferences saved successfully!', 'success');
+
+    $('.Aurelia-card, .aurelia-card, .finset-card, .spatial-card, #section-dashboard .Aurelia-card, #main-app-content .Aurelia-card, .glass-money-flow').each(function () {
+      this.style.setProperty('border-color', cardBorder, 'important');
+      this.style.setProperty('border-width', '0.1px', 'important');
+    });
+
+    $('.btn-Aurelia-primary, .btn-aurelia-primary, .btn-finset-primary, .btn-view-order-items, .btn-order-to-bill, .quick-nav-bill, #btn-theme-save').each(function () {
+      this.style.setProperty('background', btnBg, 'important');
+      this.style.setProperty('background-color', btnBg, 'important');
+      this.style.setProperty('color', btnText, 'important');
+      this.style.setProperty('box-shadow', 'none', 'important');
+    });
+
+    if (typeof window.renderBrandLogo === 'function') {
+      window.renderBrandLogo(null, cardBorder);
     }
-  });
-
-  // Reset to Default Button
-  $(document).on('click', '#btn-theme-reset', function (e) {
-    e.preventDefault();
-    const theme = { ...DEFAULT_THEME };
-    saveTheme(theme);
-    pendingThemeDraft = { ...theme };
-    isThemeDraftDirty = false;
-    applyThemeColors(theme.sidebarBg, theme.cardBorder);
-    updateThemeUI(theme);
-    updateSaveButtonState(false);
-    if (typeof window.AureliaNotifications !== 'undefined') {
-      window.AureliaNotifications.push({
-        title: 'Theme Reset to Default',
-        description: 'Sidebar and accent colors restored to Aurelia baseline defaults.',
-        category: 'System',
-        module: 'Appearance Settings',
-        recordId: 'THEME-RESET',
-        actionLabel: 'View Dashboard',
-        actionUrl: 'index.php#dashboard',
-        important: false,
-        dedupeKey: 'theme-reset'
-      });
-    }
-    if (typeof showToast === 'function') {
-      showToast('Theme preferences reset to baseline defaults.', 'success');
-    }
-  });
-
-  // Revert any unsaved live preview on browser back/forward cache restore
-  $(window).on('pageshow', function () {
-    revertUnsavedThemePreview();
-  });
-}
-
-// Initialize theme on ready & hydrate from MySQL
-initThemeSettings();
-if (window.jQuery) {
-  window.jQuery(function () {
-    loadSettingsFromApi();
-  });
-  window.jQuery(window).on('aurelia:authenticated', function () {
-    loadSettingsFromApi();
-  });
-}
-
-renderSidebarBadges();
-
-if (!window.Auth || window.Auth.isAuthenticated()) {
-  const hasPendingOrderBill = !!localStorage.getItem(STORAGE_KEYS.PENDING_ORDER_BILL);
-  switchSection(initHash);
-  restoreSidebarScroll();
-  if (!isStandalonePage) {
-    renderDashboard();
-  }
-  if (isBillingDetailsPage) {
-    switchBillingSubtab('history');
-  } else if (isBillingPage && hashSec === 'history' && !hasPendingOrderBill) {
-    switchBillingSubtab('history');
-  }
-  if (isAllDeptPage) {
-    loadDepartmentsFromApi();
-  }
-  if (isNotificationPage && typeof window.renderNotificationCentre === 'function') {
-    window.renderNotificationCentre();
-  }
-  if (typeof window.AureliaNotifications !== 'undefined') {
-    window.AureliaNotifications.syncBadges();
-  }
-  renderSidebarBadges();
-  updateTopbarAvatarUI();
-}
-
-// =========================================================================
-// UNIVERSAL BULK TABLE SELECTION & DELETE ENGINE (ALL TABLE PAGES)
-// =========================================================================
-(function initUniversalBulkTableSelection() {
-  let tableAutoIdCounter = 1;
-
-  const NON_DELETABLE_TBODY_IDS = new Set([
-    'top-selling-items-tbody',
-    'page-ar-tbody',
-    'page-ms-tbody',
-    'page-ds-tbody',
-    'page-la-tbody',
-    'view-order-items-tbody',
-    'view-cust-bills-tbody',
-    'food-budget-modal-tbody',
-    'order-items-tbody'
-  ]);
-
-  function isEligibleTable($table) {
-    if (!$table || !$table.length) return false;
-    if ($table.attr('data-no-bulk-select') === 'true') return false;
-    const tbodyId = $table.find('tbody').attr('id') || '';
-    if (tbodyId && NON_DELETABLE_TBODY_IDS.has(tbodyId)) {
-      return false;
-    }
-    // Exclude hidden print/PDF export templates & invoice receipt print blocks
-    if ($table.closest('.receipt-wrap, #invoice-receipt, #modal-receipt, .print-section, [id*="print-"], [id*="-print"], [id*="pdf-"], [class*="print-only"]').length) {
-      return false;
-    }
-    const inlineStyle = ($table.attr('style') || '').toLowerCase();
-    if (inlineStyle.includes('border-collapse') && !$table.hasClass('w-full')) {
-      return false;
-    }
-    if (!$table.find('tbody').length) return false;
-    return true;
   }
 
-  function getTableForToolbar($toolbar) {
-    const tableId = $toolbar.attr('data-for-table');
-    if (tableId) {
-      const $byId = $(`#${tableId}`);
-      if ($byId.length) return $byId;
-    }
-    return $toolbar.nextAll('.overflow-x-auto, #device-activity-scroll-wrap, table').first().find('table').addBack('table').first();
-  }
+  function updateThemeUI(theme) {
+    const { sidebarBg, cardBorder } = theme;
 
-  function getToolbarForTable($table) {
-    const tableId = $table.attr('data-bulk-table-id');
-    if (tableId) {
-      const $tb = $(`.table-bulk-action-bar[data-for-table="${tableId}"]`);
-      if ($tb.length) return $tb;
-    }
-    const $wrap = $table.closest('.overflow-x-auto, #device-activity-scroll-wrap');
-    return ($wrap.length ? $wrap : $table).prev('.table-bulk-action-bar');
-  }
+    // 1. Update Sidebar Theme UI
+    const normSidebar = (sidebarBg || DEFAULT_THEME.sidebarBg).toUpperCase();
+    $('#preview-sidebar-dot').css('background-color', normSidebar);
+    $('#preview-sidebar-hex').text(normSidebar);
 
-  function getSelectableRows($table) {
-    return $table.find('tbody > tr').filter(function () {
-      const $tr = $(this);
-      if ($tr.hasClass('hidden') || $tr.css('display') === 'none') return false;
-      const $nonCbCells = $tr.children('td:not(.bulk-cb-cell)');
-      if ($nonCbCells.length === 1 && $nonCbCells.first().attr('colspan')) return false;
-      return $nonCbCells.length > 0;
+    // Update active swatch in sidebar tray
+    $('#tray-sidebar-colors .aurelia-theme-swatch').removeClass('active-swatch');
+    $('#tray-sidebar-colors .aurelia-theme-swatch').each(function () {
+      const c = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
+      if (c === normSidebar) {
+        $(this).addClass('active-swatch');
+      }
+    });
+
+    // 2. Update Card Border Theme UI
+    const normCard = (cardBorder || DEFAULT_THEME.cardBorder).toUpperCase();
+    $('#preview-card-border-dot').css('background-color', normCard);
+    $('#preview-card-border-hex').text(normCard);
+
+    // Update active swatch in card border tray
+    $('#tray-card-border-colors .aurelia-theme-swatch').removeClass('active-swatch');
+    $('#tray-card-border-colors .aurelia-theme-swatch').each(function () {
+      const c = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
+      if (c === normCard) {
+        $(this).addClass('active-swatch');
+      }
     });
   }
 
-  function attachBulkSelectToTable($table) {
-    if (!isEligibleTable($table)) return;
-    if ($table.attr('data-bulk-initialized') === 'true') return;
+  function renderSettingsSection() {
+    const theme = getSavedTheme();
+    pendingThemeDraft = { ...theme };
+    isThemeDraftDirty = false;
+    applyThemeColors(theme.sidebarBg, theme.cardBorder);
+    updateThemeUI(theme);
+    updateSaveButtonState(false);
+  }
 
-    let $targetWrap = $table.closest('.overflow-x-auto, #device-activity-scroll-wrap');
-    if (!$targetWrap.length) $targetWrap = $table;
-    if ($targetWrap.prev('.table-bulk-action-bar').length) {
-      $table.attr('data-bulk-initialized', 'true');
-      return;
+  function updateSaveButtonState(isSaved) {
+    const $btn = $('#btn-theme-save');
+    if (!$btn.length) return;
+    const $span = $btn.find('span');
+    if ($span.length) {
+      $span.text(isSaved ? 'Saved' : 'Save Changes');
+    } else {
+      $btn.text(isSaved ? 'Saved' : 'Save Changes');
+    }
+  }
+
+  function initThemeSettings() {
+    const currentTheme = getSavedTheme();
+    pendingThemeDraft = { ...currentTheme };
+    isThemeDraftDirty = false;
+    applyThemeColors(currentTheme.sidebarBg, currentTheme.cardBorder);
+    updateThemeUI(currentTheme);
+    updateSaveButtonState(false);
+
+    // Click on circular preset swatch (temporary live preview only — does NOT save until Save Changes)
+    $(document).on('click', '.aurelia-theme-swatch', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = $(this).attr('data-target') || $(this).data('target');
+      const color = ($(this).attr('data-color') || $(this).data('color') || '').toString().toUpperCase();
+      if (!target || !color || !FIXED_THEME_COLORS.includes(color)) return;
+
+      const draft = pendingThemeDraft ? { ...pendingThemeDraft } : getSavedTheme();
+      if (target === 'sidebar') {
+        draft.sidebarBg = color;
+      } else if (target === 'cardBorder') {
+        draft.cardBorder = color;
+      }
+
+      pendingThemeDraft = draft;
+      const saved = getSavedTheme();
+      isThemeDraftDirty = (draft.sidebarBg !== saved.sidebarBg || draft.cardBorder !== saved.cardBorder);
+
+      applyThemeColors(draft.sidebarBg, draft.cardBorder);
+      updateThemeUI(draft);
+      updateSaveButtonState(false);
+    });
+
+    // Save Changes Button (Only place swatch theme changes are persisted)
+    $(document).on('click', '#btn-theme-save', function (e) {
+      e.preventDefault();
+      const theme = pendingThemeDraft ? { ...pendingThemeDraft } : getSavedTheme();
+      saveTheme(theme);
+      pendingThemeDraft = { ...theme };
+      isThemeDraftDirty = false;
+      applyThemeColors(theme.sidebarBg, theme.cardBorder);
+      updateThemeUI(theme);
+      updateSaveButtonState(true);
+      if (window.AureliaNotifications) {
+        window.AureliaNotifications.push({
+          title: 'Appearance Settings Saved',
+          description: `Updated sidebar (${theme.sidebarBg}) and card border (${theme.cardBorder}) theme colors.`,
+          category: 'System',
+          module: 'Appearance & Theme',
+          recordId: 'THEME',
+          actionLabel: 'View Settings',
+          actionUrl: 'index.php#settings',
+          important: false,
+          dedupeKey: `theme-save-${theme.sidebarBg}-${theme.cardBorder}`
+        });
+      }
+      if (typeof showToast === 'function') {
+        showToast('Appearance & theme preferences saved successfully!', 'success');
+      }
+    });
+
+    // Reset to Default Button
+    $(document).on('click', '#btn-theme-reset', function (e) {
+      e.preventDefault();
+      const theme = { ...DEFAULT_THEME };
+      saveTheme(theme);
+      pendingThemeDraft = { ...theme };
+      isThemeDraftDirty = false;
+      applyThemeColors(theme.sidebarBg, theme.cardBorder);
+      updateThemeUI(theme);
+      updateSaveButtonState(false);
+      if (typeof window.AureliaNotifications !== 'undefined') {
+        window.AureliaNotifications.push({
+          title: 'Theme Reset to Default',
+          description: 'Sidebar and accent colors restored to Aurelia baseline defaults.',
+          category: 'System',
+          module: 'Appearance Settings',
+          recordId: 'THEME-RESET',
+          actionLabel: 'View Dashboard',
+          actionUrl: 'index.php#dashboard',
+          important: false,
+          dedupeKey: 'theme-reset'
+        });
+      }
+      if (typeof showToast === 'function') {
+        showToast('Theme preferences reset to baseline defaults.', 'success');
+      }
+    });
+
+    // Revert any unsaved live preview on browser back/forward cache restore
+    $(window).on('pageshow', function () {
+      revertUnsavedThemePreview();
+    });
+  }
+
+  // Initialize theme on ready & hydrate from MySQL
+  initThemeSettings();
+  if (window.jQuery) {
+    window.jQuery(function () {
+      loadSettingsFromApi();
+    });
+    window.jQuery(window).on('aurelia:authenticated', function () {
+      loadSettingsFromApi();
+    });
+  }
+
+  renderSidebarBadges();
+
+  if (!window.Auth || window.Auth.isAuthenticated()) {
+    const hasPendingOrderBill = !!localStorage.getItem(STORAGE_KEYS.PENDING_ORDER_BILL);
+    switchSection(initHash);
+    restoreSidebarScroll();
+    if (!isStandalonePage) {
+      renderDashboard();
+    }
+    if (isBillingDetailsPage) {
+      switchBillingSubtab('history');
+    } else if (isBillingPage && hashSec === 'history' && !hasPendingOrderBill) {
+      switchBillingSubtab('history');
+    }
+    if (isAllDeptPage) {
+      loadDepartmentsFromApi();
+    }
+    if (isNotificationPage && typeof window.renderNotificationCentre === 'function') {
+      window.renderNotificationCentre();
+    }
+    if (typeof window.AureliaNotifications !== 'undefined') {
+      window.AureliaNotifications.syncBadges();
+    }
+    renderSidebarBadges();
+    updateTopbarAvatarUI();
+  }
+
+  // =========================================================================
+  // UNIVERSAL BULK TABLE SELECTION & DELETE ENGINE (ALL TABLE PAGES)
+  // =========================================================================
+  (function initUniversalBulkTableSelection() {
+    let tableAutoIdCounter = 1;
+
+    const NON_DELETABLE_TBODY_IDS = new Set([
+      'top-selling-items-tbody',
+      'page-ar-tbody',
+      'page-ms-tbody',
+      'page-ds-tbody',
+      'page-la-tbody',
+      'view-order-items-tbody',
+      'view-cust-bills-tbody',
+      'food-budget-modal-tbody',
+      'order-items-tbody'
+    ]);
+
+    function isEligibleTable($table) {
+      if (!$table || !$table.length) return false;
+      if ($table.attr('data-no-bulk-select') === 'true') return false;
+      const tbodyId = $table.find('tbody').attr('id') || '';
+      if (tbodyId && NON_DELETABLE_TBODY_IDS.has(tbodyId)) {
+        return false;
+      }
+      // Exclude hidden print/PDF export templates & invoice receipt print blocks
+      if ($table.closest('.receipt-wrap, #invoice-receipt, #modal-receipt, .print-section, [id*="print-"], [id*="-print"], [id*="pdf-"], [class*="print-only"]').length) {
+        return false;
+      }
+      const inlineStyle = ($table.attr('style') || '').toLowerCase();
+      if (inlineStyle.includes('border-collapse') && !$table.hasClass('w-full')) {
+        return false;
+      }
+      if (!$table.find('tbody').length) return false;
+      return true;
     }
 
-    const bulkId = $table.attr('id') || ('aurelia-bulk-tbl-' + (tableAutoIdCounter++));
-    if (!$table.attr('id')) $table.attr('id', bulkId);
-    $table.attr('data-bulk-table-id', bulkId);
-    $table.attr('data-bulk-initialized', 'true');
+    function getTableForToolbar($toolbar) {
+      const tableId = $toolbar.attr('data-for-table');
+      if (tableId) {
+        const $byId = $(`#${tableId}`);
+        if ($byId.length) return $byId;
+      }
+      return $toolbar.nextAll('.overflow-x-auto, #device-activity-scroll-wrap, table').first().find('table').addBack('table').first();
+    }
 
-    // Choose padding seamlessly based on parent card styling
-    const $parent = $targetWrap.parent();
-    const isFlushCard = $parent.hasClass('p-0') || ($parent.hasClass('Aurelia-card') && !$parent.hasClass('p-6') && !$parent.hasClass('p-4')) || $parent.hasClass('overflow-hidden');
-    const barPadClass = isFlushCard
-      ? 'px-4 py-2.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40'
-      : 'pb-2.5 pt-1 mb-2 border-b border-slate-100/80 dark:border-slate-800/60';
+    function getToolbarForTable($table) {
+      const tableId = $table.attr('data-bulk-table-id');
+      if (tableId) {
+        const $tb = $(`.table-bulk-action-bar[data-for-table="${tableId}"]`);
+        if ($tb.length) return $tb;
+      }
+      const $wrap = $table.closest('.overflow-x-auto, #device-activity-scroll-wrap');
+      return ($wrap.length ? $wrap : $table).prev('.table-bulk-action-bar');
+    }
 
-    const toolbarHtml = `
+    function getSelectableRows($table) {
+      return $table.find('tbody > tr').filter(function () {
+        const $tr = $(this);
+        if ($tr.hasClass('hidden') || $tr.css('display') === 'none') return false;
+        const $nonCbCells = $tr.children('td:not(.bulk-cb-cell)');
+        if ($nonCbCells.length === 1 && $nonCbCells.first().attr('colspan')) return false;
+        return $nonCbCells.length > 0;
+      });
+    }
+
+    function attachBulkSelectToTable($table) {
+      if (!isEligibleTable($table)) return;
+      if ($table.attr('data-bulk-initialized') === 'true') return;
+
+      let $targetWrap = $table.closest('.overflow-x-auto, #device-activity-scroll-wrap');
+      if (!$targetWrap.length) $targetWrap = $table;
+      if ($targetWrap.prev('.table-bulk-action-bar').length) {
+        $table.attr('data-bulk-initialized', 'true');
+        return;
+      }
+
+      const bulkId = $table.attr('id') || ('aurelia-bulk-tbl-' + (tableAutoIdCounter++));
+      if (!$table.attr('id')) $table.attr('id', bulkId);
+      $table.attr('data-bulk-table-id', bulkId);
+      $table.attr('data-bulk-initialized', 'true');
+
+      // Choose padding seamlessly based on parent card styling
+      const $parent = $targetWrap.parent();
+      const isFlushCard = $parent.hasClass('p-0') || ($parent.hasClass('Aurelia-card') && !$parent.hasClass('p-6') && !$parent.hasClass('p-4')) || $parent.hasClass('overflow-hidden');
+      const barPadClass = isFlushCard
+        ? 'px-4 py-2.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40'
+        : 'pb-2.5 pt-1 mb-2 border-b border-slate-100/80 dark:border-slate-800/60';
+
+      const toolbarHtml = `
         <div class="table-bulk-action-bar ${barPadClass} flex flex-wrap items-center justify-end gap-3 text-xs transition-all hidden" data-for-table="${bulkId}">
           <div class="flex items-center gap-2 flex-wrap justify-end ml-auto">
             <button type="button" class="btn-bulk-select-all inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-[#14213D] text-white hover:bg-[#1f325d] dark:bg-[#FCA311] dark:text-[#14213D] dark:hover:bg-[#e5940f] shadow-2xs transition-all cursor-pointer" title="Deselect all rows">
@@ -12122,610 +12122,610 @@ if (!window.Auth || window.Auth.isAuthenticated()) {
         </div>
       `;
 
-    $targetWrap.before(toolbarHtml);
-  }
+      $targetWrap.before(toolbarHtml);
+    }
 
-  function syncTableCheckboxes($table) {
-    if (!isEligibleTable($table)) return;
+    function syncTableCheckboxes($table) {
+      if (!isEligibleTable($table)) return;
 
-    // Ensure header checkbox cell exists
-    $table.find('thead > tr').each(function () {
-      const $tr = $(this);
-      if (!$tr.children('th.bulk-cb-cell').length) {
-        $tr.children('th').removeClass('rounded-l-xl rounded-r-xl');
-        $tr.prepend(`
+      // Ensure header checkbox cell exists
+      $table.find('thead > tr').each(function () {
+        const $tr = $(this);
+        if (!$tr.children('th.bulk-cb-cell').length) {
+          $tr.children('th').removeClass('rounded-l-xl rounded-r-xl');
+          $tr.prepend(`
             <th class="bulk-cb-cell w-11 text-center py-3 px-2">
               <input type="checkbox" class="bulk-master-cb" title="Select all rows" aria-label="Select all rows">
             </th>
           `);
-      }
-    });
-
-    // Ensure body checkbox cells exist on data rows & adjust empty-state colspan
-    $table.find('tbody > tr').each(function () {
-      const $tr = $(this);
-      const $nonCbCells = $tr.children('td:not(.bulk-cb-cell)');
-      if ($nonCbCells.length === 1 && $nonCbCells.first().attr('colspan')) {
-        const $emptyTd = $nonCbCells.first();
-        if (!$emptyTd.attr('data-orig-colspan')) {
-          const orig = parseInt($emptyTd.attr('colspan'), 10) || 1;
-          $emptyTd.attr('data-orig-colspan', orig);
-          $emptyTd.attr('colspan', orig + 1);
         }
-        return;
-      }
-      if ($nonCbCells.length > 0 && !$tr.children('td.bulk-cb-cell').length) {
-        $tr.prepend(`
+      });
+
+      // Ensure body checkbox cells exist on data rows & adjust empty-state colspan
+      $table.find('tbody > tr').each(function () {
+        const $tr = $(this);
+        const $nonCbCells = $tr.children('td:not(.bulk-cb-cell)');
+        if ($nonCbCells.length === 1 && $nonCbCells.first().attr('colspan')) {
+          const $emptyTd = $nonCbCells.first();
+          if (!$emptyTd.attr('data-orig-colspan')) {
+            const orig = parseInt($emptyTd.attr('colspan'), 10) || 1;
+            $emptyTd.attr('data-orig-colspan', orig);
+            $emptyTd.attr('colspan', orig + 1);
+          }
+          return;
+        }
+        if ($nonCbCells.length > 0 && !$tr.children('td.bulk-cb-cell').length) {
+          $tr.prepend(`
             <td class="bulk-cb-cell w-11 text-center py-3 px-2">
               <input type="checkbox" class="bulk-row-cb" aria-label="Select row">
             </td>
           `);
-      }
-    });
-
-    // Ensure tfoot alignment if present
-    $table.find('tfoot > tr').each(function () {
-      const $tr = $(this);
-      if (!$tr.children('td.bulk-cb-cell, th.bulk-cb-cell').length) {
-        $tr.prepend('<td class="bulk-cb-cell w-11"></td>');
-      }
-    });
-
-    const $toolbar = getToolbarForTable($table);
-    if ($toolbar.length) updateToolbarCount($toolbar, $table);
-  }
-
-  function updateToolbarCount($toolbar, $table) {
-    const $rows = getSelectableRows($table);
-    const total = $rows.length;
-    const checked = $rows.find('td.bulk-cb-cell .bulk-row-cb:checked').length;
-
-    if (checked > 0) {
-      $toolbar.removeClass('hidden');
-      $toolbar.find('.btn-table-bulk-delete').removeClass('opacity-50 cursor-not-allowed').prop('disabled', false);
-      $toolbar.find('.btn-bulk-delete-label').text(`Delete (${checked})`);
-    } else {
-      $toolbar.addClass('hidden');
-      $toolbar.find('.btn-table-bulk-delete').addClass('opacity-50 cursor-not-allowed').prop('disabled', true);
-      $toolbar.find('.btn-bulk-delete-label').text('Delete');
-    }
-
-    const $selectAllLabel = $toolbar.find('.btn-bulk-select-all-label');
-    if (checked === 1) {
-      $selectAllLabel.text('Deselect');
-      $toolbar.find('.btn-bulk-select-all').attr('title', 'Deselect row');
-    } else {
-      $selectAllLabel.text('Deselect All');
-      $toolbar.find('.btn-bulk-select-all').attr('title', 'Deselect all rows');
-    }
-
-    const $masterCb = $table.find('thead .bulk-master-cb');
-    if ($masterCb.length) {
-      if (checked === 0) {
-        $masterCb.prop('checked', false).prop('indeterminate', false);
-      } else if (checked === total && total > 0) {
-        $masterCb.prop('checked', true).prop('indeterminate', false);
-      } else {
-        $masterCb.prop('checked', false).prop('indeterminate', true);
-      }
-    }
-  }
-
-  function extractRowId(tr) {
-    const $tr = $(tr);
-    return $tr.attr('data-id') || $tr.find('[data-id]').first().attr('data-id') || '';
-  }
-
-  function executeTableBulkDelete($table, selectedTrs) {
-    const tbodyId = $table.find('tbody').attr('id') || '';
-    const count = selectedTrs.length;
-    if (!count) return;
-
-    // 1. Menu Items
-    if (tbodyId === 'menu-items-tbody') {
-      const ids = selectedTrs.map(extractRowId).filter(Boolean);
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      $.ajax({
-        url: getMenuApiUrl(),
-        method: 'POST',
-        dataType: 'json',
-        data: {
-          action: 'delete',
-          ids: JSON.stringify(ids),
-          db_ids: JSON.stringify(dbIds)
-        },
-        success: function (res) {
-          if (!res || !res.success) {
-            showToast((res && res.message) || 'Failed to delete selected menu items.', 'error');
-            return;
-          }
-          const menu = Storage.get(STORAGE_KEYS.MENU, []);
-          Storage.set(STORAGE_KEYS.MENU, menu.filter(m => !ids.includes(String(m.id))));
-          if (window.AureliaNotifications) {
-            window.AureliaNotifications.push({
-              title: 'Menu Items Removed',
-              description: `Deleted ${count} menu item${count > 1 ? 's' : ''} from catalog.`,
-              category: 'Menu',
-              module: 'Menu Management',
-              recordId: `${count} items`,
-              actionLabel: 'View Menu',
-              actionUrl: 'menu.php',
-              important: false
-            });
-          }
-          loadMenuFromApi(true);
-          syncMenuViews();
-          showToast(`Deleted ${count} menu item${count > 1 ? 's' : ''} from MySQL.`, 'success');
-        },
-        error: function (xhr) {
-          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected menu items.';
-          showToast(msg, 'error');
         }
       });
-      return;
+
+      // Ensure tfoot alignment if present
+      $table.find('tfoot > tr').each(function () {
+        const $tr = $(this);
+        if (!$tr.children('td.bulk-cb-cell, th.bulk-cb-cell').length) {
+          $tr.prepend('<td class="bulk-cb-cell w-11"></td>');
+        }
+      });
+
+      const $toolbar = getToolbarForTable($table);
+      if ($toolbar.length) updateToolbarCount($toolbar, $table);
     }
 
-    // 2. Orders
-    if (tbodyId === 'orders-tbody') {
-      const ids = selectedTrs.map(extractRowId).filter(Boolean);
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      $.ajax({
-        url: getOrdersApiUrl(),
-        method: 'POST',
-        dataType: 'json',
-        data: {
-          action: 'delete',
-          ids: JSON.stringify(ids),
-          db_ids: JSON.stringify(dbIds)
-        },
-        success: function (res) {
-          if (res && res.success) {
-            const orders = Storage.get(STORAGE_KEYS.ORDERS, []);
-            Storage.set(STORAGE_KEYS.ORDERS, orders.filter(o => !ids.includes(String(o.id))));
+    function updateToolbarCount($toolbar, $table) {
+      const $rows = getSelectableRows($table);
+      const total = $rows.length;
+      const checked = $rows.find('td.bulk-cb-cell .bulk-row-cb:checked').length;
+
+      if (checked > 0) {
+        $toolbar.removeClass('hidden');
+        $toolbar.find('.btn-table-bulk-delete').removeClass('opacity-50 cursor-not-allowed').prop('disabled', false);
+        $toolbar.find('.btn-bulk-delete-label').text(`Delete (${checked})`);
+      } else {
+        $toolbar.addClass('hidden');
+        $toolbar.find('.btn-table-bulk-delete').addClass('opacity-50 cursor-not-allowed').prop('disabled', true);
+        $toolbar.find('.btn-bulk-delete-label').text('Delete');
+      }
+
+      const $selectAllLabel = $toolbar.find('.btn-bulk-select-all-label');
+      if (checked === 1) {
+        $selectAllLabel.text('Deselect');
+        $toolbar.find('.btn-bulk-select-all').attr('title', 'Deselect row');
+      } else {
+        $selectAllLabel.text('Deselect All');
+        $toolbar.find('.btn-bulk-select-all').attr('title', 'Deselect all rows');
+      }
+
+      const $masterCb = $table.find('thead .bulk-master-cb');
+      if ($masterCb.length) {
+        if (checked === 0) {
+          $masterCb.prop('checked', false).prop('indeterminate', false);
+        } else if (checked === total && total > 0) {
+          $masterCb.prop('checked', true).prop('indeterminate', false);
+        } else {
+          $masterCb.prop('checked', false).prop('indeterminate', true);
+        }
+      }
+    }
+
+    function extractRowId(tr) {
+      const $tr = $(tr);
+      return $tr.attr('data-id') || $tr.find('[data-id]').first().attr('data-id') || '';
+    }
+
+    function executeTableBulkDelete($table, selectedTrs) {
+      const tbodyId = $table.find('tbody').attr('id') || '';
+      const count = selectedTrs.length;
+      if (!count) return;
+
+      // 1. Menu Items
+      if (tbodyId === 'menu-items-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getMenuApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || 'Failed to delete selected menu items.', 'error');
+              return;
+            }
+            const menu = Storage.get(STORAGE_KEYS.MENU, []);
+            Storage.set(STORAGE_KEYS.MENU, menu.filter(m => !ids.includes(String(m.id))));
             if (window.AureliaNotifications) {
               window.AureliaNotifications.push({
-                title: 'Orders Cancelled / Removed',
-                description: `Deleted ${count} order${count > 1 ? 's' : ''} from POS queue.`,
-                category: 'Orders',
-                module: 'Order Management',
-                recordId: `${count} orders`,
-                actionLabel: 'View Orders',
-                actionUrl: 'order.php',
+                title: 'Menu Items Removed',
+                description: `Deleted ${count} menu item${count > 1 ? 's' : ''} from catalog.`,
+                category: 'Menu',
+                module: 'Menu Management',
+                recordId: `${count} items`,
+                actionLabel: 'View Menu',
+                actionUrl: 'menu.php',
+                important: false
+              });
+            }
+            loadMenuFromApi(true);
+            syncMenuViews();
+            showToast(`Deleted ${count} menu item${count > 1 ? 's' : ''} from MySQL.`, 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected menu items.';
+            showToast(msg, 'error');
+          }
+        });
+        return;
+      }
+
+      // 2. Orders
+      if (tbodyId === 'orders-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getOrdersApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (res && res.success) {
+              const orders = Storage.get(STORAGE_KEYS.ORDERS, []);
+              Storage.set(STORAGE_KEYS.ORDERS, orders.filter(o => !ids.includes(String(o.id))));
+              if (window.AureliaNotifications) {
+                window.AureliaNotifications.push({
+                  title: 'Orders Cancelled / Removed',
+                  description: `Deleted ${count} order${count > 1 ? 's' : ''} from POS queue.`,
+                  category: 'Orders',
+                  module: 'Order Management',
+                  recordId: `${count} orders`,
+                  actionLabel: 'View Orders',
+                  actionUrl: 'order.php',
+                  important: true,
+                  critical: true
+                });
+              }
+              loadOrdersFromApi();
+              renderSidebarBadges();
+              showToast(`Deleted ${count} order${count > 1 ? 's' : ''} from MySQL.`, 'success');
+            } else {
+              showToast((res && res.message) || 'Failed to delete selected orders.', 'error');
+            }
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected orders.';
+            showToast(msg, 'error');
+          }
+        });
+        return;
+      }
+
+      // 3. Customers / Guests
+      if (tbodyId === 'customers-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getCustomersApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || 'Failed to delete selected guest records.', 'error');
+              return;
+            }
+            const customers = Storage.get(STORAGE_KEYS.CUSTOMERS, []);
+            Storage.set(STORAGE_KEYS.CUSTOMERS, customers.filter(c => !ids.includes(String(c.id))));
+            if (window.AureliaNotifications) {
+              window.AureliaNotifications.push({
+                title: 'Customer Records Removed',
+                description: `Removed ${count} guest record${count > 1 ? 's' : ''} from Customer Registry.`,
+                category: 'Customers',
+                module: 'Customer Management',
+                recordId: `${count} guests`,
+                actionLabel: 'View Customers',
+                actionUrl: 'customer.php',
+                important: true
+              });
+            }
+            loadCustomersFromApi(true);
+            syncCustomerViews();
+            showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} from MySQL.`, 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected guest records.';
+            showToast(msg, 'error');
+          }
+        });
+        return;
+      }
+
+      // 4. Billing Details & Billings Modal
+      if (tbodyId === 'billing-history-tbody' || tbodyId === 'modal-billings-tbody') {
+        const ids = selectedTrs.map(extractRowId).filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        $.ajax({
+          url: getBillingApiUrl(),
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            action: 'delete',
+            ids: JSON.stringify(ids),
+            db_ids: JSON.stringify(dbIds)
+          },
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || 'Failed to delete selected billing records.', 'error');
+              return;
+            }
+            const bills = Storage.get(STORAGE_KEYS.BILLS, []);
+            Storage.set(STORAGE_KEYS.BILLS, bills.filter(b => !ids.includes(String(b.id))));
+            if (window.AureliaNotifications) {
+              window.AureliaNotifications.push({
+                title: 'Bills Cancelled / Removed',
+                description: `Deleted ${count} billing invoice${count > 1 ? 's' : ''} from ledger.`,
+                category: 'Billing & Payments',
+                module: 'Billing & Payments',
+                recordId: `${count} bills`,
+                actionLabel: 'View Billing',
+                actionUrl: 'billing-management/billing-details.php',
                 important: true,
                 critical: true
               });
             }
-            loadOrdersFromApi();
-            renderSidebarBadges();
-            showToast(`Deleted ${count} order${count > 1 ? 's' : ''} from MySQL.`, 'success');
-          } else {
-            showToast((res && res.message) || 'Failed to delete selected orders.', 'error');
+            loadBillsFromApi(true);
+            syncBillingViews();
+            if (tbodyId === 'modal-billings-tbody' && typeof renderModalBillingsList === 'function') renderModalBillingsList(false);
+            showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} from MySQL.`, 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected billing records.';
+            showToast(msg, 'error');
           }
-        },
-        error: function (xhr) {
-          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected orders.';
-          showToast(msg, 'error');
-        }
-      });
-      return;
-    }
+        });
+        return;
+      }
 
-    // 3. Customers / Guests
-    if (tbodyId === 'customers-tbody') {
-      const ids = selectedTrs.map(extractRowId).filter(Boolean);
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      $.ajax({
-        url: getCustomersApiUrl(),
-        method: 'POST',
-        dataType: 'json',
-        data: {
-          action: 'delete',
+      // 5. Add Bill Draft Items
+      if (tbodyId === 'bill-items-tbody') {
+        const indices = new Set(selectedTrs.map(tr => {
+          const idx = $(tr).find('[data-index]').first().attr('data-index');
+          return typeof idx !== 'undefined' ? parseInt(idx, 10) : $(tr).index();
+        }));
+        currentBillItems = currentBillItems.filter((_, idx) => !indices.has(idx));
+        renderBillDraftItems();
+        calculateLiveBillTotals();
+        showToast(`Removed ${count} item${count > 1 ? 's' : ''} from bill.`, 'success');
+        return;
+      }
+
+      function dispatchApiBulkDelete({ apiPath, action = 'delete', ids = [], dbIds = [], extraData = {}, successMsg, errorLabel, onSuccess }) {
+        const apiUrl = window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl(apiPath)
+          : apiPath;
+        const payload = Object.assign({
+          action: action,
           ids: JSON.stringify(ids),
           db_ids: JSON.stringify(dbIds)
-        },
-        success: function (res) {
-          if (!res || !res.success) {
-            showToast((res && res.message) || 'Failed to delete selected guest records.', 'error');
-            return;
+        }, extraData);
+
+        $.ajax({
+          url: apiUrl,
+          method: 'POST',
+          dataType: 'json',
+          data: payload,
+          success: function (res) {
+            if (!res || !res.success) {
+              showToast((res && res.message) || `Failed to delete selected ${errorLabel}.`, 'error');
+              return;
+            }
+            if (typeof onSuccess === 'function') onSuccess(res);
+            showToast(successMsg, 'success');
+          },
+          error: function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || `Error deleting selected ${errorLabel}.`;
+            showToast(msg, 'error');
           }
-          const customers = Storage.get(STORAGE_KEYS.CUSTOMERS, []);
-          Storage.set(STORAGE_KEYS.CUSTOMERS, customers.filter(c => !ids.includes(String(c.id))));
-          if (window.AureliaNotifications) {
-            window.AureliaNotifications.push({
-              title: 'Customer Records Removed',
-              description: `Removed ${count} guest record${count > 1 ? 's' : ''} from Customer Registry.`,
-              category: 'Customers',
-              module: 'Customer Management',
-              recordId: `${count} guests`,
-              actionLabel: 'View Customers',
-              actionUrl: 'customer.php',
-              important: true
-            });
+        });
+      }
+
+      // 6. Staff / Employee Directory
+      if (tbodyId === 'page-staff-tbody' || tbodyId === 'modal-staff-tbody') {
+        const codes = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/hr.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          extraData: { codes: JSON.stringify(codes) },
+          errorLabel: 'employee records',
+          successMsg: `Deleted ${count} employee record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
+            Storage.set(STORAGE_KEYS.STAFF, staffList.filter(s => !codes.includes(String(s.id)) && !dbIds.includes(Number(s.dbId))));
+            loadStaffFromApi();
+            if (tbodyId === 'modal-staff-tbody' && typeof renderModalStaffList === 'function') renderModalStaffList(false);
+            if (typeof animateStaffMetrics === 'function') animateStaffMetrics();
           }
-          loadCustomersFromApi(true);
-          syncCustomerViews();
-          showToast(`Deleted ${count} guest record${count > 1 ? 's' : ''} from MySQL.`, 'success');
-        },
-        error: function (xhr) {
-          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected guest records.';
-          showToast(msg, 'error');
-        }
-      });
-      return;
-    }
+        });
+        return;
+      }
 
-    // 4. Billing Details & Billings Modal
-    if (tbodyId === 'billing-history-tbody' || tbodyId === 'modal-billings-tbody') {
-      const ids = selectedTrs.map(extractRowId).filter(Boolean);
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      $.ajax({
-        url: getBillingApiUrl(),
-        method: 'POST',
-        dataType: 'json',
-        data: {
-          action: 'delete',
-          ids: JSON.stringify(ids),
-          db_ids: JSON.stringify(dbIds)
-        },
-        success: function (res) {
-          if (!res || !res.success) {
-            showToast((res && res.message) || 'Failed to delete selected billing records.', 'error');
-            return;
+      // 7. HR Document Templates & HR Employee List
+      if (tbodyId === 'hr-templates-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt(extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/hr-document.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'HR document records',
+          successMsg: `Deleted ${count} HR record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof loadhrdocumentsFromApi === 'function') loadhrdocumentsFromApi();
           }
-          const bills = Storage.get(STORAGE_KEYS.BILLS, []);
-          Storage.set(STORAGE_KEYS.BILLS, bills.filter(b => !ids.includes(String(b.id))));
-          if (window.AureliaNotifications) {
-            window.AureliaNotifications.push({
-              title: 'Bills Cancelled / Removed',
-              description: `Deleted ${count} billing invoice${count > 1 ? 's' : ''} from ledger.`,
-              category: 'Billing & Payments',
-              module: 'Billing & Payments',
-              recordId: `${count} bills`,
-              actionLabel: 'View Billing',
-              actionUrl: 'billing-management/billing-details.php',
-              important: true,
-              critical: true
-            });
+        });
+        return;
+      }
+
+      // 8. Departments Table
+      if (tbodyId === 'modal-dept-grid') {
+        const codes = selectedTrs.map(tr => $(tr).attr('data-code') || $(tr).find('[data-code]').first().attr('data-code') || '').filter(Boolean);
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/departments.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          extraData: { codes: JSON.stringify(codes) },
+          errorLabel: 'departments',
+          successMsg: `Deleted ${count} department${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            hotelDepartments = hotelDepartments.filter(d => !codes.includes(String(d.code)) && !dbIds.includes(Number(d.id)));
+            saveDepartments();
+            loadDepartmentsFromApi($('#modal-dept-search').val());
           }
-          loadBillsFromApi(true);
-          syncBillingViews();
-          if (tbodyId === 'modal-billings-tbody' && typeof renderModalBillingsList === 'function') renderModalBillingsList(false);
-          showToast(`Deleted ${count} billing record${count > 1 ? 's' : ''} from MySQL.`, 'success');
-        },
-        error: function (xhr) {
-          const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Error deleting selected billing records.';
-          showToast(msg, 'error');
-        }
-      });
-      return;
-    }
+        });
+        return;
+      }
 
-    // 5. Add Bill Draft Items
-    if (tbodyId === 'bill-items-tbody') {
-      const indices = new Set(selectedTrs.map(tr => {
-        const idx = $(tr).find('[data-index]').first().attr('data-index');
-        return typeof idx !== 'undefined' ? parseInt(idx, 10) : $(tr).index();
-      }));
-      currentBillItems = currentBillItems.filter((_, idx) => !indices.has(idx));
-      renderBillDraftItems();
-      calculateLiveBillTotals();
-      showToast(`Removed ${count} item${count > 1 ? 's' : ''} from bill.`, 'success');
-      return;
-    }
-
-    function dispatchApiBulkDelete({ apiPath, action = 'delete', ids = [], dbIds = [], extraData = {}, successMsg, errorLabel, onSuccess }) {
-      const apiUrl = window.AureliaNotifications
-        ? window.AureliaNotifications.resolveUrl(apiPath)
-        : apiPath;
-      const payload = Object.assign({
-        action: action,
-        ids: JSON.stringify(ids),
-        db_ids: JSON.stringify(dbIds)
-      }, extraData);
-
-      $.ajax({
-        url: apiUrl,
-        method: 'POST',
-        dataType: 'json',
-        data: payload,
-        success: function (res) {
-          if (!res || !res.success) {
-            showToast((res && res.message) || `Failed to delete selected ${errorLabel}.`, 'error');
-            return;
+      // 9. Holiday Schedule Table
+      if (tbodyId === 'page-holiday-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/holidays.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'holidays',
+          successMsg: `Deleted ${count} holiday${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            loadHolidaysFromApi();
           }
-          if (typeof onSuccess === 'function') onSuccess(res);
-          showToast(successMsg, 'success');
-        },
-        error: function (xhr) {
-          const msg = (xhr.responseJSON && xhr.responseJSON.message) || `Error deleting selected ${errorLabel}.`;
-          showToast(msg, 'error');
-        }
-      });
-    }
+        });
+        return;
+      }
 
-    // 6. Staff / Employee Directory
-    if (tbodyId === 'page-staff-tbody' || tbodyId === 'modal-staff-tbody') {
-      const codes = selectedTrs.map(tr => extractRowId(tr) || $(tr).children('td:not(.bulk-cb-cell)').first().text().trim()).filter(Boolean);
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/hr.php',
-        ids: dbIds,
-        dbIds: dbIds,
-        extraData: { codes: JSON.stringify(codes) },
-        errorLabel: 'employee records',
-        successMsg: `Deleted ${count} employee record${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          const staffList = Storage.get(STORAGE_KEYS.STAFF, DEFAULT_STAFF) || DEFAULT_STAFF;
-          Storage.set(STORAGE_KEYS.STAFF, staffList.filter(s => !codes.includes(String(s.id)) && !dbIds.includes(Number(s.dbId))));
-          loadStaffFromApi();
-          if (tbodyId === 'modal-staff-tbody' && typeof renderModalStaffList === 'function') renderModalStaffList(false);
-          if (typeof animateStaffMetrics === 'function') animateStaffMetrics();
-        }
-      });
-      return;
-    }
-
-    // 7. HR Document Templates & HR Employee List
-    if (tbodyId === 'hr-templates-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt(extractRowId(tr) || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/hr-document.php',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'HR document records',
-        successMsg: `Deleted ${count} HR record${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          if (typeof loadhrdocumentsFromApi === 'function') loadhrdocumentsFromApi();
-        }
-      });
-      return;
-    }
-
-    // 8. Departments Table
-    if (tbodyId === 'modal-dept-grid') {
-      const codes = selectedTrs.map(tr => $(tr).attr('data-code') || $(tr).find('[data-code]').first().attr('data-code') || '').filter(Boolean);
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/departments.php',
-        ids: dbIds,
-        dbIds: dbIds,
-        extraData: { codes: JSON.stringify(codes) },
-        errorLabel: 'departments',
-        successMsg: `Deleted ${count} department${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          hotelDepartments = hotelDepartments.filter(d => !codes.includes(String(d.code)) && !dbIds.includes(Number(d.id)));
-          saveDepartments();
-          loadDepartmentsFromApi($('#modal-dept-search').val());
-        }
-      });
-      return;
-    }
-
-    // 9. Holiday Schedule Table
-    if (tbodyId === 'page-holiday-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/holidays.php',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'holidays',
-        successMsg: `Deleted ${count} holiday${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          loadHolidaysFromApi();
-        }
-      });
-      return;
-    }
-
-    // 10. Attendance List Table
-    if (tbodyId === 'page-al-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/attendance.php',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'attendance records',
-        successMsg: `Deleted ${count} attendance record${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          if (typeof window.loadAttendanceFromApi === 'function') window.loadAttendanceFromApi();
-        }
-      });
-      return;
-    }
-
-    // 11. Salary Grades Table
-    if (tbodyId === 'page-sg-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/payroll.php',
-        action: 'delete_grade',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'salary grades',
-        successMsg: `Deleted ${count} salary grade${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          if (typeof window.loadSalaryGradesFromApi === 'function') window.loadSalaryGradesFromApi();
-        }
-      });
-      return;
-    }
-
-    // 12. Leave Records Table
-    if (tbodyId === 'page-emp-leave-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/leave.php',
-        action: 'delete_record',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'leave records',
-        successMsg: `Deleted ${count} leave record${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          if (typeof window.loadLeaveCategoriesFromApi === 'function') window.loadLeaveCategoriesFromApi();
-        }
-      });
-      return;
-    }
-
-    // 13. Leave Requests Table
-    if (tbodyId === 'page-lr-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/leave.php',
-        action: 'delete_request',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'leave requests',
-        successMsg: `Deleted ${count} leave request${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function () {
-          if (typeof window.loadLeaveRequestsFromApi === 'function') window.loadLeaveRequestsFromApi();
-        }
-      });
-      return;
-    }
-
-    // 14. Dashboard Device Activity & Modal Devices (Revoke live MySQL sessions)
-    if (tbodyId === 'dashboard-recent-trans-tbody' || tbodyId === 'modal-devices-tbody') {
-      const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
-      dispatchApiBulkDelete({
-        apiPath: 'assets/api/auth.php',
-        action: 'revoke_session',
-        ids: dbIds,
-        dbIds: dbIds,
-        errorLabel: 'sessions',
-        successMsg: `Revoked ${count} login session${count > 1 ? 's' : ''} from MySQL.`,
-        onSuccess: function (res) {
-          if (res && res.revoked_current) {
-            try {
-              localStorage.removeItem('aurelia_session_token');
-              localStorage.removeItem('aurelia_user_data');
-              sessionStorage.removeItem('aurelia_session_token');
-              sessionStorage.removeItem('aurelia_user_data');
-            } catch (e) { }
-            window.location.hash = 'login';
-            window.location.reload();
-            return;
+      // 10. Attendance List Table
+      if (tbodyId === 'page-al-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/attendance.php',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'attendance records',
+          successMsg: `Deleted ${count} attendance record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadAttendanceFromApi === 'function') window.loadAttendanceFromApi();
           }
-          loadDeviceSessionsFromApi(true);
-        }
-      });
-      return;
+        });
+        return;
+      }
+
+      // 11. Salary Grades Table
+      if (tbodyId === 'page-sg-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/payroll.php',
+          action: 'delete_grade',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'salary grades',
+          successMsg: `Deleted ${count} salary grade${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadSalaryGradesFromApi === 'function') window.loadSalaryGradesFromApi();
+          }
+        });
+        return;
+      }
+
+      // 12. Leave Records Table
+      if (tbodyId === 'page-emp-leave-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/leave.php',
+          action: 'delete_record',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'leave records',
+          successMsg: `Deleted ${count} leave record${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadLeaveCategoriesFromApi === 'function') window.loadLeaveCategoriesFromApi();
+          }
+        });
+        return;
+      }
+
+      // 13. Leave Requests Table
+      if (tbodyId === 'page-lr-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/leave.php',
+          action: 'delete_request',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'leave requests',
+          successMsg: `Deleted ${count} leave request${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function () {
+            if (typeof window.loadLeaveRequestsFromApi === 'function') window.loadLeaveRequestsFromApi();
+          }
+        });
+        return;
+      }
+
+      // 14. Dashboard Device Activity & Modal Devices (Revoke live MySQL sessions)
+      if (tbodyId === 'dashboard-recent-trans-tbody' || tbodyId === 'modal-devices-tbody') {
+        const dbIds = selectedTrs.map(tr => parseInt($(tr).attr('data-db-id') || extractRowId(tr) || '0', 10)).filter(n => n > 0);
+        dispatchApiBulkDelete({
+          apiPath: 'assets/api/auth.php',
+          action: 'revoke_session',
+          ids: dbIds,
+          dbIds: dbIds,
+          errorLabel: 'sessions',
+          successMsg: `Revoked ${count} login session${count > 1 ? 's' : ''} from MySQL.`,
+          onSuccess: function (res) {
+            if (res && res.revoked_current) {
+              try {
+                localStorage.removeItem('aurelia_session_token');
+                localStorage.removeItem('aurelia_user_data');
+                sessionStorage.removeItem('aurelia_session_token');
+                sessionStorage.removeItem('aurelia_user_data');
+              } catch (e) { }
+              window.location.hash = 'login';
+              window.location.reload();
+              return;
+            }
+            loadDeviceSessionsFromApi(true);
+          }
+        });
+        return;
+      }
+
+      showToast('Bulk delete is not enabled for this summary view.', 'warning');
     }
 
-    showToast('Bulk delete is not enabled for this summary view.', 'warning');
-  }
+    function scanAndInitializeTables() {
+      $('table').each(function () {
+        const $tbl = $(this);
+        if (!isEligibleTable($tbl)) return;
+        attachBulkSelectToTable($tbl);
+        syncTableCheckboxes($tbl);
+      });
+    }
 
-  function scanAndInitializeTables() {
-    $('table').each(function () {
-      const $tbl = $(this);
-      if (!isEligibleTable($tbl)) return;
-      attachBulkSelectToTable($tbl);
-      syncTableCheckboxes($tbl);
+    // Delegated Event Handlers
+    $(document).on('click', '.btn-bulk-cancel', function (e) {
+      e.preventDefault();
+      const $toolbar = $(this).closest('.table-bulk-action-bar');
+      const $table = getTableForToolbar($toolbar);
+      if ($table.length) {
+        const $rows = getSelectableRows($table);
+        $rows.find('td.bulk-cb-cell .bulk-row-cb').prop('checked', false);
+        $rows.removeClass('is-row-selected');
+        updateToolbarCount($toolbar, $table);
+      }
     });
-  }
 
-  // Delegated Event Handlers
-  $(document).on('click', '.btn-bulk-cancel', function (e) {
-    e.preventDefault();
-    const $toolbar = $(this).closest('.table-bulk-action-bar');
-    const $table = getTableForToolbar($toolbar);
-    if ($table.length) {
+    $(document).on('click', '.btn-bulk-select-all', function (e) {
+      e.preventDefault();
+      const $toolbar = $(this).closest('.table-bulk-action-bar');
+      const $table = getTableForToolbar($toolbar);
+      if (!$table.length) return;
       const $rows = getSelectableRows($table);
-      $rows.find('td.bulk-cb-cell .bulk-row-cb').prop('checked', false);
+      const $cbs = $rows.find('td.bulk-cb-cell .bulk-row-cb');
+      $cbs.prop('checked', false);
       $rows.removeClass('is-row-selected');
       updateToolbarCount($toolbar, $table);
-    }
-  });
-
-  $(document).on('click', '.btn-bulk-select-all', function (e) {
-    e.preventDefault();
-    const $toolbar = $(this).closest('.table-bulk-action-bar');
-    const $table = getTableForToolbar($toolbar);
-    if (!$table.length) return;
-    const $rows = getSelectableRows($table);
-    const $cbs = $rows.find('td.bulk-cb-cell .bulk-row-cb');
-    $cbs.prop('checked', false);
-    $rows.removeClass('is-row-selected');
-    updateToolbarCount($toolbar, $table);
-  });
-
-  $(document).on('change', '.bulk-master-cb', function (e) {
-    e.stopPropagation();
-    const $table = $(this).closest('table');
-    const $toolbar = getToolbarForTable($table);
-    const isChecked = $(this).is(':checked');
-    const $rows = getSelectableRows($table);
-    $rows.find('td.bulk-cb-cell .bulk-row-cb').prop('checked', isChecked);
-    $rows.toggleClass('is-row-selected', isChecked);
-    if ($toolbar.length) updateToolbarCount($toolbar, $table);
-  });
-
-  $(document).on('click', '.bulk-cb-cell', function (e) {
-    e.stopPropagation();
-    if (!$(e.target).is('input[type="checkbox"]')) {
-      const $cb = $(this).find('input[type="checkbox"]');
-      if ($cb.length) {
-        $cb.prop('checked', !$cb.is(':checked')).trigger('change');
-      }
-    }
-  });
-
-  $(document).on('change', '.bulk-row-cb', function (e) {
-    e.stopPropagation();
-    const $tr = $(this).closest('tr');
-    const $table = $tr.closest('table');
-    const $toolbar = getToolbarForTable($table);
-    $tr.toggleClass('is-row-selected', $(this).is(':checked'));
-    if ($toolbar.length) updateToolbarCount($toolbar, $table);
-  });
-
-  $(document).on('click', '.btn-table-bulk-delete', function (e) {
-    e.preventDefault();
-    const $toolbar = $(this).closest('.table-bulk-action-bar');
-    const $table = getTableForToolbar($toolbar);
-    if (!$table.length) return;
-
-    const selectedTrs = getSelectableRows($table).filter(function () {
-      return $(this).find('td.bulk-cb-cell .bulk-row-cb').is(':checked');
-    }).get();
-
-    const count = selectedTrs.length;
-    if (!count) {
-      showToast('Please select at least one row to delete.', 'warning');
-      return;
-    }
-
-    const label = count === 1 ? 'record' : 'records';
-    const msg = `Are you sure you want to permanently delete ${count} selected ${label}? This action cannot be undone.`;
-
-    const performBulkDelete = function () {
-      executeTableBulkDelete($table, selectedTrs);
-      scanAndInitializeTables();
-      const $tb = getToolbarForTable($table);
-      if ($tb.length) updateToolbarCount($tb, $table);
-    };
-
-    if (typeof openConfirmDeleteModal === 'function' && $('#modal-confirm-delete').length) {
-      openConfirmDeleteModal(msg, performBulkDelete);
-    } else if (window.confirm(msg)) {
-      performBulkDelete();
-    }
-  });
-
-  // Initial scan + fast MutationObserver so dynamically rendered/filtered tables stay synced
-  scanAndInitializeTables();
-  setTimeout(scanAndInitializeTables, 100);
-  setTimeout(scanAndInitializeTables, 400);
-
-  let observerTimer = null;
-  if (typeof MutationObserver !== 'undefined' && document.body) {
-    const bulkObserver = new MutationObserver(function () {
-      if (observerTimer) clearTimeout(observerTimer);
-      observerTimer = setTimeout(scanAndInitializeTables, 30);
     });
-    bulkObserver.observe(document.body, { childList: true, subtree: true });
-  }
-})();
+
+    $(document).on('change', '.bulk-master-cb', function (e) {
+      e.stopPropagation();
+      const $table = $(this).closest('table');
+      const $toolbar = getToolbarForTable($table);
+      const isChecked = $(this).is(':checked');
+      const $rows = getSelectableRows($table);
+      $rows.find('td.bulk-cb-cell .bulk-row-cb').prop('checked', isChecked);
+      $rows.toggleClass('is-row-selected', isChecked);
+      if ($toolbar.length) updateToolbarCount($toolbar, $table);
+    });
+
+    $(document).on('click', '.bulk-cb-cell', function (e) {
+      e.stopPropagation();
+      if (!$(e.target).is('input[type="checkbox"]')) {
+        const $cb = $(this).find('input[type="checkbox"]');
+        if ($cb.length) {
+          $cb.prop('checked', !$cb.is(':checked')).trigger('change');
+        }
+      }
+    });
+
+    $(document).on('change', '.bulk-row-cb', function (e) {
+      e.stopPropagation();
+      const $tr = $(this).closest('tr');
+      const $table = $tr.closest('table');
+      const $toolbar = getToolbarForTable($table);
+      $tr.toggleClass('is-row-selected', $(this).is(':checked'));
+      if ($toolbar.length) updateToolbarCount($toolbar, $table);
+    });
+
+    $(document).on('click', '.btn-table-bulk-delete', function (e) {
+      e.preventDefault();
+      const $toolbar = $(this).closest('.table-bulk-action-bar');
+      const $table = getTableForToolbar($toolbar);
+      if (!$table.length) return;
+
+      const selectedTrs = getSelectableRows($table).filter(function () {
+        return $(this).find('td.bulk-cb-cell .bulk-row-cb').is(':checked');
+      }).get();
+
+      const count = selectedTrs.length;
+      if (!count) {
+        showToast('Please select at least one row to delete.', 'warning');
+        return;
+      }
+
+      const label = count === 1 ? 'record' : 'records';
+      const msg = `Are you sure you want to permanently delete ${count} selected ${label}? This action cannot be undone.`;
+
+      const performBulkDelete = function () {
+        executeTableBulkDelete($table, selectedTrs);
+        scanAndInitializeTables();
+        const $tb = getToolbarForTable($table);
+        if ($tb.length) updateToolbarCount($tb, $table);
+      };
+
+      if (typeof openConfirmDeleteModal === 'function' && $('#modal-confirm-delete').length) {
+        openConfirmDeleteModal(msg, performBulkDelete);
+      } else if (window.confirm(msg)) {
+        performBulkDelete();
+      }
+    });
+
+    // Initial scan + fast MutationObserver so dynamically rendered/filtered tables stay synced
+    scanAndInitializeTables();
+    setTimeout(scanAndInitializeTables, 100);
+    setTimeout(scanAndInitializeTables, 400);
+
+    let observerTimer = null;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      const bulkObserver = new MutationObserver(function () {
+        if (observerTimer) clearTimeout(observerTimer);
+        observerTimer = setTimeout(scanAndInitializeTables, 30);
+      });
+      bulkObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  })();
 
 
 
