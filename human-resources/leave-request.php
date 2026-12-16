@@ -598,6 +598,44 @@ $extraHeadCss = <<<'CSS'
       transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    /* Expanded Inside Employee Message Box Alignment Fix */
+    #table-leave-requests tbody tr[id^="detail-"] > td {
+      white-space: normal !important;
+      text-align: left !important;
+    }
+
+    #table-leave-requests tbody tr td .inside-message-box,
+    #table-leave-requests tbody tr td div.inside-message-box[class*="rounded-2xl"] {
+      display: block !important;
+      width: 100% !important;
+      text-align: left !important;
+      white-space: normal !important;
+    }
+
+    #table-leave-requests tbody tr td .inside-message-box *,
+    #table-leave-requests tbody tr td div.inside-message-box[class*="rounded-2xl"] * {
+      text-align: left !important;
+    }
+
+    #table-leave-requests tbody tr td .inside-message-box .lr-msg-header,
+    #table-leave-requests tbody tr td .inside-message-box .lr-msg-footer {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      gap: 0.5rem 1rem !important;
+    }
+
+    #table-leave-requests tbody tr td .inside-message-box .lr-msg-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
     /* Fixed & Non-Scrollable Table Layout (Zero Horizontal Scroll) */
     #wrap-table-leave-requests {
       overflow-x: hidden !important;
@@ -1336,31 +1374,31 @@ $(document).ready(function () {
               <tr id="detail-${escapeHtmlLr(code)}"
                 class="hidden bg-gradient-to-r from-amber-50/70 via-white/90 to-amber-50/50 dark:from-slate-800/80 dark:via-slate-900/90 dark:to-slate-800/80 border-b border-amber-200/70 dark:border-slate-700/80 transition-all">
                 <td colspan="5" class="py-3 px-4 sm:px-6">
-                  <div class="inside-message-box rounded-2xl p-4 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all text-left">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
-                      <div class="flex items-center space-x-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs"></span>
-                        <span class="font-bold text-slate-900 dark:text-white text-xs tracking-wide">Inside Employee Message & Duty Handover</span>
-                        <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtmlLr(req.emp_code)}</span>
+                  <div class="inside-message-box rounded-2xl p-4 sm:p-5 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all text-left w-full block">
+                    <div class="lr-msg-header flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
+                      <div class="flex items-center flex-wrap gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs flex-shrink-0"></span>
+                        <span class="font-bold text-slate-900 dark:text-white text-xs tracking-wide">Inside Employee Message &amp; Duty Handover</span>
+                        <span class="lr-msg-badge px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-flex shadow-2xs whitespace-nowrap flex-shrink-0">${escapeHtmlLr(req.emp_code)}</span>
                       </div>
-                      <div class="flex items-center space-x-2 text-[11px] text-slate-400">
-                        <span>Dates: ${escapeHtmlLr(req.date_range || '')}</span>
+                      <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                        <span class="whitespace-nowrap">Dates: ${escapeHtmlLr(req.date_range || '')}</span>
                         <span>&bull;</span>
-                        <span class="font-mono text-slate-600 dark:text-slate-300">${escapeHtmlLr(req.email || '')}</span>
+                        <span class="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">${escapeHtmlLr(req.email || '')}</span>
                       </div>
                     </div>
-                    <div class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic">
+                    <div class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic text-left">
                       <span class="font-semibold text-[#14213D] dark:text-[#FCA311] not-italic block mb-1">Employee Note:</span>
                       "${escapeHtmlLr(req.handover_note || req.reason || '')}"
                     </div>
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1 gap-2 text-xs">
-                      <div class="flex items-center space-x-4 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div class="lr-msg-footer flex flex-wrap items-center justify-between pt-1 gap-2 text-xs">
+                      <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                         <div><span class="font-semibold text-slate-700 dark:text-slate-300">Leave Type:</span> ${escapeHtmlLr(req.leave_type)} &bull; ${escapeHtmlLr(daysText)}</div>
                         <div><span class="font-semibold text-slate-700 dark:text-slate-300">Department:</span> ${escapeHtmlLr(req.department || 'Front Office')}</div>
                       </div>
-                      <div class="flex items-center space-x-2">
-                        ${isPending ? `<button class="btn-Aurelia-primary text-xs py-1.5 px-3.5 font-bold btn-approve-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Approve & Dispatch Email</button><button class="btn-Aurelia-secondary text-xs py-1.5 px-3 text-rose-600 btn-reject-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Reject</button>` : ''}
-                        <button type="button" class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer" data-target="detail-${escapeHtmlLr(code)}">Close Message ▲</button>
+                      <div class="flex items-center space-x-2 flex-shrink-0">
+                        ${isPending ? `<button class="btn-Aurelia-primary text-xs py-1.5 px-3.5 font-bold btn-approve-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Approve &amp; Dispatch Email</button><button class="btn-Aurelia-secondary text-xs py-1.5 px-3 text-rose-600 btn-reject-lr cursor-pointer" data-target="${escapeHtmlLr(code)}" data-db-id="${escapeHtmlLr(req.id)}">Reject</button>` : ''}
+                        <button type="button" class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer whitespace-nowrap" data-target="detail-${escapeHtmlLr(code)}">Close Message ▲</button>
                       </div>
                     </div>
                   </div>
@@ -1812,25 +1850,25 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               class="hidden bg-gradient-to-r from-amber-50/70 via-white/90 to-amber-50/50 dark:from-slate-800/80 dark:via-slate-900/90 dark:to-slate-800/80 border-b border-amber-200/70 dark:border-slate-700/80 transition-all">
               <td colspan="6" class="py-3 px-4 sm:px-6">
                 <div
-                  class="inside-message-box rounded-2xl p-4 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all">
+                  class="inside-message-box rounded-2xl p-4 sm:p-5 bg-white/95 dark:bg-slate-800/95 border border-amber-200/90 dark:border-slate-700 shadow-md space-y-3 transition-all text-left w-full block">
                   <div
-                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
-                    <div class="flex items-center space-x-2.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs"></span>
+                    class="lr-msg-header flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/80 pb-2.5 gap-2">
+                    <div class="flex items-center flex-wrap gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#FCA311] shadow-xs flex-shrink-0"></span>
                       <span class="font-bold text-slate-900 dark:text-white text-xs tracking-wide">Inside Employee
                         Message & Duty Handover</span>
                       <span
-                        class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">EMP-2026-01</span>
+                        class="lr-msg-badge px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-flex shadow-2xs whitespace-nowrap flex-shrink-0">EMP-2026-01</span>
                     </div>
-                    <div class="flex items-center space-x-2 text-[11px] text-slate-400">
-                      <span>Applied: Today (<?php echo date('jS F, Y'); ?>)</span>
+                    <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                      <span class="whitespace-nowrap">Applied: Today (<?php echo date('jS F, Y'); ?>)</span>
                       <span>&bull;</span>
-                      <span class="font-mono text-slate-600 dark:text-slate-300">shraoshibasak.9090@gmail.com</span>
+                      <span class="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">shraoshibasak.9090@gmail.com</span>
                     </div>
                   </div>
 
                   <div
-                    class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic">
+                    class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic text-left">
                     <span class="font-semibold text-[#14213D] dark:text-[#FCA311] not-italic block mb-1">Employee
                       Note:</span>
                     "Family function; shift coverage handed over to Piyush Barua. Reception Desk 01 handover completed
@@ -1838,14 +1876,14 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                     audited and signed over."
                   </div>
 
-                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1 gap-2 text-xs">
-                    <div class="flex items-center space-x-4 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div class="lr-msg-footer flex flex-wrap items-center justify-between pt-1 gap-2 text-xs">
+                    <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                       <div><span class="font-semibold text-slate-700 dark:text-slate-300">Leave Type:</span>
                         Casual Leave (CL) &bull; 3 Days</div>
                       <div><span class="font-semibold text-slate-700 dark:text-slate-300">Coverage:</span> Piyush
                         Barua (Front Office)</div>
                     </div>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center space-x-2 flex-shrink-0">
                       <button
                         class="btn-Aurelia-primary text-xs py-1.5 px-3.5 font-bold btn-approve-lr cursor-pointer flex items-center space-x-1"
                         data-target="LR-2026-089">
@@ -1858,7 +1896,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                         class="btn-Aurelia-secondary text-xs py-1.5 px-3 text-rose-600 btn-reject-lr cursor-pointer"
                         data-target="LR-2026-089">Reject</button>
                       <button type="button"
-                        class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer"
+                        class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 btn-collapse-inside-msg cursor-pointer whitespace-nowrap"
                         data-target="detail-LR-2026-089">Close Message ▲</button>
                     </div>
                   </div>
