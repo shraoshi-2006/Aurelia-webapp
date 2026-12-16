@@ -872,6 +872,85 @@ $pageModals = <<<'HTML'
 
     </div>
   </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: COMPOSE & SEND EMAIL TO LOGGED-IN EMPLOYEE                         -->
+  <!-- ========================================================================= -->
+  <div id="modal-send-mail"
+    class="fixed inset-0 bg-[#14213D]/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <form id="form-send-mail"
+      class="Aurelia-card w-full max-w-lg p-6 dark:bg-slate-900 shadow-2xl relative rounded-3xl border border-slate-200 dark:border-slate-800"
+      novalidate>
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center space-x-2.5">
+          <div
+            class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Compose &amp; Send Mail</h3>
+            <p class="text-[11px] text-slate-400">Official HR email dispatch to logged-in employee</p>
+          </div>
+        </div>
+        <button type="button" class="text-slate-400 hover:text-slate-600 btn-close-modal p-1 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Email Compose Card -->
+      <div
+        class="my-4 p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-inner space-y-3 font-sans text-xs">
+
+        <div class="flex items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+          <label for="send-mail-from" class="w-16 font-semibold text-slate-400 flex-shrink-0">From:</label>
+          <input type="email" id="send-mail-from" value="companymail@gmail.com" readonly
+            class="w-full bg-transparent font-mono font-medium text-slate-700 dark:text-slate-300 focus:outline-none cursor-default">
+        </div>
+
+        <div class="flex items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+          <label for="send-mail-to" class="w-16 font-semibold text-slate-400 flex-shrink-0">To:</label>
+          <input type="email" id="send-mail-to" value="" readonly
+            class="w-full bg-transparent font-mono font-semibold text-slate-900 dark:text-white focus:outline-none cursor-default"
+            placeholder="Logged-in employee email">
+        </div>
+
+        <div class="flex items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+          <label for="send-mail-subject" class="w-16 font-semibold text-slate-400 flex-shrink-0">Subject:</label>
+          <input type="text" id="send-mail-subject" required
+            class="w-full bg-transparent font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+            placeholder="Enter email subject...">
+        </div>
+
+        <div class="pt-1">
+          <label for="send-mail-body" class="block text-[11px] font-semibold text-slate-400 mb-1.5">Message Body:</label>
+          <textarea id="send-mail-body" rows="6" required
+            class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FCA311] resize-y"
+            placeholder="Write your message here..."></textarea>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+        <span class="text-[10px] text-slate-400" id="send-mail-context-label">Ready to compose</span>
+        <div class="flex items-center space-x-2">
+          <button type="button" class="btn-Aurelia-secondary text-xs py-2 px-3 btn-close-modal cursor-pointer">Cancel</button>
+          <button type="submit" id="btn-submit-send-mail"
+            class="btn-Aurelia-primary text-xs py-2 px-4 font-bold shadow-md flex items-center space-x-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+            <span>Send Mail</span>
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </div>
 HTML;
 $pageScripts = <<<'HTML'
 <script>
@@ -909,6 +988,84 @@ $(document).ready(function () {
       $('.btn-close-modal').on('click', function () {
         $('#modal-apply-behalf').addClass('hidden');
         $('#modal-email-approval').addClass('hidden');
+        $('#modal-send-mail').addClass('hidden');
+      });
+
+      function getLoggedInEmployeeEmail(fallbackEmail) {
+        try {
+          if (window.Auth && window.Auth.state && window.Auth.state.currentUser && window.Auth.state.currentUser.email) {
+            return String(window.Auth.state.currentUser.email).trim();
+          }
+        } catch (e) { }
+        try {
+          const raw = localStorage.getItem('aurelia_auth_user') || sessionStorage.getItem('aurelia_auth_user');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.email) return String(parsed.email).trim();
+          }
+        } catch (e) { }
+        return String(fallbackEmail || '').trim() || 'staff@aureliahotel.com';
+      }
+
+      $(document).on('click', '.btn-open-send-mail', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const $btn = $(this);
+        const empCode = $btn.data('emp') || '';
+        const empName = $btn.data('name') || '';
+        const fallbackEmail = $btn.data('email') || '';
+        const toEmail = getLoggedInEmployeeEmail(fallbackEmail);
+
+        $('#send-mail-from').val('companymail@gmail.com');
+        $('#send-mail-to').val(toEmail);
+        $('#send-mail-subject').val('');
+        $('#send-mail-body').val('');
+        $('#send-mail-context-label').text(empName ? `${empName} (${empCode})` : 'Ready to compose');
+        $('#modal-send-mail').removeClass('hidden');
+        $('#send-mail-subject').focus();
+      });
+
+      $('#form-send-mail').on('submit', function (e) {
+        e.preventDefault();
+        const fromEmail = $.trim($('#send-mail-from').val()) || 'companymail@gmail.com';
+        const toEmail = $.trim($('#send-mail-to').val());
+        const subject = $.trim($('#send-mail-subject').val());
+        const body = $.trim($('#send-mail-body').val());
+
+        if (!toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail)) {
+          if (typeof showToast === 'function') showToast('Logged-in employee email address is missing.', 'error');
+          return;
+        }
+        if (!subject) {
+          if (typeof showToast === 'function') showToast('Please enter a mail subject.', 'error');
+          $('#send-mail-subject').focus();
+          return;
+        }
+        if (!body) {
+          if (typeof showToast === 'function') showToast('Please enter the mail message body.', 'error');
+          $('#send-mail-body').focus();
+          return;
+        }
+
+        if (typeof window.AureliaNotifications !== 'undefined') {
+          window.AureliaNotifications.push({
+            title: 'Email Sent',
+            description: `Sent "${subject}" from ${fromEmail} to ${toEmail}.`,
+            category: 'Leave Requests',
+            module: 'Leave Management',
+            recordId: toEmail,
+            actionLabel: 'View Leave Requests',
+            actionUrl: 'human-resources/leave-request.php',
+            important: false
+          });
+        }
+
+        $('#modal-send-mail').addClass('hidden');
+        $('#form-send-mail')[0].reset();
+        $('#send-mail-from').val('companymail@gmail.com');
+        if (typeof showToast === 'function') {
+          showToast(`Mail sent successfully to ${toEmail}!`, 'success');
+        }
       });
 
       // 4. FLOATING NOTIFICATION GENERATOR
@@ -1124,7 +1281,7 @@ $(document).ready(function () {
                     <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     <span>Email Dispatched</span>
                   </span>
-                  <a href="leave-assign.php?emp=${escapeHtmlLr(req.emp_code)}#${escapeHtmlLr(empHash)}" class="text-[10px] text-sky-600 hover:underline font-bold ml-1">View Sync &rarr;</a>
+                  <button type="button" class="btn-open-send-mail text-[10px] text-sky-600 hover:underline font-bold ml-1 cursor-pointer" data-req="${escapeHtmlLr(code)}" data-emp="${escapeHtmlLr(req.emp_code)}" data-name="${escapeHtmlLr(req.emp_name)}" data-email="${escapeHtmlLr(req.email || '')}">Send Mail &rarr;</button>
                 </div>
               `;
             } else if (isRejected) {
