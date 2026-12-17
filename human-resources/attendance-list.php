@@ -772,9 +772,9 @@ let isRosterPrinting = false;
 
           $tbody.append(`
             <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}" data-type="${isHrRow ? 'hr' : 'emp'}">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
-              <td class="py-3.5 px-4 whitespace-nowrap text-left">
-                <div class="flex items-center space-x-3">
+              <td class="py-3.5 px-2.5 lg:px-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
+              <td class="py-3.5 px-2.5 lg:px-3 whitespace-nowrap text-left">
+                <div class="flex items-center space-x-2.5">
                   <img src="../assets/img/${avatarFile}" alt="${escHtml(r.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div class="whitespace-nowrap">
                     <div class="font-bold text-slate-900 whitespace-nowrap">${escHtml(r.emp_name)}</div>
@@ -782,13 +782,13 @@ let isRosterPrinting = false;
                   </div>
                 </div>
               </td>
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escHtml(r.department)}</span></td>
-              <td class="py-3.5 px-4 font-medium text-slate-600 whitespace-nowrap">${escHtml(r.shift || 'Morning')}</td>
-              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600 whitespace-nowrap">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
-              <td class="py-3.5 px-4 font-mono ${outClass} whitespace-nowrap">${outDisplay}</td>
-              <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${calcHoursHtml(r.check_in, r.check_out)}</td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap">${getStatusBadge(r.status)}</td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <td class="py-3.5 px-2.5 lg:px-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escHtml(r.department)}</span></td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-medium text-slate-600 whitespace-nowrap">${escHtml(r.shift || 'Morning')}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-mono font-bold text-emerald-600 whitespace-nowrap">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-mono ${outClass} whitespace-nowrap">${outDisplay}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-bold text-slate-900 whitespace-nowrap">${calcHoursHtml(r.check_in, r.check_out)}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 text-center whitespace-nowrap">${getStatusBadge(r.status)}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 text-center whitespace-nowrap">
                 <button type="button" class="text-slate-400 hover:text-[#FCA311] p-1 btn-edit-punch" data-id="${escHtml(r.id)}" title="Adjust Punch">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
@@ -1100,19 +1100,19 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     </div>
 
     <div class="Aurelia-card p-0 overflow-hidden">
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto overflow-y-auto" style="max-height: 305px;">
         <table class="w-full text-xs text-center">
-          <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
+          <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
             <tr>
-              <th class="py-3 px-4 whitespace-nowrap">Staff / HR ID</th>
-              <th class="py-3 px-4 whitespace-nowrap text-left">Name &amp; Role</th>
-              <th class="py-3 px-4 whitespace-nowrap">Department</th>
-              <th class="py-3 px-4 whitespace-nowrap">Assigned Shift</th>
-              <th class="py-3 px-4 whitespace-nowrap">Punch In</th>
-              <th class="py-3 px-4 whitespace-nowrap">Punch Out</th>
-              <th class="py-3 px-4 whitespace-nowrap">Hours Logged</th>
-              <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
-              <th class="py-3 px-4 text-center whitespace-nowrap">Actions</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Staff / HR ID</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap text-left">Name &amp; Role</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Department</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Assigned Shift</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Punch In</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Punch Out</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Hours Logged</th>
+              <th class="py-3 px-2.5 lg:px-3 text-center whitespace-nowrap">Status</th>
+              <th class="py-3 px-2.5 lg:px-3 text-center whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody id="page-al-tbody" class="divide-y divide-slate-100">
