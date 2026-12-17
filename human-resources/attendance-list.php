@@ -429,9 +429,9 @@ $pageModals = <<<'HTML'
       </div>
       <form id="form-manual-punch" class="space-y-4 pt-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Employee *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Employee / HR Member *</label>
           <select id="att-emp-id" name="emp_id" required class="Aurelia-input w-full text-xs font-medium">
-            <option value="">Loading staff...</option>
+            <option value="">Loading staff &amp; HR...</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -764,10 +764,12 @@ let isRosterPrinting = false;
           const avatarFile = isFemale ? 'avatar-female.png' : 'avatar-male.png';
           const outDisplay = r.check_out ? formatTime12(r.check_out) : 'In Progress';
           const outClass = r.check_out ? 'text-slate-900 font-bold' : 'text-slate-500';
+          const isHrRow = r.roster_type === 'hr' || /^HR-/i.test(String(r.emp_code || ''));
+          const codeBadgeCls = isHrRow ? 'bg-[#14213D] text-[#FCA311]' : 'bg-[#FCA311] text-black';
 
           $tbody.append(`
             <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
+              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
               <td class="py-3.5 px-4 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-3">
                   <img src="../assets/img/${avatarFile}" alt="${escHtml(r.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
@@ -804,7 +806,7 @@ let isRosterPrinting = false;
 
       function loadStaffDropdown() {
         $.ajax({
-          url: '../assets/api/hr.php',
+          url: '../assets/api/attendance.php?mode=roster',
           method: 'GET',
           dataType: 'json',
           success: function(res) {
@@ -813,11 +815,26 @@ let isRosterPrinting = false;
               const $sel = $('#att-emp-id');
               $sel.empty();
               if (res.data.length === 0) {
-                $sel.append('<option value="">No staff in DB — add employee first</option>');
+                $sel.append('<option value="">No staff or HR in DB</option>');
               } else {
-                res.data.forEach(s => {
-                  $sel.append(`<option value="${escHtml(s.id)}">${escHtml(s.name)} (${escHtml(s.emp_code || s.id)})</option>`);
-                });
+                const emps = res.data.filter(s => s.roster_type !== 'hr');
+                const hrs = res.data.filter(s => s.roster_type === 'hr');
+                if (emps.length) {
+                  const $ogEmp = $('<optgroup label="Employees"></optgroup>');
+                  emps.forEach(s => {
+                    const val = s.person_key || ('emp:' + s.id);
+                    $ogEmp.append(`<option value="${escHtml(val)}">${escHtml(s.name)} (${escHtml(s.emp_code || s.id)})</option>`);
+                  });
+                  $sel.append($ogEmp);
+                }
+                if (hrs.length) {
+                  const $ogHr = $('<optgroup label="HR Team"></optgroup>');
+                  hrs.forEach(h => {
+                    const val = h.person_key || ('hr:' + h.id);
+                    $ogHr.append(`<option value="${escHtml(val)}">${escHtml(h.name)} (${escHtml(h.emp_code || h.id)})</option>`);
+                  });
+                  $sel.append($ogHr);
+                }
               }
             }
           }
@@ -859,7 +876,7 @@ let isRosterPrinting = false;
         const id = parseInt($(this).data('id'), 10);
         const rec = attendanceRecords.find(r => parseInt(r.id, 10) === id);
         if (rec) {
-          $('#att-emp-id').val(String(rec.emp_id));
+          $('#att-emp-id').val(String(rec.person_key || ('emp:' + rec.emp_id)));
           $('#att-date').val(rec.att_date || new Date().toISOString().slice(0, 10));
           $('#att-status').val(rec.status || 'Present');
           $('#att-check-in').val(rec.check_in ? String(rec.check_in).slice(0, 5) : '');

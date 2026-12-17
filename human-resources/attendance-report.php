@@ -780,9 +780,12 @@ $pageScripts = <<<'HTML'
           ? 'text-slate-400'
           : (m.score >= 92 ? 'text-emerald-600' : (m.score >= 75 ? 'text-amber-600' : 'text-rose-600'));
 
+        const isHrRow = m.roster_type === 'hr' || /^HR-/i.test(String(m.emp_code || ''));
+        const codeBadgeCls = isHrRow ? 'bg-[#14213D] text-[#FCA311]' : 'bg-[#FCA311] text-black';
+
         return `
           <tr class="ar-data-row hover:bg-slate-50" data-search="${escapeHtml((m.emp_code + ' ' + name + ' ' + (m.role || '') + ' ' + dept + ' ' + m.compliance.label).toLowerCase())}">
-            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs">${escapeHtml(m.emp_code || ('EMP-' + m.emp_id))}</span></td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs">${escapeHtml(m.emp_code || ('EMP-' + m.emp_id))}</span></td>
             <td class="py-3.5 px-4 whitespace-nowrap text-left">
               <div class="flex items-center space-x-3">
                 <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-[#14213D] text-[#FCA311] font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">${escapeHtml(initials)}</div>

@@ -677,8 +677,8 @@ $pageModals = <<<'HTML'
       <form id="form-apply-behalf" class="space-y-4 pt-4">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Select Employee</label>
           <select class="Aurelia-input w-full text-xs font-medium" id="select-apply-emp">
-            <option value="EMP-2026-01">Shraoshi Basak (EMP-2026-01)</option>
-            <option value="EMP-2026-02">Piyush Barua (EMP-2026-02)</option>
+            <option value="EMP-2026-01">Ananya Sen (EMP-2026-01)</option>
+            <option value="EMP-2026-02">Rohan Mehta (EMP-2026-02)</option>
           </select>
         </div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Leave Category</label>
@@ -750,7 +750,7 @@ $pageModals = <<<'HTML'
             <span class="font-mono text-xs text-slate-500 dark:text-slate-400 font-semibold"
               id="center-notif-emp-id">EMP-2026-01</span>
           </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white" id="center-notif-emp-name">Shraoshi Basak</h3>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white" id="center-notif-emp-name">Ananya Sen</h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400" id="center-notif-station">Front Desk Supervisor &bull;
             Front Office (Reception Desk 01)</p>
         </div>
@@ -775,7 +775,7 @@ $pageModals = <<<'HTML'
             Reason</span>
           <p class="text-slate-700 dark:text-slate-300 italic mt-0.5" id="center-notif-reason-container">
             <span id="center-notif-reason-short">"Family function; shift coverage handed..."</span>
-            <span id="center-notif-reason-full" class="hidden">"Family function; shift coverage handed over to Piyush Barua.
+            <span id="center-notif-reason-full" class="hidden">"Family function; shift coverage handed over to Rohan Mehta.
               Handover logged with Front Desk."</span>
             <button type="button" id="btn-toggle-reason-see-more"
               class="text-blue-600 dark:text-blue-400 hover:underline font-bold not-italic ml-1 text-[11px] cursor-pointer inline-block">See
@@ -871,7 +871,7 @@ $pageModals = <<<'HTML'
         </div>
 
         <div class="text-slate-700 dark:text-slate-300 space-y-2 py-1 leading-relaxed text-[11px]">
-          <p>Dear <strong id="mail-emp-name">Shraoshi Basak</strong> (<span id="mail-emp-id"
+          <p>Dear <strong id="mail-emp-name">Ananya Sen</strong> (<span id="mail-emp-id"
               class="font-mono font-medium text-slate-600 dark:text-slate-400">EMP-2026-01</span>),</p>
           <p>Your application for <strong id="mail-leave-type">Casual Leave (CL)</strong> for <strong
               id="mail-duration">3 Days</strong> (<span id="mail-dates">08 Nov - 10 Nov 2026</span>) has been officially
@@ -1474,8 +1474,8 @@ $(document).ready(function () {
           id: $btn.data('id') || $btn.data('target') || 'LR-2026-089',
           dbId: parseInt($btn.data('db-id') || '0', 10) || 0,
           emp: $btn.data('emp') || 'EMP-2026-01',
-          name: $btn.data('name') || 'Shraoshi Basak',
-          email: $btn.data('email') || 'shraoshibasak.9090@gmail.com',
+          name: $btn.data('name') || 'Ananya Sen',
+          email: $btn.data('email') || 'ananya.sen@aureliahotel.com',
           type: $btn.data('type') || 'Casual Leave (CL)',
           days: $btn.data('days') || 3,
           dates: $btn.data('dates') || '08 Nov - 10 Nov 2026'
@@ -1797,13 +1797,13 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           </thead>
           <tbody id="page-lr-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
 
-            <!-- 1. Shraoshi Basak -->
+            <!-- 1. Ananya Sen -->
             <tr
               class="hover:bg-amber-50/40 dark:hover:bg-slate-800/60 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
               data-status="pending" id="row-LR-2026-089" data-id="LR-2026-089" data-emp="EMP-2026-01"
-              data-name="Shraoshi Basak" data-role="Front Desk Supervisor" data-email="shraoshibasak.9090@gmail.com"
+              data-name="Ananya Sen" data-role="Front Desk Supervisor" data-email="ananya.sen@aureliahotel.com"
               data-type="Casual Leave (CL)" data-days="3" data-dates="08 Nov - 10 Nov 2026"
-              data-reason="Family function; handover to Piyush Barua.">
+              data-reason="Family function; handover to Rohan Mehta.">
               <td class="py-3 px-3 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-2">
                   <span class="text-[#FCA311] text-xs">★</span>
@@ -1813,9 +1813,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
               <td class="py-3 px-3 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-2.5 min-w-0">
-                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak"
+                  <img src="../assets/img/avatar-female.png" alt="Ananya Sen"
                     class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div class="font-bold text-slate-900 dark:text-white text-xs truncate">Shraoshi Basak</div>
+                  <div class="font-bold text-slate-900 dark:text-white text-xs truncate">Ananya Sen</div>
                 </div>
               </td>
               <td class="py-3 px-3 text-left">
@@ -1824,7 +1824,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                     Leave (CL) &bull; 3 Days</span>
                   <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">—</span>
                   <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">Family function; handover to
-                    Piyush Barua &bull; Reception Desk 01</span>
+                    Rohan Mehta &bull; Reception Desk 01</span>
                 </div>
               </td>
               <td class="py-3 px-2 text-center status-col whitespace-nowrap">
@@ -1845,7 +1845,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
             </tr>
 
-            <!-- Inside Message Drawer for Shraoshi Basak (Opened via "See More" from popup) -->
+            <!-- Inside Message Drawer for Ananya Sen (Opened via "See More" from popup) -->
             <tr id="detail-LR-2026-089"
               class="hidden bg-gradient-to-r from-amber-50/70 via-white/90 to-amber-50/50 dark:from-slate-800/80 dark:via-slate-900/90 dark:to-slate-800/80 border-b border-amber-200/70 dark:border-slate-700/80 transition-all">
               <td colspan="6" class="py-3 px-4 sm:px-6">
@@ -1863,7 +1863,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                     <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-400">
                       <span class="whitespace-nowrap">Applied: Today (<?php echo date('jS F, Y'); ?>)</span>
                       <span>&bull;</span>
-                      <span class="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">shraoshibasak.9090@gmail.com</span>
+                      <span class="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">ananya.sen@aureliahotel.com</span>
                     </div>
                   </div>
 
@@ -1871,7 +1871,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                     class="p-3.5 rounded-xl bg-amber-50/40 dark:bg-slate-900/60 border border-amber-100 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic text-left">
                     <span class="font-semibold text-[#14213D] dark:text-[#FCA311] not-italic block mb-1">Employee
                       Note:</span>
-                    "Family function; shift coverage handed over to Piyush Barua. Reception Desk 01 handover completed
+                    "Family function; shift coverage handed over to Rohan Mehta. Reception Desk 01 handover completed
                     with front office supervisor. All pending guest registration cards and cash floating balance
                     audited and signed over."
                   </div>
@@ -1880,8 +1880,8 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                     <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                       <div><span class="font-semibold text-slate-700 dark:text-slate-300">Leave Type:</span>
                         Casual Leave (CL) &bull; 3 Days</div>
-                      <div><span class="font-semibold text-slate-700 dark:text-slate-300">Coverage:</span> Piyush
-                        Barua (Front Office)</div>
+                      <div><span class="font-semibold text-slate-700 dark:text-slate-300">Coverage:</span> Rohan
+                        Mehta (Front Office)</div>
                     </div>
                     <div class="flex items-center space-x-2 flex-shrink-0">
                       <button
@@ -1904,13 +1904,13 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
             </tr>
 
-            <!-- 2. Piyush Barua -->
+            <!-- 2. Rohan Mehta -->
             <tr id="row-LR-2026-088"
               class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-all border-b border-slate-100 dark:border-slate-800/80 group cursor-pointer"
               data-status="approved" data-id="LR-2026-088" data-emp="EMP-2026-02"
-              data-name="Piyush Barua" data-role="Senior Concierge" data-email="piyushbarua9@gmail.com"
+              data-name="Rohan Mehta" data-role="Senior Concierge" data-email="rohan.mehta@aureliahotel.com"
               data-type="Earned Leave (EL)" data-days="5" data-dates="20 Nov - 24 Nov 2026"
-              data-reason="Planned family vacation; duty delegated to Shraoshi Basak">
+              data-reason="Planned family vacation; duty delegated to Ananya Sen">
               <td class="py-3 px-3 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-2">
                   <span class="text-slate-300 text-xs">☆</span>
@@ -1920,9 +1920,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
               <td class="py-3 px-4 whitespace-nowrap">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua"
+                  <img src="../assets/img/avatar-male.png" alt="Rohan Mehta"
                     class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
-                  <div class="font-bold text-slate-900 dark:text-white text-xs">Piyush Barua</div>
+                  <div class="font-bold text-slate-900 dark:text-white text-xs">Rohan Mehta</div>
                 </div>
               </td>
               <td class="py-3 px-3 text-left">
@@ -1931,7 +1931,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
                     Leave (EL) &bull; 5 Days</span>
                   <span class="text-slate-400 dark:text-slate-500 flex-shrink-0">—</span>
                   <span class="text-slate-500 dark:text-slate-400 truncate min-w-0">Planned family vacation; duty
-                    delegated to Shraoshi Basak</span>
+                    delegated to Ananya Sen</span>
                 </div>
               </td>
               <td class="py-3 px-2 text-center status-col whitespace-nowrap">

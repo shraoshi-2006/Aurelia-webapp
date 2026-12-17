@@ -464,7 +464,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <div class="relative inline-block mx-auto">
           <div id="preview-emp-avatar"
             class="w-20 h-20 rounded-full bg-[#14213D] text-[#FCA311] font-black text-2xl flex items-center justify-center border-4 border-white dark:border-slate-800 shadow-md mx-auto">
-            SB
+            AS
           </div>
           <span
             class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-800"
@@ -472,7 +472,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         </div>
         <div>
           <h4 id="preview-emp-name-display" class="font-bold text-base text-slate-900 dark:text-white">
-            Shraoshi Basak</h4>
+            Ananya Sen</h4>
           <p id="preview-emp-role-display" class="text-xs text-[#14213D] dark:text-[#FCA311] font-semibold">
             Guest Relations Executive</p>
           <p id="preview-emp-dept-display" class="text-[11px] text-slate-400">Front Office • On Duty</p>

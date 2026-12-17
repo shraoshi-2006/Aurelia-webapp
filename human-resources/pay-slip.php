@@ -472,8 +472,8 @@ HTML;
 $pageScripts = <<<'HTML'
 <script>
 const staffSlips = {
-      'shraoshi': {
-        name: 'Shraoshi Basak',
+      'ananya': {
+        name: 'Ananya Sen',
         id: 'EMP-2026-01',
         role: 'Front Desk Supervisor',
         dept: 'Front Office',
@@ -488,8 +488,8 @@ const staffSlips = {
         words: 'Rupees Forty-Three Thousand Two Hundred Forty Only',
         net: '₹43,240.00'
       },
-      'piyush': {
-        name: 'Piyush Barua',
+      'rohan': {
+        name: 'Rohan Mehta',
         id: 'EMP-2026-02',
         role: 'Senior Concierge',
         dept: 'Front Office',
@@ -529,7 +529,7 @@ const staffSlips = {
     let staffSlipsList = [];
     function resolveSlipRecord(key) {
       if (!staffSlipsList.length) {
-        return staffSlips[key] || staffSlips['shraoshi'];
+        return staffSlips[key] || staffSlips['ananya'];
       }
       const clean = String(key || '').toLowerCase().trim();
       const matched = staffSlipsList.find(s =>
@@ -1036,7 +1036,7 @@ const staffSlips = {
           }
         }
       } else {
-        updatePaySlipUI('shraoshi');
+        updatePaySlipUI('ananya');
       }
 
       $.ajax({
@@ -1151,8 +1151,8 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <div class="relative inline-block">
             <select id="select-slip-employee" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
               style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
-              <option value="shraoshi" selected>EMP-2026-01 - Shraoshi Basak (Front Desk Supervisor)</option>
-              <option value="piyush">EMP-2026-02 - Piyush Barua (Senior Concierge)</option>
+              <option value="ananya" selected>EMP-2026-01 - Ananya Sen (Front Desk Supervisor)</option>
+              <option value="rohan">EMP-2026-02 - Rohan Mehta (Senior Concierge)</option>
             </select>
             <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
               <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
@@ -1210,7 +1210,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
       <!-- Employee Information Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
         <div><span class="text-[10px] text-slate-400 font-bold uppercase">Employee Name</span>
-          <div id="slip-name" class="font-bold text-slate-900 text-sm mt-0.5">Shraoshi Basak</div>
+          <div id="slip-name" class="font-bold text-slate-900 text-sm mt-0.5">Ananya Sen</div>
         </div>
         <div><span class="text-[10px] text-slate-400 font-bold uppercase">Employee ID</span>
           <div id="slip-id" class="font-bold text-slate-900 font-mono mt-0.5">EMP-2026-01</div>

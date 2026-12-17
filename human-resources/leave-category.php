@@ -1158,7 +1158,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           1 Staff</div>
         <span
           class="text-[10px] sm:text-[11px] text-rose-600 font-semibold mt-1 flex items-center gap-1.5 whitespace-nowrap truncate"><span
-            class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span><span id="lc-stat-on-leave-names">Shraoshi Basak (Front
+            class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span><span id="lc-stat-on-leave-names">Ananya Sen (Front
             Desk)</span></span>
       </div>
       <div class="Aurelia-card p-2.5 sm:p-4 flex flex-col justify-between">
@@ -1227,7 +1227,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <tbody id="page-emp-leave-tbody"
             class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
 
-            <!-- 1. Shraoshi Basak -->
+            <!-- 1. Ananya Sen -->
             <tr
               class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative"
               data-category="Sick / Medical Leave (SL)" data-status="onleave">
@@ -1237,10 +1237,10 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
               <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak"
+                  <img src="../assets/img/avatar-female.png" alt="Ananya Sen"
                     class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
-                    <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">Shraoshi Basak</div>
+                    <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">Ananya Sen</div>
                     <div class="text-[10px] md:text-xs text-slate-400">Main Reception Desk 01</div>
                   </div>
                 </div>
@@ -1275,7 +1275,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
             </tr>
 
-            <!-- 2. Piyush Barua -->
+            <!-- 2. Rohan Mehta -->
             <tr
               class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative"
               data-category="Casual Leave (CL)">
@@ -1285,10 +1285,10 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
               <td class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua"
+                  <img src="../assets/img/avatar-male.png" alt="Rohan Mehta"
                     class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
-                    <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">Piyush Barua</div>
+                    <div class="font-bold text-slate-900 dark:text-white text-xs md:text-sm">Rohan Mehta</div>
                     <div class="text-[10px] md:text-xs text-slate-400">Concierge Lounge</div>
                   </div>
                 </div>

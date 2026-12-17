@@ -344,8 +344,8 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
     }
     if (!$recordsExists) {
         $defaultRecords = [
-            [null, 'EMP-2026-01', 'Shraoshi Basak', 'Main Reception Desk 01', 'Front Desk Supervisor', 'Front Office', 'Sick / Medical Leave (SL)', 'Seasonal viral fever', 3, 'On Leave', '../assets/img/avatar-female.png'],
-            [null, 'EMP-2026-02', 'Piyush Barua', 'Concierge Lounge', 'Senior Concierge', 'Front Office', 'Casual Leave (CL)', 'Family wedding function', 3, 'Approved', '../assets/img/avatar-male.png'],
+            [null, 'EMP-2026-01', 'Ananya Sen', 'Main Reception Desk 01', 'Front Desk Supervisor', 'Front Office', 'Sick / Medical Leave (SL)', 'Seasonal viral fever', 3, 'On Leave', '../assets/img/avatar-female.png'],
+            [null, 'EMP-2026-02', 'Rohan Mehta', 'Concierge Lounge', 'Senior Concierge', 'Front Office', 'Casual Leave (CL)', 'Family wedding function', 3, 'Approved', '../assets/img/avatar-male.png'],
         ];
         $recStmt = $pdo->prepare('
             INSERT INTO leave_records (
@@ -399,8 +399,8 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
     ");
     if (!$allocExists) {
         $defaultAllocations = [
-            ['EMP-2026-01', 'Shraoshi Basak', 'Front Desk Supervisor', 'Front Office', 'front', '../assets/img/avatar-female.png', 2, 12, 0, 8, 5, 15, 2, ''],
-            ['EMP-2026-02', 'Piyush Barua', 'Senior Concierge', 'Front Office', 'front', '../assets/img/avatar-male.png', 3, 12, 1, 8, 4, 15, 2, ''],
+            ['EMP-2026-01', 'Ananya Sen', 'Front Desk Supervisor', 'Front Office', 'front', '../assets/img/avatar-female.png', 2, 12, 0, 8, 5, 15, 2, ''],
+            ['EMP-2026-02', 'Rohan Mehta', 'Senior Concierge', 'Front Office', 'front', '../assets/img/avatar-male.png', 3, 12, 1, 8, 4, 15, 2, ''],
         ];
         $allocStmt = $pdo->prepare('
             INSERT IGNORE INTO leave_allocations (
@@ -467,38 +467,38 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
             [
                 'LR-2026-089',
                 'EMP-2026-01',
-                'Shraoshi Basak',
+                'Ananya Sen',
                 'Front Desk Supervisor',
                 'Front Office',
                 'Reception Desk 01',
-                'shraoshibasak.9090@gmail.com',
+                'ananya.sen@aureliahotel.com',
                 '../assets/img/avatar-female.png',
                 'Casual Leave (CL)',
                 3,
                 '08 Nov - 10 Nov 2026',
                 '2026-11-08',
                 '2026-11-10',
-                'Family function; handover to Piyush Barua.',
-                'Family function; shift coverage handed over to Piyush Barua. Reception Desk 01 handover completed with front office supervisor. All pending guest registration cards and cash floating balance audited and signed over.',
+                'Family function; handover to Rohan Mehta.',
+                'Family function; shift coverage handed over to Rohan Mehta. Reception Desk 01 handover completed with front office supervisor. All pending guest registration cards and cash floating balance audited and signed over.',
                 'pending',
                 0,
             ],
             [
                 'LR-2026-088',
                 'EMP-2026-02',
-                'Piyush Barua',
+                'Rohan Mehta',
                 'Senior Concierge',
                 'Front Office',
                 'Concierge Lounge',
-                'piyushbarua9@gmail.com',
+                'rohan.mehta@aureliahotel.com',
                 '../assets/img/avatar-male.png',
                 'Earned Leave (EL)',
                 5,
                 '20 Nov - 24 Nov 2026',
                 '2026-11-20',
                 '2026-11-24',
-                'Planned family vacation; duty delegated to Shraoshi Basak',
-                'Planned family vacation; duty delegated to Shraoshi Basak',
+                'Planned family vacation; duty delegated to Ananya Sen',
+                'Planned family vacation; duty delegated to Ananya Sen',
                 'approved',
                 1,
             ],
@@ -568,6 +568,31 @@ function aurelia_ensure_leave_schema(PDO $pdo): void
                 }
             }
         }
+    }
+
+    // One-time safe sync: replace Shraoshi Basak / Piyush Barua in employee leave tables
+    try {
+        $pdo->exec("UPDATE leave_records SET emp_name = 'Ananya Sen' WHERE UPPER(emp_code) = 'EMP-2026-01' AND LOWER(TRIM(emp_name)) = 'shraoshi basak'");
+        $pdo->exec("UPDATE leave_records SET emp_name = 'Rohan Mehta' WHERE UPPER(emp_code) = 'EMP-2026-02' AND LOWER(TRIM(emp_name)) = 'piyush barua'");
+        $pdo->exec("UPDATE leave_allocations SET emp_name = 'Ananya Sen' WHERE UPPER(emp_code) = 'EMP-2026-01' AND LOWER(TRIM(emp_name)) = 'shraoshi basak'");
+        $pdo->exec("UPDATE leave_allocations SET emp_name = 'Rohan Mehta' WHERE UPPER(emp_code) = 'EMP-2026-02' AND LOWER(TRIM(emp_name)) = 'piyush barua'");
+        $reqColsMig = aurelia_leave_table_columns($pdo, 'leave_requests');
+        if (isset($reqColsMig['emp_name'])) {
+            $pdo->exec("UPDATE leave_requests SET emp_name = 'Ananya Sen' WHERE LOWER(TRIM(emp_name)) = 'shraoshi basak'");
+            $pdo->exec("UPDATE leave_requests SET emp_name = 'Rohan Mehta' WHERE LOWER(TRIM(emp_name)) = 'piyush barua'");
+        }
+        if (isset($reqColsMig['email'])) {
+            $pdo->exec("UPDATE leave_requests SET email = 'ananya.sen@aureliahotel.com' WHERE LOWER(TRIM(email)) = 'shraoshibasak.9090@gmail.com'");
+            $pdo->exec("UPDATE leave_requests SET email = 'rohan.mehta@aureliahotel.com' WHERE LOWER(TRIM(email)) = 'piyushbarua9@gmail.com'");
+        }
+        if (isset($reqColsMig['reason'])) {
+            $pdo->exec("UPDATE leave_requests SET reason = REPLACE(REPLACE(reason, 'Piyush Barua', 'Rohan Mehta'), 'Shraoshi Basak', 'Ananya Sen') WHERE reason LIKE '%Piyush Barua%' OR reason LIKE '%Shraoshi Basak%'");
+        }
+        if (isset($reqColsMig['handover_note'])) {
+            $pdo->exec("UPDATE leave_requests SET handover_note = REPLACE(REPLACE(handover_note, 'Piyush Barua', 'Rohan Mehta'), 'Shraoshi Basak', 'Ananya Sen') WHERE handover_note LIKE '%Piyush Barua%' OR handover_note LIKE '%Shraoshi Basak%'");
+        }
+    } catch (Throwable $e) {
+        // Non-fatal on constrained schemas
     }
 }
 
@@ -810,10 +835,10 @@ try {
                 }
             }
             if ($email === '' && $al['emp_code'] === 'EMP-2026-01') {
-                $email = 'shraoshibasak.9090@gmail.com';
+                $email = 'ananya.sen@aureliahotel.com';
                 $station = 'Reception Desk 01';
             } elseif ($email === '' && $al['emp_code'] === 'EMP-2026-02') {
-                $email = 'piyushbarua9@gmail.com';
+                $email = 'rohan.mehta@aureliahotel.com';
                 $station = 'Concierge Lounge';
             }
             return [
@@ -1075,8 +1100,8 @@ try {
         }
         if ($email === '') {
             $email = $empCode === 'EMP-2026-01'
-                ? 'shraoshibasak.9090@gmail.com'
-                : ($empCode === 'EMP-2026-02' ? 'piyushbarua9@gmail.com' : 'staff@aureliahotel.com');
+                ? 'ananya.sen@aureliahotel.com'
+                : ($empCode === 'EMP-2026-02' ? 'rohan.mehta@aureliahotel.com' : 'staff@aureliahotel.com');
         }
 
         $tsStart = strtotime($startDate) ?: time();
