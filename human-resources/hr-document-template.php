@@ -959,11 +959,11 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         </div>
 
         <form id="form-upload-hr-doc" class="space-y-4">
-          <!-- Grid Row 1: Employee Name & Department -->
+          <!-- Grid Row 1: HR Name & Department -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <label for="hr-doc-input-title" class="block text-xs font-bold text-slate-900">
-                Employee Name <span class="text-[#FCA311]">*</span>
+                HR Name <span class="text-[#FCA311]">*</span>
               </label>
               <!-- Integrated input bar with little + sign at the front (matching reference) -->
               <div class="relative flex items-center w-full rounded-xl bg-white border border-white/60 shadow-sm focus-within:ring-2 focus-within:ring-[#FCA311] focus-within:border-transparent transition-all">
@@ -1085,7 +1085,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
             <tr>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR ID</th>
-              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Employee Name</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR Name</th>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Department</th>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Format</th>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Verification</th>

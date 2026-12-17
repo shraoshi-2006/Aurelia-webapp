@@ -10247,22 +10247,22 @@ $(document).ready(function () {
     const statusLabel = (vStr === '1' || vStr === 'true' || vStr === 'verified') ? 'Verified' : ((vStr === '2' || vStr === 'rejected' || vStr === 'reject') ? 'Rejected' : 'Pending');
     $('#preview-doc-meta').text(`${tpl.department} • ID: ${tpl.empId} • Format: ${tpl.format} • ${statusLabel}`);
     $('#preview-doc-ref').text(`REF: AUR/26/${tpl.empId}`);
-    $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">Employee: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
+    $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">HR Name: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (HR ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
 
     $('#modal-preview-hr-doc').removeClass('hidden');
   });
 
-  // Action: Edit Employee Record (Pencil Icon)
+  // Action: Edit HR Record (Pencil Icon)
   $(document).on('click', '.btn-edit-hr-doc', function () {
     const id = Number($(this).data('id'));
     const tpl = HR_TEMPLATES.find(t => t.id === id);
     if (!tpl) return;
 
-    const newName = prompt('Update Employee Name:', tpl.empName);
+    const newName = prompt('Update HR Name:', tpl.empName);
     if (newName === null) return;
     const trimmed = $.trim(newName);
     if (!trimmed) {
-      showToast('Employee name cannot be empty.', 'error');
+      showToast('HR name cannot be empty.', 'error');
       return;
     }
 
@@ -10274,25 +10274,26 @@ $(document).ready(function () {
       success: function (res) {
         if (res && res.success) {
           loadhrdocumentsFromApi();
-          showToast(`Updated record for ${tpl.empId}`, 'success');
+          showToast(`Updated HR record for ${tpl.empId}`, 'success');
         } else {
-          showToast((res && res.message) || 'Failed to update record.', 'error');
+          showToast((res && res.message) || 'Failed to update HR record.', 'error');
         }
       },
-      error: function () {
-        showToast('Error updating HR document.', 'error');
+      error: function (xhr) {
+        const msg = xhr && xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error updating HR document.';
+        showToast(msg, 'error');
       }
     });
   });
 
-  // Action: Delete Employee Record (Trash Icon)
+  // Action: Delete HR Record (Trash Icon)
   $(document).on('click', '.btn-delete-hr-doc', function () {
     const id = Number($(this).data('id'));
     const idx = HR_TEMPLATES.findIndex(t => t.id === id);
     if (idx === -1) return;
 
     const item = HR_TEMPLATES[idx];
-    if (confirm(`Are you sure you want to delete employee record ${item.empName} (${item.empId})?`)) {
+    if (confirm(`Are you sure you want to delete HR record ${item.empName} (${item.empId})?`)) {
       $.ajax({
         url: getHrDocsApiUrl(),
         method: 'POST',
@@ -10384,7 +10385,7 @@ $(document).ready(function () {
     const fileFormat = extMatch ? extMatch[1].toUpperCase() : 'PDF';
 
     if (!empName || !dept) {
-      showToast('Please enter employee name and select department.', 'error');
+      showToast('Please enter HR name and select department.', 'error');
       return;
     }
 
@@ -10407,7 +10408,8 @@ $(document).ready(function () {
       success: function (res) {
         if (res && res.success) {
           loadhrdocumentsFromApi();
-          showToast(`Employee ${empName} added successfully!`, 'success');
+          const newHrId = (res.data && res.data.emp_code) ? ` (${res.data.emp_code})` : '';
+          showToast(`HR ${empName}${newHrId} added successfully!`, 'success');
           formEl.reset();
           selectedAvatarDataUrl = null;
           $('#hr-avatar-preview-box').html(`
@@ -10416,11 +10418,12 @@ $(document).ready(function () {
             </svg>
           `);
         } else {
-          showToast((res && res.message) || 'Failed to save document.', 'error');
+          showToast((res && res.message) || 'Failed to save HR document.', 'error');
         }
       },
-      error: function () {
-        showToast('Error saving HR document to server.', 'error');
+      error: function (xhr) {
+        const msg = xhr && xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error saving HR document to server.';
+        showToast(msg, 'error');
       }
     });
   });
