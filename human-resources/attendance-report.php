@@ -784,7 +784,7 @@ $pageScripts = <<<'HTML'
         const codeBadgeCls = isHrRow ? 'bg-[#14213D] text-[#FCA311]' : 'bg-[#FCA311] text-black';
 
         return `
-          <tr class="ar-data-row hover:bg-slate-50" data-search="${escapeHtml((m.emp_code + ' ' + name + ' ' + (m.role || '') + ' ' + dept + ' ' + m.compliance.label).toLowerCase())}">
+          <tr class="ar-data-row hover:bg-slate-50" data-type="${isHrRow ? 'hr' : 'emp'}" data-search="${escapeHtml((m.emp_code + ' ' + name + ' ' + (m.role || '') + ' ' + dept + ' ' + m.compliance.label).toLowerCase())}">
             <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs">${escapeHtml(m.emp_code || ('EMP-' + m.emp_id))}</span></td>
             <td class="py-3.5 px-4 whitespace-nowrap text-left">
               <div class="flex items-center space-x-3">
@@ -818,11 +818,13 @@ $pageScripts = <<<'HTML'
 
     function applyArSearchFilter() {
       const q = ($('#input-ar-search').val() || '').trim().toLowerCase();
+      const tp = $('#select-ar-type').val() || 'all';
       const $rows = $('#page-ar-tbody tr.ar-data-row');
       let visible = 0;
       $rows.each(function() {
         const hay = String($(this).attr('data-search') || $(this).text()).toLowerCase();
-        const show = !q || hay.includes(q);
+        const rowType = $(this).attr('data-type') || 'emp';
+        const show = (!q || hay.includes(q)) && (tp === 'all' || rowType === tp);
         $(this).toggle(show);
         if (show) visible++;
       });
@@ -873,6 +875,7 @@ $pageScripts = <<<'HTML'
       $('#select-ar-period').on('change', function() {
         loadAttendanceReport($(this).val());
       });
+      $('#select-ar-type').on('change', applyArSearchFilter);
       loadAttendanceReport($('#select-ar-period').val());
     });
   </script>
@@ -970,16 +973,31 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     </div>
 
     <div class="flex flex-col gap-3">
-      <div class="flex items-center space-x-2">
-        <span class="text-xs font-bold text-slate-500">Period:</span>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-bold text-slate-500">Period:</span>
+          <div class="relative inline-block">
+            <select id="select-ar-period" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
+              style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
+              <option value="<?= htmlspecialchars(date('Y-m')) ?>" selected><?= htmlspecialchars(date('F Y')) ?></option>
+              <option value="all">All Records</option>
+              <?php for ($i = 1; $i <= 5; $i++): $ts = strtotime("-{$i} months"); ?>
+              <option value="<?= htmlspecialchars(date('Y-m', $ts)) ?>"><?= htmlspecialchars(date('F Y', $ts)) ?></option>
+              <?php endfor; ?>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
+              <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </div>
+          </div>
+        </div>
         <div class="relative inline-block">
-          <select id="select-ar-period" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
+          <select id="select-ar-type" class="Aurelia-input text-xs font-bold py-1.5 pl-3.5 pr-8 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none"
             style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;">
-            <option value="<?= htmlspecialchars(date('Y-m')) ?>" selected><?= htmlspecialchars(date('F Y')) ?></option>
-            <option value="all">All Records</option>
-            <?php for ($i = 1; $i <= 5; $i++): $ts = strtotime("-{$i} months"); ?>
-            <option value="<?= htmlspecialchars(date('Y-m', $ts)) ?>"><?= htmlspecialchars(date('F Y', $ts)) ?></option>
-            <?php endfor; ?>
+            <option value="all" selected>All (Employees &amp; HR)</option>
+            <option value="emp">Employees Only (EMP)</option>
+            <option value="hr">HR Team Only (HR)</option>
           </select>
           <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400">
             <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
@@ -989,7 +1007,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         </div>
       </div>
       <div class="relative w-full">
-        <input type="text" id="input-ar-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search staff report...">
+        <input type="text" id="input-ar-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search by name, HR-2026-01, EMP-2026-01, or role...">
         <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
@@ -1001,8 +1019,8 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <table class="w-full text-xs text-center">
           <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
             <tr>
-              <th class="py-3 px-4 whitespace-nowrap">Employee ID</th>
-              <th class="py-3 px-4 whitespace-nowrap text-left">Employee</th>
+              <th class="py-3 px-4 whitespace-nowrap">Staff / HR ID</th>
+              <th class="py-3 px-4 whitespace-nowrap text-left">Name &amp; Role</th>
               <th class="py-3 px-4 whitespace-nowrap text-left">Department</th>
               <th class="py-3 px-4 text-center whitespace-nowrap">Work Days</th>
               <th class="py-3 px-4 text-center whitespace-nowrap">Present</th>

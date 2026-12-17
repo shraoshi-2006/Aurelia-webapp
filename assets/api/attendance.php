@@ -37,6 +37,48 @@ function aurelia_ensure_attendance_hr_support(PDO $pdo): void
     if (empty($idxRows)) {
       $pdo->exec('ALTER TABLE attendance_records ADD UNIQUE KEY uq_att_hr_date (hr_id, att_date)');
     }
+
+    // One-time initial HR punch seed so HR Team appears alongside Employees in Attendance List
+    if ((bool)$pdo->query("SHOW TABLES LIKE 'hr_documents'")->fetchColumn()) {
+      $seeded = false;
+      $hasSettings = (bool)$pdo->query("SHOW TABLES LIKE 'app_settings'")->fetchColumn();
+      if ($hasSettings) {
+        $chkSeed = $pdo->prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'aurelia_hr_attendance_seeded_v1' LIMIT 1");
+        $chkSeed->execute();
+        $seeded = ($chkSeed->fetchColumn() === '1');
+      }
+
+      if (!$seeded) {
+        $hrPunchCount = (int)$pdo->query('SELECT COUNT(*) FROM attendance_records WHERE hr_id IS NOT NULL')->fetchColumn();
+        if ($hrPunchCount === 0) {
+          $latestDate = (string)($pdo->query('SELECT MAX(att_date) FROM attendance_records')->fetchColumn() ?: date('Y-m-d'));
+          if ($latestDate === '') {
+            $latestDate = date('Y-m-d');
+          }
+          $hrIds = $pdo->query('SELECT id FROM hr_documents ORDER BY id ASC')->fetchAll(PDO::FETCH_COLUMN);
+          $insHr = $pdo->prepare(
+            'INSERT IGNORE INTO attendance_records (emp_id, hr_id, att_date, check_in, check_out, status, notes)
+             VALUES (NULL, :hr_id, :att_date, :check_in, :check_out, :status, :notes)'
+          );
+          foreach ($hrIds as $hid) {
+            $insHr->execute([
+              ':hr_id'     => (int)$hid,
+              ':att_date'  => $latestDate,
+              ':check_in'  => '09:00:00',
+              ':check_out' => '17:30:00',
+              ':status'    => 'Present',
+              ':notes'     => 'HR Administration daily roster punch',
+            ]);
+          }
+        }
+        if ($hasSettings) {
+          $pdo->prepare(
+            "INSERT INTO app_settings (setting_key, setting_value) VALUES ('aurelia_hr_attendance_seeded_v1', '1')
+             ON DUPLICATE KEY UPDATE setting_value = '1'"
+          )->execute();
+        }
+      }
+    }
   } catch (Throwable $e) {
     // Non-fatal on constrained DB permissions
   }

@@ -721,13 +721,16 @@ let isRosterPrinting = false;
 
       function filterAttendanceTable() {
         const sh = $('#select-al-shift').val();
+        const tp = $('#select-al-type').val() || 'all';
         const q = ($('#input-al-search').val() || '').toLowerCase().trim();
         let visibleCount = 0;
         $('#page-al-tbody tr').each(function() {
           const rowShift = $(this).attr('data-shift');
+          const rowType = $(this).attr('data-type') || 'emp';
           const matchesShift = (sh === 'all' || rowShift === sh);
+          const matchesType = (tp === 'all' || rowType === tp);
           const matchesSearch = !q || $(this).text().toLowerCase().includes(q);
-          const show = matchesShift && matchesSearch;
+          const show = matchesShift && matchesType && matchesSearch;
           $(this).toggle(show);
           if (show) visibleCount++;
         });
@@ -768,7 +771,7 @@ let isRosterPrinting = false;
           const codeBadgeCls = isHrRow ? 'bg-[#14213D] text-[#FCA311]' : 'bg-[#FCA311] text-black';
 
           $tbody.append(`
-            <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}">
+            <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}" data-type="${isHrRow ? 'hr' : 'emp'}">
               <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
               <td class="py-3.5 px-4 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-3">
@@ -836,6 +839,9 @@ let isRosterPrinting = false;
                   $sel.append($ogHr);
                 }
               }
+              if (attendanceRecords.length > 0) {
+                renderAttendanceRows();
+              }
             }
           }
         });
@@ -859,7 +865,7 @@ let isRosterPrinting = false;
       loadStaffDropdown();
       loadAttendanceFromApi();
 
-      $('#select-al-shift').on('change', filterAttendanceTable);
+      $('#select-al-shift, #select-al-type').on('change', filterAttendanceTable);
       $('#input-al-search').on('input', filterAttendanceTable);
 
       $('#btn-manual-punch').on('click', function() {
@@ -1052,24 +1058,41 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     </div>
 
     <div class="flex flex-col gap-3">
-      <!-- Shift Filter Dropdown -->
-      <div class="relative w-full sm:w-64">
-        <select id="select-al-shift"
-          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Shifts</option>
-          <option value="morning">Morning (06:00 - 14:00)</option>
-          <option value="evening">Evening (14:00 - 22:00)</option>
-          <option value="night">Night Audit (22:00 - 06:00)</option>
-        </select>
-        <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
-          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-          </svg>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Shift Filter Dropdown -->
+        <div class="relative w-full sm:w-56">
+          <select id="select-al-shift"
+            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+            class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+            <option value="all" selected>All Shifts</option>
+            <option value="morning">Morning (06:00 - 14:00)</option>
+            <option value="evening">Evening (14:00 - 22:00)</option>
+            <option value="night">Night Audit (22:00 - 06:00)</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </div>
+        </div>
+        <!-- Roster Type Filter Dropdown (Employees & HR) -->
+        <div class="relative w-full sm:w-56">
+          <select id="select-al-type"
+            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+            class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+            <option value="all" selected>All (Employees &amp; HR)</option>
+            <option value="emp">Employees Only (EMP)</option>
+            <option value="hr">HR Team Only (HR)</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </div>
         </div>
       </div>
       <div class="relative w-full">
-        <input type="text" id="input-al-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search staff punch...">
+        <input type="text" id="input-al-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search by name, HR-2026-01, EMP-2026-01, or role...">
         <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
@@ -1081,8 +1104,8 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <table class="w-full text-xs text-center">
           <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
             <tr>
-              <th class="py-3 px-4 whitespace-nowrap">Employee ID</th>
-              <th class="py-3 px-4 whitespace-nowrap text-left">Employee</th>
+              <th class="py-3 px-4 whitespace-nowrap">Staff / HR ID</th>
+              <th class="py-3 px-4 whitespace-nowrap text-left">Name &amp; Role</th>
               <th class="py-3 px-4 whitespace-nowrap">Department</th>
               <th class="py-3 px-4 whitespace-nowrap">Assigned Shift</th>
               <th class="py-3 px-4 whitespace-nowrap">Punch In</th>
