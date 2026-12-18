@@ -382,8 +382,8 @@ function aurelia_ensure_payroll_schema(PDO $pdo): void
 
     if (!$salExists) {
         $defaultSalaries = [
-            ['EMP-2026-01', 'Shraoshi Basak', 'Front Desk Supervisor', 'Front Office', 'front', '../assets/img/avatar-female.png', 'GRD-MGT-C', 48000, 0, 1000, 5760, 49000, 43240, 'HDFC Bank', '••••8814', 'HDFC0000240', '100928419283', 'October 2026', 'PAY-2610-01', 'disbursed', '01 Nov 2026', 31, 31],
-            ['EMP-2026-02', 'Piyush Barua', 'Senior Concierge', 'Front Office', 'front', '../assets/img/avatar-male.png', 'GRD-OPS-D', 38000, 0, 1500, 4560, 39500, 34940, 'HDFC Bank', '••••4812', 'HDFC0000240', '100912487192', 'October 2026', 'PAY-2610-02', 'pending', 'Queued', 31, 31],
+            ['EMP-2026-01', 'Ananya Sen', 'Front Desk Supervisor', 'Front Office', 'front', '../assets/img/avatar-female.png', 'GRD-MGT-C', 48000, 0, 1000, 5760, 49000, 43240, 'HDFC Bank', '••••8814', 'HDFC0000240', '100928419283', 'October 2026', 'PAY-2610-01', 'disbursed', '01 Nov 2026', 31, 31],
+            ['EMP-2026-02', 'Rohan Mehta', 'Senior Concierge', 'Front Office', 'front', '../assets/img/avatar-male.png', 'GRD-OPS-D', 38000, 0, 1500, 4560, 39500, 34940, 'HDFC Bank', '••••4812', 'HDFC0000240', '100912487192', 'October 2026', 'PAY-2610-02', 'pending', 'Queued', 31, 31],
         ];
         $sStmt = $pdo->prepare('
             INSERT IGNORE INTO employee_salaries (
@@ -425,6 +425,14 @@ function aurelia_ensure_payroll_schema(PDO $pdo): void
                 ':total_days' => $row[22],
             ]);
         }
+    }
+
+    // One-time safe sync: replace Shraoshi Basak / Piyush Barua in employee_salaries
+    try {
+        $pdo->exec("UPDATE employee_salaries SET emp_name = 'Ananya Sen' WHERE UPPER(emp_code) = 'EMP-2026-01' AND LOWER(TRIM(emp_name)) = 'shraoshi basak'");
+        $pdo->exec("UPDATE employee_salaries SET emp_name = 'Rohan Mehta' WHERE UPPER(emp_code) = 'EMP-2026-02' AND LOWER(TRIM(emp_name)) = 'piyush barua'");
+    } catch (Throwable $e) {
+        // Non-fatal
     }
 }
 

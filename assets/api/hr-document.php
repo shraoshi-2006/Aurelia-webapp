@@ -3,14 +3,92 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/db.php';
 
+/**
+ * Compute the next sequential unique HR code (e.g. HR-2026-01, HR-2026-02).
+ */
+function aurelia_hr_next_code(PDO $pdo, array $usedCodes = []): string
+{
+  $year = date('Y');
+  $prefix = 'HR-' . $year . '-';
+  $maxSeq = 0;
+
+  if (empty($usedCodes)) {
+    $rows = $pdo->query('SELECT emp_code FROM hr_documents')->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($rows as $c) {
+      $codeStr = strtoupper(trim((string)$c));
+      if ($codeStr !== '') {
+        $usedCodes[$codeStr] = true;
+      }
+    }
+  }
+
+  foreach (array_keys($usedCodes) as $codeStr) {
+    if (preg_match('/^' . preg_quote($prefix, '/') . '(\d+)$/i', $codeStr, $m)) {
+      $num = (int)$m[1];
+      if ($num > $maxSeq) {
+        $maxSeq = $num;
+      }
+    }
+  }
+
+  $seq = $maxSeq + 1;
+  do {
+    $candidate = $prefix . str_pad((string)$seq, 2, '0', STR_PAD_LEFT);
+    $seq++;
+  } while (isset($usedCodes[strtoupper($candidate)]));
+
+  return $candidate;
+}
+
+/**
+ * Migrate any legacy EMP-/dept codes in hr_documents to unique HR-YYYY-XX IDs.
+ */
+function aurelia_hr_normalize_codes(PDO $pdo): void
+{
+  $rows = $pdo->query('SELECT id, emp_code FROM hr_documents ORDER BY id ASC')->fetchAll();
+  $used = [];
+  $needsUpdate = [];
+
+  foreach ($rows as $r) {
+    $id = (int)$r['id'];
+    $code = strtoupper(trim((string)($r['emp_code'] ?? '')));
+    if ($code !== '' && preg_match('/^HR-\d{4}-\d+$/', $code) && !isset($used[$code])) {
+      $used[$code] = true;
+    } else {
+      $needsUpdate[] = ['id' => $id, 'old_code' => $code];
+    }
+  }
+
+  if (empty($needsUpdate)) {
+    return;
+  }
+
+  $upd = $pdo->prepare('UPDATE hr_documents SET emp_code = :emp_code WHERE id = :id');
+  foreach ($needsUpdate as $item) {
+    $newCode = '';
+    if (preg_match('/^EMP-(\d{4})-(\d+)$/i', $item['old_code'], $m)) {
+      $candidate = 'HR-' . $m[1] . '-' . str_pad((string)(int)$m[2], 2, '0', STR_PAD_LEFT);
+      if (!isset($used[strtoupper($candidate)])) {
+        $newCode = $candidate;
+      }
+    }
+    if ($newCode === '') {
+      $newCode = aurelia_hr_next_code($pdo, $used);
+    }
+    $used[strtoupper($newCode)] = true;
+    $upd->execute([':emp_code' => $newCode, ':id' => $item['id']]);
+  }
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 try {
   $pdo = aurelia_get_db();
   aurelia_require_auth($pdo);
 
-  // 1. FETCH ALL staff (GET)
+  // 1. FETCH ALL HR RECORDS (GET)
   if ($method === 'GET') {
+    aurelia_hr_normalize_codes($pdo);
     $pdo->exec("UPDATE hr_documents SET format = 'PDF' WHERE format IS NULL OR UPPER(TRIM(format)) NOT IN ('PDF', 'DOCX')");
     $stmt = $pdo->query(
       'SELECT id, doc_code, staff_id, emp_code, emp_name, avatar, initials,
@@ -44,13 +122,18 @@ try {
       aurelia_json_response(200, ['success' => true, 'message' => 'HR document deleted.', 'deleted' => $deleted]);
     }
 
-    // 2b. UPDATE EMPLOYEE NAME BY INT ID
+    // 2b. UPDATE HR NAME BY INT ID
     if ($action === 'update') {
       $id      = (int)($_POST['id'] ?? 0);
       $empName = trim((string)($_POST['emp_name'] ?? ''));
 
       if ($id <= 0 || $empName === '') {
-        aurelia_json_response(400, ['success' => false, 'message' => 'Valid document ID and employee name are required.']);
+        aurelia_json_response(400, ['success' => false, 'message' => 'Valid document ID and HR name are required.']);
+      }
+      $dupStmt = $pdo->prepare('SELECT id FROM hr_documents WHERE LOWER(TRIM(emp_name)) = LOWER(:emp_name) AND id != :id LIMIT 1');
+      $dupStmt->execute([':emp_name' => $empName, ':id' => $id]);
+      if ($dupStmt->fetchColumn() !== false) {
+        aurelia_json_response(409, ['success' => false, 'message' => 'An HR record with this HR Name already exists. HR Name must be unique.']);
       }
       $stmt = $pdo->prepare(
         'UPDATE hr_documents SET emp_name = :emp_name WHERE id = :id'
@@ -77,8 +160,15 @@ try {
   $deptCode = strtoupper($deptCode);
 }
 if ($empName === '' || $deptCode === '' || $department === '') {
-  aurelia_json_response(422, ['success' => false, 'message' => 'Employee name, department, and dept code required.']);
+  aurelia_json_response(422, ['success' => false, 'message' => 'HR name, department, and dept code required.']);
 }
+
+    // Enforce unique HR Name (independent of Employee List / staff table)
+    $dupCheck = $pdo->prepare('SELECT id FROM hr_documents WHERE LOWER(TRIM(emp_name)) = LOWER(:emp_name) LIMIT 1');
+    $dupCheck->execute([':emp_name' => $empName]);
+    if ($dupCheck->fetchColumn() !== false) {
+      aurelia_json_response(409, ['success' => false, 'message' => 'An HR record with this HR Name already exists. HR Name must be unique.']);
+    }
     $format = $format !== '' ? strtoupper($format) : 'PDF';
     if (!in_array($format, ['PDF', 'DOCX'], true)) {
       aurelia_json_response(422, ['success' => false, 'message' => 'Only PDF and DOCX formats are allowed.']);
@@ -100,13 +190,9 @@ if ($empName === '' || $deptCode === '' || $department === '') {
       ? strtoupper(substr($parts[0], 0, 1) . substr($parts[1], 0, 1))
       : strtoupper(substr($empName, 0, 2));
 
-    // Staff table theke match korle staff_id + emp_code nao
-    $staffStmt = $pdo->prepare('SELECT id, emp_code FROM staff WHERE LOWER(name) = LOWER(:name) LIMIT 1');
-    $staffStmt->execute([':name' => $empName]);
-    $matchedStaff = $staffStmt->fetch();
-
-    $staffId = $matchedStaff ? (int)$matchedStaff['id'] : null;
-    $empCode = $matchedStaff ? (string)$matchedStaff['emp_code'] : ($deptCode . '-26-DY' . random_int(10, 99));
+    aurelia_hr_normalize_codes($pdo);
+    $staffId = null;
+    $empCode = aurelia_hr_next_code($pdo);
     $docCode = 'doc-' . strtolower($deptCode) . '-' . time() . '-' . random_int(10, 99);
 
     // Column avatar varchar(255) thakle base64 skip koro jate truncate error na ashe

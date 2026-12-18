@@ -1061,7 +1061,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
             class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
             <tr>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR ID</th>
-              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Employee Name</th>
+              <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">HR Name</th>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Department</th>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Format</th>
               <th class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">Verification</th>

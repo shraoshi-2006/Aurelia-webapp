@@ -661,7 +661,7 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
                   <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
                     <div class="flex items-center space-x-2">
                       <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      <span class="font-medium text-slate-900 dark:text-white">Shraoshi Basak</span>
+                      <span class="font-medium text-slate-900 dark:text-white">Ananya Sen</span>
                       <span class="text-[10px] text-slate-400 font-mono">EMP-2026-01</span>
                     </div>
                     <span class="font-mono font-bold text-amber-600 dark:text-amber-400 text-xs">₹35,360</span>
@@ -669,7 +669,7 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
                   <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
                     <div class="flex items-center space-x-2">
                       <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      <span class="font-medium text-slate-900 dark:text-white">Piyush Barua</span>
+                      <span class="font-medium text-slate-900 dark:text-white">Rohan Mehta</span>
                       <span class="text-[10px] text-slate-400 font-mono">EMP-2026-02</span>
                     </div>
                     <span class="font-mono font-bold text-amber-600 dark:text-amber-400 text-xs">₹48,500</span>

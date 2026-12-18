@@ -429,9 +429,9 @@ $pageModals = <<<'HTML'
       </div>
       <form id="form-manual-punch" class="space-y-4 pt-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Employee *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Employee / HR Member *</label>
           <select id="att-emp-id" name="emp_id" required class="Aurelia-input w-full text-xs font-medium">
-            <option value="">Loading staff...</option>
+            <option value="">Loading staff &amp; HR...</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -721,13 +721,16 @@ let isRosterPrinting = false;
 
       function filterAttendanceTable() {
         const sh = $('#select-al-shift').val();
+        const tp = $('#select-al-type').val() || 'all';
         const q = ($('#input-al-search').val() || '').toLowerCase().trim();
         let visibleCount = 0;
         $('#page-al-tbody tr').each(function() {
           const rowShift = $(this).attr('data-shift');
+          const rowType = $(this).attr('data-type') || 'emp';
           const matchesShift = (sh === 'all' || rowShift === sh);
+          const matchesType = (tp === 'all' || rowType === tp);
           const matchesSearch = !q || $(this).text().toLowerCase().includes(q);
-          const show = matchesShift && matchesSearch;
+          const show = matchesShift && matchesType && matchesSearch;
           $(this).toggle(show);
           if (show) visibleCount++;
         });
@@ -764,12 +767,14 @@ let isRosterPrinting = false;
           const avatarFile = isFemale ? 'avatar-female.png' : 'avatar-male.png';
           const outDisplay = r.check_out ? formatTime12(r.check_out) : 'In Progress';
           const outClass = r.check_out ? 'text-slate-900 font-bold' : 'text-slate-500';
+          const isHrRow = r.roster_type === 'hr' || /^HR-/i.test(String(r.emp_code || ''));
+          const codeBadgeCls = isHrRow ? 'bg-[#14213D] text-[#FCA311]' : 'bg-[#FCA311] text-black';
 
           $tbody.append(`
-            <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}">
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#FCA311] text-black inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
-              <td class="py-3.5 px-4 whitespace-nowrap text-left">
-                <div class="flex items-center space-x-3">
+            <tr class="hover:bg-slate-50" data-id="${escHtml(r.id)}" data-shift="${bucket}" data-type="${isHrRow ? 'hr' : 'emp'}">
+              <td class="py-3.5 px-2.5 lg:px-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded text-xs font-mono font-bold ${codeBadgeCls} inline-block shadow-2xs whitespace-nowrap">${escHtml(r.emp_code || r.emp_id)}</span></td>
+              <td class="py-3.5 px-2.5 lg:px-3 whitespace-nowrap text-left">
+                <div class="flex items-center space-x-2.5">
                   <img src="../assets/img/${avatarFile}" alt="${escHtml(r.emp_name)}" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div class="whitespace-nowrap">
                     <div class="font-bold text-slate-900 whitespace-nowrap">${escHtml(r.emp_name)}</div>
@@ -777,13 +782,13 @@ let isRosterPrinting = false;
                   </div>
                 </div>
               </td>
-              <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escHtml(r.department)}</span></td>
-              <td class="py-3.5 px-4 font-medium text-slate-600 whitespace-nowrap">${escHtml(r.shift || 'Morning')}</td>
-              <td class="py-3.5 px-4 font-mono font-bold text-emerald-600 whitespace-nowrap">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
-              <td class="py-3.5 px-4 font-mono ${outClass} whitespace-nowrap">${outDisplay}</td>
-              <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${calcHoursHtml(r.check_in, r.check_out)}</td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap">${getStatusBadge(r.status)}</td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <td class="py-3.5 px-2.5 lg:px-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap inline-flex items-center">${escHtml(r.department)}</span></td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-medium text-slate-600 whitespace-nowrap">${escHtml(r.shift || 'Morning')}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-mono font-bold text-emerald-600 whitespace-nowrap">${r.check_in ? formatTime12(r.check_in) : '—'}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-mono ${outClass} whitespace-nowrap">${outDisplay}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 font-bold text-slate-900 whitespace-nowrap">${calcHoursHtml(r.check_in, r.check_out)}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 text-center whitespace-nowrap">${getStatusBadge(r.status)}</td>
+              <td class="py-3.5 px-2.5 lg:px-3 text-center whitespace-nowrap">
                 <button type="button" class="text-slate-400 hover:text-[#FCA311] p-1 btn-edit-punch" data-id="${escHtml(r.id)}" title="Adjust Punch">
                   <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
@@ -804,7 +809,7 @@ let isRosterPrinting = false;
 
       function loadStaffDropdown() {
         $.ajax({
-          url: '../assets/api/hr.php',
+          url: '../assets/api/attendance.php?mode=roster',
           method: 'GET',
           dataType: 'json',
           success: function(res) {
@@ -813,11 +818,29 @@ let isRosterPrinting = false;
               const $sel = $('#att-emp-id');
               $sel.empty();
               if (res.data.length === 0) {
-                $sel.append('<option value="">No staff in DB — add employee first</option>');
+                $sel.append('<option value="">No staff or HR in DB</option>');
               } else {
-                res.data.forEach(s => {
-                  $sel.append(`<option value="${escHtml(s.id)}">${escHtml(s.name)} (${escHtml(s.emp_code || s.id)})</option>`);
-                });
+                const emps = res.data.filter(s => s.roster_type !== 'hr');
+                const hrs = res.data.filter(s => s.roster_type === 'hr');
+                if (emps.length) {
+                  const $ogEmp = $('<optgroup label="Employees"></optgroup>');
+                  emps.forEach(s => {
+                    const val = s.person_key || ('emp:' + s.id);
+                    $ogEmp.append(`<option value="${escHtml(val)}">${escHtml(s.name)} (${escHtml(s.emp_code || s.id)})</option>`);
+                  });
+                  $sel.append($ogEmp);
+                }
+                if (hrs.length) {
+                  const $ogHr = $('<optgroup label="HR Team"></optgroup>');
+                  hrs.forEach(h => {
+                    const val = h.person_key || ('hr:' + h.id);
+                    $ogHr.append(`<option value="${escHtml(val)}">${escHtml(h.name)} (${escHtml(h.emp_code || h.id)})</option>`);
+                  });
+                  $sel.append($ogHr);
+                }
+              }
+              if (attendanceRecords.length > 0) {
+                renderAttendanceRows();
               }
             }
           }
@@ -842,7 +865,7 @@ let isRosterPrinting = false;
       loadStaffDropdown();
       loadAttendanceFromApi();
 
-      $('#select-al-shift').on('change', filterAttendanceTable);
+      $('#select-al-shift, #select-al-type').on('change', filterAttendanceTable);
       $('#input-al-search').on('input', filterAttendanceTable);
 
       $('#btn-manual-punch').on('click', function() {
@@ -859,7 +882,7 @@ let isRosterPrinting = false;
         const id = parseInt($(this).data('id'), 10);
         const rec = attendanceRecords.find(r => parseInt(r.id, 10) === id);
         if (rec) {
-          $('#att-emp-id').val(String(rec.emp_id));
+          $('#att-emp-id').val(String(rec.person_key || ('emp:' + rec.emp_id)));
           $('#att-date').val(rec.att_date || new Date().toISOString().slice(0, 10));
           $('#att-status').val(rec.status || 'Present');
           $('#att-check-in').val(rec.check_in ? String(rec.check_in).slice(0, 5) : '');
@@ -1035,24 +1058,41 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     </div>
 
     <div class="flex flex-col gap-3">
-      <!-- Shift Filter Dropdown -->
-      <div class="relative w-full sm:w-64">
-        <select id="select-al-shift"
-          style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
-          class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
-          <option value="all" selected>All Shifts</option>
-          <option value="morning">Morning (06:00 - 14:00)</option>
-          <option value="evening">Evening (14:00 - 22:00)</option>
-          <option value="night">Night Audit (22:00 - 06:00)</option>
-        </select>
-        <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
-          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-          </svg>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Shift Filter Dropdown -->
+        <div class="relative w-full sm:w-56">
+          <select id="select-al-shift"
+            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+            class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+            <option value="all" selected>All Shifts</option>
+            <option value="morning">Morning (06:00 - 14:00)</option>
+            <option value="evening">Evening (14:00 - 22:00)</option>
+            <option value="night">Night Audit (22:00 - 06:00)</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </div>
+        </div>
+        <!-- Roster Type Filter Dropdown (Employees & HR) -->
+        <div class="relative w-full sm:w-56">
+          <select id="select-al-type"
+            style="-webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;"
+            class="Aurelia-input w-full text-xs py-2 pl-3.5 pr-10 font-semibold cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-white rounded-full border border-[#E5E5E5] dark:border-slate-700 shadow-xs focus:outline-none">
+            <option value="all" selected>All (Employees &amp; HR)</option>
+            <option value="emp">Employees Only (EMP)</option>
+            <option value="hr">HR Team Only (HR)</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">
+            <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </div>
         </div>
       </div>
       <div class="relative w-full">
-        <input type="text" id="input-al-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search staff punch...">
+        <input type="text" id="input-al-search" class="Aurelia-input w-full text-xs pl-9 font-medium" placeholder="Search by name, HR-2026-01, EMP-2026-01, or role...">
         <svg style="display:none !important;" class="w-4 h-4 stroke-current text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
@@ -1060,19 +1100,19 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
     </div>
 
     <div class="Aurelia-card p-0 overflow-hidden">
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto overflow-y-auto" style="max-height: 305px;">
         <table class="w-full text-xs text-center">
-          <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] border-b border-slate-200">
+          <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
             <tr>
-              <th class="py-3 px-4 whitespace-nowrap">Employee ID</th>
-              <th class="py-3 px-4 whitespace-nowrap text-left">Employee</th>
-              <th class="py-3 px-4 whitespace-nowrap">Department</th>
-              <th class="py-3 px-4 whitespace-nowrap">Assigned Shift</th>
-              <th class="py-3 px-4 whitespace-nowrap">Punch In</th>
-              <th class="py-3 px-4 whitespace-nowrap">Punch Out</th>
-              <th class="py-3 px-4 whitespace-nowrap">Hours Logged</th>
-              <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
-              <th class="py-3 px-4 text-center whitespace-nowrap">Actions</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Staff / HR ID</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap text-left">Name &amp; Role</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Department</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Assigned Shift</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Punch In</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Punch Out</th>
+              <th class="py-3 px-2.5 lg:px-3 whitespace-nowrap">Hours Logged</th>
+              <th class="py-3 px-2.5 lg:px-3 text-center whitespace-nowrap">Status</th>
+              <th class="py-3 px-2.5 lg:px-3 text-center whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody id="page-al-tbody" class="divide-y divide-slate-100">

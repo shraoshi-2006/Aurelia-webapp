@@ -439,8 +439,8 @@ $pageModals = <<<'HTML'
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Employee</label>
             <select id="ms-config-emp" name="emp_code" class="Aurelia-input w-full text-xs font-bold">
-              <option value="EMP-2026-01">Shraoshi Basak (EMP-2026-01)</option>
-              <option value="EMP-2026-02">Piyush Barua (EMP-2026-02)</option>
+              <option value="EMP-2026-01">Ananya Sen (EMP-2026-01)</option>
+              <option value="EMP-2026-02">Rohan Mehta (EMP-2026-02)</option>
             </select>
           </div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Salary Grade</label>
@@ -941,9 +941,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
               <td class="py-3.5 px-4 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-female.png" alt="Shraoshi Basak" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <img src="../assets/img/avatar-female.png" alt="Ananya Sen" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
-                    <div class="font-bold text-slate-900">Shraoshi Basak</div>
+                    <div class="font-bold text-slate-900">Ananya Sen</div>
                     <div class="text-[11px] text-slate-400">Front Desk Supervisor</div>
                   </div>
                 </div>
@@ -978,9 +978,9 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
               </td>
               <td class="py-3.5 px-4 whitespace-nowrap text-left">
                 <div class="flex items-center space-x-3">
-                  <img src="../assets/img/avatar-male.png" alt="Piyush Barua" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
+                  <img src="../assets/img/avatar-male.png" alt="Rohan Mehta" class="w-8 h-8 md:w-9 md:h-9 rounded-xl object-cover shadow-xs border border-white/60 dark:border-slate-700 flex-shrink-0">
                   <div>
-                    <div class="font-bold text-slate-900">Piyush Barua</div>
+                    <div class="font-bold text-slate-900">Rohan Mehta</div>
                     <div class="text-[11px] text-slate-400">Senior Concierge</div>
                   </div>
                 </div>

@@ -9,6 +9,14 @@ try {
   $pdo = aurelia_get_db();
   aurelia_require_auth($pdo);
 
+  // One-time safe sync: move Shraoshi Basak / Piyush Barua out of Employee roster (keep them strictly as HR)
+  try {
+    $pdo->prepare("UPDATE staff SET name = 'Ananya Sen', email = 'ananya.sen@aureliahotel.com' WHERE UPPER(emp_code) = 'EMP-2026-01' AND LOWER(TRIM(name)) = 'shraoshi basak'")->execute();
+    $pdo->prepare("UPDATE staff SET name = 'Rohan Mehta', email = 'rohan.mehta@aureliahotel.com' WHERE UPPER(emp_code) = 'EMP-2026-02' AND LOWER(TRIM(name)) = 'piyush barua'")->execute();
+  } catch (Throwable $e) {
+    // Non-fatal
+  }
+
   // 1. FETCH ALL staff (GET)
   if ($method === 'GET') {
     $stmt = $pdo->query(

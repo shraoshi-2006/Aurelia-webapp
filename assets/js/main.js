@@ -242,7 +242,7 @@
     {
       id: 'notif-init-3',
       title: 'Diwali Leave Request',
-      description: 'Shraoshi Basak (Front Desk Supervisor) requested 3 days Casual Leave for Diwali week.',
+      description: 'Ananya Sen (Front Desk Supervisor) requested 3 days Casual Leave for Diwali week.',
       category: 'Leave Requests',
       module: 'Leave Management',
       recordId: 'EMP-2026-01',
@@ -2181,8 +2181,8 @@ $(document).ready(function () {
   ];
 
   const DEFAULT_STAFF = [
-    ["Shraoshi Basak", "Front Desk Supervisor", "Front Office", "Main Reception Desk 01", "Morning (07:00 - 15:30)", "On Duty", null, "shraoshibasak.9090@gmail.com", "9874563210"],
-    ["Piyush Barua", "Senior Concierge", "Front Office", "Concierge Lounge", "Morning (08:00 - 16:30)", "On Duty", null, "piyushbarua9@gmail.com", "7894561230"]
+    ["Ananya Sen", "Front Desk Supervisor", "Front Office", "Main Reception Desk 01", "Morning (07:00 - 15:30)", "On Duty", null, "ananya.sen@aureliahotel.com", "9874563210"],
+    ["Rohan Mehta", "Senior Concierge", "Front Office", "Concierge Lounge", "Morning (08:00 - 16:30)", "On Duty", null, "rohan.mehta@aureliahotel.com", "7894561230"]
   ].map(([name, role, department, station, shift, status, leaveReason, email, phone], i) => ({
     id: `EMP-2026-${String(i + 1).padStart(2, "0")}`,
     name, role, department, station, shift, status, leaveReason,
@@ -2192,8 +2192,8 @@ $(document).ready(function () {
 
   const DEFAULT_HR_TEMPLATES = [
     {
-      id: 'doc-emp-01',
-      empId: 'EMP-2026-01',
+      id: 'doc-hr-01',
+      empId: 'HR-2026-01',
       empName: 'Shraoshi Basak',
       avatar: 'img/avatar-female.png',
       initials: 'SB',
@@ -2201,12 +2201,12 @@ $(document).ready(function () {
       deptCode: 'FD',
       format: 'PDF',
       isVerified: true,
-      title: 'Executive & Staff Employment Agreement',
-      body: '<div class="space-y-3"><p class="font-bold text-slate-800 uppercase tracking-wide">1. Front Desk Management</p><p>Permanent employment agreement outlining supervisory terms for Shraoshi Basak.</p></div>'
+      title: 'Executive & HR Administration Agreement',
+      body: '<div class="space-y-3"><p class="font-bold text-slate-800 uppercase tracking-wide">1. HR Management</p><p>Permanent HR leadership agreement outlining supervisory terms for Shraoshi Basak.</p></div>'
     },
     {
-      id: 'doc-emp-02',
-      empId: 'EMP-2026-02',
+      id: 'doc-hr-02',
+      empId: 'HR-2026-02',
       empName: 'Piyush Barua',
       avatar: 'img/emp-piyush.jpg',
       initials: 'PB',
@@ -2214,8 +2214,8 @@ $(document).ready(function () {
       deptCode: 'FD',
       format: 'DOCX',
       isVerified: true,
-      title: 'Employment Contract & Onboarding Form',
-      body: '<div class="space-y-3"><p class="font-bold text-slate-800 uppercase tracking-wide">1. Front Desk Operations</p><p>Official employment contract for Piyush Barua assigned to Luxury Front Desk Concierge.</p></div>'
+      title: 'HR Contract & Onboarding Form',
+      body: '<div class="space-y-3"><p class="font-bold text-slate-800 uppercase tracking-wide">1. HR Operations</p><p>Official HR administration agreement for Piyush Barua.</p></div>'
     }
   ];
 
@@ -2279,7 +2279,7 @@ $(document).ready(function () {
   }
 
   function initializeSampleData(force = false) {
-    // Automatic migration to enforce Shraoshi's 2-record standard (Shraoshi Basak & Piyush Barua)
+    // Automatic migration to enforce 2-record defaults
     if (localStorage.getItem('aurelia_force_sync_two_records_v3') !== 'true') {
       try {
         localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(DEFAULT_HR_TEMPLATES));
@@ -2291,6 +2291,32 @@ $(document).ready(function () {
       Storage.set(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS);
       Storage.set(STORAGE_KEYS.BILLS, DEFAULT_BILLS);
       localStorage.setItem('aurelia_force_sync_two_records_v3', 'true');
+    }
+
+    // Separate HR (Shraoshi/Piyush) from Employees (Ananya Sen / Rohan Mehta) in localStorage cache
+    if (localStorage.getItem('aurelia_sync_emp_roster_names_v1') !== 'true') {
+      try {
+        const cachedStaff = Storage.get(STORAGE_KEYS.STAFF, []);
+        if (Array.isArray(cachedStaff) && cachedStaff.length) {
+          let staffUpdated = false;
+          const nextStaff = cachedStaff.map(emp => {
+            if (!emp) return emp;
+            const eName = String(emp.name || '').trim().toLowerCase();
+            if (emp.id === 'EMP-2026-01' && eName === 'shraoshi basak') {
+              staffUpdated = true;
+              return Object.assign({}, emp, { name: 'Ananya Sen', email: 'ananya.sen@aureliahotel.com' });
+            }
+            if (emp.id === 'EMP-2026-02' && eName === 'piyush barua') {
+              staffUpdated = true;
+              return Object.assign({}, emp, { name: 'Rohan Mehta', email: 'rohan.mehta@aureliahotel.com' });
+            }
+            return emp;
+          });
+          if (staffUpdated) Storage.set(STORAGE_KEYS.STAFF, nextStaff);
+        }
+        localStorage.setItem('aurelia_hr_templates_v10', JSON.stringify(DEFAULT_HR_TEMPLATES));
+        localStorage.setItem('aurelia_sync_emp_roster_names_v1', 'true');
+      } catch (e) { }
     }
 
     const needsTwoRecordsMigration = !localStorage.getItem('aurelia_two_records_v1');
@@ -4142,8 +4168,8 @@ $(document).ready(function () {
 
   function renderSavingGoals() {
     const unpaidRows = [
-      { id: 'EMP-2026-01', name: 'Shraoshi Basak', department: 'Front Office', salary: 35360 },
-      { id: 'EMP-2026-02', name: 'Piyush Barua', department: 'Front Office', salary: 48500 }
+      { id: 'EMP-2026-01', name: 'Ananya Sen', department: 'Front Office', salary: 35360 },
+      { id: 'EMP-2026-02', name: 'Rohan Mehta', department: 'Front Office', salary: 48500 }
     ];
     const storedStaff = Storage.get(STORAGE_KEYS.STAFF, []);
     const staffList = (Array.isArray(storedStaff) && storedStaff.length)
@@ -9280,7 +9306,7 @@ $(document).ready(function () {
     } else {
       sortedItems.forEach((it, idx) => {
         $tbody.append(`
-          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative" data-id="${escapeHtml(s.id)}" data-db-id="${escapeHtml(s.dbId || '')}">
+          <tr class="bg-white hover:bg-slate-100/90 dark:bg-slate-900 dark:hover:bg-slate-800 transition-all cursor-pointer relative">
             <td class="py-2.5 px-4 text-center text-slate-400 font-bold">${idx + 1}</td>
             <td class="py-2.5 px-4 text-left font-bold text-slate-900 dark:text-white">${escapeHtml(it.name)}</td>
             <td class="py-2.5 px-4 text-left text-slate-500 font-medium">${escapeHtml(it.category)}</td>
@@ -10249,22 +10275,22 @@ $(document).ready(function () {
     const statusLabel = (vStr === '1' || vStr === 'true' || vStr === 'verified') ? 'Verified' : ((vStr === '2' || vStr === 'rejected' || vStr === 'reject') ? 'Rejected' : 'Pending');
     $('#preview-doc-meta').text(`${tpl.department} • ID: ${tpl.empId} • Format: ${tpl.format} • ${statusLabel}`);
     $('#preview-doc-ref').text(`REF: AUR/26/${tpl.empId}`);
-    $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">Employee: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
+    $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">HR Name: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (HR ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
 
     $('#modal-preview-hr-doc').removeClass('hidden');
   });
 
-  // Action: Edit Employee Record (Pencil Icon)
+  // Action: Edit HR Record (Pencil Icon)
   $(document).on('click', '.btn-edit-hr-doc', function () {
     const id = Number($(this).data('id'));
     const tpl = HR_TEMPLATES.find(t => t.id === id);
     if (!tpl) return;
 
-    const newName = prompt('Update Employee Name:', tpl.empName);
+    const newName = prompt('Update HR Name:', tpl.empName);
     if (newName === null) return;
     const trimmed = $.trim(newName);
     if (!trimmed) {
-      showToast('Employee name cannot be empty.', 'error');
+      showToast('HR name cannot be empty.', 'error');
       return;
     }
 
@@ -10276,25 +10302,26 @@ $(document).ready(function () {
       success: function (res) {
         if (res && res.success) {
           loadhrdocumentsFromApi();
-          showToast(`Updated record for ${tpl.empId}`, 'success');
+          showToast(`Updated HR record for ${tpl.empId}`, 'success');
         } else {
-          showToast((res && res.message) || 'Failed to update record.', 'error');
+          showToast((res && res.message) || 'Failed to update HR record.', 'error');
         }
       },
-      error: function () {
-        showToast('Error updating HR document.', 'error');
+      error: function (xhr) {
+        const msg = xhr && xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error updating HR document.';
+        showToast(msg, 'error');
       }
     });
   });
 
-  // Action: Delete Employee Record (Trash Icon)
+  // Action: Delete HR Record (Trash Icon)
   $(document).on('click', '.btn-delete-hr-doc', function () {
     const id = Number($(this).data('id'));
     const idx = HR_TEMPLATES.findIndex(t => t.id === id);
     if (idx === -1) return;
 
     const item = HR_TEMPLATES[idx];
-    if (confirm(`Are you sure you want to delete employee record ${item.empName} (${item.empId})?`)) {
+    if (confirm(`Are you sure you want to delete HR record ${item.empName} (${item.empId})?`)) {
       $.ajax({
         url: getHrDocsApiUrl(),
         method: 'POST',
@@ -10386,7 +10413,7 @@ $(document).ready(function () {
     const fileFormat = extMatch ? extMatch[1].toUpperCase() : 'PDF';
 
     if (!empName || !dept) {
-      showToast('Please enter employee name and select department.', 'error');
+      showToast('Please enter HR name and select department.', 'error');
       return;
     }
 
@@ -10409,7 +10436,8 @@ $(document).ready(function () {
       success: function (res) {
         if (res && res.success) {
           loadhrdocumentsFromApi();
-          showToast(`Employee ${empName} added successfully!`, 'success');
+          const newHrId = (res.data && res.data.emp_code) ? ` (${res.data.emp_code})` : '';
+          showToast(`HR ${empName}${newHrId} added successfully!`, 'success');
           formEl.reset();
           selectedAvatarDataUrl = null;
           $('#hr-avatar-preview-box').html(`
@@ -10418,11 +10446,12 @@ $(document).ready(function () {
             </svg>
           `);
         } else {
-          showToast((res && res.message) || 'Failed to save document.', 'error');
+          showToast((res && res.message) || 'Failed to save HR document.', 'error');
         }
       },
-      error: function () {
-        showToast('Error saving HR document to server.', 'error');
+      error: function (xhr) {
+        const msg = xhr && xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error saving HR document to server.';
+        showToast(msg, 'error');
       }
     });
   });
@@ -10604,13 +10633,13 @@ $(document).ready(function () {
     $('#preview-emp-id-display').text(nextId);
 
     function syncEmpPreview() {
-      const name = $.trim($('#add-emp-name').val()) || 'Shraoshi Basak';
+      const name = $.trim($('#add-emp-name').val()) || 'Ananya Sen';
       const role = $.trim($('#add-emp-role').val()) || 'Guest Relations Executive';
       const dept = $('#add-emp-dept').val() || 'Front Office';
       const status = $('#add-emp-status').val() || 'On Duty';
       const shift = $('#add-emp-shift').val() || '07:00 - 15:30 (Morning)';
 
-      const initials = name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'SB';
+      const initials = name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'AS';
       $('#preview-emp-avatar').text(initials);
       $('#preview-emp-name-display').text(name);
       $('#preview-emp-role-display').text(role);
