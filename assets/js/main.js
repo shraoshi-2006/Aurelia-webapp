@@ -5756,10 +5756,13 @@ $(document).ready(function () {
     const customers = Storage.get(STORAGE_KEYS.CUSTOMERS) || [];
     const ordPhoneDigits = String(ord.customerPhone || '').replace(/\D/g, '');
     const ordNameNorm = String(ord.customerName || '').trim().toLowerCase();
-    const matchedCust = customers.find(c =>
-      (ordPhoneDigits && c.phone && String(c.phone).replace(/\D/g, '') === ordPhoneDigits) ||
-      (ordNameNorm && c.name && c.name.trim().toLowerCase() === ordNameNorm)
-    );
+    const matchedCust = customers.find(c => {
+      const cNameNorm = c && c.name ? c.name.trim().toLowerCase() : '';
+      if (ordNameNorm && cNameNorm) {
+        return cNameNorm === ordNameNorm;
+      }
+      return Boolean(ordPhoneDigits && c && c.phone && String(c.phone).replace(/\D/g, '') === ordPhoneDigits);
+    });
 
     if (matchedCust && $(`#select-customer-dropdown option[value="${matchedCust.id}"]`).length) {
       $('input[name="customer-type"][value="existing"]').prop('checked', true);
@@ -5783,9 +5786,9 @@ $(document).ready(function () {
     const menuItems = Storage.get(STORAGE_KEYS.MENU) || [];
     currentBillItems = (ord.items || []).map(it => {
       const menuMatch = menuItems.find(m => m.id === it.id || (m.name && it.name && m.name.toLowerCase() === it.name.toLowerCase()));
-      const price = (!ord.billNumber && menuMatch && Number(menuMatch.price) > 0)
-        ? Number(menuMatch.price)
-        : (Number(it.price) || 0);
+      const price = (Number(it.price) > 0)
+        ? Number(it.price)
+        : ((menuMatch && Number(menuMatch.price) > 0) ? Number(menuMatch.price) : 0);
       const qty = Number(it.qty) || 1;
       return {
         id: it.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
