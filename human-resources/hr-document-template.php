@@ -922,7 +922,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
         <p class="text-xs text-slate-400">Standardized official hotel agreements, employment contracts, code of conduct & policies</p>
       </div>
       <div class="flex items-center space-x-2.5">
-        <button type="button" id="btn-create-custom-template" class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5 shadow-sm">
+        <button type="button" id="btn-create-custom-template" class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5 shadow-sm cursor-pointer">
           <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>

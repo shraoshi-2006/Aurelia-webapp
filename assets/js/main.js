@@ -10388,6 +10388,48 @@ $(document).ready(function () {
     }
   });
 
+  let hrUploadHighlightTimer = null;
+  $(document).on('click', '#btn-create-custom-template', function (e) {
+    e.preventDefault();
+    const $card = $('#card-add-hr-doc-form');
+    const $titleInput = $('#hr-doc-input-title');
+    const $deptInput = $('#hr-doc-input-dept');
+    const $fileInput = $('#hr-doc-input-file');
+    if (!$card.length) return;
+
+    $card.removeClass('hidden').show();
+    if (typeof $card[0].scrollIntoView === 'function') {
+      $card[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    if (hrUploadHighlightTimer) {
+      clearTimeout(hrUploadHighlightTimer);
+    }
+    const cardEl = $card[0];
+    if (!$card.data('orig-box-shadow')) {
+      $card.data('orig-box-shadow', cardEl.style.getPropertyValue('box-shadow') || '0 12px 30px -6px rgba(20, 25, 40, 0.2)');
+    }
+    cardEl.style.setProperty('box-shadow', '0 0 0 4px rgba(252, 163, 17, 0.85), 0 18px 36px -6px rgba(20, 25, 40, 0.28)', 'important');
+    hrUploadHighlightTimer = setTimeout(function () {
+      const origShadow = $card.data('orig-box-shadow') || '0 12px 30px -6px rgba(20, 25, 40, 0.2)';
+      cardEl.style.setProperty('box-shadow', origShadow, 'important');
+    }, 1200);
+
+    const hasTitle = $.trim($titleInput.val()).length > 0;
+    const hasDept = Boolean($deptInput.val());
+    const hasFile = Boolean($fileInput[0] && $fileInput[0].files && $fileInput[0].files.length > 0);
+
+    if (!hasTitle) {
+      setTimeout(function () { $titleInput.trigger('focus'); }, 180);
+    } else if (!hasDept) {
+      setTimeout(function () { $deptInput.trigger('focus'); }, 180);
+    } else if (!hasFile) {
+      $fileInput[0].click();
+    } else {
+      $('#form-upload-hr-doc').trigger('submit');
+    }
+  });
+
   // Form Submit: Upload & Add Employee Record
   $(document).on('submit', '#form-upload-hr-doc', function (e) {
     e.preventDefault();
