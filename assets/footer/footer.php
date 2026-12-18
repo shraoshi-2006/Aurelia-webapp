@@ -653,15 +653,8 @@
       <!-- Card 1: Total Billed (Luxury Navy & Gold) -->
       <div
         class="p-3 sm:p-4 rounded-2xl bg-[#14213D] text-white shadow-sm border border-[#14213D] flex flex-col justify-between min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold text-slate-200 mb-1.5">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-[#FCA311] shrink-0"></span>
-            <span class="font-bold">Total Billed</span>
-          </span>
-          <span
-            class="inline-flex items-center whitespace-nowrap bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold">
-            ● 100% Settled
-          </span>
+        <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-200 mb-1.5 whitespace-nowrap">
+          <span class="font-bold">Total Billed</span>
         </div>
         <div id="modal-billings-stat-total" class="text-lg sm:text-2xl font-black tracking-tight text-white mb-1 sm:mb-1.5 truncate">
           ₹0.00</div>
@@ -675,15 +668,8 @@
       <div
         class="p-3 sm:p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-slate-800 dark:text-amber-100 shadow-sm flex flex-col justify-between min-w-0">
         <div
-          class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1.5">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-[#FCA311] shrink-0"></span>
-            <span class="font-bold">Total Receipts</span>
-          </span>
-          <span
-            class="inline-flex items-center whitespace-nowrap bg-amber-200/80 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/60 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold">
-            Invoices
-          </span>
+          class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1.5 whitespace-nowrap">
+          <span class="font-bold">Total Receipts</span>
         </div>
         <div id="modal-billings-stat-count"
           class="text-lg sm:text-2xl font-black tracking-tight text-amber-950 dark:text-amber-300 mb-1 sm:mb-1.5">0</div>
@@ -697,15 +683,8 @@
       <div
         class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm flex flex-col justify-between min-w-0">
         <div
-          class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-[#5C677D] shrink-0"></span>
-            <span class="font-bold">Avg Bill Value</span>
-          </span>
-          <span
-            class="inline-flex items-center whitespace-nowrap bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300/60 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold">
-            Per Check
-          </span>
+          class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 whitespace-nowrap">
+          <span class="font-bold">Avg Bill Value</span>
         </div>
         <div id="modal-billings-stat-avg"
           class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mb-1 sm:mb-1.5 truncate">₹0.00</div>
@@ -719,15 +698,8 @@
       <div
         class="p-3 sm:p-4 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/40 text-slate-800 dark:text-purple-100 shadow-sm flex flex-col justify-between min-w-0">
         <div
-          class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold text-purple-900 dark:text-purple-300 mb-1.5">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
-            <span id="modal-billings-gst-label" class="font-bold">GST (5%)</span>
-          </span>
-          <span
-            class="inline-flex items-center whitespace-nowrap bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold">
-            CGST + SGST
-          </span>
+          class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-purple-900 dark:text-purple-300 mb-1.5 whitespace-nowrap">
+          <span id="modal-billings-gst-label" class="font-bold">GST (5%)</span>
         </div>
         <div id="modal-billings-stat-tax"
           class="text-lg sm:text-2xl font-black tracking-tight text-purple-950 dark:text-purple-300 mb-1 sm:mb-1.5 truncate">₹0.00
