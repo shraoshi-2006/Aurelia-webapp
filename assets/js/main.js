@@ -9635,8 +9635,6 @@ $(document).ready(function () {
 
   function updateTopbarAvatarUI(user) {
     if (!user) user = getActiveUserData();
-    const $avatarImg = $('#topbar-user-avatar-img');
-    const $avatarText = $('#topbar-user-avatar-text');
 
     const displayName = (user && user.name ? String(user.name).trim() : '') || 'Aurelia Staff';
     const userRole = (user && user.role ? String(user.role).trim() : '') || 'Front Desk Supervisor';
@@ -9650,13 +9648,28 @@ $(document).ready(function () {
       .join('')
       .toUpperCase() || 'AU';
 
-    if (user && user.avatar) {
-      $avatarImg.attr('src', user.avatar).removeClass('hidden');
-      $avatarText.addClass('hidden');
-    } else {
-      $avatarImg.attr('src', '').addClass('hidden');
-      $avatarText.text(initials).removeClass('hidden');
-    }
+    const applyAvatarSlot = ($img, $text) => {
+      if (user && user.avatar && $img.length) {
+        $img
+          .off('error.avatarFallback')
+          .on('error.avatarFallback', function () {
+            $(this).attr('src', '').addClass('hidden');
+            $text.text(initials).removeClass('hidden');
+          })
+          .attr('src', user.avatar)
+          .removeClass('hidden');
+        $text.addClass('hidden');
+      } else {
+        $img.off('error.avatarFallback').attr('src', '').addClass('hidden');
+        $text.text(initials).removeClass('hidden');
+      }
+    };
+
+    applyAvatarSlot($('#topbar-user-avatar-img'), $('#topbar-user-avatar-text'));
+    applyAvatarSlot($('#mobile-drawer-user-avatar-img'), $('#mobile-drawer-user-avatar-text'));
+
+    $('#mobile-drawer-user-name').text(displayName);
+    $('#mobile-drawer-user-role').text(`${userRole} • Profile & Account`);
 
     const summary = [displayName, userRole, userUsername ? '@' + userUsername : '', userEmail].filter(Boolean).join(' • ');
     $('#user-profile-capsule')

@@ -386,9 +386,6 @@
       $topGreeting.text(`Welcome back, ${firstName}!`);
     }
 
-    const $avatarBtn = $('#topbar-user-avatar');
-    const $avatarText = $('#topbar-user-avatar-text');
-    const $avatarImg = $('#topbar-user-avatar-img');
     const initials = displayName
       .split(' ')
       .filter(Boolean)
@@ -397,28 +394,36 @@
       .join('')
       .toUpperCase() || 'AU';
 
-    if (user.avatar && $avatarImg.length) {
-      $avatarImg
-        .off('error.avatarFallback')
-        .on('error.avatarFallback', function () {
-          $(this).attr('src', '').addClass('hidden');
-          if ($avatarText.length) {
-            $avatarText.text(initials).removeClass('hidden');
-          } else {
-            $avatarBtn.text(initials);
-          }
-        })
-        .attr('src', user.avatar)
-        .removeClass('hidden');
-      $avatarText.addClass('hidden');
-    } else {
-      $avatarImg.off('error.avatarFallback').attr('src', '').addClass('hidden');
-      if ($avatarText.length) {
-        $avatarText.text(initials).removeClass('hidden');
+    const applyAvatarSlot = ($img, $text, $btn) => {
+      if (user.avatar && $img.length) {
+        $img
+          .off('error.avatarFallback')
+          .on('error.avatarFallback', function () {
+            $(this).attr('src', '').addClass('hidden');
+            if ($text.length) {
+              $text.text(initials).removeClass('hidden');
+            } else if ($btn && $btn.length) {
+              $btn.text(initials);
+            }
+          })
+          .attr('src', user.avatar)
+          .removeClass('hidden');
+        $text.addClass('hidden');
       } else {
-        $avatarBtn.text(initials);
+        $img.off('error.avatarFallback').attr('src', '').addClass('hidden');
+        if ($text.length) {
+          $text.text(initials).removeClass('hidden');
+        } else if ($btn && $btn.length) {
+          $btn.text(initials);
+        }
       }
-    }
+    };
+
+    applyAvatarSlot($('#topbar-user-avatar-img'), $('#topbar-user-avatar-text'), $('#topbar-user-avatar'));
+    applyAvatarSlot($('#mobile-drawer-user-avatar-img'), $('#mobile-drawer-user-avatar-text'), $('#mobile-drawer-user-avatar'));
+
+    $('#mobile-drawer-user-name').text(displayName);
+    $('#mobile-drawer-user-role').text(`${userRole} • Profile & Account`);
   }
 
   /**
@@ -433,8 +438,10 @@
     DOM.$userProfileCapsule
       .attr('data-instant-tooltip', 'My Profile')
       .removeAttr('title');
-    $('#topbar-user-avatar-img').attr('src', '').addClass('hidden');
-    $('#topbar-user-avatar-text').text('AU').removeClass('hidden');
+    $('#topbar-user-avatar-img, #mobile-drawer-user-avatar-img').off('error.avatarFallback').attr('src', '').addClass('hidden');
+    $('#topbar-user-avatar-text, #mobile-drawer-user-avatar-text').text('AU').removeClass('hidden');
+    $('#mobile-drawer-user-name').text('Aurelia Staff');
+    $('#mobile-drawer-user-role').text('Staff • Profile & Account');
   }
 
   /**

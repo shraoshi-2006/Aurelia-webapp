@@ -3922,14 +3922,14 @@ if (!function_exists('aurelia_render_top_header')) {
         <button type="button" id="menu-item-profile"
           class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 transition-all text-left cursor-pointer group">
           <div class="flex items-center space-x-3.5 min-w-0">
-            <div
-              class="w-11 h-11 rounded-full bg-[#14213D] border-2 border-[#FCA311] text-[#FCA311] font-extrabold text-sm flex items-center justify-center shadow-xs flex-shrink-0">
-              AL
+            <div id="mobile-drawer-user-avatar"
+              class="w-11 h-11 rounded-full bg-[#14213D] border-2 border-[#FCA311] text-[#FCA311] font-extrabold text-sm flex items-center justify-center shadow-xs overflow-hidden relative flex-shrink-0">
+              <span id="mobile-drawer-user-avatar-text">AU</span>
+              <img id="mobile-drawer-user-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
             </div>
             <div class="flex flex-col min-w-0 truncate">
-              <span class="text-sm font-bold text-white group-hover:text-[#FCA311] transition-colors truncate">Adaline
-                Lively</span>
-              <span class="text-xs text-slate-300 truncate">Head of HR &bull; Profile &amp; Account</span>
+              <span id="mobile-drawer-user-name" class="text-sm font-bold text-white group-hover:text-[#FCA311] transition-colors truncate">Aurelia Staff</span>
+              <span id="mobile-drawer-user-role" class="text-xs text-slate-300 truncate">Staff &bull; Profile &amp; Account</span>
             </div>
           </div>
           <svg
