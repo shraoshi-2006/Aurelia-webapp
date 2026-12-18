@@ -722,7 +722,7 @@
           class="flex items-center justify-between text-xs font-semibold text-purple-900 dark:text-purple-300 mb-1.5">
           <span class="flex items-center space-x-1.5">
             <span class="w-2 h-2 rounded-full bg-purple-600"></span>
-            <span class="font-bold">GST (5%)</span>
+            <span id="modal-billings-gst-label" class="font-bold">GST (5%)</span>
           </span>
           <span
             class="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
@@ -1576,7 +1576,7 @@
 <!-- Authentication Controller -->
 <script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261218_01"></script>
 <!-- Main JavaScript Logic -->
-<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261218_03"></script>
+<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261218_04"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts . "\n"; ?>
 </body>
 

@@ -2157,9 +2157,9 @@ $(document).ready(function () {
       { id: 'item-25', name: 'Fresh Lime Soda', price: 100, qty: 2 }
     ]),
     makeOrder('ORD-0088', 'Piyush Barua', '7894561230', 'Suite 402', 'Completed', '2026-10-27T11:05:00', 'Extra raita on the side for room service', [
-      { id: 'item-18', name: 'Mutton Gosht Biryani', price: 23.50, qty: 1 },
-      { id: 'item-9', name: 'Hara Bhara Kabab', price: 11.50, qty: 1 },
-      { id: 'item-24', name: 'Masala Chai Pot', price: 3.50, qty: 2 }
+      { id: 'item-18', name: 'Mutton Gosht Biryani', price: 380, qty: 1 },
+      { id: 'item-9', name: 'Hara Bhara Kabab', price: 190, qty: 1 },
+      { id: 'item-24', name: 'Masala Chai Pot', price: 120, qty: 2 }
     ], 'INV-2026-0141')
   ];
 
@@ -4037,20 +4037,69 @@ $(document).ready(function () {
     const orders = (rawOrders && rawOrders.length) ? rawOrders : DEFAULT_ORDERS;
     const customers = (rawCustomers && rawCustomers.length) ? rawCustomers : DEFAULT_CUSTOMERS;
 
-    const pendingOrdersCount = orders.filter(o => o.status === 'Pending' || o.status === 'Preparing').length;
+    const totalOrdersCount = orders.length;
 
-    // Completely static numbers - zero animation
-    $('#badge-pending-orders').text(pendingOrdersCount);
+    // Show live total counts consistently across Order, Menu, and Customer sidebar badges
+    $('#badge-pending-orders').text(totalOrdersCount);
     $('#badge-menu-count').text(menu.length);
     $('#badge-customers-count').text(customers.length);
   }
   window.renderSidebarBadges = renderSidebarBadges;
+
+  function syncSidebarBadgesFromApi() {
+    if (window.Auth && typeof window.Auth.isAuthenticated === 'function' && !window.Auth.isAuthenticated()) {
+      return;
+    }
+    if ($('#badge-pending-orders').length && !isOrderPage && !window.__aureliaOrdersBadgeSynced) {
+      window.__aureliaOrdersBadgeSynced = true;
+      $.ajax({
+        url: getOrdersApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.ORDERS, res.data.map(mapApiOrder));
+            renderSidebarBadges();
+          }
+        }
+      });
+    }
+    if ($('#badge-menu-count').length && !isMenuPage && !window.__aureliaMenuBadgeSynced) {
+      window.__aureliaMenuBadgeSynced = true;
+      $.ajax({
+        url: getMenuApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.MENU, res.data.map(mapApiMenuItem));
+            renderSidebarBadges();
+          }
+        }
+      });
+    }
+    if ($('#badge-customers-count').length && !isCustomerPage && !window.__aureliaCustomersBadgeSynced) {
+      window.__aureliaCustomersBadgeSynced = true;
+      $.ajax({
+        url: getCustomersApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.CUSTOMERS, res.data.map(mapApiCustomer));
+            renderSidebarBadges();
+          }
+        }
+      });
+    }
+  }
 
   // =========================================================================
   // 4. DASHBOARD ENGINE (Matches FinSet Screenshot Exactly)
   // =========================================================================
 
   function animateBillingMetrics(bills = Storage.get(STORAGE_KEYS.BILLS) || []) {
+    syncGstRateLabels();
     const totalBillingVal = bills.reduce((sum, b) => sum + (Number(b.grandTotal) || 0), 0);
     const totalTaxVal = bills.reduce((sum, b) => sum + (Number(b.taxAmount) || 0), 0);
     const invoiceCount = bills.length;
@@ -4947,6 +4996,7 @@ $(document).ready(function () {
       rollAnim: isInitialOpen
     });
 
+    syncGstRateLabels();
     animateNumber('#modal-billings-stat-tax', totalTax, {
       duration: 900,
       delay: baseDelay + 160,
@@ -6216,7 +6266,19 @@ $(document).ready(function () {
     };
   }
 
+  function syncGstRateLabels() {
+    const rate = getConfiguredGstRate();
+    const rateLabel = formatGstRateLabel(rate);
+    const halfLabel = formatGstRateLabel(Math.round((rate / 2) * 100) / 100);
+    $('#summary-tax-label').text(`GST (${rateLabel}%):`);
+    $('#dashboard-gst-label').text(`GST (${rateLabel}%)`);
+    $('#modal-billings-gst-label').text(`GST (${rateLabel}%)`);
+    $('#analytics-gst-label').text(`Total Tax (GST ${rateLabel}%)`);
+    $('#analytics-gst-split').text(`CGST ${halfLabel}% + SGST ${halfLabel}%`);
+  }
+
   $(window).on('aurelia:settings-loaded aurelia:gst-rate-updated', function () {
+    syncGstRateLabels();
     if ($('#form-create-bill').length) {
       calculateLiveBillTotals();
     }
@@ -8432,26 +8494,26 @@ $(document).ready(function () {
 
       $tbody.append(`
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(ord.id)}" data-db-id="${escapeHtml(ord.dbId || '')}">
-          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+          <td class="py-2.5 px-2 sm:px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
             ${escapeHtml(ord.orderNumber)}
           </td>
-          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap text-xs">
+          <td class="py-2.5 px-2 sm:px-3 text-slate-500 whitespace-nowrap text-xs">
             ${formatDateTime(ord.timestamp)}
           </td>
-          <td class="py-2.5 px-3 whitespace-nowrap">
+          <td class="py-2.5 px-2 sm:px-3 whitespace-nowrap">
             <div class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(ord.customerName)}</div>
             <div class="text-[11px] text-slate-400 font-medium whitespace-nowrap">${escapeHtml(ord.tableRoom)}</div>
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <button type="button" class="btn-view-order-items btn-finset-primary text-xs py-1 px-3 cursor-pointer whitespace-nowrap" data-id="${ord.id}" title="View ordered items list">
-              Click here to see &rarr;
+          <td class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">
+            <button type="button" class="btn-view-order-items btn-finset-primary text-[11px] py-1 px-2.5 cursor-pointer whitespace-nowrap" data-id="${ord.id}" title="View ordered items list">
+              View Items &rarr;
             </button>
           </td>
-          <td class="py-2.5 px-3 text-center font-black text-[#14213D] dark:text-white whitespace-nowrap">
+          <td class="py-2.5 px-2 sm:px-3 text-center font-black text-[#14213D] dark:text-white whitespace-nowrap">
             ${formatMoney(estTotal)}
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <select class="order-status-inline-change py-1 px-2.5 text-xs font-semibold rounded-full cursor-pointer whitespace-nowrap" data-id="${ord.id}" data-db-id="${escapeHtml(ord.dbId || '')}" data-status="${escapeHtml((ord.status || 'Pending').toLowerCase())}">
+          <td class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">
+            <select class="order-status-inline-change py-1 px-2 text-xs font-semibold rounded-full cursor-pointer whitespace-nowrap" data-id="${ord.id}" data-db-id="${escapeHtml(ord.dbId || '')}" data-status="${escapeHtml((ord.status || 'Pending').toLowerCase())}">
               <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
               <option value="Preparing" ${ord.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
               <option value="Served" ${ord.status === 'Served' ? 'selected' : ''}>Served</option>
@@ -8459,13 +8521,13 @@ $(document).ready(function () {
               <option value="Cancelled" ${ord.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
             </select>
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-2 whitespace-nowrap">
-              <button type="button" class="btn-view-order-details btn-finset-secondary text-xs py-1 px-3" data-id="${ord.id}">
+          <td class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <button type="button" class="btn-view-order-details btn-finset-secondary text-[11px] py-1 px-2.5" data-id="${ord.id}">
                 Details
               </button>
               ${!isBilled && ord.status !== 'Cancelled' ? `
-                <button type="button" class="btn-order-to-bill btn-finset-primary text-xs py-1 px-3" data-id="${ord.id}">
+                <button type="button" class="btn-order-to-bill btn-finset-primary text-[11px] py-1 px-2.5" data-id="${ord.id}">
                   Bill &rarr;
                 </button>
               ` : `
@@ -9342,6 +9404,7 @@ $(document).ready(function () {
   }
 
   function renderAnalyticsSection() {
+    syncGstRateLabels();
     const fromDate = (_activeAnalyticsRange && _activeAnalyticsRange.from)
       || $('#analytics-date-from').val()
       || $('#input-global-date-from').val()
@@ -12026,6 +12089,8 @@ $(document).ready(function () {
     });
     window.jQuery(window).on('aurelia:authenticated', function () {
       loadSettingsFromApi();
+      syncSidebarBadgesFromApi();
+      syncGstRateLabels();
     });
   }
 
@@ -12053,6 +12118,8 @@ $(document).ready(function () {
       window.AureliaNotifications.syncBadges();
     }
     renderSidebarBadges();
+    syncSidebarBadgesFromApi();
+    syncGstRateLabels();
     updateTopbarAvatarUI();
   }
 

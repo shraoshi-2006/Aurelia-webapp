@@ -321,9 +321,9 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
     <!-- 4 Report KPI Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="Aurelia-card p-5">
-        <span class="text-xs text-slate-500 font-semibold">Total Tax (GST 5%)</span>
+        <span id="analytics-gst-label" class="text-xs text-slate-500 font-semibold">Total Tax (GST 5%)</span>
         <div id="report-tax-collected" class="text-xl font-bold text-slate-900 dark:text-white mt-1">₹0.00</div>
-        <span class="text-[10px] text-slate-400 mt-0.5 block">CGST 2.5% + SGST 2.5%</span>
+        <span id="analytics-gst-split" class="text-[10px] text-slate-400 mt-0.5 block">CGST 2.5% + SGST 2.5%</span>
       </div>
       <div class="Aurelia-card p-5">
         <span class="text-xs text-slate-500 font-semibold">Total Discounts Given</span>

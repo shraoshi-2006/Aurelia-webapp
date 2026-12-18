@@ -404,17 +404,17 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
 
     <!-- Orders Table Container -->
     <div class="Aurelia-card overflow-hidden">
-      <div class="overflow-x-auto p-4">
+      <div class="overflow-x-auto p-2.5 sm:p-4">
         <table class="w-full text-xs text-center">
           <thead>
             <tr class="Aurelia-table-header text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
-              <th class="py-2.5 px-4">Order #</th>
-              <th class="py-2.5 px-4">Time</th>
-              <th class="py-2.5 px-4">Guest / Table</th>
-              <th class="py-2.5 px-4">Ordered Items</th>
-              <th class="py-2.5 px-4 text-center">Est. Total</th>
-              <th class="py-2.5 px-4 text-center">Status</th>
-              <th class="py-2.5 px-4 text-center">Actions</th>
+              <th class="py-2.5 px-2 sm:px-3 whitespace-nowrap">Order #</th>
+              <th class="py-2.5 px-2 sm:px-3 whitespace-nowrap">Time</th>
+              <th class="py-2.5 px-2 sm:px-3 whitespace-nowrap">Guest / Table</th>
+              <th class="py-2.5 px-2 sm:px-3 whitespace-nowrap">Ordered Items</th>
+              <th class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">Est. Total</th>
+              <th class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">Status</th>
+              <th class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody id="orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
