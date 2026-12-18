@@ -4982,48 +4982,50 @@ $(document).ready(function () {
 
         const itemsList = (b.items || []).map(it => `${it.name} (x${it.qty})`).join(', ') || 'General Hotel Billing';
         const itemsCount = (b.items || []).reduce((sum, it) => sum + (Number(it.qty) || 1), 0);
-        const itemsPreview = itemsList.length > 34 ? itemsList.substring(0, 31) + '...' : itemsList;
+        const itemsPreview = itemsList.length > 26 ? itemsList.substring(0, 23) + '...' : itemsList;
         const rowAmtId = `modal-bill-amt-${b.id || idx}`;
 
         $tbody.append(`
           <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800/80" data-id="${escapeHtml(b.id)}" data-db-id="${escapeHtml(b.dbId || '')}">
-            <td class="py-3 px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+            <td class="py-3 px-2 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
               <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[#14213D] dark:text-[#FCA311] font-bold text-[11px]">
                 ${escapeHtml(b.billNumber)}
               </span>
             </td>
-            <td class="py-3 px-3 text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap text-[11px]">
+            <td class="py-3 px-2 text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap text-[11px]">
               ${formatDateTime(b.date)}
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
+            <td class="py-2.5 px-2 whitespace-nowrap">
               <div class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(b.customerName || 'Walk-in Guest')}</div>
               <div class="text-[10px] text-slate-400 font-mono whitespace-nowrap">${escapeHtml(b.customerPhone || 'Counter Settlement')}</div>
-              ${b.customerEmail ? `<div class="text-[10px] text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap">${escapeHtml(b.customerEmail)}</div>` : ''}
+              ${b.customerEmail ? `<div class="text-[10px] text-amber-600 dark:text-amber-400 font-medium max-w-[165px] truncate mx-auto" title="${escapeHtml(b.customerEmail)}">${escapeHtml(b.customerEmail)}</div>` : ''}
             </td>
-            <td class="py-2.5 px-3 font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+            <td class="py-2.5 px-2 font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/50 text-[10px] whitespace-nowrap">
                 ${escapeHtml(b.tableRoom || '-')}
               </span>
             </td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">${payBadge}</td>
-            <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap" title="${escapeHtml(itemsList)}">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">${payBadge}</td>
+            <td class="py-2.5 px-2 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap" title="${escapeHtml(itemsList)}">
               <div class="inline-flex items-center space-x-1.5 whitespace-nowrap">
                 <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 whitespace-nowrap">${itemsCount}</span>
-                <span class="whitespace-nowrap text-xs">${escapeHtml(itemsPreview)}</span>
+                <span class="max-w-[155px] truncate text-xs">${escapeHtml(itemsPreview)}</span>
               </div>
             </td>
-            <td class="py-2.5 px-3 text-center font-extrabold text-slate-900 dark:text-white whitespace-nowrap text-sm">
+            <td class="py-2.5 px-2 text-center font-extrabold text-slate-900 dark:text-white whitespace-nowrap text-sm">
               <span id="${rowAmtId}">${formatMoney(b.grandTotal)}</span>
             </td>
-            <td class="py-3 px-3 text-center whitespace-nowrap space-x-1">
-              <button type="button" class="btn-view-bill px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#14213D] text-white hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer shadow-xs" data-id="${b.id}" title="View tax invoice receipt">
-                Receipt
-              </button>
-              <button type="button" class="btn-print-bill-row p-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer inline-flex items-center justify-center w-6 h-6" data-id="${b.id}" title="Print Receipt">
+            <td class="py-3 px-2 text-center whitespace-nowrap">
+              <div class="inline-flex items-center justify-center gap-1">
+                <button type="button" class="btn-view-bill px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#14213D] text-white hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer shadow-xs" data-id="${b.id}" title="View tax invoice receipt">
+                  Receipt
+                </button>
+                <button type="button" class="btn-print-bill-row p-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer inline-flex items-center justify-center w-6 h-6" data-id="${b.id}" title="Print Receipt">
                 <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
                 </svg>
               </button>
+              </div>
             </td>
           </tr>
         `);

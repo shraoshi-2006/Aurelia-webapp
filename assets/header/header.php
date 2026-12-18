@@ -1892,7 +1892,16 @@ if (!function_exists('aurelia_render_top_header')) {
         border: 1.5px solid #E2E8F0 !important;
       }
 
+      /* Global Modal Stacking Integrity: stay strictly above sidebar (z-55/100) & collapse toggle (z-60/105) */
+      div[id^="modal-"].fixed {
+        z-index: 120 !important;
+      }
+
       /* Modal Total Billings Display & Stacking Integrity */
+      #modal-total-billings {
+        z-index: 120 !important;
+      }
+
       #modal-total-billings.hidden {
         display: none !important;
       }
@@ -1921,8 +1930,11 @@ if (!function_exists('aurelia_render_top_header')) {
         content: none !important;
       }
 
-      #modal-view-bill {
-        z-index: 70 !important;
+      #modal-view-bill,
+      #modal-confirm-delete,
+      #modal-category,
+      #modal-add-department {
+        z-index: 130 !important;
       }
 
       #card-device-activity {

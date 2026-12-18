@@ -619,9 +619,9 @@
 <!-- MODAL 1: TOTAL BILLINGS & INVOICES POPUP                                  -->
 <!-- ========================================================================= -->
 <div id="modal-total-billings"
-  class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+  class="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
   <div
-    class="Aurelia-card max-w-5xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
+    class="Aurelia-card max-w-6xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
 
     <!-- Modal Header -->
     <div
@@ -769,19 +769,19 @@
     </div>
 
     <!-- Table Container (Scrollable) -->
-    <div class="overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[220px]">
+    <div class="overflow-x-auto overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[220px]">
       <table class="w-full text-xs text-center">
         <thead
           class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
           <tr>
-            <th class="py-2.5 px-3">Invoice #</th>
-            <th class="py-2.5 px-3">Date & Time</th>
-            <th class="py-2.5 px-3">Guest / Customer</th>
-            <th class="py-2.5 px-3">Table/Room</th>
-            <th class="py-2.5 px-3 text-center">Payment</th>
-            <th class="py-2.5 px-3">Items Summary</th>
-            <th class="py-2.5 px-3 text-center">Grand Total</th>
-            <th class="py-2.5 px-3 text-center w-24">Action</th>
+            <th class="py-2.5 px-2 whitespace-nowrap">Invoice #</th>
+            <th class="py-2.5 px-2 whitespace-nowrap">Date & Time</th>
+            <th class="py-2.5 px-2 whitespace-nowrap">Guest / Customer</th>
+            <th class="py-2.5 px-2 whitespace-nowrap">Table/Room</th>
+            <th class="py-2.5 px-2 text-center whitespace-nowrap">Payment</th>
+            <th class="py-2.5 px-2 whitespace-nowrap">Items Summary</th>
+            <th class="py-2.5 px-2 text-center whitespace-nowrap">Grand Total</th>
+            <th class="py-2.5 px-2 text-center whitespace-nowrap">Action</th>
           </tr>
         </thead>
         <tbody id="modal-billings-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
