@@ -79,12 +79,55 @@ function aurelia_format_order_row(array $row, array $items = []): array
   ];
 }
 
+/**
+ * One-time safe sync: update legacy dollar-era order_items prices (< 40) to matching INR menu_items prices (>= 50).
+ */
+function aurelia_sync_order_items_inr(PDO $pdo): void
+{
+  static $done = false;
+  if ($done) {
+    return;
+  }
+  $done = true;
+
+  try {
+    $hasSettings = (bool)$pdo->query("SHOW TABLES LIKE 'app_settings'")->fetchColumn();
+    if ($hasSettings) {
+      $chk = $pdo->prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'aurelia_order_items_inr_synced_v1' LIMIT 1");
+      $chk->execute();
+      if ($chk->fetchColumn() === '1') {
+        return;
+      }
+    }
+
+    if ((bool)$pdo->query("SHOW TABLES LIKE 'menu_items'")->fetchColumn()) {
+      $pdo->exec(
+        'UPDATE order_items oi
+         JOIN menu_items mi
+           ON (oi.menu_item_id = mi.id OR LOWER(TRIM(oi.item_name)) = LOWER(TRIM(mi.name)))
+         SET oi.price = mi.price
+         WHERE oi.price < 40 AND mi.price > oi.price'
+      );
+    }
+
+    if ($hasSettings) {
+      $pdo->prepare(
+        "INSERT INTO app_settings (setting_key, setting_value) VALUES ('aurelia_order_items_inr_synced_v1', '1')
+         ON DUPLICATE KEY UPDATE setting_value = '1'"
+      )->execute();
+    }
+  } catch (Throwable $e) {
+    // Non-fatal on constrained DB schemas
+  }
+}
+
 try {
   $pdo = aurelia_get_db();
   aurelia_require_auth($pdo);
 
   // 1. FETCH ALL ORDERS WITH RELATIONAL order_items (GET)
   if ($method === 'GET') {
+    aurelia_sync_order_items_inr($pdo);
     $stmt = $pdo->query(
       'SELECT id, order_number, customer_name, customer_phone, table_room,
               status, order_timestamp, notes, bill_number

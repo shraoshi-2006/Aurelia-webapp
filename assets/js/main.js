@@ -1604,7 +1604,10 @@ $(document).ready(function () {
   div[id*="modal"] .overflow-x-auto {
     border: 1px solid rgba(226, 232, 240, 0.95) !important;
     border-radius: 0.75rem !important;
-    overflow: hidden !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
     margin-top: 0.5rem !important;
     margin-bottom: 0.5rem !important;
   }
@@ -2157,9 +2160,9 @@ $(document).ready(function () {
       { id: 'item-25', name: 'Fresh Lime Soda', price: 100, qty: 2 }
     ]),
     makeOrder('ORD-0088', 'Piyush Barua', '7894561230', 'Suite 402', 'Completed', '2026-10-27T11:05:00', 'Extra raita on the side for room service', [
-      { id: 'item-18', name: 'Mutton Gosht Biryani', price: 23.50, qty: 1 },
-      { id: 'item-9', name: 'Hara Bhara Kabab', price: 11.50, qty: 1 },
-      { id: 'item-24', name: 'Masala Chai Pot', price: 3.50, qty: 2 }
+      { id: 'item-18', name: 'Mutton Gosht Biryani', price: 380, qty: 1 },
+      { id: 'item-9', name: 'Hara Bhara Kabab', price: 190, qty: 1 },
+      { id: 'item-24', name: 'Masala Chai Pot', price: 120, qty: 2 }
     ], 'INV-2026-0141')
   ];
 
@@ -4037,20 +4040,69 @@ $(document).ready(function () {
     const orders = (rawOrders && rawOrders.length) ? rawOrders : DEFAULT_ORDERS;
     const customers = (rawCustomers && rawCustomers.length) ? rawCustomers : DEFAULT_CUSTOMERS;
 
-    const pendingOrdersCount = orders.filter(o => o.status === 'Pending' || o.status === 'Preparing').length;
+    const totalOrdersCount = orders.length;
 
-    // Completely static numbers - zero animation
-    $('#badge-pending-orders').text(pendingOrdersCount);
+    // Show live total counts consistently across Order, Menu, and Customer sidebar badges
+    $('#badge-pending-orders').text(totalOrdersCount);
     $('#badge-menu-count').text(menu.length);
     $('#badge-customers-count').text(customers.length);
   }
   window.renderSidebarBadges = renderSidebarBadges;
+
+  function syncSidebarBadgesFromApi() {
+    if (window.Auth && typeof window.Auth.isAuthenticated === 'function' && !window.Auth.isAuthenticated()) {
+      return;
+    }
+    if ($('#badge-pending-orders').length && !isOrderPage && !window.__aureliaOrdersBadgeSynced) {
+      window.__aureliaOrdersBadgeSynced = true;
+      $.ajax({
+        url: getOrdersApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.ORDERS, res.data.map(mapApiOrder));
+            renderSidebarBadges();
+          }
+        }
+      });
+    }
+    if ($('#badge-menu-count').length && !isMenuPage && !window.__aureliaMenuBadgeSynced) {
+      window.__aureliaMenuBadgeSynced = true;
+      $.ajax({
+        url: getMenuApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.MENU, res.data.map(mapApiMenuItem));
+            renderSidebarBadges();
+          }
+        }
+      });
+    }
+    if ($('#badge-customers-count').length && !isCustomerPage && !window.__aureliaCustomersBadgeSynced) {
+      window.__aureliaCustomersBadgeSynced = true;
+      $.ajax({
+        url: getCustomersApiUrl(),
+        method: 'GET',
+        dataType: 'json',
+        success: function (res) {
+          if (res && res.success && Array.isArray(res.data)) {
+            Storage.set(STORAGE_KEYS.CUSTOMERS, res.data.map(mapApiCustomer));
+            renderSidebarBadges();
+          }
+        }
+      });
+    }
+  }
 
   // =========================================================================
   // 4. DASHBOARD ENGINE (Matches FinSet Screenshot Exactly)
   // =========================================================================
 
   function animateBillingMetrics(bills = Storage.get(STORAGE_KEYS.BILLS) || []) {
+    syncGstRateLabels();
     const totalBillingVal = bills.reduce((sum, b) => sum + (Number(b.grandTotal) || 0), 0);
     const totalTaxVal = bills.reduce((sum, b) => sum + (Number(b.taxAmount) || 0), 0);
     const invoiceCount = bills.length;
@@ -4947,6 +4999,7 @@ $(document).ready(function () {
       rollAnim: isInitialOpen
     });
 
+    syncGstRateLabels();
     animateNumber('#modal-billings-stat-tax', totalTax, {
       duration: 900,
       delay: baseDelay + 160,
@@ -5706,10 +5759,13 @@ $(document).ready(function () {
     const customers = Storage.get(STORAGE_KEYS.CUSTOMERS) || [];
     const ordPhoneDigits = String(ord.customerPhone || '').replace(/\D/g, '');
     const ordNameNorm = String(ord.customerName || '').trim().toLowerCase();
-    const matchedCust = customers.find(c =>
-      (ordPhoneDigits && c.phone && String(c.phone).replace(/\D/g, '') === ordPhoneDigits) ||
-      (ordNameNorm && c.name && c.name.trim().toLowerCase() === ordNameNorm)
-    );
+    const matchedCust = customers.find(c => {
+      const cNameNorm = c && c.name ? c.name.trim().toLowerCase() : '';
+      if (ordNameNorm && cNameNorm) {
+        return cNameNorm === ordNameNorm;
+      }
+      return Boolean(ordPhoneDigits && c && c.phone && String(c.phone).replace(/\D/g, '') === ordPhoneDigits);
+    });
 
     if (matchedCust && $(`#select-customer-dropdown option[value="${matchedCust.id}"]`).length) {
       $('input[name="customer-type"][value="existing"]').prop('checked', true);
@@ -5733,9 +5789,9 @@ $(document).ready(function () {
     const menuItems = Storage.get(STORAGE_KEYS.MENU) || [];
     currentBillItems = (ord.items || []).map(it => {
       const menuMatch = menuItems.find(m => m.id === it.id || (m.name && it.name && m.name.toLowerCase() === it.name.toLowerCase()));
-      const price = (!ord.billNumber && menuMatch && Number(menuMatch.price) > 0)
-        ? Number(menuMatch.price)
-        : (Number(it.price) || 0);
+      const price = (Number(it.price) > 0)
+        ? Number(it.price)
+        : ((menuMatch && Number(menuMatch.price) > 0) ? Number(menuMatch.price) : 0);
       const qty = Number(it.qty) || 1;
       return {
         id: it.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
@@ -6216,7 +6272,19 @@ $(document).ready(function () {
     };
   }
 
+  function syncGstRateLabels() {
+    const rate = getConfiguredGstRate();
+    const rateLabel = formatGstRateLabel(rate);
+    const halfLabel = formatGstRateLabel(Math.round((rate / 2) * 100) / 100);
+    $('#summary-tax-label').text(`GST (${rateLabel}%):`);
+    $('#dashboard-gst-label').text(`GST (${rateLabel}%)`);
+    $('#modal-billings-gst-label').text(`GST (${rateLabel}%)`);
+    $('#analytics-gst-label').text(`Total Tax (GST ${rateLabel}%)`);
+    $('#analytics-gst-split').text(`CGST ${halfLabel}% + SGST ${halfLabel}%`);
+  }
+
   $(window).on('aurelia:settings-loaded aurelia:gst-rate-updated', function () {
+    syncGstRateLabels();
     if ($('#form-create-bill').length) {
       calculateLiveBillTotals();
     }
@@ -8432,26 +8500,26 @@ $(document).ready(function () {
 
       $tbody.append(`
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors" data-id="${escapeHtml(ord.id)}" data-db-id="${escapeHtml(ord.dbId || '')}">
-          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+          <td class="py-2.5 px-2 sm:px-3 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
             ${escapeHtml(ord.orderNumber)}
           </td>
-          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap text-xs">
+          <td class="py-2.5 px-2 sm:px-3 text-slate-500 whitespace-nowrap text-xs">
             ${formatDateTime(ord.timestamp)}
           </td>
-          <td class="py-2.5 px-3 whitespace-nowrap">
+          <td class="py-2.5 px-2 sm:px-3 whitespace-nowrap">
             <div class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(ord.customerName)}</div>
             <div class="text-[11px] text-slate-400 font-medium whitespace-nowrap">${escapeHtml(ord.tableRoom)}</div>
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <button type="button" class="btn-view-order-items btn-finset-primary text-xs py-1 px-3 cursor-pointer whitespace-nowrap" data-id="${ord.id}" title="View ordered items list">
-              Click here to see &rarr;
+          <td class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">
+            <button type="button" class="btn-view-order-items btn-finset-primary text-[11px] py-1 px-2.5 cursor-pointer whitespace-nowrap" data-id="${ord.id}" title="View ordered items list">
+              View Items &rarr;
             </button>
           </td>
-          <td class="py-2.5 px-3 text-center font-black text-[#14213D] dark:text-white whitespace-nowrap">
+          <td class="py-2.5 px-2 sm:px-3 text-center font-black text-[#14213D] dark:text-white whitespace-nowrap">
             ${formatMoney(estTotal)}
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <select class="order-status-inline-change py-1 px-2.5 text-xs font-semibold rounded-full cursor-pointer whitespace-nowrap" data-id="${ord.id}" data-db-id="${escapeHtml(ord.dbId || '')}" data-status="${escapeHtml((ord.status || 'Pending').toLowerCase())}">
+          <td class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">
+            <select class="order-status-inline-change py-1 px-2 text-xs font-semibold rounded-full cursor-pointer whitespace-nowrap" data-id="${ord.id}" data-db-id="${escapeHtml(ord.dbId || '')}" data-status="${escapeHtml((ord.status || 'Pending').toLowerCase())}">
               <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
               <option value="Preparing" ${ord.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
               <option value="Served" ${ord.status === 'Served' ? 'selected' : ''}>Served</option>
@@ -8459,13 +8527,13 @@ $(document).ready(function () {
               <option value="Cancelled" ${ord.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
             </select>
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-2 whitespace-nowrap">
-              <button type="button" class="btn-view-order-details btn-finset-secondary text-xs py-1 px-3" data-id="${ord.id}">
+          <td class="py-2.5 px-2 sm:px-3 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <button type="button" class="btn-view-order-details btn-finset-secondary text-[11px] py-1 px-2.5" data-id="${ord.id}">
                 Details
               </button>
               ${!isBilled && ord.status !== 'Cancelled' ? `
-                <button type="button" class="btn-order-to-bill btn-finset-primary text-xs py-1 px-3" data-id="${ord.id}">
+                <button type="button" class="btn-order-to-bill btn-finset-primary text-[11px] py-1 px-2.5" data-id="${ord.id}">
                   Bill &rarr;
                 </button>
               ` : `
@@ -9342,6 +9410,7 @@ $(document).ready(function () {
   }
 
   function renderAnalyticsSection() {
+    syncGstRateLabels();
     const fromDate = (_activeAnalyticsRange && _activeAnalyticsRange.from)
       || $('#analytics-date-from').val()
       || $('#input-global-date-from').val()
@@ -9635,8 +9704,6 @@ $(document).ready(function () {
 
   function updateTopbarAvatarUI(user) {
     if (!user) user = getActiveUserData();
-    const $avatarImg = $('#topbar-user-avatar-img');
-    const $avatarText = $('#topbar-user-avatar-text');
 
     const displayName = (user && user.name ? String(user.name).trim() : '') || 'Aurelia Staff';
     const userRole = (user && user.role ? String(user.role).trim() : '') || 'Front Desk Supervisor';
@@ -9650,13 +9717,28 @@ $(document).ready(function () {
       .join('')
       .toUpperCase() || 'AU';
 
-    if (user && user.avatar) {
-      $avatarImg.attr('src', user.avatar).removeClass('hidden');
-      $avatarText.addClass('hidden');
-    } else {
-      $avatarImg.attr('src', '').addClass('hidden');
-      $avatarText.text(initials).removeClass('hidden');
-    }
+    const applyAvatarSlot = ($img, $text) => {
+      if (user && user.avatar && $img.length) {
+        $img
+          .off('error.avatarFallback')
+          .on('error.avatarFallback', function () {
+            $(this).attr('src', '').addClass('hidden');
+            $text.text(initials).removeClass('hidden');
+          })
+          .attr('src', user.avatar)
+          .removeClass('hidden');
+        $text.addClass('hidden');
+      } else {
+        $img.off('error.avatarFallback').attr('src', '').addClass('hidden');
+        $text.text(initials).removeClass('hidden');
+      }
+    };
+
+    applyAvatarSlot($('#topbar-user-avatar-img'), $('#topbar-user-avatar-text'));
+    applyAvatarSlot($('#mobile-drawer-user-avatar-img'), $('#mobile-drawer-user-avatar-text'));
+
+    $('#mobile-drawer-user-name').text(displayName);
+    $('#mobile-drawer-user-role').text(`${userRole} • Profile & Account`);
 
     const summary = [displayName, userRole, userUsername ? '@' + userUsername : '', userEmail].filter(Boolean).join(' • ');
     $('#user-profile-capsule')
@@ -9695,7 +9777,7 @@ $(document).ready(function () {
             <div class="relative group flex-shrink-0">
               <div id="modal-profile-avatar-preview" class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#14213D] text-[#FCA311] font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-[#FCA311]/25 overflow-hidden relative">
                 <span id="modal-profile-avatar-text">AU</span>
-                <img id="modal-profile-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+                <img id="modal-profile-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
               </div>
               <button type="button" id="btn-trigger-avatar-file" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FCA311] text-[#14213D] flex items-center justify-center shadow-md hover:scale-110 transition-transform cursor-pointer" title="Upload photo">
                 <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
@@ -12055,6 +12137,8 @@ $(document).ready(function () {
     });
     window.jQuery(window).on('aurelia:authenticated', function () {
       loadSettingsFromApi();
+      syncSidebarBadgesFromApi();
+      syncGstRateLabels();
     });
   }
 
@@ -12082,6 +12166,8 @@ $(document).ready(function () {
       window.AureliaNotifications.syncBadges();
     }
     renderSidebarBadges();
+    syncSidebarBadgesFromApi();
+    syncGstRateLabels();
     updateTopbarAvatarUI();
   }
 

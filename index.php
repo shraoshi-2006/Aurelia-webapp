@@ -119,7 +119,7 @@ require_once __DIR__ . '/assets/sidebar/sidebar.php';
                 <div class="border-l border-slate-100 dark:border-slate-800/80 pl-3">
                   <div class="text-[11px] text-slate-400 flex items-center space-x-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#FCA311]"></span>
-                    <span class="font-medium">GST (5%)</span>
+                    <span id="dashboard-gst-label" class="font-medium">GST (5%)</span>
                     <span class="text-[10px] text-amber-600 dark:text-amber-400 font-bold ml-auto">Tax</span>
                   </div>
                   <div id="stat-billing-tax" class="font-bold text-slate-900 dark:text-slate-100 text-sm mt-0.5">

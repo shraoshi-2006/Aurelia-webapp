@@ -619,136 +619,108 @@
 <!-- MODAL 1: TOTAL BILLINGS & INVOICES POPUP                                  -->
 <!-- ========================================================================= -->
 <div id="modal-total-billings"
-  class="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+  class="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-2.5 sm:p-4">
   <div
-    class="Aurelia-card max-w-6xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
+    class="Aurelia-card max-w-6xl w-full p-4 sm:p-6 space-y-3 sm:space-y-4 shadow-2xl max-h-[92vh] flex flex-col rounded-3xl border border-slate-100 dark:border-slate-800">
 
     <!-- Modal Header -->
     <div
-      class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-      <div class="flex items-center space-x-3">
+      class="flex items-start sm:items-center justify-between gap-2.5 pb-3 sm:pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
         <div
-          class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
+          class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
           </svg>
         </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Total Billings & Invoices</h3>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">Total Billings & Invoices</h3>
             <span id="modal-billings-count-badge"
-              class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311]">0 Invoices</span>
+              class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14213D] text-[#FCA311]">0 Invoices</span>
           </div>
-          <p class="text-xs text-slate-400">Complete transaction ledger, guest checkout receipts, and tax records</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 leading-snug mt-0.5">Complete transaction ledger, guest checkout receipts, and tax records</p>
         </div>
       </div>
       <button type="button"
-        class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
+        class="btn-close-modal shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
         title="Close">✕</button>
     </div>
 
     <!-- Quick Metrics Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-shrink-0">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 flex-shrink-0">
       <!-- Card 1: Total Billed (Luxury Navy & Gold) -->
       <div
-        class="p-4 rounded-2xl bg-[#14213D] text-white shadow-sm border border-[#14213D] flex flex-col justify-between">
-        <div class="flex items-center justify-between text-xs font-semibold text-slate-200 mb-1.5">
-          <span class="flex items-center space-x-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#FCA311]"></span>
-            <span class="font-bold">Total Billed</span>
-          </span>
-          <span
-            class="bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full text-[10px] font-bold">
-            ● 100% Settled
-          </span>
+        class="p-3 sm:p-4 rounded-2xl bg-[#14213D] text-white shadow-sm border border-[#14213D] flex flex-col justify-between min-w-0">
+        <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-200 mb-1.5 whitespace-nowrap">
+          <span class="font-bold">Total Billed</span>
         </div>
-        <div id="modal-billings-stat-total" class="text-xl sm:text-2xl font-black tracking-tight text-white mb-1.5">
+        <div id="modal-billings-stat-total" class="text-lg sm:text-2xl font-black tracking-tight text-white mb-1 sm:mb-1.5 truncate">
           ₹0.00</div>
-        <div class="text-[11px] text-slate-300 flex justify-between font-medium">
-          <span>Gross Revenue</span>
-          <span class="text-[#FCA311] font-semibold">Verified Ledger</span>
+        <div class="text-[10px] sm:text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-medium">
+          <span class="whitespace-nowrap">Gross Revenue</span>
+          <span class="text-[#FCA311] font-semibold whitespace-nowrap">Verified Ledger</span>
         </div>
       </div>
 
       <!-- Card 2: Total Receipts (Warm Amber Theme) -->
       <div
-        class="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-slate-800 dark:text-amber-100 shadow-sm flex flex-col justify-between">
+        class="p-3 sm:p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 text-slate-800 dark:text-amber-100 shadow-sm flex flex-col justify-between min-w-0">
         <div
-          class="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1.5">
-          <span class="flex items-center space-x-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#FCA311]"></span>
-            <span class="font-bold">Total Receipts</span>
-          </span>
-          <span
-            class="bg-amber-200/80 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/60 px-2 py-0.5 rounded-full text-[10px] font-bold">
-            Invoices
-          </span>
+          class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1.5 whitespace-nowrap">
+          <span class="font-bold">Total Receipts</span>
         </div>
         <div id="modal-billings-stat-count"
-          class="text-xl sm:text-2xl font-black tracking-tight text-amber-950 dark:text-amber-300 mb-1.5">0</div>
-        <div class="text-[11px] text-amber-800/80 dark:text-amber-300/80 flex justify-between font-medium">
-          <span>Recorded Checks</span>
-          <span class="text-amber-700/80 font-semibold">Paid Receipts</span>
+          class="text-lg sm:text-2xl font-black tracking-tight text-amber-950 dark:text-amber-300 mb-1 sm:mb-1.5">0</div>
+        <div class="text-[10px] sm:text-[11px] text-amber-800/80 dark:text-amber-300/80 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-medium">
+          <span class="whitespace-nowrap">Recorded Checks</span>
+          <span class="text-amber-700/80 font-semibold whitespace-nowrap">Paid Receipts</span>
         </div>
       </div>
 
       <!-- Card 3: Avg Bill Value (Refined Slate Theme) -->
       <div
-        class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm flex flex-col justify-between">
+        class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-sm flex flex-col justify-between min-w-0">
         <div
-          class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-          <span class="flex items-center space-x-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#5C677D]"></span>
-            <span class="font-bold">Avg Bill Value</span>
-          </span>
-          <span
-            class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300/60 px-2 py-0.5 rounded-full text-[10px] font-bold">
-            Per Check
-          </span>
+          class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 whitespace-nowrap">
+          <span class="font-bold">Avg Bill Value</span>
         </div>
         <div id="modal-billings-stat-avg"
-          class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mb-1.5">₹0.00</div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between font-medium">
-          <span>Per Guest Check</span>
-          <span class="text-slate-600 dark:text-slate-300 font-semibold">Average</span>
+          class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mb-1 sm:mb-1.5 truncate">₹0.00</div>
+        <div class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-medium">
+          <span class="whitespace-nowrap">Per Guest Check</span>
+          <span class="text-slate-600 dark:text-slate-300 font-semibold whitespace-nowrap">Average</span>
         </div>
       </div>
 
       <!-- Card 4: GST (5%) Collected (Aurelia Purple Theme) -->
       <div
-        class="p-4 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/40 text-slate-800 dark:text-purple-100 shadow-sm flex flex-col justify-between">
+        class="p-3 sm:p-4 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/40 text-slate-800 dark:text-purple-100 shadow-sm flex flex-col justify-between min-w-0">
         <div
-          class="flex items-center justify-between text-xs font-semibold text-purple-900 dark:text-purple-300 mb-1.5">
-          <span class="flex items-center space-x-1.5">
-            <span class="w-2 h-2 rounded-full bg-purple-600"></span>
-            <span class="font-bold">GST (5%)</span>
-          </span>
-          <span
-            class="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
-            CGST + SGST
-          </span>
+          class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-purple-900 dark:text-purple-300 mb-1.5 whitespace-nowrap">
+          <span id="modal-billings-gst-label" class="font-bold">GST (5%)</span>
         </div>
         <div id="modal-billings-stat-tax"
-          class="text-xl sm:text-2xl font-black tracking-tight text-purple-950 dark:text-purple-300 mb-1.5">₹0.00
+          class="text-lg sm:text-2xl font-black tracking-tight text-purple-950 dark:text-purple-300 mb-1 sm:mb-1.5 truncate">₹0.00
         </div>
-        <div class="text-[11px] text-purple-800/80 dark:text-purple-300/80 flex justify-between font-medium">
-          <span>Tax Collected</span>
-          <span class="text-purple-600 dark:text-purple-400 font-semibold">100% Taxable</span>
+        <div class="text-[10px] sm:text-[11px] text-purple-800/80 dark:text-purple-300/80 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-medium">
+          <span class="whitespace-nowrap">Tax Collected</span>
+          <span class="text-purple-600 dark:text-purple-400 font-semibold whitespace-nowrap">100% Taxable</span>
         </div>
       </div>
     </div>
 
     <!-- Filter & Search Bar -->
     <div class="flex flex-col gap-2.5 flex-shrink-0 pt-1">
-      <div class="flex items-center space-x-2">
-        <select id="modal-billings-filter-payment" class="Aurelia-input text-xs py-1.5 px-3 font-semibold">
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full">
+        <select id="modal-billings-filter-payment" class="Aurelia-input w-full sm:w-auto min-w-0 text-xs py-1.5 px-2.5 sm:px-3 font-semibold">
           <option value="all">All Payment Methods</option>
           <option value="UPI">📱 UPI (GooglePay / PhonePe / Paytm)</option>
           <option value="Card">💳 Credit / Debit Card</option>
           <option value="Cash">💵 Cash Counter</option>
         </select>
-        <select id="modal-billings-sort" class="Aurelia-input text-xs py-1.5 px-3 font-semibold">
+        <select id="modal-billings-sort" class="Aurelia-input w-full sm:w-auto min-w-0 text-xs py-1.5 px-2.5 sm:px-3 font-semibold">
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
           <option value="amount-high">Amount (High to Low)</option>
@@ -769,7 +741,7 @@
     </div>
 
     <!-- Table Container (Scrollable) -->
-    <div class="overflow-x-auto overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[220px]">
+    <div class="w-full min-w-0 overflow-x-auto overflow-y-auto flex-1 rounded-2xl border border-slate-100 dark:border-slate-800 min-h-[200px] sm:min-h-[220px] max-h-[38vh] sm:max-h-none">
       <table class="w-full text-xs text-center">
         <thead
           class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 font-semibold text-[11px] border-b border-slate-200 dark:border-slate-700">
@@ -794,11 +766,11 @@
     </div>
 
     <!-- Modal Footer -->
-    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-      <span id="modal-billings-footer-count" class="text-xs text-slate-400 font-medium">Showing 0 of 0 bills</span>
-      <div class="flex items-center space-x-2">
+    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 flex-shrink-0">
+      <span id="modal-billings-footer-count" class="text-[11px] sm:text-xs text-slate-400 font-medium">Showing 0 of 0 bills</span>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
         <button type="button" id="btn-modal-billings-export"
-          class="btn-Aurelia-secondary text-xs py-2 px-3 flex items-center space-x-1.5"
+          class="btn-Aurelia-secondary flex-1 sm:flex-none justify-center whitespace-nowrap text-xs py-2 px-3 flex items-center space-x-1.5"
           title="Export filtered billing ledger to CSV">
           <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -807,7 +779,7 @@
           <span>Export CSV</span>
         </button>
         <button type="button" id="btn-modal-billings-create"
-          class="btn-Aurelia-primary text-xs py-2 px-4 flex items-center space-x-1.5">
+          class="btn-Aurelia-primary flex-1 sm:flex-none justify-center whitespace-nowrap text-xs py-2 px-3.5 sm:px-4 flex items-center space-x-1.5">
           <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
@@ -980,15 +952,15 @@
     <!-- Modal Header -->
     <div
       class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
         <div
-          class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
+          class="w-10 h-10 min-w-[40px] min-h-[40px] flex-shrink-0 aspect-square rounded-full bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
           </svg>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center space-x-2">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">User Profile & Account</h3>
 
@@ -998,7 +970,7 @@
         </div>
       </div>
       <button type="button"
-        class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
+        class="btn-close-modal w-8 h-8 flex-shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold ml-2"
         title="Close">✕</button>
     </div>
 
@@ -1009,8 +981,8 @@
       <div class="relative group flex-shrink-0">
         <div id="modal-profile-avatar-preview"
           class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#14213D] text-[#FCA311] font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-[#FCA311]/25 overflow-hidden relative">
-          <span id="modal-profile-avatar-text">AL</span>
-          <img id="modal-profile-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+          <span id="modal-profile-avatar-text">AU</span>
+          <img id="modal-profile-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
         </div>
         <!-- Upload Floating Camera Button -->
         <button type="button" id="btn-trigger-avatar-file"
@@ -1064,7 +1036,7 @@
             class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Full
             Name *</label>
           <input type="text" id="input-profile-name" required
-            class="Aurelia-input w-full text-xs font-semibold py-2 px-3" placeholder="e.g. Adaline Lively">
+            class="Aurelia-input w-full text-xs font-semibold py-2 px-3" placeholder="e.g. Piyush Barua">
         </div>
 
         <!-- Email Address -->
@@ -1073,7 +1045,7 @@
             class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Email
             Address *</label>
           <input type="email" id="input-profile-email" required class="Aurelia-input w-full text-xs py-2 px-3"
-            placeholder="e.g. adalinea@gmail.com">
+            placeholder="e.g. name@aureliahotel.com">
         </div>
 
         <!-- Phone Number -->
@@ -1127,12 +1099,9 @@
 
       <!-- Shift & Station Info Strip -->
       <div
-        class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between text-xs">
-        <div class="flex items-center space-x-2">
-          <span class="font-bold text-slate-800 dark:text-slate-200 text-[11px]">Shift: Morning (07:00 - 15:30)</span>
-        </div>
-        <span class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">Station: Main Reception Desk
-          01</span>
+        class="p-2.5 sm:p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between gap-3 overflow-x-auto whitespace-nowrap text-xs">
+        <span class="font-bold text-slate-800 dark:text-slate-200 text-[10px] sm:text-[11px] whitespace-nowrap flex-shrink-0">Shift: Morning (07:00 - 15:30)</span>
+        <span class="text-[10px] sm:text-[10.5px] text-amber-700 dark:text-amber-400 font-semibold whitespace-nowrap flex-shrink-0">Station: Main Reception Desk 01</span>
       </div>
 
       <!-- Modal Actions Footer -->
@@ -1577,9 +1546,9 @@
 <div id="print-invoice-area" class="hidden"></div>
 
 <!-- Authentication Controller -->
-<script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261215_05"></script>
+<script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261218_01"></script>
 <!-- Main JavaScript Logic -->
-<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261218_01"></script>
+<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261218_06"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts . "\n"; ?>
 </body>
 
