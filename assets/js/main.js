@@ -1604,7 +1604,10 @@ $(document).ready(function () {
   div[id*="modal"] .overflow-x-auto {
     border: 1px solid rgba(226, 232, 240, 0.95) !important;
     border-radius: 0.75rem !important;
-    overflow: hidden !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
     margin-top: 0.5rem !important;
     margin-bottom: 0.5rem !important;
   }
