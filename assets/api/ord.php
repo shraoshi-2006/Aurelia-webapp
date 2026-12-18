@@ -105,9 +105,8 @@ function aurelia_sync_order_items_inr(PDO $pdo): void
         'UPDATE order_items oi
          JOIN menu_items mi
            ON (oi.menu_item_id = mi.id OR LOWER(TRIM(oi.item_name)) = LOWER(TRIM(mi.name)))
-         SET oi.price = mi.price,
-             oi.subtotal = ROUND(mi.price * GREATEST(1, oi.qty), 2)
-         WHERE oi.price < 40 AND mi.price >= 50'
+         SET oi.price = mi.price
+         WHERE oi.price < 40 AND mi.price > oi.price'
       );
     }
 
