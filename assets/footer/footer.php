@@ -980,15 +980,15 @@
     <!-- Modal Header -->
     <div
       class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-3 min-w-0 flex-1">
         <div
-          class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
+          class="w-10 h-10 min-w-[40px] min-h-[40px] flex-shrink-0 aspect-square rounded-full bg-gradient-to-tr from-[#14213D] to-[#FCA311] flex items-center justify-center text-white shadow-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
           </svg>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center space-x-2">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">User Profile & Account</h3>
 
@@ -998,7 +998,7 @@
         </div>
       </div>
       <button type="button"
-        class="btn-close-modal w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold"
+        class="btn-close-modal w-8 h-8 flex-shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors text-sm font-semibold ml-2"
         title="Close">✕</button>
     </div>
 
@@ -1009,8 +1009,8 @@
       <div class="relative group flex-shrink-0">
         <div id="modal-profile-avatar-preview"
           class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#14213D] text-[#FCA311] font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-[#FCA311]/25 overflow-hidden relative">
-          <span id="modal-profile-avatar-text">AL</span>
-          <img id="modal-profile-avatar-img" src="" alt="Profile Photo" class="w-full h-full object-cover hidden">
+          <span id="modal-profile-avatar-text">AU</span>
+          <img id="modal-profile-avatar-img" src="" alt="Profile Photo" referrerpolicy="no-referrer" class="w-full h-full object-cover hidden">
         </div>
         <!-- Upload Floating Camera Button -->
         <button type="button" id="btn-trigger-avatar-file"
@@ -1064,7 +1064,7 @@
             class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Full
             Name *</label>
           <input type="text" id="input-profile-name" required
-            class="Aurelia-input w-full text-xs font-semibold py-2 px-3" placeholder="e.g. Adaline Lively">
+            class="Aurelia-input w-full text-xs font-semibold py-2 px-3" placeholder="e.g. Piyush Barua">
         </div>
 
         <!-- Email Address -->
@@ -1073,7 +1073,7 @@
             class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Email
             Address *</label>
           <input type="email" id="input-profile-email" required class="Aurelia-input w-full text-xs py-2 px-3"
-            placeholder="e.g. adalinea@gmail.com">
+            placeholder="e.g. name@aureliahotel.com">
         </div>
 
         <!-- Phone Number -->
@@ -1127,12 +1127,9 @@
 
       <!-- Shift & Station Info Strip -->
       <div
-        class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between text-xs">
-        <div class="flex items-center space-x-2">
-          <span class="font-bold text-slate-800 dark:text-slate-200 text-[11px]">Shift: Morning (07:00 - 15:30)</span>
-        </div>
-        <span class="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">Station: Main Reception Desk
-          01</span>
+        class="p-2.5 sm:p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between gap-3 overflow-x-auto whitespace-nowrap text-xs">
+        <span class="font-bold text-slate-800 dark:text-slate-200 text-[10px] sm:text-[11px] whitespace-nowrap flex-shrink-0">Shift: Morning (07:00 - 15:30)</span>
+        <span class="text-[10px] sm:text-[10.5px] text-amber-700 dark:text-amber-400 font-semibold whitespace-nowrap flex-shrink-0">Station: Main Reception Desk 01</span>
       </div>
 
       <!-- Modal Actions Footer -->
@@ -1579,7 +1576,7 @@
 <!-- Authentication Controller -->
 <script src="<?php echo $basePath; ?>assets/js/auth.js?v=20261218_01"></script>
 <!-- Main JavaScript Logic -->
-<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261218_02"></script>
+<script src="<?php echo $basePath; ?>assets/js/main.js?v=20261218_03"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts . "\n"; ?>
 </body>
 
