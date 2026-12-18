@@ -591,6 +591,14 @@ let isHrDocPrinting = false;
         if (typeof e.stopPropagation === 'function') e.stopPropagation();
       }
       if (isHrDocPrinting) return false;
+      const activeDoc = window.currentPreviewHrDoc;
+      if (activeDoc && activeDoc.filePath && String(activeDoc.format || '').toUpperCase() === 'PDF') {
+        const fileUrl = window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl(activeDoc.filePath)
+          : ('../' + activeDoc.filePath);
+        window.open(fileUrl, '_blank', 'noopener');
+        return false;
+      }
       isHrDocPrinting = true;
       try {
         const $printDoc = $('#printable-hr-doc');
@@ -622,6 +630,24 @@ let isHrDocPrinting = false;
 
     function openHrDocDownloadModal(e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const activeDoc = window.currentPreviewHrDoc;
+      if (activeDoc && activeDoc.filePath) {
+        const fileUrl = window.AureliaNotifications
+          ? window.AureliaNotifications.resolveUrl(activeDoc.filePath)
+          : ('../' + activeDoc.filePath);
+        const ext = String(activeDoc.format || 'PDF').toLowerCase() === 'docx' ? 'docx' : 'pdf';
+        const rawName = (activeDoc.title && String(activeDoc.title).trim()) || `${activeDoc.empName || 'Template'}.${ext}`;
+        const a = document.createElement('a');
+        a.href = fileUrl;
+        a.download = rawName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (typeof showToast === 'function') {
+          showToast('Template downloaded successfully!', 'success');
+        }
+        return;
+      }
       const $modal = $('#modal-download-hr-doc');
       const modal = $modal[0];
       const $printDoc = $('#printable-hr-doc');
@@ -1043,6 +1069,7 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           <option value="Human Resources">Human Resources</option>
           <option value="Accounts & Finance">Accounts & Finance</option>
           <option value="Management">Management</option>
+          <option value="Template">Template</option>
         </select>
         <div
           class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500 dark:text-slate-400">

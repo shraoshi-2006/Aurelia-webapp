@@ -10164,7 +10164,8 @@ $(document).ready(function () {
             format: normalizeHrDocFormat(r.format),
             isVerified: r.is_verified,
             title: r.title || 'Official Document',
-            body: r.body || ''
+            body: r.body || '',
+            filePath: r.file_path || ''
           }));
         }
         renderHrDocumentsSection();
@@ -10352,12 +10353,50 @@ $(document).ready(function () {
     const tpl = HR_TEMPLATES.find(t => t.id === id);
     if (!tpl) return;
 
+    window.currentPreviewHrDoc = tpl;
     $('#preview-doc-title').text(`${tpl.empName} - ${tpl.title || 'Official Document'}`);
     const vStr = String(tpl.isVerified === undefined || tpl.isVerified === null ? '' : tpl.isVerified).toLowerCase().trim();
     const statusLabel = (vStr === '1' || vStr === 'true' || vStr === 'verified') ? 'Verified' : ((vStr === '2' || vStr === 'rejected' || vStr === 'reject') ? 'Rejected' : 'Pending');
     $('#preview-doc-meta').text(`${tpl.department} • ID: ${tpl.empId} • Format: ${tpl.format} • ${statusLabel}`);
     $('#preview-doc-ref').text(`REF: AUR/26/${tpl.empId}`);
-    $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">HR Name: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (HR ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
+
+    if (tpl.filePath) {
+      const fileUrl = window.AureliaNotifications
+        ? window.AureliaNotifications.resolveUrl(tpl.filePath)
+        : ('../' + tpl.filePath);
+      if (normalizeHrDocFormat(tpl.format) === 'PDF') {
+        $('#preview-doc-body').html(`
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">${escapeHtml(tpl.empName)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(tpl.title || 'Uploaded PDF Template')}</p>
+              </div>
+              <a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-[#14213D] text-[#FCA311] text-[11px] font-bold hover:opacity-90 whitespace-nowrap">
+                Open Full PDF ↗
+              </a>
+            </div>
+            <iframe src="${escapeHtml(fileUrl)}" class="w-full h-[420px] rounded-xl border border-slate-200 bg-slate-100" title="${escapeHtml(tpl.empName)}"></iframe>
+          </div>
+        `);
+      } else {
+        $('#preview-doc-body').html(`
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">DOCX Template</span>
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(tpl.empName)}</p>
+              <p class="text-xs text-slate-500 truncate">File: ${escapeHtml(tpl.title || 'template.docx')}</p>
+              <p class="text-[11px] text-slate-400">Word (.docx) files cannot be rendered inline by browsers. Click Download to open it in Microsoft Word or Google Docs.</p>
+            </div>
+            <a href="${escapeHtml(fileUrl)}" download="${escapeHtml(tpl.title || tpl.empName + '.docx')}" class="btn-Aurelia-primary text-xs py-2 px-4 whitespace-nowrap inline-flex items-center space-x-1.5 flex-shrink-0">
+              <span>Download DOCX</span>
+            </a>
+          </div>
+        `);
+      }
+    } else {
+      $('#preview-doc-body').html(tpl.body || `<div class="space-y-4"><p class="font-bold text-slate-800">HR Name: ${escapeHtml(tpl.empName)}</p><p>Department: ${escapeHtml(tpl.department)} (HR ID: ${escapeHtml(tpl.empId)})</p><p class="text-xs text-slate-500">Document verified: ${tpl.isVerified ? 'Yes' : 'Pending Review'}</p></div>`);
+    }
 
     $('#modal-preview-hr-doc').removeClass('hidden');
   });
@@ -10470,46 +10509,72 @@ $(document).ready(function () {
     }
   });
 
-  let hrUploadHighlightTimer = null;
+  // Top-right "+ Upload Template" button: open device file picker and upload PDF/DOCX immediately
   $(document).on('click', '#btn-create-custom-template', function (e) {
     e.preventDefault();
-    const $card = $('#card-add-hr-doc-form');
-    const $titleInput = $('#hr-doc-input-title');
-    const $deptInput = $('#hr-doc-input-dept');
-    const $fileInput = $('#hr-doc-input-file');
-    if (!$card.length) return;
+    const $picker = $('#hr-device-template-file-input');
+    if (!$picker.length) return;
+    $picker.val('');
+    $picker[0].click();
+  });
 
-    $card.removeClass('hidden').show();
-    if (typeof $card[0].scrollIntoView === 'function') {
-      $card[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $(document).on('change', '#hr-device-template-file-input', function () {
+    const file = this.files && this.files[0];
+    const inputEl = this;
+    if (!file) return;
+
+    if (!isAllowedHrDocFile(file)) {
+      showToast('Only PDF and DOCX template files are allowed.', 'error');
+      $(inputEl).val('');
+      return;
     }
 
-    if (hrUploadHighlightTimer) {
-      clearTimeout(hrUploadHighlightTimer);
-    }
-    const cardEl = $card[0];
-    if (!$card.data('orig-box-shadow')) {
-      $card.data('orig-box-shadow', cardEl.style.getPropertyValue('box-shadow') || '0 12px 30px -6px rgba(20, 25, 40, 0.2)');
-    }
-    cardEl.style.setProperty('box-shadow', '0 0 0 4px rgba(252, 163, 17, 0.85), 0 18px 36px -6px rgba(20, 25, 40, 0.28)', 'important');
-    hrUploadHighlightTimer = setTimeout(function () {
-      const origShadow = $card.data('orig-box-shadow') || '0 12px 30px -6px rgba(20, 25, 40, 0.2)';
-      cardEl.style.setProperty('box-shadow', origShadow, 'important');
-    }, 1200);
+    const $btn = $('#btn-create-custom-template');
+    const origHtml = $btn.html();
+    $btn.prop('disabled', true).html(`
+      <svg class="w-4 h-4 animate-spin stroke-current" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+      </svg>
+      <span>Uploading...</span>
+    `);
 
-    const hasTitle = $.trim($titleInput.val()).length > 0;
-    const hasDept = Boolean($deptInput.val());
-    const hasFile = Boolean($fileInput[0] && $fileInput[0].files && $fileInput[0].files.length > 0);
+    const formData = new FormData();
+    formData.append('action', 'upload_template');
+    formData.append('template_file', file);
 
-    if (!hasTitle) {
-      setTimeout(function () { $titleInput.trigger('focus'); }, 180);
-    } else if (!hasDept) {
-      setTimeout(function () { $deptInput.trigger('focus'); }, 180);
-    } else if (!hasFile) {
-      $fileInput[0].click();
-    } else {
-      $('#form-upload-hr-doc').trigger('submit');
-    }
+    $.ajax({
+      url: getHrDocsApiUrl(),
+      method: 'POST',
+      data: formData,
+      processData: false,
+      contentType: false,
+      dataType: 'json',
+      success: function (res) {
+        if (res && res.success) {
+          currentHrDocCategory = 'all';
+          if ($('#select-hr-doc-category').length) {
+            $('#select-hr-doc-category').val('all');
+          }
+          loadhrdocumentsFromApi();
+          const uploadedName = (res.data && res.data.emp_name) ? res.data.emp_name : file.name;
+          const uploadedCode = (res.data && res.data.emp_code) ? ` (${res.data.emp_code})` : '';
+          showToast(`Template "${uploadedName}"${uploadedCode} uploaded successfully!`, 'success');
+        } else {
+          showToast((res && res.message) || 'Failed to upload template.', 'error');
+        }
+      },
+      error: function (xhr) {
+        const msg = xhr && xhr.responseJSON && xhr.responseJSON.message
+          ? xhr.responseJSON.message
+          : 'Error uploading template from device.';
+        showToast(msg, 'error');
+      },
+      complete: function () {
+        $(inputEl).val('');
+        $btn.prop('disabled', false).html(origHtml);
+      }
+    });
   });
 
   // Form Submit: Upload & Add Employee Record

@@ -80,11 +80,32 @@ function aurelia_hr_normalize_codes(PDO $pdo): void
   }
 }
 
+/**
+ * Ensure optional file_path column exists on hr_documents for uploaded device templates.
+ */
+function aurelia_hr_ensure_file_path_column(PDO $pdo): void
+{
+  static $checked = false;
+  if ($checked) {
+    return;
+  }
+  $checked = true;
+  try {
+    $col = $pdo->query("SHOW COLUMNS FROM hr_documents LIKE 'file_path'")->fetch();
+    if (!$col) {
+      $pdo->exec('ALTER TABLE hr_documents ADD COLUMN file_path VARCHAR(255) NULL DEFAULT NULL AFTER body');
+    }
+  } catch (Throwable $e) {
+    // Ignore if already exists or ALTER not permitted; handled gracefully on queries
+  }
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 try {
   $pdo = aurelia_get_db();
   aurelia_require_auth($pdo);
+  aurelia_hr_ensure_file_path_column($pdo);
 
   // 1. FETCH ALL HR RECORDS (GET)
   if ($method === 'GET') {
@@ -92,7 +113,7 @@ try {
     $pdo->exec("UPDATE hr_documents SET format = 'PDF' WHERE format IS NULL OR UPPER(TRIM(format)) NOT IN ('PDF', 'DOCX')");
     $stmt = $pdo->query(
       'SELECT id, doc_code, staff_id, emp_code, emp_name, avatar, initials,
-              department, dept_code, format, is_verified, title, body
+              department, dept_code, format, is_verified, title, body, file_path
        FROM hr_documents
        ORDER BY id DESC'
     );
@@ -118,8 +139,136 @@ try {
       if (empty($idList)) {
         aurelia_json_response(400, ['success' => false, 'message' => 'Valid Document ID is required.']);
       }
+      $filesToUnlink = [];
+      try {
+        $placeholders = implode(',', array_fill(0, count($idList), '?'));
+        $fileStmt = $pdo->prepare("SELECT file_path FROM hr_documents WHERE id IN ($placeholders)");
+        $fileStmt->execute($idList);
+        $filesToUnlink = $fileStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+      } catch (Throwable $e) {
+        $filesToUnlink = [];
+      }
       $deleted = aurelia_delete_by_int_ids($pdo, 'hr_documents', $idList);
+      $uploadBaseDir = realpath(dirname(__DIR__) . '/uploads/hr-templates');
+      if ($uploadBaseDir !== false) {
+        foreach ($filesToUnlink as $relPath) {
+          $relStr = trim((string)$relPath);
+          if ($relStr !== '' && strpos($relStr, 'assets/uploads/hr-templates/') === 0) {
+            $candidate = realpath(dirname(__DIR__, 2) . '/' . $relStr);
+            if ($candidate !== false && strpos($candidate, $uploadBaseDir) === 0 && is_file($candidate)) {
+              @unlink($candidate);
+            }
+          }
+        }
+      }
       aurelia_json_response(200, ['success' => true, 'message' => 'HR document deleted.', 'deleted' => $deleted]);
+    }
+
+    // 2a-upload. DIRECT DEVICE TEMPLATE UPLOAD (PDF / DOCX)
+    if ($action === 'upload_template') {
+      if (!isset($_FILES['template_file']) || !is_array($_FILES['template_file'])) {
+        aurelia_json_response(400, ['success' => false, 'message' => 'Please choose a PDF or DOCX template file from your device.']);
+      }
+      $file = $_FILES['template_file'];
+      $errCode = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+      if ($errCode !== UPLOAD_ERR_OK) {
+        $errMsg = $errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE
+          ? 'Uploaded file exceeds the server size limit.'
+          : 'File upload failed (error code ' . $errCode . ').';
+        aurelia_json_response(400, ['success' => false, 'message' => $errMsg]);
+      }
+      $maxBytes = 15 * 1024 * 1024;
+      if ((int)($file['size'] ?? 0) <= 0 || (int)($file['size'] ?? 0) > $maxBytes) {
+        aurelia_json_response(422, ['success' => false, 'message' => 'Template file must be between 1 byte and 15 MB.']);
+      }
+
+      $origName = basename((string)($file['name'] ?? 'template.pdf'));
+      $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+      if (!in_array($ext, ['pdf', 'docx'], true)) {
+        aurelia_json_response(422, ['success' => false, 'message' => 'Only PDF and DOCX template files are allowed.']);
+      }
+
+      $uploadDir = dirname(__DIR__) . '/uploads/hr-templates';
+      if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+        aurelia_json_response(500, ['success' => false, 'message' => 'Failed to prepare template upload directory.']);
+      }
+      $htaccessPath = $uploadDir . '/.htaccess';
+      if (!is_file($htaccessPath)) {
+        @file_put_contents($htaccessPath, "<FilesMatch \"\\.(php|phtml|php3|php4|php5|phar)$\">\n  Require all denied\n</FilesMatch>\n");
+      }
+
+      $storedName = 'tpl_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+      $destPath = $uploadDir . '/' . $storedName;
+      if (!move_uploaded_file((string)$file['tmp_name'], $destPath)) {
+        aurelia_json_response(500, ['success' => false, 'message' => 'Could not store uploaded template file on server.']);
+      }
+
+      $rawBase = pathinfo($origName, PATHINFO_FILENAME);
+      $cleanBase = trim((string)preg_replace('/[_-]+/', ' ', (string)$rawBase));
+      if ($cleanBase === '') {
+        $cleanBase = 'Uploaded Template';
+      }
+      $displayName = function_exists('mb_substr') ? mb_substr($cleanBase, 0, 90) : substr($cleanBase, 0, 90);
+      $suffix = 2;
+      $baseCandidate = $displayName;
+      $dupStmt = $pdo->prepare('SELECT id FROM hr_documents WHERE LOWER(TRIM(emp_name)) = LOWER(:emp_name) LIMIT 1');
+      while (true) {
+        $dupStmt->execute([':emp_name' => $displayName]);
+        if ($dupStmt->fetchColumn() === false) {
+          break;
+        }
+        $prefix = function_exists('mb_substr') ? mb_substr($baseCandidate, 0, 80) : substr($baseCandidate, 0, 80);
+        $displayName = $prefix . ' (' . $suffix . ')';
+        $suffix++;
+      }
+
+      $words = preg_split('/\s+/', $displayName) ?: [];
+      $initials = count($words) >= 2
+        ? strtoupper(substr($words[0], 0, 1) . substr($words[1], 0, 1))
+        : strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $displayName) ?: 'TP', 0, 2));
+
+      aurelia_hr_normalize_codes($pdo);
+      $empCode = aurelia_hr_next_code($pdo);
+      $docCode = 'tpl-dev-' . time() . '-' . random_int(10, 99);
+      $formatUpper = strtoupper($ext);
+      $relFilePath = 'assets/uploads/hr-templates/' . $storedName;
+      $safeOrigHtml = htmlspecialchars($origName, ENT_QUOTES, 'UTF-8');
+      $bodyHtml = '<div class="space-y-3"><p class="font-bold text-slate-900">' . htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8') . '</p><p class="text-xs text-slate-600">Uploaded Template File: <span class="font-mono font-semibold">' . $safeOrigHtml . '</span> (' . $formatUpper . ')</p></div>';
+
+      $ins = $pdo->prepare(
+        'INSERT INTO hr_documents
+          (doc_code, staff_id, emp_code, emp_name, avatar, initials, department, dept_code, format, is_verified, title, body, file_path)
+         VALUES
+          (:doc_code, :staff_id, :emp_code, :emp_name, :avatar, :initials, :department, :dept_code, :format, :is_verified, :title, :body, :file_path)'
+      );
+      $ins->execute([
+        ':doc_code'    => $docCode,
+        ':staff_id'    => null,
+        ':emp_code'    => $empCode,
+        ':emp_name'    => $displayName,
+        ':avatar'      => null,
+        ':initials'    => $initials,
+        ':department'  => 'Template',
+        ':dept_code'   => 'TM',
+        ':format'      => $formatUpper,
+        ':is_verified' => 1,
+        ':title'       => $origName,
+        ':body'        => $bodyHtml,
+        ':file_path'   => $relFilePath,
+      ]);
+
+      aurelia_json_response(201, [
+        'success' => true,
+        'message' => 'Template uploaded successfully.',
+        'data' => [
+          'id' => (int)$pdo->lastInsertId(),
+          'doc_code' => $docCode,
+          'emp_code' => $empCode,
+          'emp_name' => $displayName,
+          'file_path' => $relFilePath,
+          'format' => $formatUpper,
+        ],
+      ]);
     }
 
     // 2b. UPDATE HR NAME BY INT ID
