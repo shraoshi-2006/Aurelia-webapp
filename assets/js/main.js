@@ -2888,7 +2888,7 @@ $(document).ready(function () {
       orders: loadOrdersFromApi,
       customers: loadCustomersFromApi,
       analytics: renderAnalyticsSection,
-      notifications: () => { if (typeof renderNotificationCentre === 'function') renderNotificationCentre(); },
+      notifications: () => { if (typeof window.renderNotificationCentre === 'function') window.renderNotificationCentre(); },
       'hr-documents': loadhrdocumentsFromApi,
       employees: loadStaffFromApi,
       'add-employee': loadStaffFromApi,
@@ -3886,6 +3886,8 @@ $(document).ready(function () {
     const l2 = d2 ? d2.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Today';
     return `${l1} to ${l2}`;
   }
+
+  let _activeAnalyticsRange = null;
 
   function applyDateRangeToDashboard(fromStr, toStr) {
     if (!fromStr) return;
@@ -7619,7 +7621,9 @@ $(document).ready(function () {
   }
 
   // Alias downloadInvoicePDF to downloadPineLabsPDF for full compatibility
-  const downloadInvoicePDF = downloadPineLabsPDF;
+  function downloadInvoicePDF(bill) {
+    return downloadPineLabsPDF(bill);
+  }
 
   // =========================================================================
   // 6. PRODUCT & MENU MANAGEMENT
@@ -9069,6 +9073,7 @@ $(document).ready(function () {
     openEditCustomerModal($(this).data('id'));
   });
 
+  let currentViewingCustomerId = null;
   $('#btn-edit-from-profile').on('click', function () {
     openEditCustomerModal(currentViewingCustomerId);
   });
@@ -9239,7 +9244,6 @@ $(document).ready(function () {
   });
 
   // Customer View Action -> Open Tax Invoice Receipt Modal Directly
-  let currentViewingCustomerId = null;
   $(document).on('click', '.btn-view-customer-profile', function () {
     const id = $(this).data('id');
     currentViewingCustomerId = id;
@@ -9285,7 +9289,6 @@ $(document).ready(function () {
   // =========================================================================
 
   let _analyticsApiSeq = 0;
-  let _activeAnalyticsRange = null;
 
   function getAnalyticsApiUrl() {
     return window.AureliaNotifications
@@ -10043,17 +10046,17 @@ $(document).ready(function () {
         }
       } catch (e) { }
 
-      // 3. Update staffDirectory roster if Adaline / EMP-2026-01 exists
-      if (typeof staffDirectory !== 'undefined' && Array.isArray(staffDirectory)) {
-        const staffIdx = staffDirectory.findIndex(s => s.id === empIdVal || s.name === existingUser.name);
+      // 3. Update staffDirectory roster if present on window
+      if (Array.isArray(window.staffDirectory)) {
+        const staffIdx = window.staffDirectory.findIndex(s => s.id === empIdVal || s.name === existingUser.name);
         if (staffIdx >= 0) {
-          staffDirectory[staffIdx].name = nameVal;
-          staffDirectory[staffIdx].role = roleVal;
-          staffDirectory[staffIdx].department = deptVal;
-          staffDirectory[staffIdx].phone = phoneVal;
-          staffDirectory[staffIdx].email = emailVal;
-          if (typeof renderStaffDirectoryModal === 'function') {
-            renderStaffDirectoryModal();
+          window.staffDirectory[staffIdx].name = nameVal;
+          window.staffDirectory[staffIdx].role = roleVal;
+          window.staffDirectory[staffIdx].department = deptVal;
+          window.staffDirectory[staffIdx].phone = phoneVal;
+          window.staffDirectory[staffIdx].email = emailVal;
+          if (typeof window.renderStaffDirectoryModal === 'function') {
+            window.renderStaffDirectoryModal();
           }
         }
       }
