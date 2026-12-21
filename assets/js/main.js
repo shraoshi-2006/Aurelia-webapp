@@ -4053,48 +4053,48 @@ $(document).ready(function () {
     if (window.Auth && typeof window.Auth.isAuthenticated === 'function' && !window.Auth.isAuthenticated()) {
       return;
     }
-    if ($('#badge-pending-orders').length && !isOrderPage && !window.__aureliaOrdersBadgeSynced) {
-      window.__aureliaOrdersBadgeSynced = true;
-      $.ajax({
+    const pathLower = (window.location.pathname || '').toLowerCase();
+    const targets = [
+      {
+        selector: '#badge-pending-orders',
+        skip: pathLower.includes('order.php') || pathLower.includes('order.html') || pathLower.endsWith('/order'),
+        flag: '__aureliaOrdersBadgeSynced',
         url: getOrdersApiUrl(),
-        method: 'GET',
-        dataType: 'json',
-        success: function (res) {
-          if (res && res.success && Array.isArray(res.data)) {
-            Storage.set(STORAGE_KEYS.ORDERS, res.data.map(mapApiOrder));
-            renderSidebarBadges();
-          }
-        }
-      });
-    }
-    if ($('#badge-menu-count').length && !isMenuPage && !window.__aureliaMenuBadgeSynced) {
-      window.__aureliaMenuBadgeSynced = true;
-      $.ajax({
+        storageKey: STORAGE_KEYS.ORDERS,
+        mapper: mapApiOrder
+      },
+      {
+        selector: '#badge-menu-count',
+        skip: pathLower.includes('menu.php') || pathLower.includes('menu.html') || pathLower.endsWith('/menu'),
+        flag: '__aureliaMenuBadgeSynced',
         url: getMenuApiUrl(),
-        method: 'GET',
-        dataType: 'json',
-        success: function (res) {
-          if (res && res.success && Array.isArray(res.data)) {
-            Storage.set(STORAGE_KEYS.MENU, res.data.map(mapApiMenuItem));
-            renderSidebarBadges();
-          }
-        }
-      });
-    }
-    if ($('#badge-customers-count').length && !isCustomerPage && !window.__aureliaCustomersBadgeSynced) {
-      window.__aureliaCustomersBadgeSynced = true;
-      $.ajax({
+        storageKey: STORAGE_KEYS.MENU,
+        mapper: mapApiMenuItem
+      },
+      {
+        selector: '#badge-customers-count',
+        skip: pathLower.includes('customer.php') || pathLower.includes('customer.html') || pathLower.endsWith('/customer'),
+        flag: '__aureliaCustomersBadgeSynced',
         url: getCustomersApiUrl(),
+        storageKey: STORAGE_KEYS.CUSTOMERS,
+        mapper: mapApiCustomer
+      }
+    ];
+    targets.forEach(cfg => {
+      if (!$(cfg.selector).length || cfg.skip || window[cfg.flag]) return;
+      window[cfg.flag] = true;
+      $.ajax({
+        url: cfg.url,
         method: 'GET',
         dataType: 'json',
         success: function (res) {
           if (res && res.success && Array.isArray(res.data)) {
-            Storage.set(STORAGE_KEYS.CUSTOMERS, res.data.map(mapApiCustomer));
+            Storage.set(cfg.storageKey, res.data.map(cfg.mapper));
             renderSidebarBadges();
           }
         }
       });
-    }
+    });
   }
 
   // =========================================================================
