@@ -157,7 +157,7 @@ $isDeptOpen = in_array($activeNav, ['all-department', 'add-department'], true);
               <span class="sidebar-label">Order</span>
             </div>
             <span id="badge-pending-orders"
-              class="sidebar-badge text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">2</span>
+              class="sidebar-badge hidden text-[11px] px-2 py-0.5 rounded-full bg-[#FCA311] text-[#000000] font-bold">0</span>
           </a>
 
           <!-- 4. Goals (Menu Items & Targets) -->

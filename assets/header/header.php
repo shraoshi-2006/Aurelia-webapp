@@ -1116,6 +1116,13 @@ if (!function_exists('aurelia_render_top_header')) {
         transform: none !important;
       }
 
+      #app-sidebar .sidebar-badge.hidden,
+      #app-sidebar #badge-pending-orders.hidden,
+      #app-sidebar.is-collapsed .sidebar-badge.hidden,
+      #app-sidebar.is-collapsed #badge-pending-orders.hidden {
+        display: none !important;
+      }
+
       #app-sidebar.is-collapsed .Aurelia-nav-item.active .sidebar-badge,
       #app-sidebar.is-collapsed .aurelia-nav-item.active .sidebar-badge,
       #app-sidebar.is-collapsed .finset-nav-item.active .sidebar-badge {
