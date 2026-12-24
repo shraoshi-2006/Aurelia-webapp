@@ -352,32 +352,32 @@ require_once dirname(__DIR__) . '/assets/sidebar/sidebar.php';
           class="Aurelia-card p-3.5">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total
             Departments</span>
-          <div id="stat-dept-count" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">6
+          <div id="stat-dept-count" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">0
             Wings</div>
-          <span class="text-[10px] text-emerald-600 font-semibold">100% Active</span>
+          <span id="stat-dept-active-pct" class="text-[10px] text-emerald-600 font-semibold">0% Active</span>
         </div>
         <div
           class="Aurelia-card p-3.5">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Total Assigned
             Staff</span>
-          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">2
+          <div id="stat-dept-staff" class="text-lg sm:text-xl font-extrabold text-[#14213D] dark:text-white">0
             Staff</div>
-          <span id="stat-dept-avg" class="text-[10px] text-slate-400 font-medium">0.3 avg / dept</span>
+          <span id="stat-dept-avg" class="text-[10px] text-slate-400 font-medium">0.0 avg / dept</span>
         </div>
         <div
           class="Aurelia-card p-3.5">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">24/7
             Coverage</span>
-          <div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">3 Units</div>
-          <span class="text-[10px] text-amber-600 font-medium">Front Desk • Security • Maint</span>
+          <div id="stat-dept-coverage" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">0 Units</div>
+          <span id="stat-dept-coverage-desc" class="text-[10px] text-amber-600 font-medium block truncate">No 24/7 units</span>
         </div>
         <div
           class="Aurelia-card p-3.5">
           <span
             class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">Service
             Status</span>
-          <div class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">All Normal</div>
-          <span class="text-[10px] text-emerald-600 font-semibold">● Zero service bottlenecks</span>
+          <div id="stat-dept-service-status" class="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400">Standby</div>
+          <span id="stat-dept-service-desc" class="text-[10px] text-emerald-600 font-semibold">Syncing departments...</span>
         </div>
       </div>
 
