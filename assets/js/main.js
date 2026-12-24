@@ -3327,10 +3327,38 @@ $(document).ready(function () {
 
     $('#modal-dept-count-badge').text(`${hotelDepartments.length} Departments`);
     $('#stat-dept-count').text(`${hotelDepartments.length} Wings`);
+    const activeDepts = hotelDepartments.filter(d => String(d.status || 'Active').trim().toLowerCase() === 'active');
+    const activePct = hotelDepartments.length ? Math.round((activeDepts.length / hotelDepartments.length) * 100) : 0;
+    $('#stat-dept-active-pct').text(`${activePct}% Active`);
+
     const totalStaff = hotelDepartments.reduce((acc, d) => acc + (parseInt(d.staffCount) || 0), 0);
     $('#stat-dept-staff').text(`${totalStaff} Staff`);
-    const avgDept = (totalStaff / Math.max(hotelDepartments.length, 1)).toFixed(1);
+    const avgDept = hotelDepartments.length ? (totalStaff / hotelDepartments.length).toFixed(1) : '0.0';
     $('#stat-dept-avg').text(`${avgDept} avg / dept`);
+
+    const coverageDepts = activeDepts.filter(d => {
+      const sh = String(d.shift || '').toLowerCase();
+      return sh.includes('24/7') || sh.includes('continuous') || sh.includes('3 shift');
+    });
+    $('#stat-dept-coverage').text(`${coverageDepts.length} Unit${coverageDepts.length === 1 ? '' : 's'}`);
+    const coverageNames = coverageDepts.map(d => String(d.name || '').split('&')[0].split('/')[0].trim()).filter(Boolean);
+    $('#stat-dept-coverage-desc').text(
+      coverageNames.length
+        ? coverageNames.slice(0, 3).join(' • ') + (coverageNames.length > 3 ? ` +${coverageNames.length - 3}` : '')
+        : 'No 24/7 units active'
+    );
+
+    if (hotelDepartments.length === 0) {
+      $('#stat-dept-service-status').text('No Wings');
+      $('#stat-dept-service-desc').text('No departments loaded');
+    } else if (activeDepts.length === hotelDepartments.length) {
+      $('#stat-dept-service-status').text('All Normal');
+      $('#stat-dept-service-desc').text('● Zero service bottlenecks');
+    } else {
+      $('#stat-dept-service-status').text(`${activeDepts.length}/${hotelDepartments.length} Active`);
+      $('#stat-dept-service-desc').text(`● ${hotelDepartments.length - activeDepts.length} wing(s) inactive`);
+    }
+
     $('#modal-dept-footer-count').text(`Showing ${filtered.length} of ${hotelDepartments.length} departments`);
 
     if (filtered.length === 0) {
