@@ -4035,17 +4035,22 @@ $(document).ready(function () {
 
   function renderSidebarBadges() {
     const rawMenu = Storage.get(STORAGE_KEYS.MENU, []);
-    const rawOrders = Storage.get(STORAGE_KEYS.ORDERS, []);
+    const storedOrders = Storage.get(STORAGE_KEYS.ORDERS, null);
     const rawCustomers = Storage.get(STORAGE_KEYS.CUSTOMERS, []);
 
     const menu = (rawMenu && rawMenu.length) ? rawMenu : DEFAULT_MENU_ITEMS;
-    const orders = (rawOrders && rawOrders.length) ? rawOrders : DEFAULT_ORDERS;
+    const orders = Array.isArray(storedOrders) ? storedOrders : DEFAULT_ORDERS;
     const customers = (rawCustomers && rawCustomers.length) ? rawCustomers : DEFAULT_CUSTOMERS;
 
-    const totalOrdersCount = orders.length;
+    // Count only active/pending orders and hide badge when all orders are completed or cancelled
+    const pendingOrdersCount = orders.filter(o => {
+      const st = String((o && o.status) || '').trim().toLowerCase();
+      return st !== '' && st !== 'completed' && st !== 'cancelled' && st !== 'canceled';
+    }).length;
 
-    // Show live total counts consistently across Order, Menu, and Customer sidebar badges
-    $('#badge-pending-orders').text(totalOrdersCount);
+    const $orderBadge = $('#badge-pending-orders');
+    $orderBadge.text(pendingOrdersCount);
+    $orderBadge.toggleClass('hidden', pendingOrdersCount === 0);
     $('#badge-menu-count').text(menu.length);
     $('#badge-customers-count').text(customers.length);
   }
