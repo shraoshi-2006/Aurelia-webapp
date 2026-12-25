@@ -1,9 +1,6 @@
 name: Deploy Aurelia Webapp to InfinityFree
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
@@ -22,6 +19,8 @@ jobs:
           server: ${{ secrets.FTP_SERVER || 'ftpupload.net' }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          timeout: 60000
           server-dir: htdocs/
           exclude: |
             **/.git*
@@ -31,3 +30,5 @@ jobs:
             **/*.md
             **/*.zip
             **/.DS_Store
+            **/auth.db*
+            **/config/db.local.php
