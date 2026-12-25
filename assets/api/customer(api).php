@@ -68,7 +68,7 @@ function aurelia_ensure_customers_schema(PDO $pdo): void
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             customer_code VARCHAR(32) NOT NULL,
             name VARCHAR(150) NOT NULL,
-            phone VARCHAR(20) NOT NULL,
+            phone VARCHAR(15) NOT NULL,
             email VARCHAR(150) NULL DEFAULT '',
             address VARCHAR(255) NULL DEFAULT '',
             visits INT UNSIGNED NOT NULL DEFAULT 0,
